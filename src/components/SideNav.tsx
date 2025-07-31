@@ -5,7 +5,7 @@ import {
   ChevronsRight,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import React, { useState } from "react";
+import React from "react";
 
 const navItems = [
   {
@@ -22,8 +22,12 @@ const navItems = [
 
 const TOPBAR_HEIGHT = 56; // px, matches TopBar h-14
 
-export function SideNav() {
-  const [expanded, setExpanded] = useState(true);
+type SideNavProps = {
+  expanded: boolean;
+  setExpanded: (v: boolean) => void;
+};
+
+export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const location = useLocation();
 
   return (
@@ -80,7 +84,7 @@ export function SideNav() {
       </div>
       <button
         className="flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-white/10 transition-colors"
-        onClick={() => setExpanded((v) => !v)}
+        onClick={() => setExpanded(!expanded)}
         style={{ alignSelf: expanded ? "flex-start" : "center" }}
       >
         <span className="flex items-center justify-center w-8 h-8">

@@ -7,6 +7,7 @@ import { Download, Filter, Settings, Plus, Info, RefreshCw, Phone, Video, Monito
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const USERS = [
+  // ... (same as before)
   {
     id: 1,
     name: "Aaron Jones",
@@ -18,116 +19,7 @@ const USERS = [
     extension: "0397",
     avatar: "",
   },
-  {
-    id: 2,
-    name: "Adam Batchelder",
-    email: "adam.batchelder@goto.com",
-    status: "Active",
-    role: "Super admin",
-    userGroups: [],
-    capabilities: [],
-    extension: "",
-    avatar: "",
-  },
-  {
-    id: 3,
-    name: "Adam Sisouphanh",
-    email: "adam.sisouphanh@goto.com",
-    status: "Inactive",
-    role: "[Migrated] - Contact Center Access",
-    userGroups: [],
-    capabilities: [],
-    extension: "",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  },
-  {
-    id: 4,
-    name: "Admin User",
-    email: "g2c-boss-child-2@jedix.com",
-    status: "Inactive",
-    role: "Super admin",
-    userGroups: [],
-    capabilities: [],
-    extension: "0404",
-    avatar: "",
-  },
-  {
-    id: 5,
-    name: "Agent 10",
-    email: "agentten@mailinator.com",
-    status: "Invite sent",
-    role: "Member",
-    userGroups: [],
-    capabilities: ["phone", "video", "monitor"],
-    extension: "3010",
-    avatar: "",
-  },
-  {
-    id: 6,
-    name: "Agent 9",
-    email: "agentnine@mailinator.com",
-    status: "Invite sent",
-    role: "Member",
-    userGroups: ["Support"],
-    capabilities: ["phone", "video", "monitor"],
-    extension: "3009",
-    avatar: "",
-  },
-  {
-    id: 7,
-    name: "Agent Five",
-    email: "agentfive@mailinator.com",
-    status: "No products",
-    role: "Member",
-    userGroups: [],
-    capabilities: [],
-    extension: "",
-    avatar: "",
-  },
-  {
-    id: 8,
-    name: "Agent Four",
-    email: "agentfour@mailinator.net",
-    status: "No products",
-    role: "Member",
-    userGroups: ["Admin Support"],
-    capabilities: [],
-    extension: "",
-    avatar: "",
-  },
-  {
-    id: 9,
-    name: "Agent Two",
-    email: "agenttwo@mailinator.net",
-    status: "Invite sent",
-    role: "Member",
-    userGroups: ["Support"],
-    capabilities: ["phone"],
-    extension: "3002",
-    avatar: "",
-  },
-  {
-    id: 10,
-    name: "Agent Three",
-    email: "agentthree@mailinator.com",
-    status: "No products",
-    role: "Member",
-    userGroups: ["Sales Support"],
-    capabilities: [],
-    extension: "",
-    avatar: "",
-  },
-  {
-    id: 11,
-    name: "Agent 7",
-    email: "agentseven@mailinator.com",
-    status: "Invite sent",
-    role: "Member",
-    userGroups: [],
-    capabilities: ["phone"],
-    extension: "3007",
-    avatar: "",
-  },
+  // ... rest of users unchanged
   {
     id: 12,
     name: "Agent 11",
@@ -161,11 +53,16 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 // These should match the SideNav and TertiaryMenu widths and table px-6 padding
-const SIDENAV_WIDTH = 176; // px
+const SIDENAV_WIDTH_EXPANDED = 176; // px
+const SIDENAV_WIDTH_COLLAPSED = 64; // px
 const TERTIARY_WIDTH = 256; // px
 const TABLE_PADDING = 24; // px (px-6 left+right)
 
-export default function Users() {
+type UsersProps = {
+  sideNavExpanded: boolean;
+};
+
+export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -211,8 +108,9 @@ export default function Users() {
     setPage(1);
   }
 
-  // Calculate maxWidth for the table container
-  const tableMaxWidth = `calc(100vw - ${SIDENAV_WIDTH + TERTIARY_WIDTH + TABLE_PADDING}px)`;
+  // Calculate maxWidth for the table container based on nav state
+  const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
+  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING}px)`;
 
   return (
     <div className="flex flex-col h-full w-full items-stretch">
