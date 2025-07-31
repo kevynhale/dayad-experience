@@ -27,7 +27,7 @@ export function GoToLogo() {
         style={{
           position: "absolute",
           left: 0,
-          top: 20, // moved up by 8px
+          top: 23, // moved down by 3px
           width: underlineWidth - 5, // shortened by 5px
           height: 5,
           background: "#fff25c",
