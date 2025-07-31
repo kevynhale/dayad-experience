@@ -129,12 +129,12 @@ const METRICS = [
   { label: "emergency locations", value: 8 },
 ];
 
-// Sticky Add-ons Banner
+// Sticky Add-ons Banner with horizontal padding
 function AddonsBanner() {
   const navigate = useNavigate();
   return (
     <div
-      className="w-full flex justify-center"
+      className="w-full flex justify-center px-4 md:px-8"
       style={{
         position: "sticky",
         bottom: 0,
@@ -321,7 +321,7 @@ export default function Products() {
             </table>
           </div>
         </div>
-        {/* Sticky Add-ons Banner */}
+        {/* Sticky Add-ons Banner with horizontal padding */}
         <AddonsBanner />
       </div>
     </TooltipProvider>
