@@ -14,6 +14,9 @@ import React, { useState } from "react";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | null;
 
+const PANEL_WIDTH = 340;
+const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
+
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
@@ -43,6 +46,7 @@ function Layout() {
 
   const handleClosePanel = () => setRightPanel(null);
 
+  // When panel is open, push content left by PANEL_WIDTH
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar
@@ -50,10 +54,17 @@ function Layout() {
         setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()}
         onOpenPanel={handleOpenPanel}
       />
-      <div className="flex flex-1 min-h-0 h-full overflow-hidden">
+      <div className="flex flex-1 min-h-0 h-full overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300" style={{ overflow: "hidden" }}>
+        <div
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
+          style={{
+            overflow: "hidden",
+            marginRight: rightPanel ? PANEL_WIDTH : 0,
+            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+          }}
+        >
           <Routes>
             <Route path="/" element={<Index />} />
             <Route

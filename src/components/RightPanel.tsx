@@ -23,7 +23,8 @@ type RightPanelProps = {
   tablePanelProps?: TablePanelProps;
 };
 
-const PANEL_WIDTH = 380;
+const PANEL_WIDTH = 340;
+const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
 
 export function RightPanel({
   type,
@@ -31,29 +32,32 @@ export function RightPanel({
   onClose,
   tablePanelProps,
 }: RightPanelProps) {
-  return (
+  // Render as a flex child, not absolute, and sticky under navbar
+  return open && type ? (
     <div
-      className="h-full absolute top-0 right-0 transition-transform duration-300 ease-in-out"
+      className="flex flex-col"
       style={{
         width: PANEL_WIDTH,
         minWidth: PANEL_WIDTH,
         maxWidth: PANEL_WIDTH,
-        transform: open ? "translateX(0)" : "translateX(100%)",
+        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+        position: "sticky",
+        top: NAVBAR_HEIGHT,
         zIndex: 30,
-        pointerEvents: open ? "auto" : "none",
+        background: "white",
+        boxShadow: "0 0 16px 0 rgba(0,0,0,0.04)",
+        borderLeft: "1px solid #e5e7eb",
       }}
       aria-hidden={!open}
     >
-      {type && open && (
-        <ColumnSettingsPanel
-          open={true}
-          onOpenChange={(v) => {
-            if (!v) onClose();
-          }}
-          {...(tablePanelProps || {})}
-          mode={type}
-        />
-      )}
+      <ColumnSettingsPanel
+        open={true}
+        onOpenChange={(v) => {
+          if (!v) onClose();
+        }}
+        {...(tablePanelProps || {})}
+        mode={type}
+      />
     </div>
-  );
+  ) : null;
 }
