@@ -1,6 +1,5 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 import {
