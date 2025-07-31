@@ -29,6 +29,8 @@ const COLUMNS: { key: ColumnKey; label: string; locked?: boolean }[] = [
   { key: "extension", label: "Primary extension" },
 ];
 
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help";
+
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,7 +41,7 @@ type Props = {
   onDensityChange?: (d: "comfortable" | "compact") => void;
   columnOrder?: ColumnKey[];
   onColumnOrderChange?: (order: ColumnKey[]) => void;
-  mode?: "table" | "setup";
+  mode?: PanelMode;
 };
 
 function SortableColumnRow({
@@ -282,6 +284,15 @@ function SetupContent({ onClose }: { onClose: () => void }) {
   );
 }
 
+function PlaceholderPanel({ title }: { title: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full px-8 pt-8 pb-2">
+      <h2 className="text-2xl font-bold mb-2">{title}</h2>
+      <div className="text-gray-500 text-base mt-2">This panel is a placeholder for {title.toLowerCase()} content.</div>
+    </div>
+  );
+}
+
 export function ColumnSettingsPanel({
   open,
   onOpenChange,
@@ -299,6 +310,72 @@ export function ColumnSettingsPanel({
   const orderedColumns = columnOrder
     ? columnOrder.map(key => COLUMNS.find(c => c.key === key)!).filter(Boolean)
     : [];
+
+  let content: React.ReactNode = null;
+  if (mode === "setup") {
+    content = <SetupContent onClose={() => onOpenChange(false)} />;
+  } else if (mode === "cart") {
+    content = <PlaceholderPanel title="Cart" />;
+  } else if (mode === "notifications") {
+    content = <PlaceholderPanel title="Notifications" />;
+  } else if (mode === "help") {
+    content = <PlaceholderPanel title="Help" />;
+  } else {
+    content = (
+      <div className="px-6 py-6 flex-1 overflow-y-auto">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xl font-semibold">Modify table</h2>
+        </div>
+        <div className="mt-6">
+          <div className="mb-5">
+            <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
+            <div className="flex gap-6">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="density"
+                  checked={density === "comfortable"}
+                  onChange={() => onDensityChange && onDensityChange("comfortable")}
+                  className="accent-blue-600"
+                />
+                <span className="text-sm">Comfortable</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="density"
+                  checked={density === "compact"}
+                  onChange={() => onDensityChange && onDensityChange("compact")}
+                  className="accent-blue-600"
+                />
+                <span className="text-sm">Compact</span>
+              </label>
+            </div>
+          </div>
+          <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
+          <div className="flex flex-col gap-1">
+            {visible && onToggle && onColumnOrderChange && columnOrder && (
+              <SortableColumnList
+                columns={orderedColumns}
+                visible={visible}
+                onToggle={onToggle}
+                onOrderChange={onColumnOrderChange}
+              />
+            )}
+          </div>
+          {onReset && (
+            <Button
+              variant="outline"
+              className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
+              onClick={onReset}
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -324,62 +401,7 @@ export function ColumnSettingsPanel({
       >
         <X className="w-5 h-5" />
       </button>
-      {mode === "setup" ? (
-        <SetupContent onClose={() => onOpenChange(false)} />
-      ) : (
-        <div className="px-6 py-6 flex-1 overflow-y-auto">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold">Modify table</h2>
-          </div>
-          <div className="mt-6">
-            <div className="mb-5">
-              <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
-              <div className="flex gap-6">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="density"
-                    checked={density === "comfortable"}
-                    onChange={() => onDensityChange && onDensityChange("comfortable")}
-                    className="accent-blue-600"
-                  />
-                  <span className="text-sm">Comfortable</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="density"
-                    checked={density === "compact"}
-                    onChange={() => onDensityChange && onDensityChange("compact")}
-                    className="accent-blue-600"
-                  />
-                  <span className="text-sm">Compact</span>
-                </label>
-              </div>
-            </div>
-            <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
-            <div className="flex flex-col gap-1">
-              {visible && onToggle && onColumnOrderChange && columnOrder && (
-                <SortableColumnList
-                  columns={orderedColumns}
-                  visible={visible}
-                  onToggle={onToggle}
-                  onOrderChange={onColumnOrderChange}
-                />
-              )}
-            </div>
-            {onReset && (
-              <Button
-                variant="outline"
-                className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
-                onClick={onReset}
-              >
-                Reset
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
+      {content}
     </div>
   );
 }

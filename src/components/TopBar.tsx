@@ -70,9 +70,10 @@ function getInitialTheme(): "light" | "dark" | "auto" {
 type TopBarProps = {
   setupOpen: boolean;
   setSetupOpen: (open: boolean) => void;
+  onOpenPanel: (mode: "setup" | "cart" | "notifications" | "help") => void;
 };
 
-export function TopBar({ setupOpen, setSetupOpen }: TopBarProps) {
+export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -178,17 +179,35 @@ export function TopBar({ setupOpen, setSetupOpen }: TopBarProps) {
               size="icon"
               className={`p-0 w-8 h-8 ${setupOpen ? "bg-blue-50" : ""}`}
               aria-label="Rocket"
-              onClick={() => setSetupOpen(!setupOpen)}
+              onClick={() => onOpenPanel("setup")}
             >
               <Rocket className={`w-5 h-5 ${setupOpen ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
-            <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Cart">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="p-0 w-8 h-8"
+              aria-label="Cart"
+              onClick={() => onOpenPanel("cart")}
+            >
               <ShoppingCart className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
             </Button>
-            <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Notifications">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="p-0 w-8 h-8"
+              aria-label="Notifications"
+              onClick={() => onOpenPanel("notifications")}
+            >
               <Bell className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
             </Button>
-            <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Help">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="p-0 w-8 h-8"
+              aria-label="Help"
+              onClick={() => onOpenPanel("help")}
+            >
               <HelpCircle className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
             </Button>
             <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Apps">

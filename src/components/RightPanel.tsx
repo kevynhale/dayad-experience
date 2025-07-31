@@ -1,7 +1,8 @@
 import React from "react";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
-type RightPanelType = "table" | null;
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help";
+type RightPanelType = PanelMode | null;
 
 type TablePanelProps = {
   onClose: () => void;
@@ -12,7 +13,7 @@ type TablePanelProps = {
   onDensityChange?: (d: "comfortable" | "compact") => void;
   columnOrder?: string[];
   onColumnOrderChange?: (order: string[]) => void;
-  mode?: "table" | "setup";
+  mode?: PanelMode;
 };
 
 type RightPanelProps = {
@@ -43,13 +44,14 @@ export function RightPanel({
       }}
       aria-hidden={!open}
     >
-      {type === "table" && open && tablePanelProps && (
+      {type && open && (
         <ColumnSettingsPanel
           open={true}
           onOpenChange={(v) => {
             if (!v) onClose();
           }}
-          {...tablePanelProps}
+          {...(tablePanelProps || {})}
+          mode={type}
         />
       )}
     </div>

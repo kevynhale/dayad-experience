@@ -12,35 +12,44 @@ import { TertiaryMenu } from "@/components/TertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | null;
+
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // Only one right panel at a time: "table" | null
-  const [rightPanel, setRightPanel] = useState<"table" | null>(null);
+  // RightPanel state
+  const [rightPanel, setRightPanel] = useState<PanelMode>(null);
   const [tablePanelProps, setTablePanelProps] = useState<any>({});
-  const [panelMode, setPanelMode] = useState<"table" | "setup">("table");
 
-  // Open setup as table panel in setup mode
+  // Open setup as right panel in setup mode
   const handleOpenSetupPanel = () => {
-    setPanelMode("setup");
-    setRightPanel("table");
-    setTablePanelProps({}); // No table settings needed for setup
+    setRightPanel("setup");
+    setTablePanelProps({});
   };
 
   // Open table panel in table mode
   const handleOpenTablePanel = (props: any) => {
-    setPanelMode("table");
-    setTablePanelProps(props);
     setRightPanel("table");
+    setTablePanelProps(props);
+  };
+
+  // Open other panel modes
+  const handleOpenPanel = (mode: Exclude<PanelMode, "table" | null>) => {
+    setRightPanel(mode);
+    setTablePanelProps({});
   };
 
   const handleClosePanel = () => setRightPanel(null);
 
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar setupOpen={rightPanel === "table" && panelMode === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
+      <TopBar
+        setupOpen={rightPanel === "setup"}
+        setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()}
+        onOpenPanel={handleOpenPanel}
+      />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
@@ -58,13 +67,13 @@ function Layout() {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <RightPanel
-            type={rightPanel}
-            open={rightPanel !== null}
-            onClose={handleClosePanel}
-            tablePanelProps={{ ...tablePanelProps, mode: panelMode }}
-          />
         </div>
+        <RightPanel
+          type={rightPanel}
+          open={rightPanel !== null}
+          onClose={handleClosePanel}
+          tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
+        />
       </div>
     </div>
   );
