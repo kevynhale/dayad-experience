@@ -1,8 +1,8 @@
 import {
   Home,
   User,
-  ChevronDoubleLeft,
-  ChevronDoubleRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import React, { useState } from "react";
@@ -77,9 +77,9 @@ export function SideNav() {
       >
         <span className="flex items-center justify-center w-8 h-8">
           {expanded ? (
-            <ChevronDoubleLeft className="text-white w-6 h-6" />
+            <ChevronsLeft className="text-white w-6 h-6" />
           ) : (
-            <ChevronDoubleRight className="text-white w-6 h-6" />
+            <ChevronsRight className="text-white w-6 h-6" />
           )}
         </span>
         {expanded && (
