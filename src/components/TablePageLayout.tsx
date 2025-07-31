@@ -35,7 +35,8 @@ export function TablePageLayout({
           </div>
           <div className="mb-2 max-w-full">{actionBar}</div>
         </div>
-        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
+        {/* Main table area */}
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 w-full max-w-full overflow-x-auto">
           {children}
         </div>
       </div>

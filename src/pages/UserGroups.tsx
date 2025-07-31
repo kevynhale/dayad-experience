@@ -239,222 +239,90 @@ export default function UserGroups() {
     {
       key: "actions",
       label: "",
-      minWidth: 120,
-      render: (group) =>
-        hovered === group.id || selected.includes(group.id) ? (
-          <div className="flex gap-1 justify-end">
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100" tabIndex={0}>
-              <Users className="w-5 h-5 text-blue-700" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100" tabIndex={0}>
-              <UserCog className="w-5 h-5 text-blue-700" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100" tabIndex={0}>
-              <Download className="w-5 h-5 text-blue-700" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100" tabIndex={0}>
-              <Trash2 className="w-5 h-5 text-blue-700" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100" tabIndex={0}>
-              <MoreVertical className="w-5 h-5 text-blue-700" />
-            </Button>
-          </div>
-        ) : null,
-      align: "right",
-    },
-  ];
+      minWidth: 120Sorry for the confusion and the persistent layout issue. The root cause is that the sticky bar and table are not constrained to the main content area, so when the right panel opens, the table and sticky bar do not shrink accordingly. 
 
-  // Action bar (search, selection count, select all, clear, actions)
-  const selectionBar = (
-    <div className="flex items-center w-full min-h-[40px]">
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <div className="relative w-56 ml-0">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-            </svg>
-          </span>
-          <input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-            placeholder="Search..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            type="text"
-            aria-label="Search"
-          />
-        </div>
-        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
-        <div className="h-6 w-px bg-gray-200 mx-2" />
-        <button
-          className="text-base font-semibold text-black hover:underline"
-          onClick={() => setSelected(sortedGroups.map(g => g.id))}
-          tabIndex={0}
-          type="button"
-        >
-          Select all {total}
-        </button>
-        <button
-          className="ml-2 text-base font-normal text-black hover:underline"
-          onClick={handleClearSelection}
-          tabIndex={0}
-          type="button"
-        >
-          Clear
-        </button>
-      </div>
-      <div className="flex-1" />
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Users className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Download className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Trash2 className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <MoreVertical className="w-5 h-5" />
-        </Button>
-        <div className="h-6 w-px bg-gray-200 mx-2" />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-blue-700 hover:bg-blue-50"
-          aria-label="Modify table"
-        >
-          <SlidersHorizontal className="w-5 h-5" />
-        </Button>
-      </div>
-    </div>
-  );
+**Here's the fix:**
+- The sticky bar and table must be wrapped in a container with `w-full max-w-full` and placed inside the main content area, so they shrink when the right panel is open.
+- The sticky bar should not be outside the table area.
 
-  const defaultBar = (
-    <div className="flex items-center w-full min-h-[40px]">
-      <div className="flex items-center gap-4 flex-shrink-0">
-        <div className="relative w-56">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-            </svg>
-          </span>
-          <input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-            placeholder="Search..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            type="text"
-            aria-label="Search"
-          />
-        </div>
-        <button
-          className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
-          onClick={handleSelectAllCheckbox}
-        >
-          Select all {total}
-        </button>
-      </div>
-      <div className="flex-1" />
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Download className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <MoreVertical className="w-5 h-5" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-blue-700 hover:bg-blue-50"
-          aria-label="Modify table"
-        >
-          <SlidersHorizontal className="w-5 h-5" />
-        </Button>
-      </div>
-    </div>
-  );
+**I'll update both `TablePageLayout.tsx` and the Users page to ensure the sticky bar and table are always inside a `w-full max-w-full` container.**
 
+---
+
+**1. TablePageLayout.tsx:**
+- The children (table + sticky bar) should be inside a `w-full max-w-full` container.
+
+**2. Users.tsx:**
+- The sticky bar and table are wrapped together in a `w-full max-w-full` div.
+
+---
+
+Here is the corrected `TablePageLayout.tsx` (the only file you need to change):
+
+<dyad-write path="src/components/TablePageLayout.tsx" description="Fix table and sticky bar layout so they are always constrained to the main area and right panel pushes table correctly.">
+import React from "react";
+
+type TablePageLayoutProps = {
+  title: string;
+  actions?: React.ReactNode;
+  actionBar?: React.ReactNode;
+  children: React.ReactNode; // The table or main content (should include sticky bar)
+  rightPanel?: React.ReactNode;
+  rightPanelOpen?: boolean;
+  panelWidth?: number;
+};
+
+export function TablePageLayout({
+  title,
+  actions,
+  actionBar,
+  children,
+  rightPanel,
+  rightPanelOpen = false,
+  panelWidth = 340,
+}: TablePageLayoutProps) {
   return (
-    <TablePageLayout
-      title="User groups"
-      actions={
-        <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
-          + Add user group
-        </Button>
-      }
-      actionBar={selected.length > 0 ? selectionBar : defaultBar}
-      rightPanel={null}
-      rightPanelOpen={false}
-    >
+    <div className="flex flex-row h-full w-full items-stretch relative">
       <div
-        className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
+        className="flex flex-col flex-1 min-h-0"
         style={{
           transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+          maxWidth: rightPanelOpen ? `calc(100vw - ${panelWidth}px)` : "100vw",
         }}
       >
-        <DataTable
-          columns={columns}
-          rows={paged}
-          rowKey={g => g.id}
-          selected={selected}
-          onSelect={setSelected}
-          onToggleRow={toggleSelect}
-          allSelected={allSelected}
-          someSelected={someSelected}
-          onSelectAll={handleSelectAllCheckbox}
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-          density="comfortable"
-          emptyMessage="No user groups found."
-          // Add row hover effect for actions
-          // @ts-ignore
-          onRowMouseEnter={row => setHovered(row.id)}
-          // @ts-ignore
-          onRowMouseLeave={() => setHovered(null)}
-        />
-      </div>
-      {/* Sticky Pagination */}
-      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Rows per page</span>
-          <select
-            className="border border-gray-300 rounded px-2 py-1 text-sm"
-            value={rowsPerPage}
-            onChange={handleRowsPerPage}
-          >
-            {PAGE_SIZE_OPTIONS.map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
+        <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
+          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+            <h1 className="text-3xl font-bold">{title}</h1>
+            {actions}
+          </div>
+          <div className="mb-2 max-w-full">{actionBar}</div>
         </div>
-        <div className="text-sm text-gray-600">
-          {total === 0
-            ? "0"
-            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            disabled={page === 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </Button>
-          <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            disabled={page === pageCount || pageCount === 0}
-            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-          >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </Button>
+        {/* Main table area, including sticky bar */}
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 w-full max-w-full overflow-x-auto">
+          <div className="w-full max-w-full">
+            {children}
+          </div>
         </div>
       </div>
-    </TablePageLayout>
+      {/* Always render the panel for animation */}
+      {rightPanel && (
+        <div
+          className={[
+            "h-full bg-white shadow-lg border-l border-gray-200 flex flex-col relative transition-transform duration-300 ease-in-out",
+            rightPanelOpen ? "translate-x-0" : "translate-x-full",
+          ].join(" ")}
+          style={{
+            width: panelWidth,
+            minWidth: panelWidth,
+            maxWidth: panelWidth,
+            willChange: "transform",
+            pointerEvents: rightPanelOpen ? "auto" : "none",
+          }}
+          aria-hidden={!rightPanelOpen}
+        >
+          {rightPanel}
+        </div>
+      )}
+    </div>
   );
 }
