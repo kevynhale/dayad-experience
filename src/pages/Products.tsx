@@ -1,20 +1,48 @@
 import { useState } from "react";
 import { InfoBanner } from "@/components/InfoBanner";
+import { Phone, Video, Monitor, Wifi, Users, ChevronDown } from "lucide-react";
 
-const PRODUCTS = [
+const PRODUCT_ROWS = [
   {
-    name: "GoTo Connect CX for Automotive",
-    description: "Automotive platform with calls, messaging, and more",
-    features: [
-      {
-        icon: "phone",
-        label: "Phone",
-        usage: "366 in use",
-        subtext: "Cloud calls on any device",
-      },
+    name: "GoTo Connect Standard Plus",
+    description: "Voice software for phones with low usage.",
+    licenses: { used: 43, total: 43, text: "43 in use" },
+    capabilities: [
+      { icon: Phone, color: "bg-[#19a463]", label: "Phone" },
+      { icon: Video, color: "bg-[#f7931d]", label: "Video" },
+      { icon: Monitor, color: "bg-[#38649a]", label: "Monitor" },
+      { icon: Wifi, color: "bg-[#3b82f6]", label: "Wifi" },
+      { icon: Users, color: "bg-[#38649a]", label: "Users" },
     ],
+    showDropdown: true,
+    highlight: true,
+  },
+  {
+    name: "GoTo Webinar Lite",
+    description: "Easily host engaging events.",
+    licenses: { used: 1, total: 5, text: "1/5" },
+    capabilities: [
+      { icon: Video, color: "bg-[#f7931d]", label: "Video" },
+      { icon: Monitor, color: "bg-[#38649a]", label: "Monitor" },
+    ],
+    showDropdown: false,
+    highlight: false,
   },
 ];
+
+function LicenseBar({ used, total }: { used: number; total: number }) {
+  const percent = total === 0 ? 0 : Math.min(100, (used / total) * 100);
+  return (
+    <div className="flex items-center gap-2 min-w-[120px]">
+      <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+        <div
+          className="h-2 bg-blue-600 rounded-full transition-all"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
@@ -43,62 +71,60 @@ export default function Products() {
       <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
         {/* GoTo Connect Summary */}
         <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
-        <div className="flex gap-10 mb-8">
-          <div>
-            <div className="text-4xl font-bold leading-tight text-black dark:text-white">333</div>
-            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">users</div>
-          </div>
-          <div>
-            <div className="text-4xl font-bold leading-tight text-black dark:text-white">45</div>
-            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">numbers</div>
-          </div>
-        </div>
-        {/* Product Table */}
-        <div className="rounded-lg border overflow-hidden bg-white dark:bg-[#23272c] w-full" style={{ minWidth: 400, maxWidth: 900 }}>
-          <div className="grid grid-cols-1">
-            {/* Table header */}
-            <div className="bg-gray-50 dark:bg-[#23272c] px-6 py-3 text-xs font-semibold text-gray-700 dark:text-gray-200 border-b">
-              Name
-            </div>
-            {/* Product rows */}
-            {PRODUCTS.map((product) => (
-              <div key={product.name} className="px-6 py-4 border-b last:border-b-0">
-                <div className="font-medium text-lg text-black dark:text-white">{product.name}</div>
-                <div className="text-gray-500 dark:text-gray-300 text-sm mb-3">{product.description}</div>
-                {/* Features */}
-                {product.features.map((f) => (
-                  <div key={f.label} className="flex items-center gap-2 mb-1">
-                    {/* Phone icon badge */}
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#19a463]">
-                      {/* Phone icon SVG */}
-                      <svg
-                        width="20"
-                        height="20"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        className="text-white"
-                      >
-                        <path
-                          d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.68 2.34a2 2 0 0 1-.45 2.11l-.91.91a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.74.32 1.53.55 2.34.68A2 2 0 0 1 22 16.92z"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span className="font-medium text-base text-black dark:text-white">
-                      {f.label}
-                      <span className="text-gray-500 dark:text-gray-300 font-normal text-sm ml-1">
-                        ({f.usage})
-                      </span>
-                    </span>
-                  </div>
-                ))}
-                <div className="text-gray-500 dark:text-gray-300 text-xs ml-9">{product.features[0].subtext}</div>
-              </div>
-            ))}
-          </div>
+        {/* New Product Table */}
+        <div className="w-full rounded-lg border overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
+          <table className="w-full text-sm" style={{ minWidth: 700 }}>
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-[#23272c]">
+                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Name</th>
+                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Licenses</th>
+                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Capabilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PRODUCT_ROWS.map((row, idx) => (
+                <tr
+                  key={row.name}
+                  className={
+                    (row.highlight
+                      ? "bg-gray-100"
+                      : "bg-white dark:bg-[#23272c]") +
+                    " border-b last:border-b-0 border-gray-200 dark:border-[#23272c]"
+                  }
+                >
+                  {/* Name & description */}
+                  <td className="py-3 px-4 align-top min-w-[220px]">
+                    <div className="font-medium text-base text-black dark:text-white">{row.name}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">{row.description}</div>
+                  </td>
+                  {/* Licenses */}
+                  <td className="py-3 px-4 align-middle min-w-[180px]">
+                    <div className="flex items-center gap-3">
+                      <LicenseBar used={row.licenses.used} total={row.licenses.total} />
+                      <span className="text-base text-gray-700 dark:text-gray-200 font-medium">{row.licenses.text}</span>
+                    </div>
+                  </td>
+                  {/* Capabilities */}
+                  <td className="py-3 px-4 align-middle min-w-[180px]">
+                    <div className="flex items-center gap-2">
+                      {row.capabilities.map((cap, i) => (
+                        <span
+                          key={cap.label + i}
+                          className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
+                          title={cap.label}
+                        >
+                          <cap.icon className="w-5 h-5 text-white" />
+                        </span>
+                      ))}
+                      {row.showDropdown && (
+                        <ChevronDown className="w-5 h-5 text-gray-700 ml-2" />
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
