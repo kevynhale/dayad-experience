@@ -29,7 +29,7 @@ function Layout() {
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar setupOpen={setupOpen} setSetupOpen={setSetupOpen} />
-      <div className="flex flex-1 min-h-0 h-full">
+      <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {/* Main content and SetupPanel side by side */}
@@ -37,6 +37,7 @@ function Layout() {
           style={{
             marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+            overflow: "hidden",
           }}
         >
           <Routes>
@@ -45,24 +46,21 @@ function Layout() {
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </div>
-        {/* SetupPanel slides in/out and pushes content left */}
-        <div
-          className="h-full transition-transform duration-300 ease-in-out"
-          style={{
-            width: SETUP_PANEL_WIDTH,
-            minWidth: SETUP_PANEL_WIDTH,
-            maxWidth: SETUP_PANEL_WIDTH,
-            transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
-            position: "absolute",
-            right: 0,
-            top: 0,
-            zIndex: 30,
-            pointerEvents: setupOpen ? "auto" : "none",
-          }}
-          aria-hidden={!setupOpen}
-        >
-          <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
+          {/* SetupPanel absolutely positioned, only visible when open */}
+          <div
+            className="h-full absolute top-0 right-0 transition-transform duration-300 ease-in-out"
+            style={{
+              width: SETUP_PANEL_WIDTH,
+              minWidth: SETUP_PANEL_WIDTH,
+              maxWidth: SETUP_PANEL_WIDTH,
+              transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
+              zIndex: 30,
+              pointerEvents: setupOpen ? "auto" : "none",
+            }}
+            aria-hidden={!setupOpen}
+          >
+            <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
+          </div>
         </div>
       </div>
     </div>

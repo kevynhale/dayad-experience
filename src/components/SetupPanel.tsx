@@ -74,8 +74,6 @@ export function SetupPanel({ open, onClose }: { open: boolean; onClose: () => vo
         minWidth: 380,
         maxWidth: 380,
         willChange: "transform",
-        pointerEvents: open ? "auto" : "none",
-        position: "relative",
         height: "100%",
       }}
       aria-hidden={!open}
