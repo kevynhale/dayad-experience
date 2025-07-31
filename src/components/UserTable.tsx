@@ -31,7 +31,6 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
-import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
 const STATUS_COLORS: Record<string, string> = {
   "Active": "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
@@ -51,8 +50,6 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-const PANEL_WIDTH = 340;
 
 const MORE_MENU_ITEMS = [
   "Change settings",
@@ -103,6 +100,9 @@ const DEFAULT_ORDER: ColumnKey[] = [
 type UserTableProps = {
   users: User[];
   sideNavExpanded?: boolean;
+  onOpenTablePanel: (props: any) => void;
+  rightPanelOpen: boolean;
+  onClosePanel: () => void;
 };
 
 const FILTER_OPTIONS = [
@@ -112,7 +112,13 @@ const FILTER_OPTIONS = [
   { label: "User group", value: "userGroup" },
 ];
 
-function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
+function UserTable({
+  users,
+  sideNavExpanded = true,
+  onOpenTablePanel,
+  rightPanelOpen,
+  onClosePanel,
+}: UserTableProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -122,8 +128,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // Column settings panel state
-  const [panelOpen, setPanelOpen] = useState(false);
+  // Column settings panel state (lifted up)
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>(DEFAULT_ORDER);
@@ -317,7 +322,17 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                 size="icon"
                 className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
                 aria-label="Modify table"
-                onClick={() => setPanelOpen(true)}
+                onClick={() =>
+                  onOpenTablePanel({
+                    visible,
+                    onToggle: handleToggleColumn,
+                    onReset: handleResetColumns,
+                    density,
+                    onDensityChange: setDensity,
+                    columnOrder,
+                    onColumnOrderChange: setColumnOrder,
+                  })
+                }
               >
                 <SlidersHorizontal className="w-5 h-5" />
               </Button>
@@ -383,7 +398,17 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               size="icon"
               className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
               aria-label="Modify table"
-              onClick={() => setPanelOpen(true)}
+              onClick={() =>
+                onOpenTablePanel({
+                  visible,
+                  onToggle: handleToggleColumn,
+                  onReset: handleResetColumns,
+                  density,
+                  onDensityChange: setDensity,
+                  columnOrder,
+                  onColumnOrderChange: setColumnOrder,
+                })
+              }
             >
               <SlidersHorizontal className="w-5 h-5" />
             </Button>
@@ -457,13 +482,10 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
   // --- END CLEANUP ---
 
   return (
-    <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
+    <div className="flex flex-row h-full w-full items-stretch relative min-w-0 overflow-hidden">
       <div className="relative flex-1 min-w-0 h-full">
         <div
           className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
-          style={{
-            marginRight: panelOpen ? PANEL_WIDTH : 0,
-          }}
         >
           <div
             ref={headerRef}
@@ -489,6 +511,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
+                {/* ...table head and body unchanged... */}
                 <thead>
                   <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
                     {orderedColumns.map((colKey) => {
@@ -706,28 +729,6 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               </div>
             </div>
           </div>
-        </div>
-        {/* Always render the panel, but slide it in/out */}
-        <div
-          className="absolute top-0 right-0 h-full transition-transform duration-300 ease-in-out"
-          style={{
-            width: PANEL_WIDTH,
-            zIndex: 10,
-            transform: panelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
-            pointerEvents: panelOpen ? "auto" : "none",
-          }}
-        >
-          <ColumnSettingsPanel
-            open={panelOpen}
-            onOpenChange={setPanelOpen}
-            visible={visible}
-            onToggle={handleToggleColumn}
-            onReset={handleResetColumns}
-            density={density}
-            onDensityChange={setDensity}
-            columnOrder={columnOrder}
-            onColumnOrderChange={setColumnOrder}
-          />
         </div>
       </div>
     </div>
