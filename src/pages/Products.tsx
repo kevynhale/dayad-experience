@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { InfoBanner } from "@/components/InfoBanner";
 
 const PRODUCTS = [
@@ -16,6 +17,8 @@ const PRODUCTS = [
 ];
 
 export default function Products() {
+  const [showBanner, setShowBanner] = useState(true);
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c]">
       {/* Header */}
@@ -24,15 +27,17 @@ export default function Products() {
           <h1 className="text-3xl font-bold text-black dark:text-white">Your products</h1>
         </div>
         {/* Info banner */}
-        <InfoBanner>
-          <a
-            href="#"
-            className="text-black font-semibold underline hover:opacity-80"
-          >
-            Resolve
-          </a>{" "}
-          is managed from another account.
-        </InfoBanner>
+        {showBanner && (
+          <InfoBanner onClose={() => setShowBanner(false)}>
+            <a
+              href="#"
+              className="text-black font-semibold underline hover:opacity-80"
+            >
+              Resolve
+            </a>{" "}
+            is managed from another account.
+          </InfoBanner>
+        )}
       </div>
       {/* Main content */}
       <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
