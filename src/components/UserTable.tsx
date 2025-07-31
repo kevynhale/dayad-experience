@@ -388,14 +388,12 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
         </div>
         <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
           <div
-            className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
+            className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full"
             style={{
-              width: "100%",
-              maxWidth: "100%",
               transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
             }}
           >
-            <table className="min-w-[900px] w-full text-sm">
+            <table className="w-full text-sm" style={{ minWidth: 900 }}>
               <thead>
                 <tr className="border-t border-b border-gray-200">
                   {orderedColumns.map((colKey) => {
