@@ -400,11 +400,11 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
       <div
         className={`overflow-hidden transition-all duration-300 ease-in-out`}
         style={{
-          maxHeight: filterBarOpen ? 44 : 0,
+          maxHeight: filterBarOpen ? 52 : 0, // slightly increased for more top padding
           opacity: filterBarOpen ? 1 : 0,
         }}
       >
-        <div className="flex items-center px-0 py-1">
+        <div className="flex items-center px-0 pt-3 pb-1">
           {/* If filterPopoverOpen, show minus button and popover, else show add filter button */}
           {filterPopoverOpen ? (
             <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
