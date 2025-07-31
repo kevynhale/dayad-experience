@@ -135,6 +135,7 @@ function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
   const showInboxTertiary = location.pathname.startsWith("/inbox");
+  const showDigitalWorkforceTertiary = location.pathname.startsWith("/digital-workforce");
   const showHomeTertiary =
     location.pathname === "/" ||
     location.pathname === "/orders" ||
@@ -233,6 +234,7 @@ function Layout() {
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {showInboxTertiary && null /* Inbox tertiary menu is rendered inside Inbox page */}
+        {showDigitalWorkforceTertiary && null /* Digital Workforce tertiary menu is rendered inside DigitalWorkforce page */}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
@@ -252,7 +254,7 @@ function Layout() {
             <Route path="/network" element={<Network />} />
             <Route path="/addons" element={<Addons />} />
             <Route path="/inbox/*" element={<Inbox />} />
-            <Route path="/digital-workforce" element={<DigitalWorkforce />} />
+            <Route path="/digital-workforce/*" element={<DigitalWorkforce />} />
             <Route path="/devices" element={<Devices />} />
             <Route path="/locations" element={<Locations />} />
             <Route path="/phone-system" element={<PhoneSystem />} />

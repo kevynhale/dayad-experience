@@ -1,7 +1,29 @@
-const DigitalWorkforce = () => (
-  <div className="p-8">
-    <h1 className="text-3xl font-bold mb-4">Digital Workforce</h1>
-    <p className="text-lg text-gray-600">This is the Digital Workforce page.</p>
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { DigitalWorkforceTertiaryMenu } from "@/components/DigitalWorkforceTertiaryMenu";
+import GettingStartedGuide from "./DigitalWorkforce/GettingStartedGuide";
+import AIReceptionists from "./DigitalWorkforce/AIReceptionists";
+import Knowledge from "./DigitalWorkforce/Knowledge";
+import InfoCapture from "./DigitalWorkforce/InfoCapture";
+
+const DigitalWorkforceLayout = () => (
+  <div className="flex h-full min-h-0">
+    <DigitalWorkforceTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white">
+      <Outlet />
+    </div>
   </div>
 );
+
+const DigitalWorkforce = () => (
+  <Routes>
+    <Route element={<DigitalWorkforceLayout />}>
+      <Route index element={<Navigate to="getting-started" replace />} />
+      <Route path="getting-started" element={<GettingStartedGuide />} />
+      <Route path="ai-receptionists" element={<AIReceptionists />} />
+      <Route path="knowledge" element={<Knowledge />} />
+      <Route path="info-capture" element={<InfoCapture />} />
+    </Route>
+  </Routes>
+);
+
 export default DigitalWorkforce;
