@@ -38,8 +38,9 @@ export function RightPanel({
         "flex flex-col bg-white dark:bg-[#23272c]",
         "transition-transform duration-300 ease-in-out",
         open && type ? "translate-x-0" : "translate-x-full",
-        "border-l border-gray-200 dark:border-[#23272c]", // left border for separation
+        "border-l border-gray-200 dark:border-[#23272c]",
         "shadow-none m-0 p-0",
+        "fixed right-0 top-0 bottom-0 z-40", // fixed to right for smooth slide
       ].join(" ")}
       style={{
         width: PANEL_WIDTH,
@@ -47,12 +48,13 @@ export function RightPanel({
         maxWidth: PANEL_WIDTH,
         height: "100%",
         flexShrink: 0,
+        pointerEvents: open && type ? "auto" : "none",
       }}
       aria-hidden={!open}
     >
-      {open && type ? (
+      {type ? (
         <ColumnSettingsPanel
-          open={true}
+          open={open}
           onOpenChange={(v) => {
             if (!v) onClose();
           }}

@@ -76,7 +76,6 @@ function Layout() {
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
             overflow: "hidden",
-            // marginRight removed!
           }}
         >
           <Routes>
@@ -93,15 +92,13 @@ function Layout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        {/* Only render RightPanel when open */}
-        {isPanelOpen && (
-          <RightPanel
-            type={rightPanel}
-            open={isPanelOpen}
-            onClose={handleClosePanel}
-            tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
-          />
-        )}
+        {/* Always render RightPanel for animation */}
+        <RightPanel
+          type={rightPanel}
+          open={isPanelOpen}
+          onClose={handleClosePanel}
+          tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
+        />
       </div>
     </div>
   );
