@@ -1,9 +1,23 @@
-import React from "react";
+import React, { useRef, useLayoutEffect, useState } from "react";
 
 export function GoToLogo() {
+  const textRef = useRef<HTMLDivElement>(null);
+  const [underlineWidth, setUnderlineWidth] = useState(60);
+
+  // Dynamically set underline width to match text width
+  useLayoutEffect(() => {
+    if (textRef.current) {
+      setUnderlineWidth(textRef.current.offsetWidth + 8); // a bit longer than text
+    }
+  }, []);
+
   return (
-    <div className="flex flex-col items-start">
-      <div className="flex items-center font-semibold text-2xl leading-none select-none" style={{ fontFamily: "sans-serif" }}>
+    <div className="flex flex-col items-start relative" style={{ height: 38 }}>
+      <div
+        ref={textRef}
+        className="flex items-center font-semibold text-2xl leading-none select-none"
+        style={{ fontFamily: "sans-serif", zIndex: 1 }}
+      >
         <span className="tracking-tight">G</span>
         <span className="tracking-tight">o</span>
         <span className="tracking-tight -ml-1">T</span>
@@ -11,13 +25,15 @@ export function GoToLogo() {
       </div>
       <div
         style={{
-          width: 44,
-          height: 10,
+          position: "absolute",
+          left: 0,
+          top: 28, // move up, just below the text
+          width: underlineWidth,
+          height: 5, // thinner
           background: "#fff25c",
-          borderRadius: 3,
-          marginTop: 4,
-          marginLeft: 4,
+          borderRadius: 2,
           transform: "rotate(-4deg)",
+          zIndex: 0,
         }}
       />
     </div>
