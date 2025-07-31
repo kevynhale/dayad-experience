@@ -17,6 +17,8 @@ import {
   Moon,
   User as UserIcon,
   Check,
+  Sun,
+  Laptop2,
 } from "lucide-react";
 import React, { useState } from "react";
 
@@ -34,10 +36,36 @@ const accountOptions = [
 ];
 
 const THEME_OPTIONS = [
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "Auto (syncs with OS settings)", value: "auto" },
+  { label: "Light", value: "light", icon: <Sun className="w-4 h-4" /> },
+  { label: "Dark", value: "dark", icon: <Moon className="w-4 h-4" /> },
+  { label: "Auto (syncs with OS settings)", value: "auto", icon: <Laptop2 className="w-4 h-4" /> },
 ];
+
+function setHtmlTheme(theme: "light" | "dark" | "auto") {
+  const root = document.documentElement;
+  if (theme === "dark") {
+    root.classList.add("dark");
+    localStorage.setItem("theme", "dark");
+  } else if (theme === "light") {
+    root.classList.remove("dark");
+    localStorage.setItem("theme", "light");
+  } else {
+    // auto: follow OS
+    localStorage.setItem("theme", "auto");
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+  }
+}
+
+function getInitialTheme(): "light" | "dark" | "auto" {
+  if (typeof window === "undefined") return "light";
+  const stored = localStorage.getItem("theme");
+  if (stored === "dark" || stored === "light" || stored === "auto") return stored;
+  return "light";
+}
 
 export function TopBar() {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
@@ -45,7 +73,26 @@ export function TopBar() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark" | "auto">("light");
+  const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
+
+  // Set theme on mount and when theme changes
+  React.useEffect(() => {
+    setHtmlTheme(theme);
+    if (theme === "auto") {
+      const mql = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = (e: MediaQueryListEvent) => {
+        if (localStorage.getItem("theme") === "auto") {
+          if (e.matches) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        }
+      };
+      mql.addEventListener("change", handler);
+      return () => mql.removeEventListener("change", handler);
+    }
+  }, [theme]);
 
   // Hardcoded user info for demo
   const user = {
@@ -55,17 +102,17 @@ export function TopBar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white border-b border-gray-200">
+    <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
       <div className="flex items-center h-14 px-4 gap-4">
         {/* GoTo Logo */}
         <GoToLogo />
         {/* Admin label */}
-        <span className="ml-2 text-lg font-medium text-gray-900">Admin</span>
+        <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
         {/* Divider */}
-        <div className="mx-4 h-8 border-l border-gray-300" />
+        <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
         {/* PBX Select */}
         <select
-          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white min-w-[170px]"
+          className="border border-gray-300 dark:border-[#23272c] rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white dark:bg-[#23272c] min-w-[170px] text-gray-900 dark:text-white"
           value={selectedPBX}
           onChange={e => setSelectedPBX(e.target.value)}
         >
@@ -78,20 +125,20 @@ export function TopBar() {
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
-              className="ml-2 px-2 py-1.5 text-base font-normal text-black hover:bg-gray-100 flex items-center gap-2"
+              className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
               aria-label="Select account"
             >
               <span>{selectedAccount}</span>
               <ChevronDown className="w-4 h-4" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-56 p-0">
+          <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
             <div className="py-2">
               {accountOptions.map((account) => (
                 <button
                   key={account}
-                  className={`w-full text-left px-4 py-2 hover:bg-gray-100 ${
-                    selectedAccount === account ? "bg-gray-50 font-semibold" : ""
+                  className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
+                    selectedAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
                   }`}
                   onClick={() => {
                     setSelectedAccount(account);
@@ -121,19 +168,19 @@ export function TopBar() {
         {/* Icons - match screenshot: rocket, cart, bell, question, grid */}
         <div className="flex items-center gap-2 ml-2">
           <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Rocket">
-            <Rocket className="w-5 h-5 text-black" strokeWidth={2} />
+            <Rocket className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
           </Button>
           <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Cart">
-            <ShoppingCart className="w-5 h-5 text-black" strokeWidth={2} />
+            <ShoppingCart className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
           </Button>
           <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Notifications">
-            <Bell className="w-5 h-5 text-black" strokeWidth={2} />
+            <Bell className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
           </Button>
           <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Help">
-            <HelpCircle className="w-5 h-5 text-black" strokeWidth={2} />
+            <HelpCircle className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
           </Button>
           <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Apps">
-            <Grid className="w-5 h-5 text-black" strokeWidth={2} />
+            <Grid className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
           </Button>
         </div>
         {/* User Avatar with dropdown */}
@@ -152,7 +199,7 @@ export function TopBar() {
               </Avatar>
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl">
+          <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c]">
             <div className="flex flex-col">
               {/* User info */}
               <div className="flex items-center gap-3 px-5 pt-5 pb-4">
@@ -163,23 +210,23 @@ export function TopBar() {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <div className="font-semibold text-lg text-gray-900">{user.name}</div>
-                  <div className="text-sm text-gray-500">{user.email}</div>
+                  <div className="font-semibold text-lg text-gray-900 dark:text-white">{user.name}</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400">{user.email}</div>
                 </div>
               </div>
-              <div className="border-t border-gray-200" />
+              <div className="border-t border-gray-200 dark:border-[#23272c]" />
               {/* Menu items */}
               <div className="flex flex-col py-1 relative">
                 {/* Theme popover */}
                 <Popover open={themePopoverOpen} onOpenChange={setThemePopoverOpen}>
                   <PopoverTrigger asChild>
                     <button
-                      className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                      className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                       type="button"
                       onClick={() => setThemePopoverOpen((v) => !v)}
                     >
                       <span className="mr-3">
-                        <Moon className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                        <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
                       </span>
                       <span className="flex-1 text-left">Theme</span>
                       <ChevronRight className="w-4 h-4 text-gray-400" />
@@ -189,14 +236,14 @@ export function TopBar() {
                     align="start"
                     side="left"
                     sideOffset={8}
-                    className="w-64 p-0 shadow-lg rounded-md"
+                    className="w-64 p-0 shadow-lg rounded-md dark:bg-[#23272c]"
                   >
                     <div className="flex flex-col py-2">
                       {THEME_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
-                          className={`flex items-center w-full px-4 py-2 text-base text-gray-900 hover:bg-gray-100 transition ${
-                            theme === opt.value ? "bg-gray-100 font-semibold" : ""
+                          className={`flex items-center w-full px-4 py-2 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition ${
+                            theme === opt.value ? "bg-gray-100 dark:bg-[#181c20] font-semibold" : ""
                           }`}
                           type="button"
                           onClick={() => {
@@ -205,38 +252,39 @@ export function TopBar() {
                           }}
                         >
                           <span className="w-5 flex items-center justify-center mr-2">
-                            {theme === opt.value ? (
-                              <Check className="w-4 h-4 text-black" />
-                            ) : null}
+                            {opt.icon}
                           </span>
-                          <span>{opt.label}</span>
+                          <span className="flex-1">{opt.label}</span>
+                          {theme === opt.value && (
+                            <Check className="w-4 h-4 text-black dark:text-white ml-2" />
+                          )}
                         </button>
                       ))}
                     </div>
                   </PopoverContent>
                 </Popover>
                 <button
-                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                   type="button"
                 >
                   <span className="mr-3">
-                    <UserIcon className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                    <UserIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
                   </span>
                   <span className="flex-1 text-left">Manage profile</span>
                   <ExternalLink className="w-4 h-4 text-gray-400" />
                 </button>
                 <button
-                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                   type="button"
                 >
                   <span className="mr-3">
-                    <LogOut className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                    <LogOut className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
                   </span>
                   <span className="flex-1 text-left">Sign out</span>
                 </button>
               </div>
-              <div className="border-t border-gray-200" />
-              <div className="px-5 py-2 text-xs text-gray-400">Version: 1.249.0</div>
+              <div className="border-t border-gray-200 dark:border-[#23272c]" />
+              <div className="px-5 py-2 text-xs text-gray-400 dark:text-gray-500">Version: 1.249.0</div>
             </div>
           </PopoverContent>
         </Popover>
