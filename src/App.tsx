@@ -6,6 +6,14 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import People from "./pages/People";
+import Products from "./pages/Products";
+import PhoneSystemOrders from "./pages/PhoneSystemOrders";
+import SystemHealth from "./pages/SystemHealth";
+import Reports from "./pages/Reports";
+import Activity from "./pages/Activity";
+import Integrations from "./pages/Integrations";
+import Network from "./pages/Network";
+import Addons from "./pages/Addons";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
@@ -119,7 +127,15 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
-  const showHomeTertiary = location.pathname === "/";
+  const showHomeTertiary =
+    location.pathname === "/" ||
+    location.pathname === "/orders" ||
+    location.pathname === "/system-health" ||
+    location.pathname === "/reports" ||
+    location.pathname === "/activity" ||
+    location.pathname === "/integrations" ||
+    location.pathname === "/network" ||
+    location.pathname === "/addons";
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
   // RightPanel state
@@ -218,7 +234,14 @@ function Layout() {
           }}
         >
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Products />} />
+            <Route path="/orders" element={<PhoneSystemOrders />} />
+            <Route path="/system-health" element={<SystemHealth />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/activity" element={<Activity />} />
+            <Route path="/integrations" element={<Integrations />} />
+            <Route path="/network" element={<Network />} />
+            <Route path="/addons" element={<Addons />} />
             <Route
               path="/people/*"
               element={
