@@ -36,9 +36,9 @@ const accountOptions = [
 ];
 
 const THEME_OPTIONS = [
-  { label: "Light", value: "light", icon: <Sun className="w-4 h-4" /> },
-  { label: "Dark", value: "dark", icon: <Moon className="w-4 h-4" /> },
-  { label: "Auto (syncs with OS settings)", value: "auto", icon: <Laptop2 className="w-4 h-4" /> },
+  { label: "Light", value: "light" },
+  { label: "Dark", value: "dark" },
+  { label: "Auto (syncs with OS settings)", value: "auto" },
 ];
 
 function setHtmlTheme(theme: "light" | "dark" | "auto") {
@@ -238,13 +238,13 @@ export function TopBar() {
                     sideOffset={8}
                     className="w-64 p-0 shadow-lg rounded-md dark:bg-[#23272c]"
                   >
-                    <div className="flex flex-col py-2">
+                    <div className="flex flex-col divide-y divide-gray-100 dark:divide-[#23272c]">
                       {THEME_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
-                          className={`flex items-center w-full px-4 py-2 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition ${
-                            theme === opt.value ? "bg-gray-100 dark:bg-[#181c20] font-semibold" : ""
-                          }`}
+                          className={`flex items-center w-full px-4 py-2 text-base text-gray-900 dark:text-white transition
+                            ${theme === opt.value ? "bg-gray-100 dark:bg-[#23272c] font-normal" : ""}
+                            hover:bg-gray-100 dark:hover:bg-[#23272c]`}
                           type="button"
                           onClick={() => {
                             setTheme(opt.value as "light" | "dark" | "auto");
@@ -252,12 +252,11 @@ export function TopBar() {
                           }}
                         >
                           <span className="w-5 flex items-center justify-center mr-2">
-                            {opt.icon}
+                            {theme === opt.value ? (
+                              <Check className="w-4 h-4 text-black dark:text-white" />
+                            ) : null}
                           </span>
-                          <span className="flex-1">{opt.label}</span>
-                          {theme === opt.value && (
-                            <Check className="w-4 h-4 text-black dark:text-white ml-2" />
-                          )}
+                          <span className="flex-1 text-left">{opt.label}</span>
                         </button>
                       ))}
                     </div>
