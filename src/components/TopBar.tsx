@@ -82,15 +82,9 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
 
   // Track which right panel is open for icon state
-  // We'll use a custom event to sync with App's rightPanel state
   const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help">(setupOpen ? "setup" : null);
 
-  // Listen for panel changes from App
-  React.useEffect(() => {
-    setActivePanel(setupOpen ? "setup" : null);
-  }, [setupOpen]);
-
-  // Listen for custom event from App to update activePanel
+  // Listen for panel changes from App to update activePanel for all panel types
   React.useEffect(() => {
     function handlePanelChange(e: any) {
       if (e?.detail?.panel) {
