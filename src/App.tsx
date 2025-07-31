@@ -10,8 +10,8 @@ import Users from "./pages/Users";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
-import { SetupPanel } from "@/components/SetupPanel";
-import React, { useState } from "react";
+import { RightPanel } from "@/components/RightPanel";
+import React, { useState, useRef } from "react";
 
 const SETUP_PANEL_WIDTH = 380;
 
@@ -23,16 +23,37 @@ function Layout() {
   // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // SetupPanel open state
-  const [setupOpen, setSetupOpen] = useState(false);
+  // Right panel state
+  // type: "setup" | "table" | null
+  const [rightPanel, setRightPanel] = useState<"setup" | "table" | null>(null);
 
+  // Table panel state (lifted up from UserTable)
+  const [tablePanelProps, setTablePanelProps] = useState<any>(null);
+
+  // Handler to open setup panel
+  const handleOpenSetupPanel = () => {
+    setRightPanel("setup");
+  };
+
+  // Handler to open table panel, props come from UserTable
+  const handleOpenTablePanel = (props: any) => {
+    setTablePanelProps(props);
+    setRightPanel("table");
+  };
+
+  // Handler to close any panel
+  const handleClosePanel = () => {
+    setRightPanel(null);
+  };
+
+  // Pass open/close handlers to children
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar setupOpen={setupOpen} setSetupOpen={setSetupOpen} />
+      <TopBar setupOpen={rightPanel === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Main content and SetupPanel overlay */}
+        {/* Main content and RightPanel overlay */}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
@@ -41,25 +62,27 @@ function Layout() {
         >
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />
+            <Route
+              path="/people/*"
+              element={
+                <People
+                  sideNavExpanded={sideNavExpanded}
+                  onOpenTablePanel={handleOpenTablePanel}
+                  rightPanelOpen={rightPanel === "table"}
+                  onClosePanel={handleClosePanel}
+                />
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          {/* SetupPanel absolutely positioned inside this container */}
-          <div
-            className="h-full absolute top-0 right-0 transition-transform duration-300 ease-in-out"
-            style={{
-              width: SETUP_PANEL_WIDTH,
-              minWidth: SETUP_PANEL_WIDTH,
-              maxWidth: SETUP_PANEL_WIDTH,
-              transform: setupOpen ? "translateX(0)" : "translateX(100%)",
-              zIndex: 30,
-              pointerEvents: setupOpen ? "auto" : "none",
-            }}
-            aria-hidden={!setupOpen}
-          >
-            <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
-          </div>
+          <RightPanel
+            type={rightPanel}
+            open={rightPanel !== null}
+            onClose={handleClosePanel}
+            setupPanelProps={{ onClose: handleClosePanel }}
+            tablePanelProps={tablePanelProps ? { ...tablePanelProps, onClose: handleClosePanel } : undefined}
+          />
         </div>
       </div>
     </div>
