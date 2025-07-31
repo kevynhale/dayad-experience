@@ -12,42 +12,27 @@ import { TertiaryMenu } from "@/components/TertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 
-type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | null;
-
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
   // RightPanel state
-  const [rightPanel, setRightPanel] = useState<PanelMode>(null);
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
   const [tablePanelProps, setTablePanelProps] = useState<any>({});
 
-  // Open setup as right panel in setup mode
-  const handleOpenSetupPanel = () => {
-    setRightPanel("setup");
-    setTablePanelProps({});
-  };
+  // Open right panel (always table settings)
+  const openTablePanel = () => setRightPanelOpen(true);
+  const closeTablePanel = () => setRightPanelOpen(false);
 
-  // Open table panel in table mode
-  const handleOpenTablePanel = (props: any) => {
-    setRightPanel("table");
-    setTablePanelProps(props);
-  };
-
-  // Open other panel modes
-  const handleOpenPanel = (mode: Exclude<PanelMode, "table" | null>) => {
-    setRightPanel(mode);
-    setTablePanelProps({});
-  };
-
-  const handleClosePanel = () => setRightPanel(null);
+  // TopBar: clicking any icon opens the right panel
+  const handleOpenPanel = () => setRightPanelOpen(true);
 
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar
-        setupOpen={rightPanel === "setup"}
-        setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()}
+        setupOpen={rightPanelOpen}
+        setSetupOpen={v => v ? openTablePanel() : closeTablePanel()}
         onOpenPanel={handleOpenPanel}
       />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
@@ -61,7 +46,12 @@ function Layout() {
               element={
                 <People
                   sideNavExpanded={sideNavExpanded}
-                  onOpenTablePanel={handleOpenTablePanel}
+                  onOpenTablePanel={openTablePanel}
+                  setTablePanelProps={setTablePanelProps}
+                  openTablePanel={openTablePanel}
+                  closeTablePanel={closeTablePanel}
+                  tablePanelOpen={rightPanelOpen}
+                  tablePanelProps={tablePanelProps}
                 />
               }
             />
@@ -69,10 +59,9 @@ function Layout() {
           </Routes>
         </div>
         <RightPanel
-          type={rightPanel}
-          open={rightPanel !== null}
-          onClose={handleClosePanel}
-          tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
+          open={rightPanelOpen}
+          onClose={closeTablePanel}
+          tablePanelProps={tablePanelProps}
         />
       </div>
     </div>

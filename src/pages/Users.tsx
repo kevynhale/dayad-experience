@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { UserTable } from "@/components/UserTable";
 
 const USERS = [
@@ -136,18 +136,78 @@ const USERS = [
   },
 ];
 
+const DEFAULT_VISIBLE = {
+  name: true,
+  email: true,
+  status: true,
+  role: true,
+  userGroups: true,
+  capabilities: true,
+  extension: true,
+};
+
+const DEFAULT_ORDER = [
+  "name",
+  "email",
+  "status",
+  "role",
+  "userGroups",
+  "capabilities",
+  "extension",
+];
+
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
+  setTablePanelProps,
+  openTablePanel,
+  closeTablePanel,
+  tablePanelOpen,
+  tablePanelProps,
 }: {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
+  setTablePanelProps: (props: any) => void;
+  openTablePanel: () => void;
+  closeTablePanel: () => void;
+  tablePanelOpen: boolean;
+  tablePanelProps: any;
 }) {
+  // Table settings state
+  const [visible, setVisible] = useState(DEFAULT_VISIBLE);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [columnOrder, setColumnOrder] = useState(DEFAULT_ORDER);
+
+  function handleToggleColumn(key: keyof typeof visible) {
+    if (key === "name") return; // Name is always visible
+    setVisible((v) => ({ ...v, [key]: !v[key] }));
+  }
+
+  function handleResetColumns() {
+    setVisible(DEFAULT_VISIBLE);
+    setDensity("comfortable");
+    setColumnOrder(DEFAULT_ORDER);
+  }
+
+  // Provide table settings to the right panel
+  React.useEffect(() => {
+    setTablePanelProps({
+      visible,
+      onToggle: handleToggleColumn,
+      onReset: handleResetColumns,
+      density,
+      onDensityChange: setDensity,
+      columnOrder,
+      onColumnOrderChange: setColumnOrder,
+    });
+    // eslint-disable-next-line
+  }, [visible, density, columnOrder]);
+
   return (
     <UserTable
       users={USERS}
       sideNavExpanded={sideNavExpanded}
-      onOpenTablePanel={onOpenTablePanel}
+      onOpenTablePanel={openTablePanel}
     />
   );
 }
