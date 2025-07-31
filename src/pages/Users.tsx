@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -165,6 +165,15 @@ export default function Users() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+
+  // Dynamically calculate header height for scrollable area
+  useLayoutEffect(() => {
+    if (headerRef.current) {
+      setHeaderHeight(headerRef.current.offsetHeight);
+    }
+  }, [search, rowsPerPage]);
 
   // Filtered users
   const filtered = USERS.filter(
@@ -198,192 +207,207 @@ export default function Users() {
   }
 
   return (
-    <div className="flex flex-col h-full w-full px-6 py-8">
-      {/* Header row */}
-      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-        <h1 className="text-3xl font-bold">Users</h1>
-        <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
-          <Plus className="w-5 h-5 mr-1" />
-          Add user
-        </Button>
-      </div>
-      {/* Actions row */}
-      <div className="flex items-center justify-between mb-2 gap-4 flex-wrap">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="relative">
-            <Input
-              className="pl-9 w-56 rounded"
-              placeholder="Search..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            <span className="absolute left-2 top-1.5 text-gray-400">
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
-            </span>
+    <div className="flex flex-col h-full w-full items-stretch">
+      {/* Header and actions (fixed, not scrolling) */}
+      <div
+        ref={headerRef}
+        className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+        style={{ maxWidth: "100vw" }}
+      >
+        {/* Title and Add User */}
+        <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+          <h1 className="text-3xl font-bold">Users</h1>
+          <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+            <Plus className="w-5 h-5 mr-1" />
+            Add user
+          </Button>
+        </div>
+        {/* Actions row */}
+        <div className="flex items-center justify-between mb-2 gap-4 flex-wrap max-w-full">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="relative">
+              <Input
+                className="pl-9 w-56 rounded"
+                placeholder="Search..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              <span className="absolute left-2 top-1.5 text-gray-400">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+              </span>
+            </div>
+            <button
+              className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+              onClick={toggleSelectAll}
+            >
+              Select all {total}
+            </button>
           </div>
-          <button
-            className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
-            onClick={toggleSelectAll}
-          >
-            Select all {total}
-          </button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-            <Download className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-            <Filter className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-            <Settings className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+              <Download className="w-5 h-5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+              <Filter className="w-5 h-5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+              <Settings className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
-      {/* Table */}
-      <div className="w-full max-w-full overflow-x-auto bg-white rounded border border-gray-200">
-        <table className="min-w-[900px] w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th className="px-2 py-3 text-left w-10">
-                <Checkbox
-                  checked={allSelected}
-                  indeterminate={!allSelected && someSelected}
-                  onCheckedChange={toggleSelectAll}
-                  aria-label="Select all"
-                />
-              </th>
-              <th className="px-2 py-3 text-left min-w-[180px]">
-                <div className="flex items-center gap-1">
-                  <span>Name</span>
-                </div>
-              </th>
-              <th className="px-2 py-3 text-left min-w-[200px]">Email</th>
-              <th className="px-2 py-3 text-left min-w-[120px]">
-                <div className="flex items-center gap-1">
-                  Status
-                  <Info className="w-4 h-4 text-gray-400" />
-                </div>
-              </th>
-              <th className="px-2 py-3 text-left min-w-[180px]">Role</th>
-              <th className="px-2 py-3 text-left min-w-[160px]">User groups</th>
-              <th className="px-2 py-3 text-left min-w-[160px]">Capabilities</th>
-              <th className="px-2 py-3 text-left min-w-[120px]">Primary extension</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paged.map((user) => (
-              <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                <td className="px-2 py-2">
+      {/* Table area (scrollable) */}
+      <div
+        className="flex-1 min-h-0 px-6 pb-6"
+        style={{
+          overflowY: "auto",
+          maxHeight: `calc(100vh - ${headerHeight}px - 56px)`, // 56px for TopBar
+        }}
+      >
+        <div className="w-full max-w-full overflow-x-auto bg-white rounded border border-gray-200">
+          <table className="min-w-[900px] w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="px-2 py-3 text-left w-10">
                   <Checkbox
-                    checked={selected.includes(user.id)}
-                    onCheckedChange={() => toggleSelect(user.id)}
-                    aria-label={`Select ${user.name}`}
+                    checked={allSelected}
+                    indeterminate={!allSelected && someSelected}
+                    onCheckedChange={toggleSelectAll}
+                    aria-label="Select all"
                   />
-                </td>
-                <td className="px-2 py-2">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="w-8 h-8">
-                      {user.avatar ? (
-                        <AvatarImage src={user.avatar} alt={user.name} />
-                      ) : (
-                        <AvatarFallback>
-                          {user.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      )}
-                    </Avatar>
-                    <span className="font-medium">{user.name}</span>
+                </th>
+                <th className="px-2 py-3 text-left min-w-[180px]">
+                  <div className="flex items-center gap-1">
+                    <span>Name</span>
                   </div>
-                </td>
-                <td className="px-2 py-2">{user.email}</td>
-                <td className="px-2 py-2">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
-                  >
-                    {user.status}
-                    {STATUS_ICONS[user.status] || null}
-                  </span>
-                </td>
-                <td className="px-2 py-2">{user.role}</td>
-                <td className="px-2 py-2">
-                  {user.userGroups.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
-                      {user.userGroups.map((g) => (
-                        <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
-                          {g}
-                        </Badge>
-                      ))}
+                </th>
+                <th className="px-2 py-3 text-left min-w-[200px]">Email</th>
+                <th className="px-2 py-3 text-left min-w-[120px]">
+                  <div className="flex items-center gap-1">
+                    Status
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </div>
+                </th>
+                <th className="px-2 py-3 text-left min-w-[180px]">Role</th>
+                <th className="px-2 py-3 text-left min-w-[160px]">User groups</th>
+                <th className="px-2 py-3 text-left min-w-[160px]">Capabilities</th>
+                <th className="px-2 py-3 text-left min-w-[120px]">Primary extension</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paged.map((user) => (
+                <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <td className="px-2 py-2">
+                    <Checkbox
+                      checked={selected.includes(user.id)}
+                      onCheckedChange={() => toggleSelect(user.id)}
+                      aria-label={`Select ${user.name}`}
+                    />
+                  </td>
+                  <td className="px-2 py-2">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="w-8 h-8">
+                        {user.avatar ? (
+                          <AvatarImage src={user.avatar} alt={user.name} />
+                        ) : (
+                          <AvatarFallback>
+                            {user.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .slice(0, 2)
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        )}
+                      </Avatar>
+                      <span className="font-medium">{user.name}</span>
                     </div>
-                  ) : (
-                    "-"
-                  )}
-                </td>
-                <td className="px-2 py-2">
-                  <div className="flex gap-2">
-                    {user.capabilities.length > 0
-                      ? user.capabilities.map((c) => (
-                          <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                        ))
-                      : "-"}
-                  </div>
-                </td>
-                <td className="px-2 py-2">{user.extension || "-"}</td>
-              </tr>
-            ))}
-            {paged.length === 0 && (
-              <tr>
-                <td colSpan={8} className="text-center py-8 text-gray-400">
-                  No users found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      {/* Pagination */}
-      <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Rows per page</span>
-          <select
-            className="border border-gray-300 rounded px-2 py-1 text-sm"
-            value={rowsPerPage}
-            onChange={handleRowsPerPage}
-          >
-            {PAGE_SIZE_OPTIONS.map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
+                  </td>
+                  <td className="px-2 py-2">{user.email}</td>
+                  <td className="px-2 py-2">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                    >
+                      {user.status}
+                      {STATUS_ICONS[user.status] || null}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2">{user.role}</td>
+                  <td className="px-2 py-2">
+                    {user.userGroups.length > 0 ? (
+                      <div className="flex flex-wrap gap-1">
+                        {user.userGroups.map((g) => (
+                          <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                            {g}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td className="px-2 py-2">
+                    <div className="flex gap-2">
+                      {user.capabilities.length > 0
+                        ? user.capabilities.map((c) => (
+                            <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                          ))
+                        : "-"}
+                    </div>
+                  </td>
+                  <td className="px-2 py-2">{user.extension || "-"}</td>
+                </tr>
+              ))}
+              {paged.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center py-8 text-gray-400">
+                    No users found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-        <div className="text-sm text-gray-600">
-          {total === 0
-            ? "0"
-            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            disabled={page === 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </Button>
-          <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            disabled={page === pageCount || pageCount === 0}
-            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-          >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </Button>
+        {/* Pagination */}
+        <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-600">Rows per page</span>
+            <select
+              className="border border-gray-300 rounded px-2 py-1 text-sm"
+              value={rowsPerPage}
+              onChange={handleRowsPerPage}
+            >
+              {PAGE_SIZE_OPTIONS.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+          <div className="text-sm text-gray-600">
+            {total === 0
+              ? "0"
+              : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+          </div>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full"
+              disabled={page === 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </Button>
+            <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full"
+              disabled={page === pageCount || pageCount === 0}
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+            >
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </Button>
+          </div>
         </div>
       </div>
     </div>
