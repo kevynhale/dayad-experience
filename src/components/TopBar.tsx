@@ -11,6 +11,12 @@ import {
   Grid,
   UserCircle2,
   PlusSquare,
+  LogOut,
+  ExternalLink,
+  ChevronRight,
+  Moon,
+  Sun,
+  User as UserIcon,
 } from "lucide-react";
 import React, { useState } from "react";
 
@@ -31,6 +37,14 @@ export function TopBar() {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  // Hardcoded user info for demo
+  const user = {
+    name: "Kevyn Hale",
+    email: "kevyn.hale@goto.com",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white border-b border-gray-200">
@@ -114,13 +128,75 @@ export function TopBar() {
             <Grid className="w-5 h-5 text-black" strokeWidth={2} />
           </Button>
         </div>
-        {/* User Avatar */}
-        <Avatar className="ml-2 w-8 h-8">
-          <AvatarImage src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" />
-          <AvatarFallback>
-            <UserCircle2 className="w-6 h-6 text-gray-400" />
-          </AvatarFallback>
-        </Avatar>
+        {/* User Avatar with dropdown */}
+        <Popover open={profileOpen} onOpenChange={setProfileOpen}>
+          <PopoverTrigger asChild>
+            <button
+              className="ml-2 w-8 h-8 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Open profile menu"
+              type="button"
+            >
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={user.avatar} alt={user.name} />
+                <AvatarFallback>
+                  <UserCircle2 className="w-6 h-6 text-gray-400" />
+                </AvatarFallback>
+              </Avatar>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl">
+            <div className="flex flex-col">
+              {/* User info */}
+              <div className="flex items-center gap-3 px-5 pt-5 pb-4">
+                <Avatar className="w-12 h-12">
+                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarFallback>
+                    <UserCircle2 className="w-8 h-8 text-gray-400" />
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="font-semibold text-lg text-gray-900">{user.name}</div>
+                  <div className="text-sm text-gray-500">{user.email}</div>
+                </div>
+              </div>
+              <div className="border-t border-gray-200" />
+              {/* Menu items */}
+              <div className="flex flex-col py-1">
+                <button
+                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                  type="button"
+                >
+                  <span className="mr-3">
+                    <Moon className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                  </span>
+                  <span className="flex-1 text-left">Theme</span>
+                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                </button>
+                <button
+                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                  type="button"
+                >
+                  <span className="mr-3">
+                    <UserIcon className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                  </span>
+                  <span className="flex-1 text-left">Manage profile</span>
+                  <ExternalLink className="w-4 h-4 text-gray-400" />
+                </button>
+                <button
+                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                  type="button"
+                >
+                  <span className="mr-3">
+                    <LogOut className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                  </span>
+                  <span className="flex-1 text-left">Sign out</span>
+                </button>
+              </div>
+              <div className="border-t border-gray-200" />
+              <div className="px-5 py-2 text-xs text-gray-400">Version: 1.249.0</div>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </header>
   );
