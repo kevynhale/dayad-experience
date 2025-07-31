@@ -47,8 +47,8 @@ const PRODUCT_ROWS = [
       {
         icon: Video,
         color: "bg-[#f7931d]",
-        label: "Video",
-        tooltip: "Video",
+        label: "Meetings",
+        tooltip: "Meetings",
       },
       {
         icon: Waves,
@@ -196,32 +196,40 @@ export default function Products() {
                       <div className="flex items-center gap-2">
                         {row.capabilities.map((cap, i) => {
                           const IconComp = cap.icon;
-                          // Only Attendant Console gets tooltip
+                          // All icons have tooltips, show below, and cursor default
                           if (cap.isAttendant) {
                             return (
                               <Tooltip key={cap.label}>
                                 <TooltipTrigger asChild>
                                   <span
-                                    className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color} cursor-pointer`}
+                                    className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
                                     title={cap.label}
+                                    style={{ cursor: "default" }}
                                   >
                                     <IconComp />
                                   </span>
                                 </TooltipTrigger>
-                                <TooltipContent side="top" className="bg-black text-white rounded px-3 py-1.5 text-base font-normal">
-                                  Attendant Console
+                                <TooltipContent side="bottom" className="bg-black text-white rounded px-3 py-1.5 text-base font-normal">
+                                  {cap.tooltip}
                                 </TooltipContent>
                               </Tooltip>
                             );
                           }
                           return (
-                            <span
-                              key={cap.label + i}
-                              className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
-                              title={cap.label}
-                            >
-                              <IconComp className="w-5 h-5 text-white" />
-                            </span>
+                            <Tooltip key={cap.label + i}>
+                              <TooltipTrigger asChild>
+                                <span
+                                  className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
+                                  title={cap.label}
+                                  style={{ cursor: "default" }}
+                                >
+                                  <IconComp className="w-5 h-5 text-white" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom" className="bg-black text-white rounded px-3 py-1.5 text-base font-normal">
+                                {cap.tooltip}
+                              </TooltipContent>
+                            </Tooltip>
                           );
                         })}
                         {row.showDropdown && (
