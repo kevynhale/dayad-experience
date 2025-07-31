@@ -1,13 +1,22 @@
 import {
   Home,
+  HomeIcon,
   User,
+  UserIcon,
   Inbox,
+  InboxIcon,
   Bot,
+  BotIcon,
   MonitorSmartphone,
+  MonitorSmartphoneIcon,
   Building2,
+  Building2Icon,
   Phone,
+  PhoneIcon,
   CreditCard,
+  CreditCardIcon,
   Settings as SettingsIcon,
+  Settings2,
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
@@ -18,47 +27,56 @@ const navItems = [
   {
     label: "Home",
     icon: Home,
+    solidIcon: HomeIcon,
     to: "/",
   },
   {
     label: "People",
     icon: User,
+    solidIcon: UserIcon,
     to: "/people",
   },
   {
     label: "Inbox",
     icon: Inbox,
+    solidIcon: InboxIcon,
     to: "/inbox",
   },
   {
     label: "Digital Workforce",
     icon: Bot,
+    solidIcon: BotIcon,
     to: "/digital-workforce",
     new: true,
   },
   {
     label: "Devices",
     icon: MonitorSmartphone,
+    solidIcon: MonitorSmartphoneIcon,
     to: "/devices",
   },
   {
     label: "Locations",
     icon: Building2,
+    solidIcon: Building2Icon,
     to: "/locations",
   },
   {
     label: "Phone system",
     icon: Phone,
+    solidIcon: PhoneIcon,
     to: "/phone-system",
   },
   {
     label: "Jive Billing",
     icon: CreditCard,
+    solidIcon: CreditCardIcon,
     to: "/jive-billing",
   },
   {
     label: "Settings",
     icon: SettingsIcon,
+    solidIcon: Settings2,
     to: "/settings",
   },
 ];
@@ -90,6 +108,8 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             item.to === "/"
               ? location.pathname === "/"
               : location.pathname === item.to || location.pathname.startsWith(item.to + "/");
+          // Use solid icon for selected, line for unselected
+          const Icon = active && item.solidIcon ? item.solidIcon : item.icon;
           return (
             <Link
               key={item.label}
@@ -105,19 +125,21 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 }`}
                 style={{ width: 40, height: 40 }}
               >
-                <item.icon
+                <Icon
                   className={`${
                     active ? "text-blue-600" : "text-white"
-                  } w-7 h-7`}
-                  strokeWidth={2.2}
+                  } w-6 h-6`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                  fill={active ? "currentColor" : "none"}
                 />
               </div>
               {expanded && (
                 <>
                   <span
-                    className={`text-base font-medium ${
+                    className={`${
                       active ? "text-blue-600" : "text-white"
-                    }`}
+                    } text-[15px] font-normal tracking-tight`}
+                    style={{ letterSpacing: "-0.01em" }}
                   >
                     {item.label}
                   </span>
