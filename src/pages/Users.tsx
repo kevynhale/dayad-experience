@@ -264,148 +264,164 @@ export default function Users({ sideNavExpanded }: UsersProps) {
 
   // Selection bar actions
   const selectionBar = (
-    <div className="flex items-center gap-2 w-full min-h-[40px]">
-      {/* Search box (enabled in selection mode) */}
-      <div className="relative w-56">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-          </svg>
-        </span>
-        <input
-          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-          placeholder="Search..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          type="text"
-          aria-label="Search"
-        />
+    <div className="flex items-center w-full min-h-[40px]">
+      {/* Left: search, selected count, divider, select all, clear */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Search box (enabled in selection mode) */}
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <button
+          className="text-base font-semibold text-black hover:underline"
+          onClick={() => setSelected(filtered.map(u => u.id))}
+          tabIndex={0}
+          type="button"
+        >
+          Select all {total}
+        </button>
+        <button
+          className="ml-2 text-base font-normal text-black hover:underline"
+          onClick={handleClearSelection}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </button>
       </div>
-      {/* Selected count */}
-      <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
-      {/* Divider */}
-      <div className="h-6 w-px bg-gray-200 mx-2" />
-      {/* Select all */}
-      <button
-        className="text-base font-semibold text-black hover:underline"
-        onClick={() => setSelected(filtered.map(u => u.id))}
-        tabIndex={0}
-        type="button"
-      >
-        Select all {total}
-      </button>
-      {/* Clear */}
-      <button
-        className="ml-2 text-base font-normal text-black hover:underline"
-        onClick={handleClearSelection}
-        tabIndex={0}
-        type="button"
-      >
-        Clear
-      </button>
       {/* Spacer */}
       <div className="flex-1" />
-      {/* Actions */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-              <UsersIcon className="w-5 h-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Add to user groups</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-              <Download className="w-5 h-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Export selection</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-              <Trash2 className="w-5 h-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Delete selection</TooltipContent>
-        </Tooltip>
-        {/* More menu */}
-        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+      {/* Right: actions */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <TooltipProvider>
           <Tooltip>
-            <PopoverTrigger asChild>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-                  <MoreVertical className="w-5 h-5" />
-                </Button>
-              </TooltipTrigger>
-            </PopoverTrigger>
-            <TooltipContent>More actions</TooltipContent>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                <UsersIcon className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Add to user groups</TooltipContent>
           </Tooltip>
-          <PopoverContent align="end" className="w-64 p-0">
-            <div className="py-2">
-              {MORE_MENU_ITEMS.map((item) => (
-                <button
-                  key={item}
-                  className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
-                  tabIndex={0}
-                  type="button"
-                  onClick={() => setMoreOpen(false)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </PopoverContent>
-        </Popover>
-        {/* Divider */}
-        <div className="h-6 w-px bg-gray-200 mx-2" />
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-              <Filter className="w-5 h-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Filter</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
-              <SlidersHorizontal className="w-5 h-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Columns</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                <Download className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Export selection</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                <Trash2 className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Delete selection</TooltipContent>
+          </Tooltip>
+          {/* More menu */}
+          <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+            <Tooltip>
+              <PopoverTrigger asChild>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                    <MoreVertical className="w-5 h-5" />
+                  </Button>
+                </TooltipTrigger>
+              </PopoverTrigger>
+              <TooltipContent>More actions</TooltipContent>
+            </Tooltip>
+            <PopoverContent align="end" className="w-64 p-0">
+              <div className="py-2">
+                {MORE_MENU_ITEMS.map((item) => (
+                  <button
+                    key={item}
+                    className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
+                    tabIndex={0}
+                    type="button"
+                    onClick={() => setMoreOpen(false)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+          {/* Divider */}
+          <div className="h-6 w-px bg-gray-200 mx-2" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                <Filter className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Filter</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                <SlidersHorizontal className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Columns</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 
   // Default bar (no selection)
   const defaultBar = (
-    <div className="flex items-center gap-4 flex-wrap w-full min-h-[40px]">
-      {/* Search box */}
-      <div className="relative w-56">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-          </svg>
-        </span>
-        <input
-          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-          placeholder="Search..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          type="text"
-          aria-label="Search"
-        />
+    <div className="flex items-center w-full min-h-[40px]">
+      {/* Left: search and select all */}
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <button
+          className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+          onClick={toggleSelectAll}
+        >
+          Select all {total}
+        </button>
       </div>
-      <button
-        className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
-        onClick={toggleSelectAll}
-      >
-        Select all {total}
-      </button>
+      <div className="flex-1" />
+      {/* Right: actions */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+          <Filter className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+          <Settings className="w-5 h-5" />
+        </Button>
+      </div>
     </div>
   );
 
@@ -426,24 +442,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           </Button>
         </div>
         {/* Actions row */}
-        <div className="flex items-center justify-between mb-2 gap-4 flex-wrap max-w-full">
+        <div className="mb-2 max-w-full">
           {selected.length > 0 ? selectionBar : defaultBar}
-          <div className="flex items-center gap-2">
-            {/* Hide these actions in selection mode */}
-            {selected.length === 0 && (
-              <>
-                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-                  <Download className="w-5 h-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-                  <Filter className="w-5 h-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-                  <Settings className="w-5 h-5" />
-                </Button>
-              </>
-            )}
-          </div>
         </div>
       </div>
       {/* Table area (scrollable) */}
