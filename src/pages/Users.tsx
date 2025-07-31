@@ -112,28 +112,159 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     }
   }, [search, rowsPerPage, selected.length]);
 
-  // Minimal table rendering for demonstration
+  // Helper: handle select all
+  const allVisibleIds = users.map((u) => u.id);
+  const allSelected = selected.length === allVisibleIds.length && allVisibleIds.length > 0;
+  const someSelected = selected.length > 0 && selected.length < allVisibleIds.length;
+
+  function handleSelectAll(checked: boolean) {
+    setSelected(checked ? allVisibleIds : []);
+  }
+
+  function handleSelectRow(id: number, checked: boolean) {
+    setSelected((prev) =>
+      checked ? [...prev, id] : prev.filter((sid) => sid !== id)
+    );
+  }
+
+  // Table columns
+  const columns: { key: ColumnKey; label: string }[] = [
+    { key: "name", label: "Name" },
+    { key: "email", label: "Email" },
+    { key: "status", label: "Status" },
+    { key: "role", label: "Role" },
+    { key: "userGroups", label: "User groups" },
+    { key: "capabilities", label: "Capabilities" },
+    { key: "extension", label: "Primary extension" },
+  ];
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Users</h1>
-      <table className="min-w-full border">
-        <thead>
-          <tr>
-            {columnOrder.filter(col => visible[col]).map(col => (
-              <th key={col} className="border px-4 py-2 text-left capitalize">{col}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {users.map(user => (
-            <tr key={user.id}>
-              {columnOrder.filter(col => visible[col]).map(col => (
-                <td key={col} className="border px-4 py-2">{(user as any)[col]}</td>
-              ))}
+    <div className="flex flex-col h-full relative">
+      {/* Header */}
+      <div ref={headerRef} className="bg-white px-6 pt-6 pb-4 border-b border-gray-200 flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <h1 className="text-2xl font-bold flex-1">Users</h1>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2"
+            onClick={() => setExportModalOpen(true)}
+          >
+            <Download className="w-4 h-4" />
+            Export
+          </Button>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2"
+            onClick={() => setPanelOpen(true)}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            Columns
+          </Button>
+          <Button
+            variant="default"
+            className="flex items-center gap-2 bg-black text-white"
+          >
+            <Plus className="w-4 h-4" />
+            Add user
+          </Button>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <input
+              type="text"
+              placeholder="Search users"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
+          <Button variant="outline" className="flex items-center gap-2">
+            <Filter className="w-4 h-4" />
+            Filter
+          </Button>
+          <Button variant="outline" className="flex items-center gap-2">
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </Button>
+        </div>
+      </div>
+      {/* Table */}
+      <div className="flex-1 overflow-auto bg-white px-6 py-4">
+        <table className="min-w-full border rounded">
+          <thead>
+            <tr>
+              <th className="border px-2 py-2 w-10">
+                <SquareCheckbox
+                  checked={allSelected}
+                  indeterminate={someSelected}
+                  onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                  aria-label="Select all"
+                />
+              </th>
+              {columnOrder.filter((col) => visible[col]).map((col) => {
+                const colObj = columns.find((c) => c.key === col);
+                return (
+                  <th key={col} className="border px-4 py-2 text-left capitalize">
+                    {colObj?.label || col}
+                  </th>
+                );
+              })}
+              <th className="border px-2 py-2 w-10"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((user) => (
+              <tr key={user.id} className="hover:bg-gray-50">
+                <td className="border px-2 py-2">
+                  <SquareCheckbox
+                    checked={selected.includes(user.id)}
+                    onCheckedChange={(checked) =>
+                      handleSelectRow(user.id, !!checked)
+                    }
+                    aria-label={`Select user ${user.name}`}
+                  />
+                </td>
+                {columnOrder.filter((col) => visible[col]).map((col) => (
+                  <td key={col} className="border px-4 py-2">
+                    {(user as any)[col]}
+                  </td>
+                ))}
+                <td className="border px-2 py-2 text-center">
+                  <Popover open={moreOpen === user.id} onOpenChange={(open) => setMoreOpen(open ? user.id : false)}>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="icon" className="p-1">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-40 p-0">
+                      <button className="w-full text-left px-4 py-2 hover:bg-gray-100">Edit</button>
+                      <button className="w-full text-left px-4 py-2 hover:bg-gray-100">Delete</button>
+                    </PopoverContent>
+                  </Popover>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* Column Settings Panel */}
+      <ColumnSettingsPanel
+        open={panelOpen}
+        onOpenChange={setPanelOpen}
+        visible={visible}
+        onToggle={(key) => setVisible((v) => ({ ...v, [key]: !v[key] }))}
+        onReset={() => {
+          setVisible(DEFAULT_VISIBLE);
+          setDensity("comfortable");
+          setColumnOrder(DEFAULT_ORDER);
+        }}
+        density={density}
+        onDensityChange={setDensity}
+        columnOrder={columnOrder}
+        onColumnOrderChange={setColumnOrder}
+      />
+      {/* Export Users Modal */}
+      <ExportUsersModal open={exportModalOpen} onOpenChange={setExportModalOpen} />
     </div>
   );
 }
