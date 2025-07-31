@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { Button } from "@/components/ui/button";
-import { X, GripVertical, Lock } from "lucide-react";
+import { X, GripVertical, Lock, ChevronDown, Check } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -186,99 +186,128 @@ function SortableColumnList({
   );
 }
 
+// --- SETUP PANEL DESIGN SYSTEM ---
 function SetupContent({ onClose }: { onClose: () => void }) {
   // 4/5 steps completed = 80%
   const progress = 80;
+  const [alwaysShow, setAlwaysShow] = useState(true);
+
   const steps = [
     {
       title: "Add your locations",
-      content: null,
       completed: true,
     },
     {
       title: "Get your phone numbers",
-      content: null,
       completed: true,
     },
     {
       title: "Register emergency locations",
-      content: null,
       completed: true,
     },
     {
       title: "Create a dial plan",
-      content: null,
       completed: true,
     },
     {
       title: "Setup incoming calls",
-      content: (
-        <div className="pt-2">
-          <div className="text-sm text-gray-700 mb-2">Choose where your inbound calls should be redirected</div>
-          <div className="text-xs text-gray-500 font-semibold mb-1">519/524 numbers routed</div>
-          <div className="flex flex-col gap-1 mb-2">
-            {[
-              "+1 412 388 8004",
-              "+1 412 572 6143",
-              "+1 412 904 7323",
-              "+1 419 247 2452",
-            ].map((num) => (
-              <div key={num} className="flex justify-between items-center text-sm">
-                <span>{num}</span>
-                <span className="text-blue-700 font-semibold cursor-pointer">Route</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-col items-start">
-            <a
-              href="#"
-              className="flex items-center gap-1 text-blue-700 text-sm font-medium hover:underline"
-            >
-              <span className="bg-black text-yellow-400 rounded px-1.5 py-0.5 font-bold text-xs mr-1">G</span>
-              Discover GoTo Connect
-            </a>
-            <a href="#" className="text-xs text-blue-500 mt-1 hover:underline">Check your network</a>
-          </div>
-        </div>
-      ),
       completed: false,
     },
   ];
 
   return (
-    <div className="px-8 pt-8 pb-2">
-      <h2 className="text-2xl font-bold mb-2">Setup</h2>
-      <div className="text-sm text-gray-700 mb-4">Complete these steps to get your account up and running</div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium text-gray-500"> </span>
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="flex items-center justify-between px-8 pt-8 pb-2">
+        <h2 className="text-2xl font-bold text-gray-900">Setup</h2>
+        <button
+          className="text-gray-500 hover:text-black"
+          onClick={onClose}
+          aria-label="Close"
+          type="button"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      {/* Subtitle */}
+      <div className="px-8 text-sm text-gray-600 mb-4">
+        Complete these steps to get your account up and running
+      </div>
+      {/* Progress */}
+      <div className="flex items-center justify-between px-8 mb-1">
+        <span className="text-xs font-medium text-gray-500">&nbsp;</span>
         <span className="text-base font-semibold text-gray-900">{progress}%</span>
       </div>
-      <div className="w-full bg-gray-100 rounded h-2 mb-6">
-        <div className="bg-blue-600 h-2 rounded" style={{ width: `${progress}%` }} />
+      <div className="px-8 mb-6">
+        <div className="w-full bg-gray-100 rounded-full h-2">
+          <div
+            className="bg-blue-600 h-2 rounded-full transition-all"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-2 pb-4">
-        <div>
+      {/* Steps */}
+      <div className="flex-1 overflow-y-auto px-8 pb-2">
+        <div className="flex flex-col gap-0">
           {steps.map((step, idx) => (
-            <div key={step.title} className="mb-4">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-black bg-black">
+            <React.Fragment key={step.title}>
+              <div className="flex items-center py-3">
+                {/* Icon */}
+                <span className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-black bg-black mr-4">
                   {step.completed ? (
-                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                      <circle cx="10" cy="10" r="10" fill="black" />
-                      <path d="M6 10.5l2.5 2.5L14 8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                    <Check className="w-4 h-4 text-white" />
                   ) : (
                     <span className="text-base font-bold text-gray-700">{idx + 1}</span>
                   )}
                 </span>
+                {/* Title */}
                 <span className="text-base font-semibold text-gray-900 flex-1 text-left">{step.title}</span>
+                {/* Chevron */}
+                <ChevronDown className="w-5 h-5 text-gray-400" />
               </div>
-              {step.content && (
-                <div className="pl-10 pt-2">{step.content}</div>
+              {idx < steps.length - 1 && (
+                <div className="border-t border-gray-200" />
               )}
-            </div>
+            </React.Fragment>
           ))}
         </div>
+        {/* Checkbox */}
+        <div className="mt-6 flex items-center">
+          <SquareCheckbox
+            checked={alwaysShow}
+            onCheckedChange={() => setAlwaysShow((v) => !v)}
+            aria-label="Always show setup"
+            className="w-5 h-5"
+            iconClassName="w-4 h-4"
+          />
+          <span className="ml-3 text-sm text-gray-900 font-medium">Always show setup</span>
+        </div>
+      </div>
+      {/* Footer */}
+      <div className="px-8 pb-6 pt-2">
+        <a
+          href="#"
+          className="flex items-center gap-2 text-blue-700 font-semibold text-base hover:underline"
+        >
+          {/* Google G icon */}
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-white border border-gray-200">
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <g>
+                <path fill="#4285F4" d="M17.64 9.2045c0-.638-.057-1.252-.163-1.84H9v3.481h4.844a4.137 4.137 0 0 1-1.797 2.717v2.26h2.908c1.703-1.57 2.685-3.885 2.685-6.618z"/>
+                <path fill="#34A853" d="M9 18c2.43 0 4.47-.805 5.96-2.18l-2.908-2.26c-.807.54-1.84.86-3.052.86-2.347 0-4.33-1.587-5.04-3.72H.96v2.33A8.997 8.997 0 0 0 9 18z"/>
+                <path fill="#FBBC05" d="M3.96 10.7A5.41 5.41 0 0 1 3.5 9c0-.59.1-1.16.26-1.7V4.97H.96A8.997 8.997 0 0 0 0 9c0 1.42.34 2.77.96 3.97l3-2.27z"/>
+                <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.43 1.34l2.57-2.57C13.47.81 11.43 0 9 0A8.997 8.997 0 0 0 .96 4.97l3 2.33C4.67 5.17 6.65 3.58 9 3.58z"/>
+              </g>
+            </svg>
+          </span>
+          Discover GoTo Connect
+        </a>
+        <a
+          href="#"
+          className="block text-blue-700 text-sm mt-2 underline hover:text-blue-900"
+        >
+          Check your network
+        </a>
       </div>
     </div>
   );
@@ -395,14 +424,6 @@ export function ColumnSettingsPanel({
       }}
       aria-hidden={!open}
     >
-      <button
-        className="absolute top-4 right-4 text-gray-500 hover:text-black z-10"
-        onClick={() => onOpenChange(false)}
-        aria-label="Close"
-        type="button"
-      >
-        <X className="w-5 h-5" />
-      </button>
       {content}
     </div>
   );
