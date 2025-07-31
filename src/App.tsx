@@ -59,7 +59,9 @@ function Layout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
-  // Use flex row, no marginRight on main content
+  // Animate margin-right of main content to slide when right panel is open
+  const isPanelOpen = rightPanel !== null;
+
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar
@@ -75,6 +77,7 @@ function Layout() {
           style={{
             overflow: "hidden",
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+            marginRight: isPanelOpen ? `${PANEL_WIDTH}px` : 0,
           }}
         >
           <Routes>
@@ -94,7 +97,7 @@ function Layout() {
         {/* RightPanel as a flex child, so it pushes content */}
         <RightPanel
           type={rightPanel}
-          open={rightPanel !== null}
+          open={isPanelOpen}
           onClose={handleClosePanel}
           tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
         />
