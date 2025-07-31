@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   UserCog,
+  SlidersHorizontal,
 } from "lucide-react";
 
 type Group = {
@@ -88,6 +89,8 @@ function getInitialExpanded(groups: Group[]): Set<string> {
   return expanded;
 }
 
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
+
 type SortDirection = "asc" | "desc";
 
 export default function UserGroups() {
@@ -97,6 +100,9 @@ export default function UserGroups() {
   const [expanded, setExpanded] = useState<Set<string>>(getInitialExpanded(GROUPS));
   const [sortKey, setSortKey] = useState<"name" | "members" | "managers">("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Flattened, filtered groups for table display
   const filteredGroups = flattenGroups(
@@ -123,23 +129,45 @@ export default function UserGroups() {
     return 0;
   });
 
-  const allSelected = sortedGroups.length > 0 && sortedGroups.every(g => selected.includes(g.id));
-  const someSelected = sortedGroups.some(g => selected.includes(g.id)) && !allSelected;
+  const total = sortedGroups.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const paged = sortedGroups.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  function handleSelectAll() {
+  const allSelected = paged.length > 0 && paged.every((g) => selected.includes(g.id));
+  const someSelected = paged.some((g) => selected.includes(g.id)) && !allSelected;
+
+  function handleSelectAllCheckbox() {
     if (allSelected || someSelected) {
       setSelected([]);
     } else {
-      setSelected(sortedGroups.map(g => g.id));
+      setSelected([...selected, ...paged.filter((g) => !selected.includes(g.id)).map((g) => g.id)]);
     }
   }
 
   function toggleSelect(id: string) {
-    setSelected(selected.includes(id) ? selected.filter(i => i !== id) : [...selected, id]);
+    setSelected(selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id]);
+  }
+
+  function handleRowsPerPage(e: React.ChangeEvent<HTMLSelectElement>) {
+    setRowsPerPage(Number(e.target.value));
+    setPage(1);
+  }
+
+  function handleClearSelection() {
+    setSelected([]);
+  }
+
+  function handleSort(col: string) {
+    if (col === sortKey) {
+      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+    } else if (col === "name" || col === "members" || col === "managers") {
+      setSortKey(col as any);
+      setSortDirection("asc");
+    }
   }
 
   function toggleExpand(id: string) {
-    setExpanded(prev => {
+    setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
         next.delete(id);
@@ -150,16 +178,7 @@ export default function UserGroups() {
     });
   }
 
-  function handleSort(col: string) {
-    if (col === sortKey) {
-      setSortDirection(d => (d === "asc" ? "desc" : "asc"));
-    } else if (col === "name" || col === "members" || col === "managers") {
-      setSortKey(col);
-      setSortDirection("asc");
-    }
-  }
-
-  const columns: DataTableColumn<(typeof sortedGroups)[0]>[] = [
+  const columns: DataTableColumn<(typeof paged)[0]>[] = [
     {
       key: "name",
       label: "Name",
@@ -245,6 +264,116 @@ export default function UserGroups() {
     },
   ];
 
+  // Action bar (search, selection count, select all, clear, actions)
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <button
+          className="text-base font-semibold text-black hover:underline"
+          onClick={() => setSelected(sortedGroups.map(g => g.id))}
+          tabIndex={0}
+          type="button"
+        >
+          Select all {total}
+        </button>
+        <button
+          className="ml-2 text-base font-normal text-black hover:underline"
+          onClick={handleClearSelection}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Users className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Trash2 className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <MoreVertical className="w-5 h-5" />
+        </Button>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 hover:bg-blue-50"
+          aria-label="Modify table"
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <button
+          className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+          onClick={handleSelectAllCheckbox}
+        >
+          Select all {total}
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <MoreVertical className="w-5 h-5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 hover:bg-blue-50"
+          aria-label="Modify table"
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <TablePageLayout
       title="User groups"
@@ -253,28 +382,7 @@ export default function UserGroups() {
           + Add user group
         </Button>
       }
-      actionBar={
-        <div className="flex items-center w-full min-h-[40px]">
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <div className="relative w-56">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-                </svg>
-              </span>
-              <input
-                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-                placeholder="Search..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                type="text"
-                aria-label="Search"
-              />
-            </div>
-          </div>
-          <div className="flex-1" />
-        </div>
-      }
+      actionBar={selected.length > 0 ? selectionBar : defaultBar}
       rightPanel={null}
       rightPanelOpen={false}
     >
@@ -286,14 +394,14 @@ export default function UserGroups() {
       >
         <DataTable
           columns={columns}
-          rows={sortedGroups}
+          rows={paged}
           rowKey={g => g.id}
           selected={selected}
           onSelect={setSelected}
           onToggleRow={toggleSelect}
           allSelected={allSelected}
           someSelected={someSelected}
-          onSelectAll={handleSelectAll}
+          onSelectAll={handleSelectAllCheckbox}
           sortKey={sortKey}
           sortDirection={sortDirection}
           onSort={handleSort}
@@ -305,6 +413,47 @@ export default function UserGroups() {
           // @ts-ignore
           onRowMouseLeave={() => setHovered(null)}
         />
+      </div>
+      {/* Sticky Pagination */}
+      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Rows per page</span>
+          <select
+            className="border border-gray-300 rounded px-2 py-1 text-sm"
+            value={rowsPerPage}
+            onChange={handleRowsPerPage}
+          >
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">
+          {total === 0
+            ? "0"
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+          <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === pageCount || pageCount === 0}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+        </div>
       </div>
     </TablePageLayout>
   );
