@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { Button } from "@/components/ui/button";
-import { X, GripVertical, Lock, ChevronDown, Check, Search, ArrowUpRight } from "lucide-react";
+import { X, GripVertical, Lock, ChevronDown, Check, ArrowUpRight, Monitor } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -186,24 +186,41 @@ function SortableColumnList({
   );
 }
 
-// --- GOPILOT PANEL ---
+// --- GOPILOT PANEL/MODAL ---
 function GoPilotPanel({ onClose }: { onClose: () => void }) {
   const [input, setInput] = useState("");
+  const [modal, setModal] = useState(false);
   const maxLen = 500;
 
-  return (
+  // For accessibility, focus input when modal opens
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (modal && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [modal]);
+
+  // The content of the GoPilot experience
+  const content = (
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
       <div className="flex items-center px-5 pt-6 pb-2">
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-lg text-black">Need help?</span>
-            <span className="font-semibold text-lg text-black">Ask GoPilot</span>
+            <span className="font-semibold text-lg text-black">Need help? Ask GoPilot</span>
           </div>
           <div className="text-xs text-gray-500 font-medium mt-0.5">Powered by OpenAI</div>
         </div>
         <button
-          className="ml-2 p-1 rounded hover:bg-gray-100"
+          className="mr-2 p-1 rounded hover:bg-gray-100"
+          aria-label={modal ? "Show as panel" : "Show as modal"}
+          onClick={() => setModal((v) => !v)}
+          type="button"
+        >
+          <Monitor className="w-5 h-5 text-gray-700" />
+        </button>
+        <button
+          className="p-1 rounded hover:bg-gray-100"
           aria-label="Close"
           onClick={() => onClose()}
           type="button"
@@ -218,9 +235,9 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-900">
           Ask me a question like{" "}
-          <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I make changes to roles and permissions?</a>
+          <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I add a voicemail greeting?</a>
           {" "} ,{" "}
-          <a href="#" className="text-blue-600 underline hover:text-blue-800">What is the difference between a role and a permission?</a>
+          <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I add SMS to a phone number?</a>
           {" "}or jump right to a page by entering <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">/</span> and the page you want to visit, like <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">"/Users"</span>.
         </div>
       </div>
@@ -237,6 +254,7 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-end gap-2">
           <div className="flex-1 relative">
             <input
+              ref={inputRef}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
               placeholder="Ask a question or jump to a page"
               value={input}
@@ -256,6 +274,30 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="text-xs text-gray-400 text-right mt-1">{input.length}/{maxLen}</div>
       </form>
+    </div>
+  );
+
+  // Modal overlay
+  if (modal) {
+    return (
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/10"
+        style={{ animation: "fadeIn 0.2s" }}
+        aria-modal="true"
+        role="dialog"
+      >
+        <div className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-xl mx-4 my-8 flex flex-col"
+          style={{ minHeight: 340, minWidth: 350 }}>
+          {content}
+        </div>
+      </div>
+    );
+  }
+
+  // Side panel
+  return (
+    <div className="flex flex-col h-full bg-white">
+      {content}
     </div>
   );
 }
