@@ -112,7 +112,7 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
 
 // Metrics data (users count is dynamic)
 const METRICS = [
-  { label: "users", value: USERS.length },
+  { label: "users", value: USERS.length, to: "/people/users" },
   { label: "direct extensions", value: 120 },
   {
     label: "phone numbers",
@@ -171,6 +171,7 @@ function AddonsBanner() {
 
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
+  const navigate = useNavigate();
 
   return (
     <TooltipProvider>
@@ -199,21 +200,51 @@ export default function Products() {
           <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
           {/* Metrics */}
           <div className="flex gap-10 mb-8 flex-wrap">
-            {METRICS.map((metric) => (
-              <div key={metric.label} className="min-w-[110px]">
-                <div className="text-4xl font-bold leading-tight text-black dark:text-white">{metric.value}</div>
-                <div className="text-base text-gray-600 dark:text-gray-300 font-medium">{metric.label}</div>
-                {metric.label === "phone numbers" && metric.breakdown && (
-                  <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight">
-                    {metric.breakdown.map((b) => (
-                      <div key={b.label}>
-                        {b.value} {b.label}
-                      </div>
-                    ))}
+            {METRICS.map((metric) => {
+              const isUsers = metric.label === "users";
+              const clickable = !!metric.to;
+              return (
+                <button
+                  key={metric.label}
+                  type="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (isUsers) {
+                      navigate(metric.to!);
+                    }
+                  }}
+                  className={`
+                    min-w-[110px] rounded-lg transition
+                    px-4 py-3 text-left
+                    group
+                    ${clickable ? "cursor-pointer" : "cursor-default"}
+                    bg-white dark:bg-[#23272c]
+                    hover:bg-[#316be8] hover:text-white
+                    focus:bg-[#316be8] focus:text-white
+                    outline-none
+                  `}
+                  style={{
+                    border: "none",
+                  }}
+                >
+                  <div className="text-4xl font-bold leading-tight group-hover:text-white group-focus:text-white text-black dark:text-white transition-colors">
+                    {metric.value}
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="text-base font-medium group-hover:text-white group-focus:text-white text-gray-600 dark:text-gray-300 transition-colors">
+                    {metric.label}
+                  </div>
+                  {metric.label === "phone numbers" && metric.breakdown && (
+                    <div className="mt-1 text-sm group-hover:text-white group-focus:text-white text-gray-500 dark:text-gray-400 font-normal leading-tight transition-colors">
+                      {metric.breakdown.map((b) => (
+                        <div key={b.label}>
+                          {b.value} {b.label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {/* Product Table */}
           <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
