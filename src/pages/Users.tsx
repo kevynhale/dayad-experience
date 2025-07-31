@@ -160,6 +160,11 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
+// These should match the SideNav and TertiaryMenu widths and table px-6 padding
+const SIDENAV_WIDTH = 176; // px
+const TERTIARY_WIDTH = 256; // px
+const TABLE_PADDING = 24; // px (px-6 left+right)
+
 export default function Users() {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -205,6 +210,9 @@ export default function Users() {
     setRowsPerPage(Number(e.target.value));
     setPage(1);
   }
+
+  // Calculate maxWidth for the table container
+  const tableMaxWidth = `calc(100vw - ${SIDENAV_WIDTH + TERTIARY_WIDTH + TABLE_PADDING}px)`;
 
   return (
     <div className="flex flex-col h-full w-full items-stretch">
@@ -264,7 +272,13 @@ export default function Users() {
           maxHeight: `calc(100vh - ${headerHeight}px - 56px)`, // 56px for TopBar
         }}
       >
-        <div className="overflow-x-auto bg-white rounded border border-gray-200">
+        <div
+          className="overflow-x-auto bg-white rounded border border-gray-200"
+          style={{
+            maxWidth: tableMaxWidth,
+            width: "100%",
+          }}
+        >
           <table className="min-w-[900px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
