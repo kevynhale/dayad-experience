@@ -5,7 +5,6 @@ import {
   Download,
   Filter,
   Plus,
-  Info,
   RefreshCw,
   Phone,
   Video,
@@ -14,10 +13,7 @@ import {
   Trash2,
   MoreVertical,
   SlidersHorizontal,
-  ArrowUp,
-  ArrowDown,
 } from "lucide-react";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Tooltip,
   TooltipProvider,
@@ -29,11 +25,12 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
-import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
+import { TablePageLayout } from "@/components/TablePageLayout";
+import { DataTable, DataTableColumn } from "@/components/DataTable";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const USERS = [
-  // ... (unchanged user data)
   {
     id: 1,
     name: "Aaron Jones",
@@ -187,27 +184,6 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-const SIDENAV_WIDTH_EXPANDED = 176;
-const SIDENAV_WIDTH_COLLAPSED = 64;
-const TERTIARY_WIDTH = 256;
-const TABLE_PADDING = 24;
-const PANEL_WIDTH = 340;
-
-const MORE_MENU_ITEMS = [
-  "Change settings",
-  "Add products",
-  "Remove products",
-  "Remove from user groups",
-  "Change role",
-  "Resend invitation",
-  "Reassign meetings",
-  "Suspend",
-];
-
-type UsersProps = {
-  sideNavExpanded: boolean;
-};
-
 type SortDirection = "asc" | "desc";
 type ColumnKey = "name" | "email" | "status" | "role" | "userGroups" | "capabilities" | "extension";
 
@@ -221,26 +197,18 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
   extension: true,
 };
 
-export default function Users({ sideNavExpanded }: UsersProps) {
+export default function Users() {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [nameSort, setNameSort] = useState<SortDirection>("asc");
-  const headerRef = useRef<HTMLDivElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Column settings panel state
   const [panelOpen, setPanelOpen] = useState(false);
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-
-  useLayoutEffect(() => {
-    if (headerRef.current) {
-      setHeaderHeight(headerRef.current.offsetHeight);
-    }
-  }, [search, rowsPerPage, selected.length]);
 
   // Filter
   const filtered = USERS.filter(
@@ -266,7 +234,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const allSelected = paged.length > 0 && paged.every((u) => selected.includes(u.id));
   const someSelected = paged.some((u) => selected.includes(u.id)) && !allSelected;
 
-  // Select-all checkbox logic:
   function handleSelectAllCheckbox() {
     if (allSelected || someSelected) {
       setSelected([]);
@@ -302,11 +269,98 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     setDensity("comfortable");
   }
 
-  const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
-  const panelWidth = PANEL_WIDTH;
-  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING + (panelOpen ? panelWidth : 0)}px)`;
+  // Table columns
+  const columns: DataTableColumn<typeof USERS[0]>[] = [
+    {
+      key: "name",
+      label: "Name",
+      minWidth: 180,
+      sortable: true,
+      render: (user) => (
+        <div className="flex items-center gap-3">
+          <Avatar className="w-8 h-8">
+            {user.avatar ? (
+              <AvatarImage src={user.avatar} alt={user.name} />
+            ) : (
+              <AvatarFallback>
+                {user.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </AvatarFallback>
+            )}
+          </Avatar>
+          <span className="font-medium">{user.name}</span>
+        </div>
+      ),
+    },
+    visible.email && {
+      key: "email",
+      label: "Email",
+      minWidth: 200,
+      render: (user) => user.email,
+    },
+    visible.status && {
+      key: "status",
+      label: "Status",
+      minWidth: 120,
+      render: (user) => (
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+        >
+          {user.status}
+          {STATUS_ICONS[user.status] || null}
+        </span>
+      ),
+    },
+    visible.role && {
+      key: "role",
+      label: "Role",
+      minWidth: 180,
+      render: (user) => user.role,
+    },
+    visible.userGroups && {
+      key: "userGroups",
+      label: "User groups",
+      minWidth: 160,
+      render: (user) =>
+        user.userGroups.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {user.userGroups.map((g: string) => (
+              <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                {g}
+              </Badge>
+            ))}
+          </div>
+        ) : (
+          "-"
+        ),
+    },
+    visible.capabilities && {
+      key: "capabilities",
+      label: "Capabilities",
+      minWidth: 160,
+      render: (user) => (
+        <div className="flex gap-2">
+          {user.capabilities.length > 0
+            ? user.capabilities.map((c: string) => (
+                <span key={c}>{CAPABILITY_ICONS[c]}</span>
+              ))
+            : "-"}
+        </div>
+      ),
+    },
+    visible.extension && {
+      key: "extension",
+      label: "Primary extension",
+      minWidth: 120,
+      render: (user) => user.extension || "-",
+    },
+  ].filter(Boolean) as DataTableColumn<typeof USERS[0]>[];
 
-  // Selection bar actions (checkbox removed)
+  // Action bar
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -384,7 +438,16 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             </Tooltip>
             <PopoverContent align="end" className="w-64 p-0">
               <div className="py-2">
-                {MORE_MENU_ITEMS.map((item) => (
+                {[
+                  "Change settings",
+                  "Add products",
+                  "Remove products",
+                  "Remove from user groups",
+                  "Change role",
+                  "Resend invitation",
+                  "Reassign meetings",
+                  "Suspend",
+                ].map((item) => (
                   <button
                     key={item}
                     className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
@@ -473,237 +536,96 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     </div>
   );
 
-  // Table row/column padding based on density
-  const rowPad = density === "compact" ? "py-2" : "py-3";
-  const cellPad = density === "compact" ? "px-2" : "px-2";
-
   return (
-    <div className="flex flex-row h-full w-full items-stretch relative">
+    <TablePageLayout
+      title="Users"
+      actions={
+        <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+          <Plus className="w-5 h-5 mr-1" />
+          Add user
+        </Button>
+      }
+      actionBar={selected.length > 0 ? selectionBar : defaultBar}
+      rightPanel={
+        <ColumnSettingsPanel
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
+          visible={visible}
+          onToggle={handleToggleColumn}
+          onReset={handleResetColumns}
+          density={density}
+          onDensityChange={setDensity}
+        />
+      }
+      rightPanelOpen={panelOpen}
+      panelWidth={340}
+    >
       <div
-        className="flex flex-col flex-1 min-h-0"
+        className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
         style={{
           transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-          maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
         }}
       >
-        <div
-          ref={headerRef}
-          className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
-          style={{ maxWidth: "100vw" }}
-        >
-          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-            <h1 className="text-3xl font-bold">Users</h1>
-            <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
-              <Plus className="w-5 h-5 mr-1" />
-              Add user
-            </Button>
-          </div>
-          <div className="mb-2 max-w-full">
-            {selected.length > 0 ? selectionBar : defaultBar}
-          </div>
-        </div>
-        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
-          <div
-            className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
-            style={{
-              maxWidth: tableMaxWidth,
-              width: "100%",
-              transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-            }}
+        <DataTable
+          columns={columns}
+          rows={paged}
+          rowKey={u => u.id}
+          selected={selected}
+          onSelect={setSelected}
+          onToggleRow={toggleSelect}
+          allSelected={allSelected}
+          someSelected={someSelected}
+          onSelectAll={handleSelectAllCheckbox}
+          sortKey="name"
+          sortDirection={nameSort}
+          onSort={colKey => {
+            if (colKey === "name") handleNameSort();
+          }}
+          density={density}
+          emptyMessage="No users found."
+        />
+      </div>
+      {/* Sticky Pagination */}
+      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Rows per page</span>
+          <select
+            className="border border-gray-300 rounded px-2 py-1 text-sm"
+            value={rowsPerPage}
+            onChange={handleRowsPerPage}
           >
-            <table className="min-w-[900px] w-full text-sm">
-              <thead>
-                <tr className="border-t border-b border-gray-200">
-                  {visible.name && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
-                      <div className="flex items-center gap-2">
-                        <SquareCheckbox
-                          checked={allSelected}
-                          indeterminate={someSelected}
-                          onCheckedChange={handleSelectAllCheckbox}
-                          aria-label="Select all"
-                          className="w-4 h-4"
-                          iconClassName="w-3 h-3"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleNameSort}
-                          className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                          aria-label="Sort by name"
-                          tabIndex={0}
-                        >
-                          {nameSort === "asc" ? (
-                            <ArrowUp className="w-4 h-4 text-gray-500" />
-                          ) : (
-                            <ArrowDown className="w-4 h-4 text-gray-500" />
-                          )}
-                        </button>
-                        <span className="font-bold">Name</span>
-                      </div>
-                    </th>
-                  )}
-                  {visible.email && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
-                  )}
-                  {visible.status && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
-                      <div className="flex items-center gap-1">
-                        <span className="font-bold">Status</span>
-                        <Info className="w-4 h-4 text-gray-900" />
-                      </div>
-                    </th>
-                  )}
-                  {visible.role && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
-                  )}
-                  {visible.userGroups && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
-                  )}
-                  {visible.capabilities && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
-                  )}
-                  {visible.extension && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {paged.map((user) => (
-                  <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    {visible.name && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <div className="flex items-center gap-2">
-                          <SquareCheckbox
-                            checked={selected.includes(user.id)}
-                            onCheckedChange={() => toggleSelect(user.id)}
-                            aria-label={`Select ${user.name}`}
-                            className="w-4 h-4"
-                            iconClassName="w-3 h-3"
-                          />
-                          <div className="flex items-center gap-3">
-                            <Avatar className="w-8 h-8">
-                              {user.avatar ? (
-                                <AvatarImage src={user.avatar} alt={user.name} />
-                              ) : (
-                                <AvatarFallback>
-                                  {user.name
-                                    .split(" ")
-                                    .map((n) => n[0])
-                                    .join("")
-                                    .slice(0, 2)
-                                    .toUpperCase()}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <span className="font-medium">{user.name}</span>
-                          </div>
-                        </div>
-                      </td>
-                    )}
-                    {visible.email && <td className={`${cellPad} ${rowPad}`}>{user.email}</td>}
-                    {visible.status && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
-                        >
-                          {user.status}
-                          {STATUS_ICONS[user.status] || null}
-                        </span>
-                      </td>
-                    )}
-                    {visible.role && <td className={`${cellPad} ${rowPad}`}>{user.role}</td>}
-                    {visible.userGroups && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        {user.userGroups.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {user.userGroups.map((g) => (
-                              <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
-                                {g}
-                              </Badge>
-                            ))}
-                          </div>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    )}
-                    {visible.capabilities && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <div className="flex gap-2">
-                          {user.capabilities.length > 0
-                            ? user.capabilities.map((c) => (
-                                <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                              ))
-                            : "-"}
-                        </div>
-                      </td>
-                    )}
-                    {visible.extension && <td className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>}
-                  </tr>
-                ))}
-                {paged.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="text-center py-8 text-gray-400">
-                      No users found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          {/* Sticky Pagination */}
-          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Rows per page</span>
-              <select
-                className="border border-gray-300 rounded px-2 py-1 text-sm"
-                value={rowsPerPage}
-                onChange={handleRowsPerPage}
-              >
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-            </div>
-            <div className="text-sm text-gray-600">
-              {total === 0
-                ? "0"
-                : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-            </div>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={page === 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </Button>
-              <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={page === pageCount || pageCount === 0}
-                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              >
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </Button>
-            </div>
-          </div>
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">
+          {total === 0
+            ? "0"
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+          <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === pageCount || pageCount === 0}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
         </div>
       </div>
-      {/* Always render the panel for animation */}
-      <ColumnSettingsPanel
-        open={panelOpen}
-        onOpenChange={setPanelOpen}
-        visible={visible}
-        onToggle={handleToggleColumn}
-        onReset={handleResetColumns}
-        density={density}
-        onDensityChange={setDensity}
-      />
-    </div>
+    </TablePageLayout>
   );
 }
