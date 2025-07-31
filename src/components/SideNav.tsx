@@ -144,7 +144,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                     {item.label}
                   </span>
                   {item.new && (
-                    <span className="ml-2 px-2 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
+                    <span className="ml-2 px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
                       New
                     </span>
                   )}
