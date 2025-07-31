@@ -612,20 +612,36 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           </div>
         </div>
       </div>
-      {/* Only render the panel and reserve space when open */}
-      {panelOpen && (
-        <ColumnSettingsPanel
-          open={panelOpen}
-          onOpenChange={setPanelOpen}
-          visible={visible}
-          onToggle={handleToggleColumn}
-          onReset={handleResetColumns}
-          density={density}
-          onDensityChange={setDensity}
-          columnOrder={columnOrder}
-          onColumnOrderChange={setColumnOrder}
-        />
-      )}
+      {/* Animated Modify Table Panel */}
+      <div
+        className={`fixed right-0 top-0 h-full z-50`}
+        style={{
+          width: PANEL_WIDTH,
+          pointerEvents: panelOpen ? "auto" : "none",
+        }}
+      >
+        <div
+          className={`absolute right-0 top-0 h-full w-full bg-white shadow-lg border-l border-gray-200
+            transition-transform transition-opacity duration-300 ease-in-out
+            ${panelOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"}
+          `}
+          style={{
+            willChange: "transform, opacity",
+          }}
+        >
+          <ColumnSettingsPanel
+            open={panelOpen}
+            onOpenChange={setPanelOpen}
+            visible={visible}
+            onToggle={handleToggleColumn}
+            onReset={handleResetColumns}
+            density={density}
+            onDensityChange={setDensity}
+            columnOrder={columnOrder}
+            onColumnOrderChange={setColumnOrder}
+          />
+        </div>
+      </div>
     </div>
   );
 }
