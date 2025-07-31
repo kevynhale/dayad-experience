@@ -189,7 +189,7 @@ const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 const SIDENAV_WIDTH_EXPANDED = 176;
 const SIDENAV_WIDTH_COLLAPSED = 64;
-const TERTIARY_WIDTH = 256; // Ensure this matches the TertiaryMenu width
+const TERTIARY_WIDTH = 256;
 const TABLE_PADDING = 24;
 const PANEL_WIDTH = 340;
 
