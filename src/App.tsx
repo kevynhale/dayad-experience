@@ -94,13 +94,15 @@ function Layout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        {/* RightPanel as a flex child, so it pushes content */}
-        <RightPanel
-          type={rightPanel}
-          open={isPanelOpen}
-          onClose={handleClosePanel}
-          tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
-        />
+        {/* Only render RightPanel when open */}
+        {isPanelOpen && (
+          <RightPanel
+            type={rightPanel}
+            open={isPanelOpen}
+            onClose={handleClosePanel}
+            tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
+          />
+        )}
       </div>
     </div>
   );
