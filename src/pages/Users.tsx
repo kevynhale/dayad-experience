@@ -15,6 +15,7 @@ import {
   Trash2,
   MoreVertical,
   SlidersHorizontal,
+  ArrowUpDown,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -438,8 +439,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         >
           <table className="min-w-[900px] w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="px-2 py-3 text-left min-w-[180px]">
+              <tr className="border-t border-b border-gray-200">
+                <th className="px-2 py-3 text-left min-w-[180px] font-bold bg-white">
                   <div className="flex items-center gap-2">
                     <SquareCheckbox
                       checked={allSelected}
@@ -449,20 +450,21 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                       className="w-4 h-4"
                       iconClassName="w-3 h-3"
                     />
-                    <span>Name</span>
+                    <span className="font-bold">Name</span>
+                    <ArrowUpDown className="w-4 h-4 text-gray-500 ml-1" />
                   </div>
                 </th>
-                <th className="px-2 py-3 text-left min-w-[200px]">Email</th>
-                <th className="px-2 py-3 text-left min-w-[120px]">
+                <th className="px-2 py-3 text-left min-w-[200px] font-bold bg-white">Email</th>
+                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white">
                   <div className="flex items-center gap-1">
-                    Status
-                    <Info className="w-4 h-4 text-gray-400" />
+                    <span className="font-bold">Status</span>
+                    <Info className="w-4 h-4 text-gray-900" />
                   </div>
                 </th>
-                <th className="px-2 py-3 text-left min-w-[180px]">Role</th>
-                <th className="px-2 py-3 text-left min-w-[160px]">User groups</th>
-                <th className="px-2 py-3 text-left min-w-[160px]">Capabilities</th>
-                <th className="px-2 py-3 text-left min-w-[120px]">Primary extension</th>
+                <th className="px-2 py-3 text-left min-w-[180px] font-bold bg-white">Role</th>
+                <th className="px-2 py-3 text-left min-w-[160px] font-bold bg-white">User groups</th>
+                <th className="px-2 py-3 text-left min-w-[160px] font-bold bg-white">Capabilities</th>
+                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white">Primary extension</th>
               </tr>
             </thead>
             <tbody>
