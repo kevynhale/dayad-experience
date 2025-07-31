@@ -612,25 +612,28 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             </div>
           </div>
         </div>
-        {/* The panel is rendered outside the content, absolutely positioned */}
-        {panelOpen && (
-          <div
-            className="absolute top-0 right-0 h-full"
-            style={{ width: PANEL_WIDTH, zIndex: 10 }}
-          >
-            <ColumnSettingsPanel
-              open={panelOpen}
-              onOpenChange={setPanelOpen}
-              visible={visible}
-              onToggle={handleToggleColumn}
-              onReset={handleResetColumns}
-              density={density}
-              onDensityChange={setDensity}
-              columnOrder={columnOrder}
-              onColumnOrderChange={setColumnOrder}
-            />
-          </div>
-        )}
+        {/* Always render the panel, but slide it in/out */}
+        <div
+          className="absolute top-0 right-0 h-full transition-transform duration-300 ease-in-out"
+          style={{
+            width: PANEL_WIDTH,
+            zIndex: 10,
+            transform: panelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+            pointerEvents: panelOpen ? "auto" : "none",
+          }}
+        >
+          <ColumnSettingsPanel
+            open={panelOpen}
+            onOpenChange={setPanelOpen}
+            visible={visible}
+            onToggle={handleToggleColumn}
+            onReset={handleResetColumns}
+            density={density}
+            onDensityChange={setDensity}
+            columnOrder={columnOrder}
+            onColumnOrderChange={setColumnOrder}
+          />
+        </div>
       </div>
     </div>
   );
