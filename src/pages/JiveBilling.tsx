@@ -1,7 +1,25 @@
-const JiveBilling = () => (
-  <div className="p-8">
-    <h1 className="text-3xl font-bold mb-4">Jive Billing</h1>
-    <p className="text-lg text-gray-600">This is the Jive Billing page.</p>
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { JiveBillingTertiaryMenu } from "@/components/JiveBillingTertiaryMenu";
+import Invoices from "./JiveBilling/Invoices";
+import PaymentOptions from "./JiveBilling/PaymentOptions";
+
+const JiveBillingLayout = () => (
+  <div className="flex h-full min-h-0">
+    <JiveBillingTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white">
+      <Outlet />
+    </div>
   </div>
 );
+
+const JiveBilling = () => (
+  <Routes>
+    <Route element={<JiveBillingLayout />}>
+      <Route index element={<Navigate to="invoices" replace />} />
+      <Route path="invoices" element={<Invoices />} />
+      <Route path="payment-options" element={<PaymentOptions />} />
+    </Route>
+  </Routes>
+);
+
 export default JiveBilling;
