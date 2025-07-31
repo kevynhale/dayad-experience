@@ -139,21 +139,15 @@ const USERS = [
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
-  rightPanelOpen,
-  onClosePanel,
 }: {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
-  rightPanelOpen: boolean;
-  onClosePanel: () => void;
 }) {
   return (
     <UserTable
       users={USERS}
       sideNavExpanded={sideNavExpanded}
       onOpenTablePanel={onOpenTablePanel}
-      rightPanelOpen={rightPanelOpen}
-      onClosePanel={onClosePanel}
     />
   );
 }

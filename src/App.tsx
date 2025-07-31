@@ -19,17 +19,20 @@ function Layout() {
 
   // Only one right panel at a time: "table" | null
   const [rightPanel, setRightPanel] = useState<"table" | null>(null);
-  const [tablePanelProps, setTablePanelProps] = useState<any>(null);
+  const [tablePanelProps, setTablePanelProps] = useState<any>({});
+  const [panelMode, setPanelMode] = useState<"table" | "setup">("table");
 
   // Open setup as table panel in setup mode
   const handleOpenSetupPanel = () => {
-    setTablePanelProps({ mode: "setup" });
+    setPanelMode("setup");
     setRightPanel("table");
+    setTablePanelProps({}); // No table settings needed for setup
   };
 
   // Open table panel in table mode
   const handleOpenTablePanel = (props: any) => {
-    setTablePanelProps({ ...props, mode: "table" });
+    setPanelMode("table");
+    setTablePanelProps(props);
     setRightPanel("table");
   };
 
@@ -37,7 +40,7 @@ function Layout() {
 
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar setupOpen={rightPanel === "table" && tablePanelProps?.mode === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
+      <TopBar setupOpen={rightPanel === "table" && panelMode === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
@@ -50,8 +53,6 @@ function Layout() {
                 <People
                   sideNavExpanded={sideNavExpanded}
                   onOpenTablePanel={handleOpenTablePanel}
-                  rightPanelOpen={rightPanel === "table" && tablePanelProps?.mode === "table"}
-                  onClosePanel={handleClosePanel}
                 />
               }
             />
@@ -61,7 +62,7 @@ function Layout() {
             type={rightPanel}
             open={rightPanel !== null}
             onClose={handleClosePanel}
-            tablePanelProps={tablePanelProps}
+            tablePanelProps={{ ...tablePanelProps, mode: panelMode }}
           />
         </div>
       </div>

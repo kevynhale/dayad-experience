@@ -4,11 +4,9 @@ import Users from "./Users";
 type PeopleProps = {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
-  rightPanelOpen: boolean;
-  onClosePanel: () => void;
 };
 
-const People = ({ sideNavExpanded, onOpenTablePanel, rightPanelOpen, onClosePanel }: PeopleProps) => {
+const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="users" replace />} />
@@ -18,8 +16,6 @@ const People = ({ sideNavExpanded, onOpenTablePanel, rightPanelOpen, onClosePane
           <Users
             sideNavExpanded={sideNavExpanded}
             onOpenTablePanel={onOpenTablePanel}
-            rightPanelOpen={rightPanelOpen}
-            onClosePanel={onClosePanel}
           />
         }
       />
