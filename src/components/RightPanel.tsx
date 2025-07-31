@@ -49,8 +49,8 @@ export function RightPanel({
       }}
       aria-hidden={!open}
     >
-      {type === "setup" && open && (
-        <SetupPanel open={true} onClose={onClose} />
+      {type === "setup" && open && setupPanelProps && (
+        <SetupPanel open={true} onClose={setupPanelProps.onClose} />
       )}
       {type === "table" && open && tablePanelProps && (
         <ColumnSettingsPanel

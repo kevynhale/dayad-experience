@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import People from "./pages/People";
-import Users from "./pages/Users";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
@@ -15,33 +14,19 @@ import React, { useState } from "react";
 
 function Layout() {
   const location = useLocation();
-  // Show tertiary menu only on /people and its subroutes
   const showTertiary = location.pathname.startsWith("/people");
-
-  // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // Right panel state: "setup" | "table" | null
+  // Only one right panel at a time: "setup" | "table" | null
   const [rightPanel, setRightPanel] = useState<"setup" | "table" | null>(null);
-
-  // Table panel state (lifted up from UserTable)
   const [tablePanelProps, setTablePanelProps] = useState<any>(null);
 
-  // Handler to open setup panel
-  const handleOpenSetupPanel = () => {
-    setRightPanel("setup");
-  };
-
-  // Handler to open table panel, props come from UserTable
+  const handleOpenSetupPanel = () => setRightPanel("setup");
   const handleOpenTablePanel = (props: any) => {
     setTablePanelProps(props);
     setRightPanel("table");
   };
-
-  // Handler to close any panel
-  const handleClosePanel = () => {
-    setRightPanel(null);
-  };
+  const handleClosePanel = () => setRightPanel(null);
 
   return (
     <div className="flex flex-col min-h-0 h-full">
@@ -49,13 +34,7 @@ function Layout() {
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Main content and single RightPanel overlay */}
-        <div
-          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
-          style={{
-            overflow: "hidden",
-          }}
-        >
+        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300" style={{ overflow: "hidden" }}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route
@@ -69,10 +48,8 @@ function Layout() {
                 />
               }
             />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          {/* Single shared RightPanel for both Setup and Table */}
           <RightPanel
             type={rightPanel}
             open={rightPanel !== null}
