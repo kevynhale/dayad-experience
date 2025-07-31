@@ -59,7 +59,12 @@ const GROUPS: Group[] = [
   { id: "9", name: "Test", members: 1, managers: 0, color: "bg-yellow-900" },
 ];
 
-function flattenGroups(groups: Group[], expanded: Set<string>, parentId: string | null = null, level = 0): Array<Group & { level: number; hasChildren: boolean; isExpanded: boolean }> {
+function flattenGroups(
+  groups: Group[],
+  expanded: Set<string>,
+  parentId: string | null = null,
+  level = 0
+): Array<Group & { level: number; hasChildren: boolean; isExpanded: boolean }> {
   let result: Array<Group & { level: number; hasChildren: boolean; isExpanded: boolean }> = [];
   for (const group of groups) {
     const hasChildren = !!group.children && group.children.length > 0;
@@ -83,11 +88,15 @@ function getInitialExpanded(groups: Group[]): Set<string> {
   return expanded;
 }
 
+type SortDirection = "asc" | "desc";
+
 export default function UserGroups() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(getInitialExpanded(GROUPS));
+  const [sortKey, setSortKey] = useState<"name" | "members" | "managers">("name");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   // Flattened, filtered groups for table display
   const filteredGroups = flattenGroups(
@@ -95,14 +104,33 @@ export default function UserGroups() {
     expanded
   );
 
-  const allSelected = filteredGroups.length > 0 && filteredGroups.every(g => selected.includes(g.id));
-  const someSelected = filteredGroups.some(g => selected.includes(g.id)) && !allSelected;
+  // Sorting
+  const sortedGroups = [...filteredGroups].sort((a, b) => {
+    if (sortKey === "name") {
+      if (a.name === b.name) return 0;
+      return sortDirection === "asc"
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name);
+    } else if (sortKey === "members") {
+      return sortDirection === "asc"
+        ? a.members - b.members
+        : b.members - a.members;
+    } else if (sortKey === "managers") {
+      return sortDirection === "asc"
+        ? a.managers - b.managers
+        : b.managers - a.managers;
+    }
+    return 0;
+  });
+
+  const allSelected = sortedGroups.length > 0 && sortedGroups.every(g => selected.includes(g.id));
+  const someSelected = sortedGroups.some(g => selected.includes(g.id)) && !allSelected;
 
   function handleSelectAll() {
     if (allSelected || someSelected) {
       setSelected([]);
     } else {
-      setSelected(filteredGroups.map(g => g.id));
+      setSelected(sortedGroups.map(g => g.id));
     }
   }
 
@@ -122,14 +150,26 @@ export default function UserGroups() {
     });
   }
 
-  const columns: DataTableColumn<(typeof filteredGroups)[0]>[] = [
+  function handleSort(col: string) {
+    if (col === sortKey) {
+      setSortDirection(d => (d === "asc" ? "desc" : "asc"));
+    } else if (col === "name" || col === "members" || col === "managers") {
+      setSortKey(col);
+      setSortDirection("asc");
+    }
+  }
+
+  const columns: DataTableColumn<(typeof sortedGroups)[0]>[] = [
     {
       key: "name",
       label: "Name",
       minWidth: 220,
       sortable: true,
       render: (group) => (
-        <div className="flex items-center gap-3" style={{ marginLeft: group.level * 24 }}>
+        <div
+          className="flex items-center gap-3"
+          style={{ marginLeft: group.level * 24 }}
+        >
           {group.hasChildren && (
             <button
               className="mr-1 p-0.5 rounded hover:bg-gray-100"
@@ -165,6 +205,7 @@ export default function UserGroups() {
       key: "members",
       label: "Members",
       minWidth: 100,
+      sortable: true,
       render: (group) => group.members,
       align: "right",
     },
@@ -172,6 +213,7 @@ export default function UserGroups() {
       key: "managers",
       label: "Group managers",
       minWidth: 120,
+      sortable: true,
       render: (group) => group.managers,
       align: "right",
     },
@@ -244,7 +286,7 @@ export default function UserGroups() {
       >
         <DataTable
           columns={columns}
-          rows={filteredGroups}
+          rows={sortedGroups}
           rowKey={g => g.id}
           selected={selected}
           onSelect={setSelected}
@@ -252,6 +294,9 @@ export default function UserGroups() {
           allSelected={allSelected}
           someSelected={someSelected}
           onSelectAll={handleSelectAll}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSort={handleSort}
           density="comfortable"
           emptyMessage="No user groups found."
           // Add row hover effect for actions
