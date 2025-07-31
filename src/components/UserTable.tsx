@@ -363,11 +363,12 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
+      {/* Table content */}
       <div
         className="flex flex-col flex-1 min-h-0 min-w-0"
         style={{
-          transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-          maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
+          transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+          marginRight: panelOpen ? PANEL_WIDTH : 0,
         }}
       >
         <div
@@ -612,35 +613,31 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           </div>
         </div>
       </div>
-      {/* Animated Modify Table Panel */}
+      {/* Animated Modify Table Panel that pushes content */}
       <div
-        className={`fixed right-0 top-0 h-full z-50`}
+        className="h-full"
         style={{
           width: PANEL_WIDTH,
+          minWidth: PANEL_WIDTH,
+          maxWidth: PANEL_WIDTH,
+          transition: "transform 0.3s cubic-bezier(.4,1,.4,1), opacity 0.3s cubic-bezier(.4,1,.4,1)",
+          transform: panelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+          opacity: panelOpen ? 1 : 0,
           pointerEvents: panelOpen ? "auto" : "none",
         }}
+        aria-hidden={!panelOpen}
       >
-        <div
-          className={`absolute right-0 top-0 h-full w-full bg-white shadow-lg border-l border-gray-200
-            transition-transform transition-opacity duration-300 ease-in-out
-            ${panelOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"}
-          `}
-          style={{
-            willChange: "transform, opacity",
-          }}
-        >
-          <ColumnSettingsPanel
-            open={panelOpen}
-            onOpenChange={setPanelOpen}
-            visible={visible}
-            onToggle={handleToggleColumn}
-            onReset={handleResetColumns}
-            density={density}
-            onDensityChange={setDensity}
-            columnOrder={columnOrder}
-            onColumnOrderChange={setColumnOrder}
-          />
-        </div>
+        <ColumnSettingsPanel
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
+          visible={visible}
+          onToggle={handleToggleColumn}
+          onReset={handleResetColumns}
+          density={density}
+          onDensityChange={setDensity}
+          columnOrder={columnOrder}
+          onColumnOrderChange={setColumnOrder}
+        />
       </div>
     </div>
   );
