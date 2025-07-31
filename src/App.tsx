@@ -11,9 +11,7 @@ import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
-import React, { useState, useRef } from "react";
-
-const SETUP_PANEL_WIDTH = 380;
+import React, { useState } from "react";
 
 function Layout() {
   const location = useLocation();
@@ -23,8 +21,7 @@ function Layout() {
   // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // Right panel state
-  // type: "setup" | "table" | null
+  // Right panel state: "setup" | "table" | null
   const [rightPanel, setRightPanel] = useState<"setup" | "table" | null>(null);
 
   // Table panel state (lifted up from UserTable)
@@ -46,14 +43,13 @@ function Layout() {
     setRightPanel(null);
   };
 
-  // Pass open/close handlers to children
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar setupOpen={rightPanel === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Main content and RightPanel overlay */}
+        {/* Main content and single RightPanel overlay */}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
@@ -76,6 +72,7 @@ function Layout() {
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          {/* Single shared RightPanel for both Setup and Table */}
           <RightPanel
             type={rightPanel}
             open={rightPanel !== null}
