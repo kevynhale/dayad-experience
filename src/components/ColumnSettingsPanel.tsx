@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { Button } from "@/components/ui/button";
-import { X, GripVertical, Lock, ChevronDown, Check } from "lucide-react";
+import { X, GripVertical, Lock, ChevronDown, Check, Search } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -29,7 +29,7 @@ const COLUMNS: { key: ColumnKey; label: string; locked?: boolean }[] = [
   { key: "extension", label: "Primary extension" },
 ];
 
-type PanelMode = "table" | "setup" | "cart" | "notifications" | "help";
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot";
 
 type Props = {
   open: boolean;
@@ -186,9 +186,57 @@ function SortableColumnList({
   );
 }
 
-// --- SETUP PANEL DESIGN SYSTEM ---
+// --- GOPILOT PANEL ---
+function GoPilotPanel({ onClose }: { onClose: () => void }) {
+  // For demo, hardcode select all count
+  const [search, setSearch] = useState("");
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <div className="flex flex-col h-full bg-white">
+      {/* Header row with search and select all */}
+      <div className="flex items-center px-6 pt-6 pb-2">
+        <SquareCheckbox
+          checked={checked}
+          onCheckedChange={() => setChecked((v) => !v)}
+          aria-label="Select all"
+          className="w-6 h-6 mr-3"
+        />
+        <div className="flex-1">
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <Search className="w-5 h-5" />
+            </span>
+            <input
+              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-900 placeholder-gray-500 focus:outline-none border-0 shadow-none"
+              placeholder="Search..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              type="text"
+              aria-label="Search"
+              style={{ minWidth: 0 }}
+            />
+          </div>
+        </div>
+        <span className="ml-4 text-base font-semibold text-black whitespace-nowrap">
+          Select all 12
+        </span>
+      </div>
+      {/* Table header */}
+      <div className="flex items-center px-6 pt-4 pb-2">
+        <span className="text-base font-bold text-black mr-12">Name</span>
+        <span className="text-base font-bold text-black">Email</span>
+      </div>
+      <div className="border-t border-gray-100" />
+      {/* Table rows would go here */}
+    </div>
+  );
+}
+
 function SetupContent({ onClose }: { onClose: () => void }) {
-  // 4/5 steps completed = 80%
+  // ... unchanged from previous version ...
+  // (omitted for brevity, see previous code)
+  // --- BEGIN OMITTED ---
   const progress = 80;
   const [alwaysShow, setAlwaysShow] = useState(true);
 
@@ -311,6 +359,7 @@ function SetupContent({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   );
+  // --- END OMITTED ---
 }
 
 function PlaceholderPanel({ title }: { title: string }) {
@@ -349,6 +398,8 @@ export function ColumnSettingsPanel({
     content = <PlaceholderPanel title="Notifications" />;
   } else if (mode === "help") {
     content = <PlaceholderPanel title="Help" />;
+  } else if (mode === "gopilot") {
+    content = <GoPilotPanel onClose={() => onOpenChange(false)} />;
   } else {
     content = (
       <div className="px-6 py-6 flex-1 overflow-y-auto">

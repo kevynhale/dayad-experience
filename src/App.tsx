@@ -12,7 +12,7 @@ import { TertiaryMenu } from "@/components/TertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 
-type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | null;
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
 const PANEL_WIDTH = 340;
 const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
@@ -40,8 +40,15 @@ function Layout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "table" } }));
   };
 
+  // Open GoPilot panel
+  const handleOpenGoPilotPanel = () => {
+    setRightPanel("gopilot");
+    setTablePanelProps({});
+    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "gopilot" } }));
+  };
+
   // Open other panel modes
-  const handleOpenPanel = (mode: Exclude<PanelMode, "table" | null>) => {
+  const handleOpenPanel = (mode: Exclude<PanelMode, "table" | "gopilot" | null>) => {
     if (rightPanel === mode) {
       setRightPanel(null);
       setTablePanelProps({});
@@ -68,6 +75,7 @@ function Layout() {
         setupOpen={rightPanel === "setup"}
         setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()}
         onOpenPanel={handleOpenPanel}
+        onOpenGoPilotPanel={handleOpenGoPilotPanel}
       />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
