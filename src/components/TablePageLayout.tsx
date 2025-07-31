@@ -23,10 +23,10 @@ export function TablePageLayout({
     <div className="flex flex-row h-full min-h-0 min-w-0 items-stretch relative">
       <div className="flex flex-col flex-1 min-h-0 min-w-0">
         {/* Header and action bar with horizontal padding */}
-        <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10 min-w-0">
-          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap min-w-0">
-            <h1 className="text-3xl font-bold">{title}</h1>
-            {actions}
+        <div className="flex flex-col gap-0 px-4 sm:px-6 pt-8 pb-2 bg-transparent z-10 min-w-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-2 sm:gap-4 flex-wrap min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold break-words">{title}</h1>
+            <div className="w-full sm:w-auto flex-shrink-0">{actions}</div>
           </div>
           <div className="mb-2 min-w-0">{actionBar}</div>
         </div>
