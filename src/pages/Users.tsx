@@ -1,7 +1,5 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
   Download,
@@ -30,6 +28,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
+import { SquareCheckbox } from "@/components/SquareCheckbox";
 
 const USERS = [
   // ... (unchanged user data)
@@ -186,15 +185,10 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-// These should match the SideNav and TertiaryMenu widths and table px-6 padding
-const SIDENAV_WIDTH_EXPANDED = 176; // px
-const SIDENAV_WIDTH_COLLAPSED = 64; // px
-const TERTIARY_WIDTH = 256; // px
-const TABLE_PADDING = 24; // px (px-6 left+right)
-
-type UsersProps = {
-  sideNavExpanded: boolean;
-};
+const SIDENAV_WIDTH_EXPANDED = 176;
+const SIDENAV_WIDTH_COLLAPSED = 64;
+const TERTIARY_WIDTH = 256;
+const TABLE_PADDING = 24;
 
 const MORE_MENU_ITEMS = [
   "Change settings",
@@ -207,6 +201,10 @@ const MORE_MENU_ITEMS = [
   "Suspend",
 ];
 
+type UsersProps = {
+  sideNavExpanded: boolean;
+};
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -216,14 +214,12 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // Dynamically calculate header height for scrollable area
   useLayoutEffect(() => {
     if (headerRef.current) {
       setHeaderHeight(headerRef.current.offsetHeight);
     }
   }, [search, rowsPerPage, selected.length]);
 
-  // Filtered users
   const filtered = USERS.filter(
     (u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -233,7 +229,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const pageCount = Math.ceil(total / rowsPerPage);
   const paged = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  // Selection logic
   const allSelected = paged.length > 0 && paged.every((u) => selected.includes(u.id));
   const someSelected = paged.some((u) => selected.includes(u.id));
 
@@ -258,17 +253,22 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     setSelected([]);
   }
 
-  // Calculate maxWidth for the table container based on nav state
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
   const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING}px)`;
 
   // Selection bar actions
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px]">
-      {/* Left: search, selected count, divider, select all, clear */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        {/* Search box (enabled in selection mode) */}
-        <div className="relative w-56">
+        <div className="relative w-6 h-6">
+          <SquareCheckbox
+            checked={allSelected}
+            indeterminate={!allSelected && someSelected}
+            onCheckedChange={toggleSelectAll}
+            aria-label="Select all"
+          />
+        </div>
+        <div className="relative w-56 ml-2">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
@@ -302,9 +302,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           Clear
         </button>
       </div>
-      {/* Spacer */}
       <div className="flex-1" />
-      {/* Right: actions */}
       <div className="flex items-center gap-2 flex-shrink-0">
         <TooltipProvider>
           <Tooltip>
@@ -331,7 +329,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             </TooltipTrigger>
             <TooltipContent>Delete selection</TooltipContent>
           </Tooltip>
-          {/* More menu */}
           <Popover open={moreOpen} onOpenChange={setMoreOpen}>
             <Tooltip>
               <PopoverTrigger asChild>
@@ -359,7 +356,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
               </div>
             </PopoverContent>
           </Popover>
-          {/* Divider */}
           <div className="h-6 w-px bg-gray-200 mx-2" />
           <Tooltip>
             <TooltipTrigger asChild>
@@ -382,11 +378,17 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     </div>
   );
 
-  // Default bar (no selection)
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px]">
-      {/* Left: search and select all */}
       <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-6 h-6">
+          <SquareCheckbox
+            checked={allSelected}
+            indeterminate={!allSelected && someSelected}
+            onCheckedChange={toggleSelectAll}
+            aria-label="Select all"
+          />
+        </div>
         <div className="relative w-56">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
@@ -410,7 +412,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         </button>
       </div>
       <div className="flex-1" />
-      {/* Right: actions */}
       <div className="flex items-center gap-2 flex-shrink-0">
         <Button variant="ghost" size="icon" className="hover:bg-gray-100">
           <Download className="w-5 h-5" />
@@ -427,13 +428,11 @@ export default function Users({ sideNavExpanded }: UsersProps) {
 
   return (
     <div className="flex flex-col h-full w-full items-stretch">
-      {/* Header and actions (fixed, not scrolling) */}
       <div
         ref={headerRef}
         className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
         style={{ maxWidth: "100vw" }}
       >
-        {/* Title and Add User */}
         <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
           <h1 className="text-3xl font-bold">Users</h1>
           <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
@@ -441,17 +440,15 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             Add user
           </Button>
         </div>
-        {/* Actions row */}
         <div className="mb-2 max-w-full">
           {selected.length > 0 ? selectionBar : defaultBar}
         </div>
       </div>
-      {/* Table area (scrollable) */}
       <div
         className="flex-1 min-h-0 px-6 pb-6"
         style={{
           overflowY: "auto",
-          maxHeight: `calc(100vh - ${headerHeight}px - 56px)`, // 56px for TopBar
+          maxHeight: `calc(100vh - ${headerHeight}px - 56px)`,
         }}
       >
         <div
@@ -465,12 +462,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             <thead>
               <tr className="border-b border-gray-200">
                 <th className="px-2 py-3 text-left w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    indeterminate={!allSelected && someSelected}
-                    onCheckedChange={toggleSelectAll}
-                    aria-label="Select all"
-                  />
+                  {/* Empty, handled in toolbar */}
                 </th>
                 <th className="px-2 py-3 text-left min-w-[180px]">
                   <div className="flex items-center gap-1">
@@ -494,7 +486,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
               {paged.map((user) => (
                 <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="px-2 py-2">
-                    <Checkbox
+                    <SquareCheckbox
                       checked={selected.includes(user.id)}
                       onCheckedChange={() => toggleSelect(user.id)}
                       aria-label={`Select ${user.name}`}
