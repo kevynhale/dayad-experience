@@ -82,7 +82,7 @@ const PRODUCT_ROWS = [
       },
     ],
     showDropdown: true,
-    highlight: true,
+    // highlight: true, // Removed highlight
   },
   {
     name: "GoTo Webinar Lite",
@@ -93,7 +93,7 @@ const PRODUCT_ROWS = [
       { icon: CustomerEngagementIcon, color: "", label: "Monitor", tooltip: "Monitor", isCustomerEngagement: true },
     ],
     showDropdown: false,
-    highlight: false,
+    // highlight: false,
   },
 ];
 
@@ -231,10 +231,8 @@ export default function Products() {
                   <tr
                     key={row.name}
                     className={
-                      (row.highlight
-                        ? "bg-gray-100"
-                        : "bg-white dark:bg-[#23272c]") +
-                      " border-b last:border-b-0 border-gray-200 dark:border-[#23272c]"
+                      "border-b last:border-b-0 border-gray-200 dark:border-[#23272c] transition-colors " +
+                      "hover:bg-gray-100 dark:hover:bg-[#23272c]"
                     }
                   >
                     {/* Name & description */}
