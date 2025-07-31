@@ -504,14 +504,231 @@ function Users({ sideNavExpanded }: UsersProps) {
             {selected.length > 0 ? selectionBar : defaultBar}
           </div>
         </div>
-        {/* ... rest of the table and pagination unchanged ... */}
         <div
           className="overflow-x-auto flex-1 bg-white"
           style={{ maxWidth: tableMaxWidth }}
         >
-          {/* ... table rendering ... */}
+          <table className="min-w-full border-separate border-spacing-0">
+            <thead>
+              <tr className="bg-gray-50">
+                <th className="sticky left-0 z-10 bg-gray-50 border-b border-gray-200 px-4 py-2 text-left text-xs font-semibold text-gray-700">
+                  <SquareCheckbox
+                    checked={allSelected}
+                    indeterminate={someSelected}
+                    onCheckedChange={handleSelectAllCheckbox}
+                    aria-label="Select all"
+                  />
+                </th>
+                {orderedColumns.map(
+                  (col) =>
+                    visible[col] && (
+                      <th
+                        key={col}
+                        className={`border-b border-gray-200 text-left text-xs font-semibold text-gray-700 ${cellPad} ${rowPad}`}
+                      >
+                        {col === "name" ? (
+                          <button
+                            className="flex items-center gap-1 font-semibold text-xs text-gray-700 hover:underline"
+                            onClick={handleNameSort}
+                          >
+                            Name
+                            {nameSort === "asc" ? (
+                              <ArrowUp className="w-3 h-3" />
+                            ) : (
+                              <ArrowDown className="w-3 h-3" />
+                            )}
+                          </button>
+                        ) : col === "userGroups" ? (
+                          "User groups"
+                        ) : col === "capabilities" ? (
+                          "Capabilities"
+                        ) : col === "extension" ? (
+                          "Primary extension"
+                        ) : (
+                          col.charAt(0).toUpperCase() + col.slice(1)
+                        )}
+                      </th>
+                    )
+                )}
+                <th className="border-b border-gray-200 px-4 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {paged.map((user) => (
+                <tr
+                  key={user.id}
+                  className="hover:bg-gray-50 transition-colors"
+                >
+                  <td className="sticky left-0 z-10 bg-white border-b border-gray-100 px-4 py-2">
+                    <SquareCheckbox
+                      checked={selected.includes(user.id)}
+                      onCheckedChange={() => toggleSelect(user.id)}
+                      aria-label={`Select ${user.name}`}
+                    />
+                  </td>
+                  {orderedColumns.map(
+                    (col) =>
+                      visible[col] && (
+                        <td
+                          key={col}
+                          className={`border-b border-gray-100 align-middle ${cellPad} ${rowPad} text-sm`}
+                        >
+                          {col === "name" ? (
+                            <div className="flex items-center gap-2">
+                              <Avatar className="w-8 h-8">
+                                {user.avatar ? (
+                                  <AvatarImage src={user.avatar} alt={user.name} />
+                                ) : (
+                                  <AvatarFallback>
+                                    {user.name
+                                      .split(" ")
+                                      .map((n) => n[0])
+                                      .join("")
+                                      .slice(0, 2)
+                                      .toUpperCase()}
+                                  </AvatarFallback>
+                                )}
+                              </Avatar>
+                              <span className="font-medium text-gray-900">
+                                {user.name}
+                              </span>
+                            </div>
+                          ) : col === "status" ? (
+                            <Badge
+                              variant={
+                                user.status === "Active"
+                                  ? "default"
+                                  : user.status === "Invite sent"
+                                  ? "secondary"
+                                  : "outline"
+                              }
+                              className={
+                                user.status === "Active"
+                                  ? "bg-green-100 text-green-800 border-green-200"
+                                  : user.status === "Invite sent"
+                                  ? "bg-yellow-100 text-yellow-800 border-yellow-200"
+                                  : "bg-gray-100 text-gray-600 border-gray-200"
+                              }
+                            >
+                              {user.status}
+                            </Badge>
+                          ) : col === "userGroups" ? (
+                            <div className="flex flex-wrap gap-1">
+                              {user.userGroups && user.userGroups.length > 0
+                                ? user.userGroups.map((g: string) => (
+                                    <Badge
+                                      key={g}
+                                      variant="secondary"
+                                      className="bg-blue-100 text-blue-800 border-blue-200"
+                                    >
+                                      {g}
+                                    </Badge>
+                                  ))
+                                : <span className="text-gray-400">—</span>}
+                            </div>
+                          ) : col === "capabilities" ? (
+                            <div className="flex gap-1">
+                              {user.capabilities && user.capabilities.length > 0 ? (
+                                <>
+                                  {user.capabilities.includes("phone") && (
+                                    <Phone className="w-4 h-4 text-blue-500" />
+                                  )}
+                                  {user.capabilities.includes("video") && (
+                                    <Video className="w-4 h-4 text-purple-500" />
+                                  )}
+                                  {user.capabilities.includes("monitor") && (
+                                    <Monitor className="w-4 h-4 text-green-500" />
+                                  )}
+                                </>
+                              ) : (
+                                <span className="text-gray-400">—</span>
+                              )}
+                            </div>
+                          ) : col === "role" ? (
+                            <span className="text-gray-700">{user.role}</span>
+                          ) : col === "extension" ? (
+                            user.extension ? (
+                              <span className="text-gray-700">{user.extension}</span>
+                            ) : (
+                              <span className="text-gray-400">—</span>
+                            )
+                          ) : col === "email" ? (
+                            <span className="text-gray-700">{user.email}</span>
+                          ) : null}
+                        </td>
+                      )
+                  )}
+                  <td className="border-b border-gray-100 px-4 py-2 text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-gray-400 hover:text-blue-600"
+                    >
+                      <Info className="w-5 h-5" />
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+              {paged.length === 0 && (
+                <tr>
+                  <td colSpan={orderedColumns.length + 2} className="text-center py-12 text-gray-400">
+                    No users found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-        {/* ... pagination ... */}
+        {/* Pagination */}
+        <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-white">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-600">
+              Rows per page:
+            </span>
+            <select
+              className="border border-gray-200 rounded px-2 py-1 text-sm"
+              value={rowsPerPage}
+              onChange={handleRowsPerPage}
+            >
+              {[10, 25, 50, 100].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <span className="text-sm text-gray-600 ml-4">
+              {total === 0
+                ? "0"
+                : `${(page - 1) * rowsPerPage + 1}-${
+                    Math.min(page * rowsPerPage, total)
+                  }`}{" "}
+              of {total}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-500"
+              disabled={page === 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ArrowUp className="w-4 h-4 rotate-90" />
+            </Button>
+            <span className="text-sm text-gray-600">
+              Page {page} of {pageCount || 1}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-500"
+              disabled={page === pageCount || pageCount === 0}
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+            >
+              <ArrowDown className="w-4 h-4 rotate-90" />
+            </Button>
+          </div>
+        </div>
       </div>
       {/* Only render the panel and reserve space when open */}
       {panelOpen && (
