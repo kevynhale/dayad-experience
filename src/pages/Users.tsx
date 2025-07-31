@@ -444,15 +444,9 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           {selected.length > 0 ? selectionBar : defaultBar}
         </div>
       </div>
-      <div
-        className="flex-1 min-h-0 px-6 pb-6"
-        style={{
-          overflowY: "auto",
-          maxHeight: `calc(100vh - ${headerHeight}px - 56px)`,
-        }}
-      >
+      <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
         <div
-          className="overflow-x-auto bg-white rounded"
+          className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
           style={{
             maxWidth: tableMaxWidth,
             width: "100%",
@@ -556,8 +550,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             </tbody>
           </table>
         </div>
-        {/* Pagination */}
-        <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
+        {/* Sticky Pagination */}
+        <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600">Rows per page</span>
             <select
