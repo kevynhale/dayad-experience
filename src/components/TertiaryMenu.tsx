@@ -76,7 +76,7 @@ export function TertiaryMenu() {
                   active ? "text-white" : "text-gray-500"
                 }`}
               />
-              <span className="whitespace-nowrap">{item.label}</span>
+              <span>{item.label}</span>
             </Link>
           );
         })}
@@ -119,7 +119,7 @@ export function TertiaryMenu() {
                   Aa
                 </span>
               )}
-              <span className="whitespace-nowrap">{item.label}</span>
+              <span>{item.label}</span>
             </Link>
           );
         })}
