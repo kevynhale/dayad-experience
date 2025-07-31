@@ -34,10 +34,10 @@ import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
 const STATUS_COLORS: Record<string, string> = {
-  "Active": "bg-green-100 text-green-800",
-  "Inactive": "bg-gray-100 text-gray-700",
-  "Invite sent": "bg-yellow-100 text-yellow-800",
-  "No products": "bg-rose-100 text-rose-800",
+  "Active": "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+  "Inactive": "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  "Invite sent": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+  "No products": "bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200",
 };
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {
@@ -45,9 +45,9 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
 };
 
 const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
-  phone: <Phone className="w-5 h-5 text-green-500 bg-green-100 rounded p-0.5" />,
-  video: <Video className="w-5 h-5 text-orange-500 bg-orange-100 rounded p-0.5" />,
-  monitor: <Monitor className="w-5 h-5 text-blue-700 bg-blue-100 rounded p-0.5" />,
+  phone: <Phone className="w-5 h-5 text-green-500 bg-green-100 dark:bg-green-900 rounded p-0.5" />,
+  video: <Video className="w-5 h-5 text-orange-500 bg-orange-100 dark:bg-orange-900 rounded p-0.5" />,
+  monitor: <Monitor className="w-5 h-5 text-blue-700 bg-blue-100 dark:bg-blue-900 rounded p-0.5" />,
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -211,13 +211,13 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-2 flex-shrink-0">
         <div className="relative w-56 ml-0">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
             </svg>
           </span>
           <input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
             placeholder="Search..."
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -225,10 +225,10 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             aria-label="Search"
           />
         </div>
-        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
-        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <span className="text-base text-black dark:text-white font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
         <button
-          className="text-base font-semibold text-black hover:underline"
+          className="text-base font-semibold text-black dark:text-white hover:underline"
           onClick={() => setSelected(sorted.map(u => u.id))}
           tabIndex={0}
           type="button"
@@ -236,7 +236,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           Select all {total}
         </button>
         <button
-          className="ml-2 text-base font-normal text-black hover:underline"
+          className="ml-2 text-base font-normal text-black dark:text-white hover:underline"
           onClick={handleClearSelection}
           tabIndex={0}
           type="button"
@@ -249,7 +249,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
                 <UsersIcon className="w-5 h-5" />
               </Button>
             </TooltipTrigger>
@@ -257,7 +257,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
                 <Download className="w-5 h-5" />
               </Button>
             </TooltipTrigger>
@@ -265,7 +265,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
                 <Trash2 className="w-5 h-5" />
               </Button>
             </TooltipTrigger>
@@ -275,19 +275,19 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             <Tooltip>
               <PopoverTrigger asChild>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                  <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
                     <MoreVertical className="w-5 h-5" />
                   </Button>
                 </TooltipTrigger>
               </PopoverTrigger>
               <TooltipContent>More actions</TooltipContent>
             </Tooltip>
-            <PopoverContent align="end" className="w-64 p-0">
+            <PopoverContent align="end" className="w-64 p-0 dark:bg-[#23272c]">
               <div className="py-2">
                 {MORE_MENU_ITEMS.map((item) => (
                   <button
                     key={item}
-                    className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
+                    className="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
                     tabIndex={0}
                     type="button"
                     onClick={() => setMoreOpen(false)}
@@ -298,14 +298,14 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               </div>
             </PopoverContent>
           </Popover>
-          <div className="h-6 w-px bg-gray-200 mx-2" />
+          <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className={`p-0.5 w-8 h-8 ${filterBarOpen ? "text-blue-700" : "text-blue-700"} ${filterBarOpen ? "bg-blue-50" : "hover:bg-transparent focus:bg-transparent"}`}
+              <Button variant="ghost" size="icon" className={`p-0.5 w-8 h-8 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : "text-blue-700 dark:text-blue-400"} ${filterBarOpen ? "bg-blue-50 dark:bg-[#23272c]" : "hover:bg-transparent focus:bg-transparent"}`}
                 aria-label="Filter"
                 onClick={() => setFilterBarOpen((v) => !v)}
               >
-                <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700" : ""}`} />
+                <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : ""}`} />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Filter</TooltipContent>
@@ -315,7 +315,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+                className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
                 aria-label="Modify table"
                 onClick={() => setPanelOpen(true)}
               >
@@ -335,13 +335,13 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
       <div className="flex items-center w-full min-h-[40px]">
         <div className="flex items-center gap-4 flex-shrink-0">
           <div className="relative w-56">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
               <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
               </svg>
             </span>
             <input
-              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
               placeholder="Search..."
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -350,7 +350,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             />
           </div>
           <button
-            className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+            className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
             onClick={handleSelectAllCheckbox}
           >
             Select all {total}
@@ -359,12 +359,12 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
         <div className="flex-1" />
         {/* Divider to the left of the icon group */}
         <div className="flex items-center gap-0">
-          <div className="h-6 w-px bg-gray-200 mr-2" />
+          <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
-              className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+              className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
               aria-label="Export"
             >
               <Download className="w-5 h-5" />
@@ -372,16 +372,16 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0.5 w-8 h-8 ${filterBarOpen ? "bg-blue-50 text-blue-700" : "text-blue-700 hover:bg-transparent focus:bg-transparent"}`}
+              className={`p-0.5 w-8 h-8 ${filterBarOpen ? "bg-blue-50 dark:bg-[#23272c] text-blue-700 dark:text-blue-400" : "text-blue-700 dark:text-blue-400 hover:bg-transparent focus:bg-transparent"}`}
               aria-label="Filter"
               onClick={() => setFilterBarOpen((v) => !v)}
             >
-              <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700" : ""}`} />
+              <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : ""}`} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+              className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
               aria-label="Modify table"
               onClick={() => setPanelOpen(true)}
             >
@@ -393,7 +393,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
       {/* Padding and border between search row and filter bar */}
       {filterBarOpen && (
         <div className="pt-2">
-          <div className="border-t border-gray-200" />
+          <div className="border-t border-gray-200 dark:border-[#23272c]" />
         </div>
       )}
       {/* Animated filter bar, more compact */}
@@ -410,7 +410,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
               <PopoverTrigger asChild>
                 <button
-                  className="w-8 h-8 flex items-center justify-center rounded bg-black"
+                  className="w-8 h-8 flex items-center justify-center rounded bg-black dark:bg-[#181c20]"
                   aria-label="Remove filter"
                   type="button"
                   tabIndex={0}
@@ -419,14 +419,14 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                   <Minus className="w-6 h-6 text-white" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-56 p-0 mt-2">
+              <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
                 <div className="p-4">
-                  <div className="text-xs font-semibold text-gray-500 mb-3">Filter by</div>
+                  <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">Filter by</div>
                   <div className="flex flex-col gap-2">
                     {FILTER_OPTIONS.map((opt) => (
                       <button
                         key={opt.value}
-                        className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 text-base text-gray-900"
+                        className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
                         tabIndex={0}
                         type="button"
                         // For now, just close the popover on click
@@ -442,7 +442,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           ) : (
             <Button
               variant="default"
-              className="bg-black text-white hover:bg-gray-900 rounded px-4 py-2 text-base font-medium flex items-center gap-2"
+              className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] rounded px-4 py-2 text-base font-medium flex items-center gap-2"
               size="sm"
               onClick={() => setFilterPopoverOpen(true)}
             >
@@ -471,8 +471,8 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             style={{ maxWidth: "100vw" }}
           >
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold">Users</h1>
-              <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+              <h1 className="text-3xl font-bold text-black dark:text-white">Users</h1>
+              <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
                 <Plus className="w-5 h-5 mr-1" />
                 Add user
               </Button>
@@ -483,19 +483,19 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
           </div>
           <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
             <div
-              className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full min-w-0"
+              className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
                 <thead>
-                  <tr className="border-t border-b border-gray-200">
+                  <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
                     {orderedColumns.map((colKey) => {
                       if (!visible[colKey]) return null;
                       if (colKey === "name") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
                             <div className="flex items-center gap-2">
                               <SquareCheckbox
                                 checked={allSelected}
@@ -513,9 +513,9 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                                 tabIndex={0}
                               >
                                 {nameSort === "asc" ? (
-                                  <ArrowUp className="w-4 h-4 text-gray-500" />
+                                  <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
                                 ) : (
-                                  <ArrowDown className="w-4 h-4 text-gray-500" />
+                                  <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
                                 )}
                               </button>
                               <span className="font-bold">Name</span>
@@ -525,37 +525,37 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                       }
                       if (colKey === "email") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Email</th>
                         );
                       }
                       if (colKey === "status") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>
                             <div className="flex items-center gap-1">
                               <span className="font-bold">Status</span>
-                              <Info className="w-4 h-4 text-gray-900" />
+                              <Info className="w-4 h-4 text-gray-900 dark:text-gray-200" />
                             </div>
                           </th>
                         );
                       }
                       if (colKey === "role") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Role</th>
                         );
                       }
                       if (colKey === "userGroups") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white dark:bg-[#23272c]`}>User groups</th>
                         );
                       }
                       if (colKey === "capabilities") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white dark:bg-[#23272c]`}>Capabilities</th>
                         );
                       }
                       if (colKey === "extension") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>Primary extension</th>
                         );
                       }
                       return null;
@@ -564,7 +564,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                 </thead>
                 <tbody>
                   {paged.map((user) => (
-                    <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <tr key={user.id} className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]">
                       {orderedColumns.map((colKey) => {
                         if (!visible[colKey]) return null;
                         if (colKey === "name") {
@@ -593,20 +593,20 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                                       </AvatarFallback>
                                     )}
                                   </Avatar>
-                                  <span className="font-medium">{user.name}</span>
+                                  <span className="font-medium text-black dark:text-white">{user.name}</span>
                                 </div>
                               </div>
                             </td>
                           );
                         }
                         if (colKey === "email") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.email}</td>;
+                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.email}</td>;
                         }
                         if (colKey === "status") {
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}
                               >
                                 {user.status}
                                 {STATUS_ICONS[user.status] || null}
@@ -615,7 +615,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                           );
                         }
                         if (colKey === "role") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.role}</td>;
+                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.role}</td>;
                         }
                         if (colKey === "userGroups") {
                           return (
@@ -623,7 +623,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                               {user.userGroups.length > 0 ? (
                                 <div className="flex flex-wrap gap-1">
                                   {user.userGroups.map((g) => (
-                                    <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                                    <Badge key={g} variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-normal">
                                       {g}
                                     </Badge>
                                   ))}
@@ -648,7 +648,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                           );
                         }
                         if (colKey === "extension") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>;
+                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.extension || "-"}</td>;
                         }
                         return null;
                       })}
@@ -656,7 +656,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                   ))}
                   {paged.length === 0 && (
                     <tr>
-                      <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
+                      <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
                         No users found.
                       </td>
                     </tr>
@@ -665,11 +665,11 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
               </table>
             </div>
             {/* Sticky Pagination */}
-            <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Rows per page</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
                 <select
-                  className="border border-gray-300 rounded px-2 py-1 text-sm"
+                  className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
                   value={rowsPerPage}
                   onChange={handleRowsPerPage}
                 >
@@ -678,7 +678,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                   ))}
                 </select>
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 dark:text-gray-300">
                 {total === 0
                   ? "0"
                   : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
@@ -687,17 +687,17 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full"
+                  className="rounded-full text-black dark:text-white"
                   disabled={page === 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 </Button>
-                <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+                <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full"
+                  className="rounded-full text-black dark:text-white"
                   disabled={page === pageCount || pageCount === 0}
                   onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                 >
