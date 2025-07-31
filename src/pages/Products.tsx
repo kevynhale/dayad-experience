@@ -71,8 +71,19 @@ export default function Products() {
       <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
         {/* GoTo Connect Summary */}
         <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
-        {/* New Product Table */}
-        <div className="w-full rounded-lg border overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
+        {/* Metrics */}
+        <div className="flex gap-10 mb-8">
+          <div>
+            <div className="text-4xl font-bold leading-tight text-black dark:text-white">333</div>
+            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">users</div>
+          </div>
+          <div>
+            <div className="text-4xl font-bold leading-tight text-black dark:text-white">45</div>
+            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">numbers</div>
+          </div>
+        </div>
+        {/* Product Table */}
+        <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
           <table className="w-full text-sm" style={{ minWidth: 700 }}>
             <thead>
               <tr className="border-b border-gray-200 dark:border-[#23272c]">
