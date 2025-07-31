@@ -32,32 +32,36 @@ export function RightPanel({
   onClose,
   tablePanelProps,
 }: RightPanelProps) {
-  // Render as a flex child, not absolute, and sticky under navbar
-  return open && type ? (
+  // Always render the panel for animation, but slide it out when closed
+  return (
     <div
-      className="flex flex-col"
+      className={[
+        "flex flex-col fixed top-14 right-0 z-30 bg-white dark:bg-[#23272c]",
+        "transition-transform duration-300 ease-in-out",
+        open && type ? "translate-x-0" : "translate-x-full",
+      ].join(" ")}
       style={{
         width: PANEL_WIDTH,
         minWidth: PANEL_WIDTH,
         maxWidth: PANEL_WIDTH,
         height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-        position: "sticky",
-        top: NAVBAR_HEIGHT,
-        zIndex: 30,
-        background: "white",
-        boxShadow: "0 0 16px 0 rgba(0,0,0,0.04)",
-        borderLeft: "1px solid #e5e7eb",
+        // No border, no shadow
+        // background: "white", // already set by Tailwind
+        // Remove borderLeft and boxShadow
+        // pointerEvents: open ? "auto" : "none",
       }}
       aria-hidden={!open}
     >
-      <ColumnSettingsPanel
-        open={true}
-        onOpenChange={(v) => {
-          if (!v) onClose();
-        }}
-        {...(tablePanelProps || {})}
-        mode={type}
-      />
+      {open && type ? (
+        <ColumnSettingsPanel
+          open={true}
+          onOpenChange={(v) => {
+            if (!v) onClose();
+          }}
+          {...(tablePanelProps || {})}
+          mode={type}
+        />
+      ) : null}
     </div>
-  ) : null;
+  );
 }
