@@ -33,11 +33,17 @@ function Layout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "setup" } }));
   };
 
-  // Open table panel in table mode
+  // Toggle table panel in table mode
   const handleOpenTablePanel = (props: any) => {
-    setRightPanel("table");
-    setTablePanelProps(props);
-    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "table" } }));
+    if (rightPanel === "table") {
+      setRightPanel(null);
+      setTablePanelProps({});
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+    } else {
+      setRightPanel("table");
+      setTablePanelProps(props);
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "table" } }));
+    }
   };
 
   // Open GoPilot panel
