@@ -103,25 +103,18 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
-      <div className="relative flex items-center h-14 px-4 gap-4">
-        {/* Centered GoTo Logo and Admin label */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center">
-          <GoToLogo />
-          <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
-        </div>
-        {/* Left side (invisible, just for spacing) */}
-        <div className="flex items-center gap-4" style={{ minWidth: 0, visibility: "hidden" }}>
-          <GoToLogo />
-          <span className="ml-2 text-lg font-medium">Admin</span>
-        </div>
+      <div className="flex items-center h-14 px-4 gap-4">
+        {/* GoTo Logo */}
+        <GoToLogo />
+        {/* Admin label */}
+        <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
         {/* Divider */}
-        <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" style={{ visibility: "hidden" }} />
+        <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
         {/* PBX Select */}
         <select
           className="border border-gray-300 dark:border-[#23272c] rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white dark:bg-[#23272c] min-w-[170px] text-gray-900 dark:text-white"
           value={selectedPBX}
           onChange={e => setSelectedPBX(e.target.value)}
-          style={{ visibility: "hidden" }}
         >
           {pbxOptions.map(opt => (
             <option key={opt} value={opt}>{opt}</option>
@@ -134,7 +127,6 @@ export function TopBar() {
               variant="ghost"
               className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
               aria-label="Select account"
-              style={{ visibility: "hidden" }}
             >
               <span>{selectedAccount}</span>
               <ChevronDown className="w-4 h-4" />
