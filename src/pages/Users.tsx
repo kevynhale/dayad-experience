@@ -47,6 +47,16 @@ const DEFAULT_VISIBLE = {
   extension: true,
 };
 
+const DEFAULT_ORDER = [
+  "name",
+  "email",
+  "status",
+  "role",
+  "userGroups",
+  "capabilities",
+  "extension",
+];
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
