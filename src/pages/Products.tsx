@@ -44,11 +44,19 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
   );
 }
 
-// Example metric values (replace with real data as needed)
+// Metrics data
 const METRICS = [
   { label: "users", value: 333 },
   { label: "direct extensions", value: 120 },
-  { label: "phone numbers", value: 45 },
+  {
+    label: "phone numbers",
+    value: 3,
+    breakdown: [
+      { label: "standard", value: 1 },
+      { label: "international", value: 1 },
+      { label: "toll-free", value: 1 },
+    ],
+  },
   { label: "devices", value: 87 },
   { label: "dial plans", value: 12 },
   { label: "emergency locations", value: 8 },
@@ -84,9 +92,18 @@ export default function Products() {
         {/* Metrics */}
         <div className="flex gap-10 mb-8 flex-wrap">
           {METRICS.map((metric) => (
-            <div key={metric.label} className="min-w-[90px]">
+            <div key={metric.label} className="min-w-[110px]">
               <div className="text-4xl font-bold leading-tight text-black dark:text-white">{metric.value}</div>
               <div className="text-base text-gray-600 dark:text-gray-300 font-medium">{metric.label}</div>
+              {metric.label === "phone numbers" && metric.breakdown && (
+                <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight">
+                  {metric.breakdown.map((b) => (
+                    <div key={b.label}>
+                      {b.value} {b.label}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
