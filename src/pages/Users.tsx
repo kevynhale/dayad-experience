@@ -247,12 +247,18 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   const allSelected = paged.length > 0 && paged.every((u) => selected.includes(u.id));
-  const someSelected = paged.some((u) => selected.includes(u.id));
+  const someSelected = paged.some((u) => selected.includes(u.id)) && !allSelected;
 
-  function toggleSelectAll() {
-    if (allSelected) {
-      setSelected(selected.filter((id) => !paged.some((u) => u.id === id)));
+  // Select-all checkbox logic:
+  // - If all are selected: checked
+  // - If some are selected: indeterminate (blue with line)
+  // - If none: unchecked
+  function handleSelectAllCheckbox() {
+    if (allSelected || someSelected) {
+      // If checked or indeterminate, clear all
+      setSelected([]);
     } else {
+      // If unchecked, select all
       setSelected([...selected, ...paged.filter((u) => !selected.includes(u.id)).map((u) => u.id)]);
     }
   }
@@ -411,7 +417,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         </div>
         <button
           className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
-          onClick={toggleSelectAll}
+          onClick={handleSelectAllCheckbox}
         >
           Select all {total}
         </button>
@@ -464,8 +470,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                   <div className="flex items-center gap-2">
                     <SquareCheckbox
                       checked={allSelected}
-                      indeterminate={!allSelected && someSelected}
-                      onCheckedChange={toggleSelectAll}
+                      indeterminate={someSelected}
+                      onCheckedChange={handleSelectAllCheckbox}
                       aria-label="Select all"
                       className="w-4 h-4"
                       iconClassName="w-3 h-3"
@@ -502,7 +508,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             <tbody>
               {paged.map((user) => (
                 <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="px-2 py-2">
+                  <td className="px-2 py-3">
                     <div className="flex items-center gap-2">
                       <SquareCheckbox
                         checked={selected.includes(user.id)}
@@ -530,8 +536,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-2 py-2">{user.email}</td>
-                  <td className="px-2 py-2">
+                  <td className="px-2 py-3">{user.email}</td>
+                  <td className="px-2 py-3">
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
                     >
@@ -539,8 +545,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                       {STATUS_ICONS[user.status] || null}
                     </span>
                   </td>
-                  <td className="px-2 py-2">{user.role}</td>
-                  <td className="px-2 py-2">
+                  <td className="px-2 py-3">{user.role}</td>
+                  <td className="px-2 py-3">
                     {user.userGroups.length > 0 ? (
                       <div className="flex flex-wrap gap-1">
                         {user.userGroups.map((g) => (
@@ -553,7 +559,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                       "-"
                     )}
                   </td>
-                  <td className="px-2 py-2">
+                  <td className="px-2 py-3">
                     <div className="flex gap-2">
                       {user.capabilities.length > 0
                         ? user.capabilities.map((c) => (
@@ -562,7 +568,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                         : "-"}
                     </div>
                   </td>
-                  <td className="px-2 py-2">{user.extension || "-"}</td>
+                  <td className="px-2 py-3">{user.extension || "-"}</td>
                 </tr>
               ))}
               {paged.length === 0 && (
