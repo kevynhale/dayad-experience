@@ -303,8 +303,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   }
 
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
-  const panelWidth = PANEL_WIDTH;
-  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING + (panelOpen ? panelWidth : 0)}px)`;
+  const panelWidth = panelOpen ? PANEL_WIDTH : 0;
+  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING + panelWidth}px)`;
 
   // Selection bar actions (checkbox removed)
   const selectionBar = (
@@ -694,16 +694,18 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           </div>
         </div>
       </div>
-      {/* Always render the panel for animation */}
-      <ColumnSettingsPanel
-        open={panelOpen}
-        onOpenChange={setPanelOpen}
-        visible={visible}
-        onToggle={handleToggleColumn}
-        onReset={handleResetColumns}
-        density={density}
-        onDensityChange={setDensity}
-      />
+      {/* Only render the panel and reserve space when open */}
+      {panelOpen && (
+        <ColumnSettingsPanel
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
+          visible={visible}
+          onToggle={handleToggleColumn}
+          onReset={handleResetColumns}
+          density={density}
+          onDensityChange={setDensity}
+        />
+      )}
     </div>
   );
 }
