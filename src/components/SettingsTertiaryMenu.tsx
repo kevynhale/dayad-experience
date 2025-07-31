@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
-import { Wrench, Phone, Video, Users, Waves, Info } from "lucide-react";
+import { Wrench, Phone, Video, Users, Waves, Info, Settings as Gear } from "lucide-react";
 
 const mainItems = [
   {
@@ -49,7 +49,8 @@ export function SettingsTertiaryMenu() {
 
   return (
     <aside className="bg-[#f7f7f7] flex flex-col h-full min-h-0 w-64 min-w-[220px] border-r border-gray-200">
-      <div className="px-6 mb-6 pt-6">
+      <div className="flex items-center gap-2 px-6 mb-6 pt-6">
+        <Gear className="w-6 h-6 text-gray-700" />
         <h2 className="text-2xl font-bold text-black">Settings</h2>
       </div>
       <nav className="flex flex-col gap-0">
@@ -80,7 +81,8 @@ export function SettingsTertiaryMenu() {
           );
         })}
       </nav>
-      <div className="px-6 mt-6 mb-1 text-xs font-semibold text-gray-700">Capabilities</div>
+      <div className="my-4 border-t border-gray-200" />
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Capabilities</div>
       <nav className="flex flex-col gap-0">
         {capabilityItems.map((item) => {
           const active = isActive(item.to);
@@ -109,7 +111,8 @@ export function SettingsTertiaryMenu() {
           );
         })}
       </nav>
-      <div className="px-6 mt-6 mb-1 text-xs font-semibold text-gray-700">Account</div>
+      <div className="my-4 border-t border-gray-200" />
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Account</div>
       <nav className="flex flex-col gap-0">
         {accountItems.map((item) => {
           const active = isActive(item.to);
