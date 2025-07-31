@@ -3,11 +3,11 @@ import React from "react";
 export function GoToLogo() {
   return (
     <div className="flex flex-col items-start">
-      <div className="flex items-center font-black text-2xl leading-none select-none">
+      <div className="flex items-center font-semibold text-2xl leading-none select-none">
         <span className="tracking-tight" style={{ fontFamily: "sans-serif" }}>
           G
         </span>
-        <span className="tracking-tight -ml-1" style={{ fontFamily: "sans-serif" }}>
+        <span className="tracking-tight ml-2" style={{ fontFamily: "sans-serif" }}>
           o
         </span>
         <span className="tracking-tight -ml-1" style={{ fontFamily: "sans-serif" }}>
