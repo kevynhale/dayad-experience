@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   Download,
   Filter,
-  Settings,
   Plus,
   Info,
   RefreshCw,
@@ -31,6 +30,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
 const USERS = [
   // ... (unchanged user data)
@@ -191,6 +191,7 @@ const SIDENAV_WIDTH_EXPANDED = 176;
 const SIDENAV_WIDTH_COLLAPSED = 64;
 const TERTIARY_WIDTH = 256;
 const TABLE_PADDING = 24;
+const PANEL_WIDTH = 340;
 
 const MORE_MENU_ITEMS = [
   "Change settings",
@@ -208,6 +209,17 @@ type UsersProps = {
 };
 
 type SortDirection = "asc" | "desc";
+type ColumnKey = "name" | "email" | "status" | "role" | "userGroups" | "capabilities" | "extension";
+
+const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
+  name: true,
+  email: true,
+  status: true,
+  role: true,
+  userGroups: true,
+  capabilities: true,
+  extension: true,
+};
 
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
@@ -218,6 +230,11 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Column settings panel state
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
 
   useLayoutEffect(() => {
     if (headerRef.current) {
@@ -250,15 +267,10 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const someSelected = paged.some((u) => selected.includes(u.id)) && !allSelected;
 
   // Select-all checkbox logic:
-  // - If all are selected: checked
-  // - If some are selected: indeterminate (blue with line)
-  // - If none: unchecked
   function handleSelectAllCheckbox() {
     if (allSelected || someSelected) {
-      // If checked or indeterminate, clear all
       setSelected([]);
     } else {
-      // If unchecked, select all
       setSelected([...selected, ...paged.filter((u) => !selected.includes(u.id)).map((u) => u.id)]);
     }
   }
@@ -280,8 +292,19 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
   }
 
+  function handleToggleColumn(key: ColumnKey) {
+    if (key === "name") return; // Name is always visible
+    setVisible((v) => ({ ...v, [key]: !v[key] }));
+  }
+
+  function handleResetColumns() {
+    setVisible(DEFAULT_VISIBLE);
+    setDensity("comfortable");
+  }
+
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
-  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING}px)`;
+  const panelWidth = panelOpen ? PANEL_WIDTH : 0;
+  const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING + panelWidth}px)`;
 
   // Selection bar actions (checkbox removed)
   const selectionBar = (
@@ -386,11 +409,18 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-blue-700 hover:bg-blue-50"
+                tabIndex={0}
+                onClick={() => setPanelOpen(true)}
+                aria-label="Modify table"
+              >
                 <SlidersHorizontal className="w-5 h-5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Columns</TooltipContent>
+            <TooltipContent>Modify table</TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </div>
@@ -430,199 +460,249 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
           <Filter className="w-5 h-5" />
         </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Settings className="w-5 h-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 hover:bg-blue-50"
+          onClick={() => setPanelOpen(true)}
+          aria-label="Modify table"
+        >
+          <SlidersHorizontal className="w-5 h-5" />
         </Button>
       </div>
     </div>
   );
 
+  // Table row/column padding based on density
+  const rowPad = density === "compact" ? "py-2" : "py-3";
+  const cellPad = density === "compact" ? "px-2" : "px-2";
+
   return (
-    <div className="flex flex-col h-full w-full items-stretch">
+    <div className="flex flex-row h-full w-full items-stretch relative">
       <div
-        ref={headerRef}
-        className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
-        style={{ maxWidth: "100vw" }}
+        className="flex flex-col flex-1 min-h-0"
+        style={{
+          transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+          maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
+        }}
       >
-        <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-          <h1 className="text-3xl font-bold">Users</h1>
-          <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
-            <Plus className="w-5 h-5 mr-1" />
-            Add user
-          </Button>
-        </div>
-        <div className="mb-2 max-w-full">
-          {selected.length > 0 ? selectionBar : defaultBar}
-        </div>
-      </div>
-      <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
         <div
-          className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
-          style={{
-            maxWidth: tableMaxWidth,
-            width: "100%",
-          }}
+          ref={headerRef}
+          className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+          style={{ maxWidth: "100vw" }}
         >
-          <table className="min-w-[900px] w-full text-sm">
-            <thead>
-              <tr className="border-t border-b border-gray-200">
-                <th className="px-2 py-3 text-left min-w-[180px] font-bold bg-white">
-                  <div className="flex items-center gap-2">
-                    <SquareCheckbox
-                      checked={allSelected}
-                      indeterminate={someSelected}
-                      onCheckedChange={handleSelectAllCheckbox}
-                      aria-label="Select all"
-                      className="w-4 h-4"
-                      iconClassName="w-3 h-3"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleNameSort}
-                      className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                      aria-label="Sort by name"
-                      tabIndex={0}
-                    >
-                      {nameSort === "asc" ? (
-                        <ArrowUp className="w-4 h-4 text-gray-500" />
-                      ) : (
-                        <ArrowDown className="w-4 h-4 text-gray-500" />
-                      )}
-                    </button>
-                    <span className="font-bold">Name</span>
-                  </div>
-                </th>
-                <th className="px-2 py-3 text-left min-w-[200px] font-bold bg-white">Email</th>
-                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white">
-                  <div className="flex items-center gap-1">
-                    <span className="font-bold">Status</span>
-                    <Info className="w-4 h-4 text-gray-900" />
-                  </div>
-                </th>
-                <th className="px-2 py-3 text-left min-w-[180px] font-bold bg-white">Role</th>
-                <th className="px-2 py-3 text-left min-w-[160px] font-bold bg-white">User groups</th>
-                <th className="px-2 py-3 text-left min-w-[160px] font-bold bg-white">Capabilities</th>
-                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white">Primary extension</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paged.map((user) => (
-                <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="px-2 py-3">
-                    <div className="flex items-center gap-2">
-                      <SquareCheckbox
-                        checked={selected.includes(user.id)}
-                        onCheckedChange={() => toggleSelect(user.id)}
-                        aria-label={`Select ${user.name}`}
-                        className="w-4 h-4"
-                        iconClassName="w-3 h-3"
-                      />
-                      <div className="flex items-center gap-3">
-                        <Avatar className="w-8 h-8">
-                          {user.avatar ? (
-                            <AvatarImage src={user.avatar} alt={user.name} />
-                          ) : (
-                            <AvatarFallback>
-                              {user.name
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")
-                                .slice(0, 2)
-                                .toUpperCase()}
-                            </AvatarFallback>
-                          )}
-                        </Avatar>
-                        <span className="font-medium">{user.name}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-2 py-3">{user.email}</td>
-                  <td className="px-2 py-3">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
-                    >
-                      {user.status}
-                      {STATUS_ICONS[user.status] || null}
-                    </span>
-                  </td>
-                  <td className="px-2 py-3">{user.role}</td>
-                  <td className="px-2 py-3">
-                    {user.userGroups.length > 0 ? (
-                      <div className="flex flex-wrap gap-1">
-                        {user.userGroups.map((g) => (
-                          <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
-                            {g}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-                  <td className="px-2 py-3">
-                    <div className="flex gap-2">
-                      {user.capabilities.length > 0
-                        ? user.capabilities.map((c) => (
-                            <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                          ))
-                        : "-"}
-                    </div>
-                  </td>
-                  <td className="px-2 py-3">{user.extension || "-"}</td>
-                </tr>
-              ))}
-              {paged.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="text-center py-8 text-gray-400">
-                    No users found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+            <h1 className="text-3xl font-bold">Users</h1>
+            <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+              <Plus className="w-5 h-5 mr-1" />
+              Add user
+            </Button>
+          </div>
+          <div className="mb-2 max-w-full">
+            {selected.length > 0 ? selectionBar : defaultBar}
+          </div>
         </div>
-        {/* Sticky Pagination */}
-        <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Rows per page</span>
-            <select
-              className="border border-gray-300 rounded px-2 py-1 text-sm"
-              value={rowsPerPage}
-              onChange={handleRowsPerPage}
-            >
-              {PAGE_SIZE_OPTIONS.map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
+          <div
+            className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
+            style={{
+              maxWidth: tableMaxWidth,
+              width: "100%",
+              transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+            }}
+          >
+            <table className="min-w-[900px] w-full text-sm">
+              <thead>
+                <tr className="border-t border-b border-gray-200">
+                  {visible.name && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
+                      <div className="flex items-center gap-2">
+                        <SquareCheckbox
+                          checked={allSelected}
+                          indeterminate={someSelected}
+                          onCheckedChange={handleSelectAllCheckbox}
+                          aria-label="Select all"
+                          className="w-4 h-4"
+                          iconClassName="w-3 h-3"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleNameSort}
+                          className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                          aria-label="Sort by name"
+                          tabIndex={0}
+                        >
+                          {nameSort === "asc" ? (
+                            <ArrowUp className="w-4 h-4 text-gray-500" />
+                          ) : (
+                            <ArrowDown className="w-4 h-4 text-gray-500" />
+                          )}
+                        </button>
+                        <span className="font-bold">Name</span>
+                      </div>
+                    </th>
+                  )}
+                  {visible.email && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
+                  )}
+                  {visible.status && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
+                      <div className="flex items-center gap-1">
+                        <span className="font-bold">Status</span>
+                        <Info className="w-4 h-4 text-gray-900" />
+                      </div>
+                    </th>
+                  )}
+                  {visible.role && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
+                  )}
+                  {visible.userGroups && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
+                  )}
+                  {visible.capabilities && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
+                  )}
+                  {visible.extension && (
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map((user) => (
+                  <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    {visible.name && (
+                      <td className={`${cellPad} ${rowPad}`}>
+                        <div className="flex items-center gap-2">
+                          <SquareCheckbox
+                            checked={selected.includes(user.id)}
+                            onCheckedChange={() => toggleSelect(user.id)}
+                            aria-label={`Select ${user.name}`}
+                            className="w-4 h-4"
+                            iconClassName="w-3 h-3"
+                          />
+                          <div className="flex items-center gap-3">
+                            <Avatar className="w-8 h-8">
+                              {user.avatar ? (
+                                <AvatarImage src={user.avatar} alt={user.name} />
+                              ) : (
+                                <AvatarFallback>
+                                  {user.name
+                                    .split(" ")
+                                    .map((n) => n[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                    .toUpperCase()}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
+                            <span className="font-medium">{user.name}</span>
+                          </div>
+                        </div>
+                      </td>
+                    )}
+                    {visible.email && <td className={`${cellPad} ${rowPad}`}>{user.email}</td>}
+                    {visible.status && (
+                      <td className={`${cellPad} ${rowPad}`}>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                        >
+                          {user.status}
+                          {STATUS_ICONS[user.status] || null}
+                        </span>
+                      </td>
+                    )}
+                    {visible.role && <td className={`${cellPad} ${rowPad}`}>{user.role}</td>}
+                    {visible.userGroups && (
+                      <td className={`${cellPad} ${rowPad}`}>
+                        {user.userGroups.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {user.userGroups.map((g) => (
+                              <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                                {g}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                    )}
+                    {visible.capabilities && (
+                      <td className={`${cellPad} ${rowPad}`}>
+                        <div className="flex gap-2">
+                          {user.capabilities.length > 0
+                            ? user.capabilities.map((c) => (
+                                <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                              ))
+                            : "-"}
+                        </div>
+                      </td>
+                    )}
+                    {visible.extension && <td className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>}
+                  </tr>
+                ))}
+                {paged.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="text-center py-8 text-gray-400">
+                      No users found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-          <div className="text-sm text-gray-600">
-            {total === 0
-              ? "0"
-              : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-          </div>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="rounded-full"
-              disabled={page === 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </Button>
-            <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="rounded-full"
-              disabled={page === pageCount || pageCount === 0}
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-            >
-              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </Button>
+          {/* Sticky Pagination */}
+          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Rows per page</span>
+              <select
+                className="border border-gray-300 rounded px-2 py-1 text-sm"
+                value={rowsPerPage}
+                onChange={handleRowsPerPage}
+              >
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+            </div>
+            <div className="text-sm text-gray-600">
+              {total === 0
+                ? "0"
+                : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </Button>
+              <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={page === pageCount || pageCount === 0}
+                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              >
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
+      <ColumnSettingsPanel
+        open={panelOpen}
+        onOpenChange={setPanelOpen}
+        visible={visible}
+        onToggle={handleToggleColumn}
+        onReset={handleResetColumns}
+        density={density}
+        onDensityChange={setDensity}
+      />
     </div>
   );
 }
