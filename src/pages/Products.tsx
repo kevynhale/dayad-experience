@@ -219,22 +219,20 @@ export default function Products() {
                     group
                     ${clickable ? "cursor-pointer" : "cursor-default"}
                     bg-white dark:bg-[#23272c]
-                    hover:bg-[#316be8] hover:text-white
-                    focus:bg-[#316be8] focus:text-white
                     outline-none
                   `}
                   style={{
                     border: "none",
                   }}
                 >
-                  <div className="text-4xl font-bold leading-tight group-hover:text-white group-focus:text-white text-black dark:text-white transition-colors">
+                  <div className="text-4xl font-bold leading-tight text-black dark:text-white group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
                     {metric.value}
                   </div>
-                  <div className="text-base font-medium group-hover:text-white group-focus:text-white text-gray-600 dark:text-gray-300 transition-colors">
+                  <div className="text-base font-medium text-gray-600 dark:text-gray-300 group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
                     {metric.label}
                   </div>
                   {metric.label === "phone numbers" && metric.breakdown && (
-                    <div className="mt-1 text-sm group-hover:text-white group-focus:text-white text-gray-500 dark:text-gray-400 font-normal leading-tight transition-colors">
+                    <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
                       {metric.breakdown.map((b) => (
                         <div key={b.label}>
                           {b.value} {b.label}
