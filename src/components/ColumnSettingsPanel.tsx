@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { Button } from "@/components/ui/button";
-import { X, GripVertical, Lock, ChevronDown, Check, Search } from "lucide-react";
+import { X, GripVertical, Lock, ChevronDown, Check, Search, ArrowUpRight } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -188,55 +188,80 @@ function SortableColumnList({
 
 // --- GOPILOT PANEL ---
 function GoPilotPanel({ onClose }: { onClose: () => void }) {
-  // For demo, hardcode select all count
-  const [search, setSearch] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [input, setInput] = useState("");
+  const maxLen = 500;
 
   return (
     <div className="flex flex-col h-full bg-white">
-      {/* Header row with search and select all */}
-      <div className="flex items-center px-6 pt-6 pb-2">
-        <SquareCheckbox
-          checked={checked}
-          onCheckedChange={() => setChecked((v) => !v)}
-          aria-label="Select all"
-          className="w-6 h-6 mr-3"
-        />
+      {/* Header */}
+      <div className="flex items-center px-5 pt-6 pb-2">
         <div className="flex-1">
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <Search className="w-5 h-5" />
-            </span>
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-lg text-black">Need help?</span>
+            <span className="font-semibold text-lg text-black">Ask GoPilot</span>
+          </div>
+          <div className="text-xs text-gray-500 font-medium mt-0.5">Powered by OpenAI</div>
+        </div>
+        <button
+          className="ml-2 p-1 rounded hover:bg-gray-100"
+          aria-label="Close"
+          onClick={() => onClose()}
+          type="button"
+        >
+          <X className="w-5 h-5 text-gray-500" />
+        </button>
+      </div>
+      {/* Intro message */}
+      <div className="px-5 pt-4 pb-2">
+        <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-900 mb-3">
+          Hi, I'm GoPilot! As your AI assistant, I can answer all kinds of questions about GoTo products and am always learning more.
+        </div>
+        <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-900">
+          Ask me a question like{" "}
+          <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I make changes to roles and permissions?</a>
+          {" "} ,{" "}
+          <a href="#" className="text-blue-600 underline hover:text-blue-800">What is the difference between a role and a permission?</a>
+          {" "}or jump right to a page by entering <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">/</span> and the page you want to visit, like <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">"/Users"</span>.
+        </div>
+      </div>
+      {/* Chat area (empty for now) */}
+      <div className="flex-1" />
+      {/* Input bar */}
+      <form
+        className="px-4 pb-4 pt-2"
+        onSubmit={e => {
+          e.preventDefault();
+          // No-op for now
+        }}
+      >
+        <div className="flex items-end gap-2">
+          <div className="flex-1 relative">
             <input
-              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-900 placeholder-gray-500 focus:outline-none border-0 shadow-none"
-              placeholder="Search..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              type="text"
-              aria-label="Search"
-              style={{ minWidth: 0 }}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+              placeholder="Ask a question or jump to a page"
+              value={input}
+              maxLength={maxLen}
+              onChange={e => setInput(e.target.value)}
             />
+            <button
+              type="submit"
+              className="absolute right-2 bottom-2 text-gray-400 hover:text-blue-600"
+              tabIndex={-1}
+              aria-label="Send"
+              disabled={input.trim().length === 0}
+            >
+              <ArrowUpRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
-        <span className="ml-4 text-base font-semibold text-black whitespace-nowrap">
-          Select all 12
-        </span>
-      </div>
-      {/* Table header */}
-      <div className="flex items-center px-6 pt-4 pb-2">
-        <span className="text-base font-bold text-black mr-12">Name</span>
-        <span className="text-base font-bold text-black">Email</span>
-      </div>
-      <div className="border-t border-gray-100" />
-      {/* Table rows would go here */}
+        <div className="text-xs text-gray-400 text-right mt-1">{input.length}/{maxLen}</div>
+      </form>
     </div>
   );
 }
 
 function SetupContent({ onClose }: { onClose: () => void }) {
   // ... unchanged from previous version ...
-  // (omitted for brevity, see previous code)
-  // --- BEGIN OMITTED ---
   const progress = 80;
   const [alwaysShow, setAlwaysShow] = useState(true);
 
@@ -359,7 +384,6 @@ function SetupContent({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   );
-  // --- END OMITTED ---
 }
 
 function PlaceholderPanel({ title }: { title: string }) {
@@ -405,6 +429,14 @@ export function ColumnSettingsPanel({
       <div className="px-6 py-6 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xl font-semibold">Modify table</h2>
+          <button
+            className="ml-2 p-1 rounded hover:bg-gray-100"
+            aria-label="Close"
+            onClick={() => onOpenChange(false)}
+            type="button"
+          >
+            <X className="w-5 h-5 text-gray-500" />
+          </button>
         </div>
         <div className="mt-6">
           <div className="mb-5">
