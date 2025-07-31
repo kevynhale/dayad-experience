@@ -71,9 +71,10 @@ type TopBarProps = {
   setupOpen: boolean;
   setSetupOpen: (open: boolean) => void;
   onOpenPanel: (mode: "setup" | "cart" | "notifications" | "help") => void;
+  onOpenGoPilotPanel: () => void;
 };
 
-export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
+export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPanel }: TopBarProps) {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -82,7 +83,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
 
   // Track which right panel is open for icon state
-  const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help">(setupOpen ? "setup" : null);
+  const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help" | "gopilot">(setupOpen ? "setup" : null);
 
   // Listen for panel changes from App to update activePanel for all panel types
   React.useEffect(() => {
@@ -146,6 +147,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
   const isCartSelected = activePanel === "cart";
   const isNotificationsSelected = activePanel === "notifications";
   const isHelpSelected = activePanel === "help";
+  const isGoPilotSelected = activePanel === "gopilot";
 
   return (
     <>
@@ -203,7 +205,17 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
           {/* Ask GoPilot Button */}
           <Button
             variant="ghost"
-            className="flex items-center gap-2 px-3 py-1.5 font-medium text-sm"
+            className={`flex items-center gap-2 px-3 py-1.5 font-medium text-sm ${isGoPilotSelected ? "bg-blue-50" : ""}`}
+            onClick={() => {
+              if (isGoPilotSelected) {
+                // Close GoPilot panel
+                window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+              } else {
+                onOpenGoPilotPanel();
+                window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "gopilot" } }));
+              }
+            }}
+            aria-pressed={isGoPilotSelected}
           >
             <PlusSquare className="w-5 h-5 text-pink-500" />
             <span
