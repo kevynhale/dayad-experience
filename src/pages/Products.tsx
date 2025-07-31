@@ -27,7 +27,7 @@ export default function Products() {
         <InfoBanner>
           <a
             href="#"
-            className="text-blue-700 font-medium underline hover:text-blue-900"
+            className="text-black font-semibold underline hover:opacity-80"
           >
             Resolve
           </a>{" "}
