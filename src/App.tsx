@@ -30,21 +30,34 @@ function Layout() {
   const handleOpenSetupPanel = () => {
     setRightPanel("setup");
     setTablePanelProps({});
+    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "setup" } }));
   };
 
   // Open table panel in table mode
   const handleOpenTablePanel = (props: any) => {
     setRightPanel("table");
     setTablePanelProps(props);
+    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "table" } }));
   };
 
   // Open other panel modes
   const handleOpenPanel = (mode: Exclude<PanelMode, "table" | null>) => {
-    setRightPanel(mode);
-    setTablePanelProps({});
+    if (rightPanel === mode) {
+      setRightPanel(null);
+      setTablePanelProps({});
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+    } else {
+      setRightPanel(mode);
+      setTablePanelProps({});
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: mode } }));
+    }
   };
 
-  const handleClosePanel = () => setRightPanel(null);
+  const handleClosePanel = () => {
+    setRightPanel(null);
+    setTablePanelProps({});
+    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+  };
 
   // Use flex row, no marginRight on main content
   return (
@@ -61,7 +74,6 @@ function Layout() {
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
             overflow: "hidden",
-            // marginRight: rightPanel ? PANEL_WIDTH : 0, // REMOVE THIS LINE
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
         >

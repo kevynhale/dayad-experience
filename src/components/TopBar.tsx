@@ -81,6 +81,28 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
 
+  // Track which right panel is open for icon state
+  // We'll use a custom event to sync with App's rightPanel state
+  const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help">(setupOpen ? "setup" : null);
+
+  // Listen for panel changes from App
+  React.useEffect(() => {
+    setActivePanel(setupOpen ? "setup" : null);
+  }, [setupOpen]);
+
+  // Listen for custom event from App to update activePanel
+  React.useEffect(() => {
+    function handlePanelChange(e: any) {
+      if (e?.detail?.panel) {
+        setActivePanel(e.detail.panel);
+      } else {
+        setActivePanel(null);
+      }
+    }
+    window.addEventListener("dyad-right-panel-change", handlePanelChange);
+    return () => window.removeEventListener("dyad-right-panel-change", handlePanelChange);
+  }, []);
+
   // Set theme on mount and when theme changes
   React.useEffect(() => {
     setHtmlTheme(theme);
@@ -106,6 +128,30 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
     email: "kevyn.hale@goto.com",
     avatar: "https://randomuser.me/api/portraits/men/32.jpg",
   };
+
+  // Helper to handle icon click/toggle
+  function handlePanelIconClick(panel: "setup" | "cart" | "notifications" | "help") {
+    if (activePanel === panel) {
+      // Close if already open
+      setActivePanel(null);
+      if (panel === "setup") setSetupOpen(false);
+      else onOpenPanel(null as any); // will close in App
+      // Notify App to close
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+    } else {
+      setActivePanel(panel);
+      if (panel === "setup") setSetupOpen(true);
+      else onOpenPanel(panel);
+      // Notify App to open
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel } }));
+    }
+  }
+
+  // Determine selected state for each icon
+  const isSetupSelected = activePanel === "setup";
+  const isCartSelected = activePanel === "cart";
+  const isNotificationsSelected = activePanel === "notifications";
+  const isHelpSelected = activePanel === "help";
 
   return (
     <>
@@ -177,38 +223,38 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel }: TopBarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-8 h-8 ${setupOpen ? "bg-blue-50" : ""}`}
+              className={`p-0 w-8 h-8 ${isSetupSelected ? "bg-blue-50" : ""}`}
               aria-label="Rocket"
-              onClick={() => onOpenPanel("setup")}
+              onClick={() => handlePanelIconClick("setup")}
             >
-              <Rocket className={`w-5 h-5 ${setupOpen ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+              <Rocket className={`w-5 h-5 ${isSetupSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="p-0 w-8 h-8"
+              className={`p-0 w-8 h-8 ${isCartSelected ? "bg-blue-50" : ""}`}
               aria-label="Cart"
-              onClick={() => onOpenPanel("cart")}
+              onClick={() => handlePanelIconClick("cart")}
             >
-              <ShoppingCart className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
+              <ShoppingCart className={`w-5 h-5 ${isCartSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="p-0 w-8 h-8"
+              className={`p-0 w-8 h-8 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
               aria-label="Notifications"
-              onClick={() => onOpenPanel("notifications")}
+              onClick={() => handlePanelIconClick("notifications")}
             >
-              <Bell className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
+              <Bell className={`w-5 h-5 ${isNotificationsSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="p-0 w-8 h-8"
+              className={`p-0 w-8 h-8 ${isHelpSelected ? "bg-blue-50" : ""}`}
               aria-label="Help"
-              onClick={() => onOpenPanel("help")}
+              onClick={() => handlePanelIconClick("help")}
             >
-              <HelpCircle className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
+              <HelpCircle className={`w-5 h-5 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Apps">
               <Grid className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
