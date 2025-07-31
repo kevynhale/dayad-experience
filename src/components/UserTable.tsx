@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   ArrowUp,
   ArrowDown,
+  Minus,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -104,6 +105,13 @@ type UserTableProps = {
   sideNavExpanded?: boolean;
 };
 
+const FILTER_OPTIONS = [
+  { label: "Products", value: "products" },
+  { label: "Role", value: "role" },
+  { label: "Status", value: "status" },
+  { label: "User group", value: "userGroup" },
+];
+
 function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -122,6 +130,7 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
 
   // Filter bar state
   const [filterBarOpen, setFilterBarOpen] = useState(false);
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
 
   useLayoutEffect(() => {
     if (headerRef.current) {
@@ -396,14 +405,51 @@ function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
         }}
       >
         <div className="flex items-center px-0 py-1">
-          <Button
-            variant="default"
-            className="bg-black text-white hover:bg-gray-900 rounded px-4 py-2 text-base font-medium flex items-center gap-2"
-            size="sm"
-          >
-            <Plus className="w-5 h-5 mr-1" />
-            Add filter
-          </Button>
+          {/* If filterPopoverOpen, show minus button and popover, else show add filter button */}
+          {filterPopoverOpen ? (
+            <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  className="w-8 h-8 flex items-center justify-center rounded bg-black"
+                  aria-label="Remove filter"
+                  type="button"
+                  tabIndex={0}
+                  style={{ minWidth: 32, minHeight: 32 }}
+                >
+                  <Minus className="w-6 h-6 text-white" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-56 p-0 mt-2">
+                <div className="p-4">
+                  <div className="text-xs font-semibold text-gray-500 mb-3">Filter by</div>
+                  <div className="flex flex-col gap-2">
+                    {FILTER_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 text-base text-gray-900"
+                        tabIndex={0}
+                        type="button"
+                        // For now, just close the popover on click
+                        onClick={() => setFilterPopoverOpen(false)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+          ) : (
+            <Button
+              variant="default"
+              className="bg-black text-white hover:bg-gray-900 rounded px-4 py-2 text-base font-medium flex items-center gap-2"
+              size="sm"
+              onClick={() => setFilterPopoverOpen(true)}
+            >
+              <Plus className="w-5 h-5 mr-1" />
+              Add filter
+            </Button>
+          )}
         </div>
       </div>
     </div>
