@@ -241,8 +241,8 @@ export default function Users() {
         </div>
       </div>
       {/* Table */}
-      <div className="overflow-x-auto bg-white rounded border border-gray-200">
-        <table className="min-w-full text-sm">
+      <div className="w-full max-w-full overflow-x-auto bg-white rounded border border-gray-200">
+        <table className="min-w-[900px] w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">
               <th className="px-2 py-3 text-left w-10">
