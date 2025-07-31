@@ -42,9 +42,11 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
     >
       <div className="flex flex-col flex-1 gap-2 mt-4">
         {navItems.map((item) => {
+          // Fix: active for all /people subroutes
           const active =
-            location.pathname === item.to ||
-            (item.to === "/" && location.pathname === "");
+            item.to === "/"
+              ? location.pathname === "/"
+              : location.pathname === item.to || location.pathname.startsWith(item.to + "/");
           return (
             <Link
               key={item.label}
