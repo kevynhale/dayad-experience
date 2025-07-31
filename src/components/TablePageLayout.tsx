@@ -21,16 +21,16 @@ export function TablePageLayout({
 }: TablePageLayoutProps) {
   return (
     <div className="flex flex-row h-full w-full items-stretch relative">
-      <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+      <div className="flex flex-col flex-1 min-h-0 min-w-0">
+        <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10">
+          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap">
             <h1 className="text-3xl font-bold">{title}</h1>
             {actions}
           </div>
-          <div className="mb-2 max-w-full">{actionBar}</div>
+          <div className="mb-2">{actionBar}</div>
         </div>
         {/* Main table area */}
-        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 w-full max-w-full overflow-x-auto">
+        <div className="flex flex-col flex-1 min-h-0 min-w-0 px-6 pb-6 overflow-x-auto">
           {children}
         </div>
       </div>
