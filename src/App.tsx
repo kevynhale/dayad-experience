@@ -9,6 +9,7 @@ import People from "./pages/People";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
+import { HomeTertiaryMenu } from "@/components/HomeTertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
@@ -18,13 +19,9 @@ type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilo
 const PANEL_WIDTH = 340;
 const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
 
-// --- GoPilotModal component ---
 function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onTogglePanel: () => void }) {
   const [input, setInput] = React.useState("");
   const maxLen = 500;
-
-  // Position: fixed, right: 32px, top: 70px (just under top bar), no overlay
-  // Responsive: max-w-[420px], min-w-[340px], min-h-[220px]
   return (
     <div
       className="fixed z-[100] flex flex-col"
@@ -119,11 +116,10 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
   );
 }
 
-// --- End GoPilotModal ---
-
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
+  const showHomeTertiary = location.pathname === "/";
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
   // RightPanel state
@@ -212,6 +208,7 @@ function Layout() {
       <div className="flex flex-1 min-h-0 h-full overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
+        {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
           style={{
