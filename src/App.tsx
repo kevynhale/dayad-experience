@@ -27,7 +27,7 @@ function Layout() {
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {/* Add min-w-0 and flex-1 to prevent overflow */}
-        <div className="flex-1 min-h-0 min-w-0 bg-white h-full">
+        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />

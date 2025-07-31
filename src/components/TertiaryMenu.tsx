@@ -51,9 +51,9 @@ export function TertiaryMenu() {
   const isActive = (to: string) => location.pathname.startsWith(to);
 
   return (
-    <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px]">
+    <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px]">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black">People</h2>
+        <h2 className="text-2xl font-bold text-black dark:text-white">People</h2>
       </div>
       <nav className="flex flex-col gap-1">
         {mainItems.map((item) => {
@@ -66,14 +66,14 @@ export function TertiaryMenu() {
                 ${
                   active
                     ? "bg-[#316be8] border-[#316be8] text-white font-semibold"
-                    : "bg-transparent border-transparent text-gray-800 hover:bg-gray-100"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
                 }
               `}
               style={{ minHeight: 44 }}
             >
               <item.icon
                 className={`w-5 h-5 ${
-                  active ? "text-white" : "text-gray-500"
+                  active ? "text-white" : "text-gray-500 dark:text-gray-400"
                 }`}
               />
               <span>{item.label}</span>
@@ -81,9 +81,9 @@ export function TertiaryMenu() {
           );
         })}
       </nav>
-      <div className="my-5 border-t border-gray-200" />
+      <div className="my-5 border-t border-gray-200 dark:border-[#23272c]" />
       <div className="px-6 mb-2">
-        <span className="text-xs font-semibold text-gray-600 tracking-wide">
+        <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 tracking-wide">
           Contacts
         </span>
       </div>
@@ -98,7 +98,7 @@ export function TertiaryMenu() {
                 ${
                   active
                     ? "bg-[#316be8] border-[#316be8] text-white font-semibold"
-                    : "bg-transparent border-transparent text-gray-800 hover:bg-gray-100"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
                 }
               `}
               style={{ minHeight: 44 }}
@@ -106,13 +106,13 @@ export function TertiaryMenu() {
               {item.icon ? (
                 <item.icon
                   className={`w-5 h-5 ${
-                    active ? "text-white" : "text-gray-500"
+                    active ? "text-white" : "text-gray-500 dark:text-gray-400"
                   }`}
                 />
               ) : (
                 <span
-                  className={`inline-flex items-center justify-center w-6 h-6 rounded bg-gray-200 text-xs font-bold ${
-                    active ? "bg-white text-[#316be8]" : "text-gray-600"
+                  className={`inline-flex items-center justify-center w-6 h-6 rounded bg-gray-200 dark:bg-[#23272c] text-xs font-bold ${
+                    active ? "bg-white dark:bg-white text-[#316be8]" : "text-gray-600 dark:text-gray-300"
                   }`}
                   style={{ fontFamily: "monospace" }}
                 >
