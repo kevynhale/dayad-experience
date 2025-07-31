@@ -424,13 +424,13 @@ export default function Users({ sideNavExpanded }: UsersProps) {
       </div>
       <div className="flex-1" />
       <div className="flex items-center gap-2 flex-shrink-0">
-        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
           <Download className="w-5 h-5" />
         </Button>
-        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
           <Filter className="w-5 h-5" />
         </Button>
-        <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
           <Settings className="w-5 h-5" />
         </Button>
       </div>
