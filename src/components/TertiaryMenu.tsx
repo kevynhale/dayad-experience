@@ -124,7 +124,7 @@ export function TertiaryMenu() {
           );
         })}
       </nav>
-      {/* Fills remaining space to ensure full height */}
+      {/* This div ensures the gray background fills the rest of the column */}
       <div className="flex-1" />
     </aside>
   );
