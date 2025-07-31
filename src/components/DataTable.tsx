@@ -52,7 +52,7 @@ export function DataTable<T>({
   const cellPad = density === "compact" ? "px-2" : "px-2";
 
   return (
-    <table className="min-w-[900px] w-full text-sm">
+    <table className="w-full text-sm min-w-0">
       <thead>
         <tr className="border-t border-b border-gray-200">
           <th className={`${cellPad} ${rowPad} text-left min-w-[48px] bg-white`}>
@@ -75,7 +75,7 @@ export function DataTable<T>({
                 col.align === "center" ? "text-center" : "",
                 col.align === "right" ? "text-right" : "",
               ].join(" ")}
-              style={{ minWidth: col.minWidth }}
+              style={col.minWidth ? { minWidth: col.minWidth } : undefined}
             >
               <div className="flex items-center gap-2">
                 <span className="font-bold">{col.label}</span>
@@ -132,6 +132,7 @@ export function DataTable<T>({
                     col.align === "center" ? "text-center" : "",
                     col.align === "right" ? "text-right" : "",
                   ].join(" ")}
+                  style={col.minWidth ? { minWidth: col.minWidth } : undefined}
                 >
                   {col.render ? col.render(row) : (row as any)[col.key]}
                 </td>
