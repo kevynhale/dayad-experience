@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -149,21 +149,91 @@ const FILTER_OPTIONS = [
 ];
 
 function UserTable({ users, sideNavExpanded = true, onOpenTablePanel }: UserTableProps) {
-  // ... (rest of the code is unchanged)
-
-  // Replace the old CapabilityIcon and CAPABILITY_ICONS with the new smaller ones above
-
-  // ... (rest of the code is unchanged)
-  // In the table body, for capabilities:
-  // <div className="flex gap-2">
-  //   {user.capabilities.length > 0
-  //     ? user.capabilities.map((c) => (
-  //         <span key={c}>{CAPABILITY_ICONS[c]}</span>
-  //       ))
-  //     : "-"}
-  // </div>
-  // ... (rest of the code is unchanged)
-  // (No other changes needed)
+  // For demo, just render a simple table with the new small capability icons
+  return (
+    <div className="p-6">
+      <div className="rounded-lg border overflow-hidden bg-white dark:bg-[#23272c] w-full" style={{ minWidth: 400, maxWidth: 1200 }}>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200">
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Name</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Email</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Status</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Role</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">User Groups</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Capabilities</th>
+              <th className="text-left px-4 py-3 font-bold text-gray-900 bg-white">Extension</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user, idx) => (
+              <tr
+                key={user.id}
+                className={
+                  idx % 2 === 0
+                    ? "bg-gray-50 border-b border-gray-200"
+                    : "border-b border-gray-100"
+                }
+              >
+                {/* Name */}
+                <td className="px-4 py-3 align-top">
+                  <div className="flex items-center gap-2">
+                    <Avatar className="w-7 h-7">
+                      {user.avatar ? (
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                      ) : (
+                        <AvatarFallback>
+                          <UsersIcon className="w-4 h-4 text-gray-400" />
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                    <span className="font-medium text-base text-black">{user.name}</span>
+                  </div>
+                </td>
+                {/* Email */}
+                <td className="px-4 py-3 align-top">
+                  <span className="text-sm text-gray-900">{user.email}</span>
+                </td>
+                {/* Status */}
+                <td className="px-4 py-3 align-top">
+                  <span className={`inline-block px-2 py-1 rounded ${STATUS_COLORS[user.status] || ""} text-xs font-semibold`}>
+                    {user.status}
+                    {STATUS_ICONS[user.status] && <span className="ml-1">{STATUS_ICONS[user.status]}</span>}
+                  </span>
+                </td>
+                {/* Role */}
+                <td className="px-4 py-3 align-top">
+                  <span className="text-sm text-gray-900">{user.role}</span>
+                </td>
+                {/* User Groups */}
+                <td className="px-4 py-3 align-top">
+                  {user.userGroups && user.userGroups.length > 0
+                    ? user.userGroups.map((g) => (
+                        <Badge key={g} className="mr-1">{g}</Badge>
+                      ))
+                    : "-"}
+                </td>
+                {/* Capabilities */}
+                <td className="px-4 py-3 align-top">
+                  <div className="flex gap-1">
+                    {user.capabilities && user.capabilities.length > 0
+                      ? user.capabilities.map((c) => (
+                          <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                        ))
+                      : "-"}
+                  </div>
+                </td>
+                {/* Extension */}
+                <td className="px-4 py-3 align-top">
+                  <span className="text-sm text-gray-900">{user.extension || "-"}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 export { UserTable };
