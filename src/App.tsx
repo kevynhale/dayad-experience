@@ -14,6 +14,13 @@ import Activity from "./pages/Activity";
 import Integrations from "./pages/Integrations";
 import Network from "./pages/Network";
 import Addons from "./pages/Addons";
+import Inbox from "./pages/Inbox";
+import DigitalWorkforce from "./pages/DigitalWorkforce";
+import Devices from "./pages/Devices";
+import Locations from "./pages/Locations";
+import PhoneSystem from "./pages/PhoneSystem";
+import JiveBilling from "./pages/JiveBilling";
+import Settings from "./pages/Settings";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
@@ -242,6 +249,13 @@ function Layout() {
             <Route path="/integrations" element={<Integrations />} />
             <Route path="/network" element={<Network />} />
             <Route path="/addons" element={<Addons />} />
+            <Route path="/inbox" element={<Inbox />} />
+            <Route path="/digital-workforce" element={<DigitalWorkforce />} />
+            <Route path="/devices" element={<Devices />} />
+            <Route path="/locations" element={<Locations />} />
+            <Route path="/phone-system" element={<PhoneSystem />} />
+            <Route path="/jive-billing" element={<JiveBilling />} />
+            <Route path="/settings" element={<Settings />} />
             <Route
               path="/people/*"
               element={

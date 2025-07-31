@@ -1,6 +1,13 @@
 import {
   Home,
   User,
+  Inbox,
+  Bot,
+  MonitorSmartphone,
+  Building2,
+  Phone,
+  CreditCard,
+  Settings as SettingsIcon,
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
@@ -17,6 +24,42 @@ const navItems = [
     label: "People",
     icon: User,
     to: "/people",
+  },
+  {
+    label: "Inbox",
+    icon: Inbox,
+    to: "/inbox",
+  },
+  {
+    label: "Digital Workforce",
+    icon: Bot,
+    to: "/digital-workforce",
+    new: true,
+  },
+  {
+    label: "Devices",
+    icon: MonitorSmartphone,
+    to: "/devices",
+  },
+  {
+    label: "Locations",
+    icon: Building2,
+    to: "/locations",
+  },
+  {
+    label: "Phone system",
+    icon: Phone,
+    to: "/phone-system",
+  },
+  {
+    label: "Jive Billing",
+    icon: CreditCard,
+    to: "/jive-billing",
+  },
+  {
+    label: "Settings",
+    icon: SettingsIcon,
+    to: "/settings",
   },
 ];
 
@@ -70,13 +113,20 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 />
               </div>
               {expanded && (
-                <span
-                  className={`text-base font-medium ${
-                    active ? "text-blue-600" : "text-white"
-                  }`}
-                >
-                  {item.label}
-                </span>
+                <>
+                  <span
+                    className={`text-base font-medium ${
+                      active ? "text-blue-600" : "text-white"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  {item.new && (
+                    <span className="ml-2 px-2 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
+                      New
+                    </span>
+                  )}
+                </>
               )}
             </Link>
           );
