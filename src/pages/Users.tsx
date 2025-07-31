@@ -256,19 +256,11 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
   const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING}px)`;
 
-  // Selection bar actions
+  // Selection bar actions (checkbox removed)
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <div className="relative w-6 h-6">
-          <SquareCheckbox
-            checked={allSelected}
-            indeterminate={!allSelected && someSelected}
-            onCheckedChange={toggleSelectAll}
-            aria-label="Select all"
-          />
-        </div>
-        <div className="relative w-56 ml-2">
+        <div className="relative w-56 ml-0">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
@@ -381,14 +373,6 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-4 flex-shrink-0">
-        <div className="relative w-6 h-6">
-          <SquareCheckbox
-            checked={allSelected}
-            indeterminate={!allSelected && someSelected}
-            onCheckedChange={toggleSelectAll}
-            aria-label="Select all"
-          />
-        </div>
         <div className="relative w-56">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
@@ -455,11 +439,16 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           <table className="min-w-[900px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="px-2 py-3 text-left w-10">
-                  {/* Empty, handled in toolbar */}
-                </th>
                 <th className="px-2 py-3 text-left min-w-[180px]">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-2">
+                    <SquareCheckbox
+                      checked={allSelected}
+                      indeterminate={!allSelected && someSelected}
+                      onCheckedChange={toggleSelectAll}
+                      aria-label="Select all"
+                      className="w-4 h-4"
+                      iconClassName="w-3 h-3"
+                    />
                     <span>Name</span>
                   </div>
                 </th>
@@ -480,29 +469,31 @@ export default function Users({ sideNavExpanded }: UsersProps) {
               {paged.map((user) => (
                 <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="px-2 py-2">
-                    <SquareCheckbox
-                      checked={selected.includes(user.id)}
-                      onCheckedChange={() => toggleSelect(user.id)}
-                      aria-label={`Select ${user.name}`}
-                    />
-                  </td>
-                  <td className="px-2 py-2">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="w-8 h-8">
-                        {user.avatar ? (
-                          <AvatarImage src={user.avatar} alt={user.name} />
-                        ) : (
-                          <AvatarFallback>
-                            {user.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .slice(0, 2)
-                              .toUpperCase()}
-                          </AvatarFallback>
-                        )}
-                      </Avatar>
-                      <span className="font-medium">{user.name}</span>
+                    <div className="flex items-center gap-2">
+                      <SquareCheckbox
+                        checked={selected.includes(user.id)}
+                        onCheckedChange={() => toggleSelect(user.id)}
+                        aria-label={`Select ${user.name}`}
+                        className="w-4 h-4"
+                        iconClassName="w-3 h-3"
+                      />
+                      <div className="flex items-center gap-3">
+                        <Avatar className="w-8 h-8">
+                          {user.avatar ? (
+                            <AvatarImage src={user.avatar} alt={user.name} />
+                          ) : (
+                            <AvatarFallback>
+                              {user.name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)
+                                .toUpperCase()}
+                            </AvatarFallback>
+                          )}
+                        </Avatar>
+                        <span className="font-medium">{user.name}</span>
+                      </div>
                     </div>
                   </td>
                   <td className="px-2 py-2">{user.email}</td>
@@ -542,7 +533,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
               ))}
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-gray-400">
+                  <td colSpan={7} className="text-center py-8 text-gray-400">
                     No users found.
                   </td>
                 </tr>
