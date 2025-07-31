@@ -37,6 +37,16 @@ import { ExportUsersModal } from "@/components/ExportUsersModal";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
+const DEFAULT_VISIBLE = {
+  name: true,
+  email: true,
+  status: true,
+  role: true,
+  userGroups: true,
+  capabilities: true,
+  extension: true,
+};
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
