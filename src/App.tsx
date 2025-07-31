@@ -33,7 +33,8 @@ function Layout() {
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {/* Main content and SetupPanel side by side */}
-        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
+        <div
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
             marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
@@ -46,7 +47,7 @@ function Layout() {
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          {/* SetupPanel absolutely positioned, only visible when open */}
+          {/* SetupPanel absolutely positioned inside this container */}
           <div
             className="h-full absolute top-0 right-0 transition-transform duration-300 ease-in-out"
             style={{
