@@ -91,6 +91,7 @@ function Layout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
+        {/* RightPanel as a flex child, so it pushes content */}
         <RightPanel
           type={rightPanel}
           open={rightPanel !== null}

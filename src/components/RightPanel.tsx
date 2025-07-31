@@ -24,7 +24,6 @@ type RightPanelProps = {
 };
 
 const PANEL_WIDTH = 340;
-const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
 
 export function RightPanel({
   type,
@@ -36,7 +35,7 @@ export function RightPanel({
   return (
     <div
       className={[
-        "flex flex-col fixed top-14 right-0 z-30 bg-white dark:bg-[#23272c]",
+        "flex flex-col bg-white dark:bg-[#23272c]",
         "transition-transform duration-300 ease-in-out",
         open && type ? "translate-x-0" : "translate-x-full",
       ].join(" ")}
@@ -44,10 +43,9 @@ export function RightPanel({
         width: PANEL_WIDTH,
         minWidth: PANEL_WIDTH,
         maxWidth: PANEL_WIDTH,
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+        height: "100%",
+        flexShrink: 0,
         // No border, no shadow
-        // background: "white", // already set by Tailwind
-        // Remove borderLeft and boxShadow
         // pointerEvents: open ? "auto" : "none",
       }}
       aria-hidden={!open}
