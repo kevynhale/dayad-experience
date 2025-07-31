@@ -1,3 +1,26 @@
+This is not valid JSX and is causing the error.
+
+**How to fix:**  
+- Delete that line entirely.
+- Make sure the code block for rendering user groups looks like this:
+
+```tsx
+{user.userGroups.length > 0 ? (
+  <div className="flex flex-wrap gap-1">
+    {user.userGroups.map((g) => (
+      <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+        {g}
+      </Badge>
+    ))}
+  </div>
+) : (
+  "-"
+)}
+```
+
+Here is the corrected file:
+
+<dyad-write path="src/pages/Users.tsx" description="Remove stray dyad tag and fix JSX error in Users table.">
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -665,9 +688,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                                     {g}
                                   </Badge>
                                 ))}
-                              </<dyad-write path="src/pages/Users.tsx" description="(continued) Store and use column order state, update table and panel to use it.">
                               </div>
-                            )) : (
+                            ) : (
                               "-"
                             )}
                           </td>
