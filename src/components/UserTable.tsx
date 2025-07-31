@@ -43,10 +43,40 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
   "Invite sent": <RefreshCw className="inline w-4 h-4 ml-1 text-blue-400" />,
 };
 
+// Custom capability icon wrappers to match screenshot style
+function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" }) {
+  let bg = "";
+  let icon = null;
+  if (type === "phone") {
+    bg = "bg-[#19a463]";
+    icon = <Phone className="w-5 h-5 text-white" />;
+  } else if (type === "video") {
+    bg = "bg-[#f7931d]";
+    icon = <Video className="w-5 h-5 text-white" />;
+  } else if (type === "monitor") {
+    bg = "bg-[#38649a]";
+    icon = <Monitor className="w-5 h-5 text-white" />;
+  }
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-md ${bg}`}
+      style={{
+        width: 32,
+        height: 32,
+        minWidth: 32,
+        minHeight: 32,
+        marginRight: 4,
+      }}
+    >
+      {icon}
+    </span>
+  );
+}
+
 const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
-  phone: <Phone className="w-5 h-5 text-green-500 bg-green-100 dark:bg-green-900 rounded p-0.5" />,
-  video: <Video className="w-5 h-5 text-orange-500 bg-orange-100 dark:bg-orange-900 rounded p-0.5" />,
-  monitor: <Monitor className="w-5 h-5 text-blue-700 bg-blue-100 dark:bg-blue-900 rounded p-0.5" />,
+  phone: <CapabilityIcon type="phone" />,
+  video: <CapabilityIcon type="video" />,
+  monitor: <CapabilityIcon type="monitor" />,
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
