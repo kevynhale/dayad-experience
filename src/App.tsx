@@ -137,6 +137,7 @@ function Layout() {
   const showInboxTertiary = location.pathname.startsWith("/inbox");
   const showDigitalWorkforceTertiary = location.pathname.startsWith("/digital-workforce");
   const showJiveBillingTertiary = location.pathname.startsWith("/jive-billing");
+  const showSettingsTertiary = location.pathname.startsWith("/settings");
   const showHomeTertiary =
     location.pathname === "/" ||
     location.pathname === "/orders" ||
@@ -237,6 +238,7 @@ function Layout() {
         {showInboxTertiary && null /* Inbox tertiary menu is rendered inside Inbox page */}
         {showDigitalWorkforceTertiary && null /* Digital Workforce tertiary menu is rendered inside DigitalWorkforce page */}
         {showJiveBillingTertiary && null /* Jive Billing tertiary menu is rendered inside JiveBilling page */}
+        {showSettingsTertiary && null /* Settings tertiary menu is rendered inside Settings page */}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
@@ -261,7 +263,7 @@ function Layout() {
             <Route path="/locations" element={<Locations />} />
             <Route path="/phone-system" element={<PhoneSystem />} />
             <Route path="/jive-billing/*" element={<JiveBilling />} />
-            <Route path="/settings" element={<Settings />} />
+            <Route path="/settings/*" element={<Settings />} />
             <Route
               path="/people/*"
               element={
