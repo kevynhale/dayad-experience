@@ -362,9 +362,9 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
   );
 
   return (
-    <div className="flex flex-row h-full w-full items-stretch relative">
+    <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div
-        className="flex flex-col flex-1 min-h-0"
+        className="flex flex-col flex-1 min-h-0 min-w-0"
         style={{
           transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
           maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
@@ -386,9 +386,9 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             {selected.length > 0 ? selectionBar : defaultBar}
           </div>
         </div>
-        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
           <div
-            className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full"
+            className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full min-w-0"
             style={{
               transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
             }}
