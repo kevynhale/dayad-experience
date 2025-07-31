@@ -91,9 +91,6 @@ type SideNavProps = {
 export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const location = useLocation();
 
-  // Padding value for symmetry (matches both sides)
-  const horizontalPad = "px-3";
-
   return (
     <nav
       className={`bg-black flex flex-col transition-all duration-200 ${
@@ -119,13 +116,13 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
               to={item.to}
               className={`relative flex items-center my-1 transition-colors ${
                 active
-                  ? `bg-white rounded-lg ${horizontalPad} ml-1`
-                  : `bg-transparent hover:bg-white/10 rounded-2xl ${horizontalPad}`
+                  ? "bg-white rounded-lg pl-[10px] pr-[10px]"
+                  : "bg-transparent hover:bg-white/10 rounded-2xl px-3"
               }`}
               style={{ minHeight: 56 }}
             >
               <div
-                className="flex items-center justify-center mr-3"
+                className="flex items-center justify-center mr-3 relative"
                 style={{ width: 40, height: 40, marginLeft: 0 }}
               >
                 <Icon
@@ -135,6 +132,15 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
                 />
+                {/* Show "New" label on icon in collapsed mode */}
+                {item.new && !expanded && (
+                  <span
+                    className="absolute top-1 right-1 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    New
+                  </span>
+                )}
               </div>
               {expanded && (
                 <>
@@ -148,7 +154,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   </span>
                   {item.new && (
                     <span
-                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10"
                       style={{ pointerEvents: "none" }}
                     >
                       New
