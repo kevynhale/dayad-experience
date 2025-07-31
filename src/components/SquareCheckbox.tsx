@@ -27,9 +27,14 @@ export const SquareCheckbox = React.forwardRef<
     />
     {indeterminate && (
       <span
-        className="pointer-events-none absolute left-1/2 top-1/2 w-3 h-0.5 rounded bg-white"
+        className="pointer-events-none absolute left-1/2 top-1/2"
         style={{
+          width: "16px", // about 66% of 24px (w-6)
+          height: "2px",
+          background: "white",
+          borderRadius: "2px",
           transform: "translate(-50%, -50%)",
+          display: "block",
         }}
       />
     )}
