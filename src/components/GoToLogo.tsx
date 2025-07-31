@@ -9,7 +9,17 @@ export function GoToLogo() {
         <span className="tracking-tight -ml-1">T</span>
         <span className="tracking-tight -ml-1">o</span>
       </div>
-      <div className="w-10 h-1 bg-yellow-400 rounded-sm mt-1 ml-1" />
+      <div
+        style={{
+          width: 44,
+          height: 10,
+          background: "#fff25c",
+          borderRadius: 3,
+          marginTop: 4,
+          marginLeft: 4,
+          transform: "rotate(-4deg)",
+        }}
+      />
     </div>
   );
 }
