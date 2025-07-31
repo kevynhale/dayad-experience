@@ -134,6 +134,7 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
 function Layout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
+  const showInboxTertiary = location.pathname.startsWith("/inbox");
   const showHomeTertiary =
     location.pathname === "/" ||
     location.pathname === "/orders" ||
@@ -231,6 +232,7 @@ function Layout() {
       <div className="flex flex-1 min-h-0 h-full overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
+        {showInboxTertiary && null /* Inbox tertiary menu is rendered inside Inbox page */}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
@@ -249,7 +251,7 @@ function Layout() {
             <Route path="/integrations" element={<Integrations />} />
             <Route path="/network" element={<Network />} />
             <Route path="/addons" element={<Addons />} />
-            <Route path="/inbox" element={<Inbox />} />
+            <Route path="/inbox/*" element={<Inbox />} />
             <Route path="/digital-workforce" element={<DigitalWorkforce />} />
             <Route path="/devices" element={<Devices />} />
             <Route path="/locations" element={<Locations />} />

@@ -1,7 +1,27 @@
-const Inbox = () => (
-  <div className="p-8">
-    <h1 className="text-3xl font-bold mb-4">Inbox</h1>
-    <p className="text-lg text-gray-600">This is the Inbox page.</p>
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { InboxTertiaryMenu } from "@/components/InboxTertiaryMenu";
+import Inboxes from "./Inbox/Inboxes";
+import EngageSettings from "./Inbox/EngageSettings";
+import ChatAssistants from "./Inbox/ChatAssistants";
+
+const InboxLayout = () => (
+  <div className="flex h-full min-h-0">
+    <InboxTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white">
+      <Outlet />
+    </div>
   </div>
 );
+
+const Inbox = () => (
+  <Routes>
+    <Route element={<InboxLayout />}>
+      <Route index element={<Navigate to="inboxes" replace />} />
+      <Route path="inboxes" element={<Inboxes />} />
+      <Route path="engage-settings" element={<EngageSettings />} />
+      <Route path="chat-assistants" element={<ChatAssistants />} />
+    </Route>
+  </Routes>
+);
+
 export default Inbox;
