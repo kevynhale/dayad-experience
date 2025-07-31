@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
+import { useNavigate } from "react-router-dom";
 
 // Custom Attendant Console Icon: phone with menu overlay
 function AttendantConsoleIcon() {
@@ -128,12 +129,53 @@ const METRICS = [
   { label: "emergency locations", value: 8 },
 ];
 
+// Sticky Add-ons Banner
+function AddonsBanner() {
+  const navigate = useNavigate();
+  return (
+    <div
+      className="w-full flex justify-center"
+      style={{
+        position: "sticky",
+        bottom: 0,
+        left: 0,
+        zIndex: 20,
+        background: "transparent",
+        pointerEvents: "auto",
+      }}
+    >
+      <div className="w-full max-w-6xl mx-auto my-0">
+        <div className="bg-[#fafafa] border border-transparent rounded-lg shadow-none px-6 py-7 mt-6 mb-4 flex flex-col items-center text-center">
+          <div className="flex items-center justify-center mb-2">
+            <span className="text-2xl font-bold text-black mr-3">
+              Boost your products with add-ons!
+            </span>
+            <span className="inline-block text-xs font-bold bg-yellow-300 text-black rounded px-2 py-1 ml-1 align-middle" style={{lineHeight: "1.1"}}>
+              Updated
+            </span>
+          </div>
+          <div className="text-base text-black mb-4">
+            Explore powerful features <span className="font-semibold">included in your current plan</span> or browse new add-ons.
+          </div>
+          <button
+            className="bg-black text-white rounded px-6 py-2 text-base font-medium hover:bg-gray-900 transition"
+            onClick={() => navigate("/addons")}
+            type="button"
+          >
+            Add-ons
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
 
   return (
     <TooltipProvider>
-      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c]">
+      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
         {/* Header */}
         <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
           <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
@@ -279,6 +321,8 @@ export default function Products() {
             </table>
           </div>
         </div>
+        {/* Sticky Add-ons Banner */}
+        <AddonsBanner />
       </div>
     </TooltipProvider>
   );
