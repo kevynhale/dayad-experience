@@ -363,15 +363,11 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
-      {/* Animated wrapper for table content and panel */}
       <div className="relative flex-1 min-w-0 h-full">
         <div
-          className={`absolute inset-0 flex flex-col min-h-0 min-w-0 transition-transform duration-300 ease-in-out`}
+          className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
           style={{
-            transform: panelOpen ? `translateX(-${PANEL_WIDTH}px)` : "translateX(0)",
-            width: "100%",
-            height: "100%",
-            zIndex: 0,
+            marginRight: panelOpen ? PANEL_WIDTH : 0,
           }}
         >
           <div
@@ -616,7 +612,7 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
             </div>
           </div>
         </div>
-        {/* The panel is rendered outside the sliding content, so it overlays as before */}
+        {/* The panel is rendered outside the content, absolutely positioned */}
         {panelOpen && (
           <div
             className="absolute top-0 right-0 h-full"
