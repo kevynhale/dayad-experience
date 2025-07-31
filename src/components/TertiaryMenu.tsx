@@ -71,13 +71,11 @@ export function TertiaryMenu() {
               `}
               style={{ minHeight: 44 }}
             >
-              <div className="w-6 h-6 flex items-center justify-center">
-                <item.icon
-                  className={`w-5 h-5 ${
-                    active ? "text-white" : "text-gray-500"
-                  }`}
-                />
-              </div>
+              <item.icon
+                className={`w-5 h-5 ${
+                  active ? "text-white" : "text-gray-500"
+                }`}
+              />
               <span className="whitespace-nowrap">{item.label}</span>
             </Link>
           );
@@ -106,13 +104,11 @@ export function TertiaryMenu() {
               style={{ minHeight: 44 }}
             >
               {item.icon ? (
-                <div className="w-6 h-6 flex items-center justify-center">
-                  <item.icon
-                    className={`w-5 h-5 ${
-                      active ? "text-white" : "text-gray-500"
-                    }`}
-                  />
-                </div>
+                <item.icon
+                  className={`w-5 h-5 ${
+                    active ? "text-white" : "text-gray-500"
+                  }`}
+                />
               ) : (
                 <span
                   className={`inline-flex items-center justify-center w-6 h-6 rounded bg-gray-200 text-xs font-bold ${
