@@ -20,28 +20,33 @@ const navItems = [
   },
 ];
 
+const TOPBAR_HEIGHT = 56; // px, matches TopBar h-14
+
 export function SideNav() {
   const [expanded, setExpanded] = useState(true);
   const location = useLocation();
 
   return (
     <nav
-      className={`h-full bg-black flex flex-col justify-between transition-all duration-200 ${
+      className={`bg-black flex flex-col transition-all duration-200 ${
         expanded ? "w-44" : "w-16"
       }`}
-      style={{ minWidth: expanded ? 176 : 64 }}
+      style={{
+        minWidth: expanded ? 176 : 64,
+        height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+      }}
     >
-      <div className="flex flex-col gap-2 mt-4">
+      <div className="flex flex-col flex-1 gap-2 mt-4">
         {navItems.map((item) => {
-          const active = location.pathname === item.to || (item.to === "/" && location.pathname === "");
+          const active =
+            location.pathname === item.to ||
+            (item.to === "/" && location.pathname === "");
           return (
             <Link
               key={item.label}
               to={item.to}
               className={`flex items-center mx-2 my-1 rounded-2xl transition-colors ${
-                active
-                  ? "bg-white"
-                  : "bg-transparent hover:bg-white/10"
+                active ? "bg-white" : "bg-transparent hover:bg-white/10"
               }`}
               style={{ minHeight: 56 }}
             >
@@ -70,10 +75,13 @@ export function SideNav() {
             </Link>
           );
         })}
+        {/* Spacer to push collapse button to bottom */}
+        <div className="flex-1" />
       </div>
       <button
-        className={`flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-white/10 transition-colors`}
+        className="flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-white/10 transition-colors"
         onClick={() => setExpanded((v) => !v)}
+        style={{ alignSelf: expanded ? "flex-start" : "center" }}
       >
         <span className="flex items-center justify-center w-8 h-8">
           {expanded ? (
