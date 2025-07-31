@@ -236,7 +236,7 @@ export default function UserGroups() {
       render: (group) => group.managers,
       align: "right",
     },
-    // You can add an actions column here if you want, e.g.:
+    // If you want an actions column, uncomment and complete this:
     // {
     //   key: "actions",
     //   label: "",
@@ -249,9 +249,6 @@ export default function UserGroups() {
     //   align: "right",
     // },
   ];
-
-  // Action bar and sticky bar logic omitted for brevity (unchanged from previous version)
-  // ... (keep your action bar, sticky bar, and TablePageLayout usage as before)
 
   return (
     <TablePageLayout
