@@ -15,7 +15,8 @@ import {
   Trash2,
   MoreVertical,
   SlidersHorizontal,
-  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -206,11 +207,14 @@ type UsersProps = {
   sideNavExpanded: boolean;
 };
 
+type SortDirection = "asc" | "desc";
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [nameSort, setNameSort] = useState<SortDirection>("asc");
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -221,14 +225,26 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     }
   }, [search, rowsPerPage, selected.length]);
 
+  // Filter
   const filtered = USERS.filter(
     (u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
       u.email.toLowerCase().includes(search.toLowerCase())
   );
-  const total = filtered.length;
+
+  // Sort by name
+  const sorted = [...filtered].sort((a, b) => {
+    if (a.name === b.name) return 0;
+    if (nameSort === "asc") {
+      return a.name.localeCompare(b.name);
+    } else {
+      return b.name.localeCompare(a.name);
+    }
+  });
+
+  const total = sorted.length;
   const pageCount = Math.ceil(total / rowsPerPage);
-  const paged = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   const allSelected = paged.length > 0 && paged.every((u) => selected.includes(u.id));
   const someSelected = paged.some((u) => selected.includes(u.id));
@@ -252,6 +268,10 @@ export default function Users({ sideNavExpanded }: UsersProps) {
 
   function handleClearSelection() {
     setSelected([]);
+  }
+
+  function handleNameSort() {
+    setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
   }
 
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
@@ -280,7 +300,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         <div className="h-6 w-px bg-gray-200 mx-2" />
         <button
           className="text-base font-semibold text-black hover:underline"
-          onClick={() => setSelected(filtered.map(u => u.id))}
+          onClick={() => setSelected(sorted.map(u => u.id))}
           tabIndex={0}
           type="button"
         >
@@ -450,8 +470,20 @@ export default function Users({ sideNavExpanded }: UsersProps) {
                       className="w-4 h-4"
                       iconClassName="w-3 h-3"
                     />
+                    <button
+                      type="button"
+                      onClick={handleNameSort}
+                      className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                      aria-label="Sort by name"
+                      tabIndex={0}
+                    >
+                      {nameSort === "asc" ? (
+                        <ArrowUp className="w-4 h-4 text-gray-500" />
+                      ) : (
+                        <ArrowDown className="w-4 h-4 text-gray-500" />
+                      )}
+                    </button>
                     <span className="font-bold">Name</span>
-                    <ArrowUpDown className="w-4 h-4 text-gray-500 ml-1" />
                   </div>
                 </th>
                 <th className="px-2 py-3 text-left min-w-[200px] font-bold bg-white">Email</th>
