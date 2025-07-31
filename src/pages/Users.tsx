@@ -265,30 +265,13 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   // Selection bar actions
   const selectionBar = (
     <div className="flex items-center gap-2 w-full min-h-[40px]">
-      {/* Search box (disabled when selection) */}
-      <div className="relative w-56">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-          </svg>
-        </span>
-        <input
-          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-          placeholder="Search..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          type="text"
-          aria-label="Search"
-          disabled
-        />
-      </div>
-      {/* Divider */}
-      <div className="h-6 w-px bg-gray-200 mx-2" />
       {/* Selected count */}
       <span className="text-base text-black font-medium">{selected.length} selected</span>
+      {/* Divider */}
+      <div className="h-6 w-px bg-gray-200 mx-2" />
       {/* Select all */}
       <button
-        className="ml-2 text-base font-semibold text-blue-700 hover:underline"
+        className="text-base font-semibold text-black hover:underline"
         onClick={() => setSelected(filtered.map(u => u.id))}
         tabIndex={0}
         type="button"
@@ -297,7 +280,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
       </button>
       {/* Clear */}
       <button
-        className="ml-2 text-base font-normal text-blue-700 hover:underline"
+        className="ml-2 text-base font-normal text-black hover:underline"
         onClick={handleClearSelection}
         tabIndex={0}
         type="button"
