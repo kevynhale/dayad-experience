@@ -250,7 +250,7 @@ function SetupContent({ onClose }: { onClose: () => void }) {
       <h2 className="text-2xl font-bold mb-2">Setup</h2>
       <div className="text-sm text-gray-700 mb-4">Complete these steps to get your account up and running</div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs text-gray-500 font-medium"> </span>
+        <span className="text-xs font-medium text-gray-500"> </span>
         <span className="text-base font-semibold text-gray-900">{progress}%</span>
       </div>
       <div className="w-full bg-gray-100 rounded h-2 mb-6">
@@ -380,9 +380,11 @@ export function ColumnSettingsPanel({
   return (
     <div
       className={[
-        "h-full bg-white shadow-lg border-l border-gray-200 flex flex-col relative",
+        "h-full bg-white dark:bg-[#23272c] flex flex-col relative",
         "transition-transform duration-300 ease-in-out",
         open ? "translate-x-0" : "translate-x-full",
+        // Remove border and shadow for flush appearance
+        "border-0 shadow-none m-0 p-0",
       ].join(" ")}
       style={{
         width: 340,

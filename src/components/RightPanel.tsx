@@ -38,8 +38,8 @@ export function RightPanel({
         "flex flex-col bg-white dark:bg-[#23272c]",
         "transition-transform duration-300 ease-in-out",
         open && type ? "translate-x-0" : "translate-x-full",
-        // Remove border and shadow, ensure flush
-        "border-0 shadow-none",
+        // Remove border, shadow, and margin to be flush
+        "border-0 shadow-none m-0 p-0",
       ].join(" ")}
       style={{
         width: PANEL_WIDTH,
