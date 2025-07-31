@@ -14,55 +14,88 @@ import { SetupPanel } from "@/components/SetupPanel";
 import React, { useState } from "react";
 
 const SETUP_PANEL_WIDTH = 380;
+const TOPBAR_HEIGHT = 56; // px, matches h-14
+
+type RightPanel = "setup" | "table" | null;
 
 function Layout() {
   const location = useLocation();
-  // Show tertiary menu only on /people and its subroutes
   const showTertiary = location.pathname.startsWith("/people");
-
-  // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // SetupPanel open state
-  const [setupOpen, setSetupOpen] = useState(false);
+  // Only one right panel can be open at a time
+  const [rightPanel, setRightPanel] = useState<RightPanel>(null);
+
+  // Helper for UserTable to open/close the modify table panel
+  const handleOpenTablePanel = (open: boolean) => {
+    setRightPanel(open ? "table" : null);
+  };
+
+  // Helper for TopBar to open/close the setup panel
+  const handleOpenSetupPanel = (open: boolean) => {
+    setRightPanel(open ? "setup" : null);
+  };
+
+  // Margin for main content if a panel is open
+  const marginRight = rightPanel ? SETUP_PANEL_WIDTH : 0;
 
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar setupOpen={setupOpen} setSetupOpen={setSetupOpen} />
+      <TopBar
+        setupOpen={rightPanel === "setup"}
+        setSetupOpen={handleOpenSetupPanel}
+      />
       <div className="flex flex-1 min-h-0 h-full">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Main content and SetupPanel side by side */}
-        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
+        {/* Main content and right panel side by side */}
+        <div
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
-            marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
+            marginRight,
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
         >
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route
+              path="/"
+              element={<Index />}
+            />
+            <Route
+              path="/people/*"
+              element={
+                <People
+                  sideNavExpanded={sideNavExpanded}
+                  openTablePanel={rightPanel === "table"}
+                  setOpenTablePanel={handleOpenTablePanel}
+                  closeOtherPanels={() => setRightPanel("table")}
+                />
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        {/* SetupPanel slides in/out and pushes content left */}
+        {/* Right panel container, always below TopBar */}
         <div
-          className="h-full transition-transform duration-300 ease-in-out"
+          className="fixed right-0 transition-transform duration-300 ease-in-out z-30"
           style={{
             width: SETUP_PANEL_WIDTH,
             minWidth: SETUP_PANEL_WIDTH,
             maxWidth: SETUP_PANEL_WIDTH,
-            transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
-            position: "absolute",
-            right: 0,
-            top: 0,
-            zIndex: 30,
-            pointerEvents: setupOpen ? "auto" : "none",
+            top: TOPBAR_HEIGHT,
+            height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+            transform: rightPanel
+              ? "translateX(0)"
+              : `translateX(${SETUP_PANEL_WIDTH}px)`,
+            pointerEvents: rightPanel ? "auto" : "none",
           }}
-          aria-hidden={!setupOpen}
+          aria-hidden={!rightPanel}
         >
-          <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
+          {/* SetupPanel */}
+          <SetupPanel
+            open={rightPanel === "setup"}
+            onClose={() => setRightPanel(null)}
+          />
         </div>
       </div>
     </div>
