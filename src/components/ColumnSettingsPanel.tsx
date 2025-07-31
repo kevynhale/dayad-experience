@@ -1,5 +1,4 @@
 import React from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from "@/components/ui/sheet";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { Button } from "@/components/ui/button";
 import { X, GripVertical, Lock } from "lucide-react";
@@ -35,19 +34,28 @@ export function ColumnSettingsPanel({
   density,
   onDensityChange,
 }: Props) {
+  if (!open) return null;
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[340px] max-w-full px-6 py-6">
-        <SheetHeader>
-          <SheetTitle className="text-xl font-semibold mb-2">Modify table</SheetTitle>
-        </SheetHeader>
-        <button
-          className="absolute top-4 right-4 text-gray-500 hover:text-black"
-          onClick={() => onOpenChange(false)}
-          aria-label="Close"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <div
+      className="fixed top-0 right-0 h-full z-30 bg-white shadow-lg border-l border-gray-200 flex flex-col"
+      style={{
+        width: 340,
+        maxWidth: "100vw",
+        transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+      }}
+    >
+      <div className="px-6 py-6 flex-1 overflow-y-auto">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xl font-semibold">Modify table</h2>
+          <button
+            className="text-gray-500 hover:text-black"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
         <div className="mt-6">
           <div className="mb-5">
             <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
@@ -109,7 +117,7 @@ export function ColumnSettingsPanel({
             Reset
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </div>
+    </div>
   );
 }
