@@ -363,269 +363,279 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
-      <div
-        className="flex flex-col flex-1 min-h-0 min-w-0"
-        style={{
-          transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-          maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
-        }}
-      >
+      {/* Animated wrapper for table content and panel */}
+      <div className="relative flex-1 min-w-0 h-full">
         <div
-          ref={headerRef}
-          className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
-          style={{ maxWidth: "100vw" }}
+          className={`absolute inset-0 flex flex-col min-h-0 min-w-0 transition-transform duration-300 ease-in-out`}
+          style={{
+            transform: panelOpen ? `translateX(-${PANEL_WIDTH}px)` : "translateX(0)",
+            width: "100%",
+            height: "100%",
+            zIndex: 0,
+          }}
         >
-          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-            <h1 className="text-3xl font-bold">Users</h1>
-            <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
-              <Plus className="w-5 h-5 mr-1" />
-              Add user
-            </Button>
-          </div>
-          <div className="mb-2 max-w-full">
-            {selected.length > 0 ? selectionBar : defaultBar}
-          </div>
-        </div>
-        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
           <div
-            className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full min-w-0"
-            style={{
-              transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-            }}
+            ref={headerRef}
+            className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+            style={{ maxWidth: "100vw" }}
           >
-            <table className="w-full text-sm" style={{ minWidth: 900 }}>
-              <thead>
-                <tr className="border-t border-b border-gray-200">
-                  {orderedColumns.map((colKey) => {
-                    if (!visible[colKey]) return null;
-                    if (colKey === "name") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
-                          <div className="flex items-center gap-2">
-                            <SquareCheckbox
-                              checked={allSelected}
-                              indeterminate={someSelected}
-                              onCheckedChange={handleSelectAllCheckbox}
-                              aria-label="Select all"
-                              className="w-4 h-4"
-                              iconClassName="w-3 h-3"
-                            />
-                            <button
-                              type="button"
-                              onClick={handleNameSort}
-                              className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                              aria-label="Sort by name"
-                              tabIndex={0}
-                            >
-                              {nameSort === "asc" ? (
-                                <ArrowUp className="w-4 h-4 text-gray-500" />
-                              ) : (
-                                <ArrowDown className="w-4 h-4 text-gray-500" />
-                              )}
-                            </button>
-                            <span className="font-bold">Name</span>
-                          </div>
-                        </th>
-                      );
-                    }
-                    if (colKey === "email") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
-                      );
-                    }
-                    if (colKey === "status") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
-                          <div className="flex items-center gap-1">
-                            <span className="font-bold">Status</span>
-                            <Info className="w-4 h-4 text-gray-900" />
-                          </div>
-                        </th>
-                      );
-                    }
-                    if (colKey === "role") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
-                      );
-                    }
-                    if (colKey === "userGroups") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
-                      );
-                    }
-                    if (colKey === "capabilities") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
-                      );
-                    }
-                    if (colKey === "extension") {
-                      return (
-                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
-                      );
-                    }
-                    return null;
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {paged.map((user) => (
-                  <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+            <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+              <h1 className="text-3xl font-bold">Users</h1>
+              <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+                <Plus className="w-5 h-5 mr-1" />
+                Add user
+              </Button>
+            </div>
+            <div className="mb-2 max-w-full">
+              {selected.length > 0 ? selectionBar : defaultBar}
+            </div>
+          </div>
+          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+            <div
+              className="flex-1 min-h-0 bg-white rounded overflow-x-auto w-full max-w-full min-w-0"
+              style={{
+                transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+              }}
+            >
+              <table className="w-full text-sm" style={{ minWidth: 900 }}>
+                <thead>
+                  <tr className="border-t border-b border-gray-200">
                     {orderedColumns.map((colKey) => {
                       if (!visible[colKey]) return null;
                       if (colKey === "name") {
                         return (
-                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
                             <div className="flex items-center gap-2">
                               <SquareCheckbox
-                                checked={selected.includes(user.id)}
-                                onCheckedChange={() => toggleSelect(user.id)}
-                                aria-label={`Select ${user.name}`}
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onCheckedChange={handleSelectAllCheckbox}
+                                aria-label="Select all"
                                 className="w-4 h-4"
                                 iconClassName="w-3 h-3"
                               />
-                              <div className="flex items-center gap-3">
-                                <Avatar className="w-8 h-8">
-                                  {user.avatar ? (
-                                    <AvatarImage src={user.avatar} alt={user.name} />
-                                  ) : (
-                                    <AvatarFallback>
-                                      {user.name
-                                        .split(" ")
-                                        .map((n) => n[0])
-                                        .join("")
-                                        .slice(0, 2)
-                                        .toUpperCase()}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                                <span className="font-medium">{user.name}</span>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={handleNameSort}
+                                className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                                aria-label="Sort by name"
+                                tabIndex={0}
+                              >
+                                {nameSort === "asc" ? (
+                                  <ArrowUp className="w-4 h-4 text-gray-500" />
+                                ) : (
+                                  <ArrowDown className="w-4 h-4 text-gray-500" />
+                                )}
+                              </button>
+                              <span className="font-bold">Name</span>
                             </div>
-                          </td>
+                          </th>
                         );
                       }
                       if (colKey === "email") {
-                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.email}</td>;
+                        return (
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
+                        );
                       }
                       if (colKey === "status") {
                         return (
-                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
-                            >
-                              {user.status}
-                              {STATUS_ICONS[user.status] || null}
-                            </span>
-                          </td>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
+                            <div className="flex items-center gap-1">
+                              <span className="font-bold">Status</span>
+                              <Info className="w-4 h-4 text-gray-900" />
+                            </div>
+                          </th>
                         );
                       }
                       if (colKey === "role") {
-                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.role}</td>;
+                        return (
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
+                        );
                       }
                       if (colKey === "userGroups") {
                         return (
-                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                            {user.userGroups.length > 0 ? (
-                              <div className="flex flex-wrap gap-1">
-                                {user.userGroups.map((g) => (
-                                  <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
-                                    {g}
-                                  </Badge>
-                                ))}
-                              </div>
-                            ) : (
-                              "-"
-                            )}
-                          </td>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
                         );
                       }
                       if (colKey === "capabilities") {
                         return (
-                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                            <div className="flex gap-2">
-                              {user.capabilities.length > 0
-                                ? user.capabilities.map((c) => (
-                                    <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                                  ))
-                                : "-"}
-                            </div>
-                          </td>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
                         );
                       }
                       if (colKey === "extension") {
-                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>;
+                        return (
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
+                        );
                       }
                       return null;
                     })}
                   </tr>
-                ))}
-                {paged.length === 0 && (
-                  <tr>
-                    <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
-                      No users found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          {/* Sticky Pagination */}
-          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Rows per page</span>
-              <select
-                className="border border-gray-300 rounded px-2 py-1 text-sm"
-                value={rowsPerPage}
-                onChange={handleRowsPerPage}
-              >
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
+                </thead>
+                <tbody>
+                  {paged.map((user) => (
+                    <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      {orderedColumns.map((colKey) => {
+                        if (!visible[colKey]) return null;
+                        if (colKey === "name") {
+                          return (
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              <div className="flex items-center gap-2">
+                                <SquareCheckbox
+                                  checked={selected.includes(user.id)}
+                                  onCheckedChange={() => toggleSelect(user.id)}
+                                  aria-label={`Select ${user.name}`}
+                                  className="w-4 h-4"
+                                  iconClassName="w-3 h-3"
+                                />
+                                <div className="flex items-center gap-3">
+                                  <Avatar className="w-8 h-8">
+                                    {user.avatar ? (
+                                      <AvatarImage src={user.avatar} alt={user.name} />
+                                    ) : (
+                                      <AvatarFallback>
+                                        {user.name
+                                          .split(" ")
+                                          .map((n) => n[0])
+                                          .join("")
+                                          .slice(0, 2)
+                                          .toUpperCase()}
+                                      </AvatarFallback>
+                                    )}
+                                  </Avatar>
+                                  <span className="font-medium">{user.name}</span>
+                                </div>
+                              </div>
+                            </td>
+                          );
+                        }
+                        if (colKey === "email") {
+                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.email}</td>;
+                        }
+                        if (colKey === "status") {
+                          return (
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                              >
+                                {user.status}
+                                {STATUS_ICONS[user.status] || null}
+                              </span>
+                            </td>
+                          );
+                        }
+                        if (colKey === "role") {
+                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.role}</td>;
+                        }
+                        if (colKey === "userGroups") {
+                          return (
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              {user.userGroups.length > 0 ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {user.userGroups.map((g) => (
+                                    <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                                      {g}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              ) : (
+                                "-"
+                              )}
+                            </td>
+                          );
+                        }
+                        if (colKey === "capabilities") {
+                          return (
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              <div className="flex gap-2">
+                                {user.capabilities.length > 0
+                                  ? user.capabilities.map((c) => (
+                                      <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                                    ))
+                                  : "-"}
+                              </div>
+                            </td>
+                          );
+                        }
+                        if (colKey === "extension") {
+                          return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>;
+                        }
+                        return null;
+                      })}
+                    </tr>
+                  ))}
+                  {paged.length === 0 && (
+                    <tr>
+                      <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
+                        No users found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-            <div className="text-sm text-gray-600">
-              {total === 0
-                ? "0"
-                : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-            </div>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={page === 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </Button>
-              <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={page === pageCount || pageCount === 0}
-                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              >
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </Button>
+            {/* Sticky Pagination */}
+            <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600">Rows per page</span>
+                <select
+                  className="border border-gray-300 rounded px-2 py-1 text-sm"
+                  value={rowsPerPage}
+                  onChange={handleRowsPerPage}
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="text-sm text-gray-600">
+                {total === 0
+                  ? "0"
+                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+                <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                  disabled={page === pageCount || pageCount === 0}
+                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
+        {/* The panel is rendered outside the sliding content, so it overlays as before */}
+        {panelOpen && (
+          <div
+            className="absolute top-0 right-0 h-full"
+            style={{ width: PANEL_WIDTH, zIndex: 10 }}
+          >
+            <ColumnSettingsPanel
+              open={panelOpen}
+              onOpenChange={setPanelOpen}
+              visible={visible}
+              onToggle={handleToggleColumn}
+              onReset={handleResetColumns}
+              density={density}
+              onDensityChange={setDensity}
+              columnOrder={columnOrder}
+              onColumnOrderChange={setColumnOrder}
+            />
+          </div>
+        )}
       </div>
-      {/* Only render the panel and reserve space when open */}
-      {panelOpen && (
-        <ColumnSettingsPanel
-          open={panelOpen}
-          onOpenChange={setPanelOpen}
-          visible={visible}
-          onToggle={handleToggleColumn}
-          onReset={handleResetColumns}
-          density={density}
-          onDensityChange={setDensity}
-          columnOrder={columnOrder}
-          onColumnOrderChange={setColumnOrder}
-        />
-      )}
     </div>
   );
 }
