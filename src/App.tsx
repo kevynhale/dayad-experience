@@ -73,10 +73,11 @@ function Layout() {
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         <div
-          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
           style={{
             overflow: "hidden",
-            // marginRight removed!
+            marginRight: isPanelOpen ? `${PANEL_WIDTH}px` : 0,
+            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
         >
           <Routes>
@@ -93,15 +94,28 @@ function Layout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        {/* Only render RightPanel when open */}
-        {isPanelOpen && (
+        {/* RightPanel is always rendered, but slides in/out with translate-x */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            height: "100%",
+            width: PANEL_WIDTH,
+            pointerEvents: isPanelOpen ? "auto" : "none",
+            zIndex: 30,
+            transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+            transform: isPanelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+            display: "flex",
+          }}
+        >
           <RightPanel
             type={rightPanel}
             open={isPanelOpen}
             onClose={handleClosePanel}
             tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
           />
-        )}
+        </div>
       </div>
     </div>
   );
