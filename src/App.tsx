@@ -20,13 +20,27 @@ function Layout() {
   // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
+  // SideNav width: 176px expanded, 64px collapsed
+  const sideNavWidth = sideNavExpanded ? 176 : 64;
+  // TertiaryMenu width: 220px (min-w-[220px])
+  const tertiaryMenuWidth = showTertiary ? 220 : 0;
+
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar />
-      <div className="flex flex-1 min-h-0 h-full">
-        <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
-        {showTertiary && <TertiaryMenu />}
-        <div className="flex-1 min-h-0 bg-white h-full">
+      <div className="flex flex-1 min-h-0 h-full w-full">
+        {/* SideNav */}
+        <div style={{ width: sideNavWidth, minWidth: sideNavWidth }}>
+          <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
+        </div>
+        {/* TertiaryMenu */}
+        {showTertiary && (
+          <div style={{ width: tertiaryMenuWidth, minWidth: tertiaryMenuWidth }}>
+            <TertiaryMenu />
+          </div>
+        )}
+        {/* Main content area (flexes to fill remaining space) */}
+        <div className="flex-1 min-h-0 bg-white h-full flex flex-col">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />

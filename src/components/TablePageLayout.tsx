@@ -21,14 +21,7 @@ export function TablePageLayout({
 }: TablePageLayoutProps) {
   return (
     <div className="flex flex-row h-full w-full items-stretch relative">
-      <div
-        className="flex flex-col flex-1 min-h-0 transition-[max-width] duration-300"
-        style={{
-          maxWidth: rightPanelOpen && rightPanel
-            ? `calc(100vw - ${panelWidth}px)`
-            : "100vw",
-        }}
-      >
+      <div className="flex flex-col flex-1 min-h-0">
         <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
           <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
             <h1 className="text-3xl font-bold">{title}</h1>
@@ -44,7 +37,7 @@ export function TablePageLayout({
       {/* Only render the panel in the DOM when rightPanelOpen is true */}
       {rightPanelOpen && rightPanel && (
         <div
-          className="h-full bg-white shadow-lg border-l border-gray-200 flex flex-col absolute top-0 right-0 transition-transform duration-300 ease-in-out z-30"
+          className="h-full bg-white shadow-lg border-l border-gray-200 flex flex-col transition-transform duration-300 ease-in-out z-30"
           style={{
             width: panelWidth,
             minWidth: panelWidth,
