@@ -91,6 +91,9 @@ type SideNavProps = {
 export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const location = useLocation();
 
+  // Padding value for symmetry (matches both sides)
+  const horizontalPad = "px-3";
+
   return (
     <nav
       className={`bg-black flex flex-col transition-all duration-200 ${
@@ -114,16 +117,16 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center mx-2 my-1 transition-colors ${
+              className={`flex items-center my-1 transition-colors ${
                 active
-                  ? "bg-white rounded-lg"
-                  : "bg-transparent hover:bg-white/10 rounded-2xl"
+                  ? `bg-white rounded-lg ${horizontalPad}`
+                  : `bg-transparent hover:bg-white/10 rounded-2xl ${horizontalPad}`
               }`}
               style={{ minHeight: 56 }}
             >
               <div
-                className={`flex items-center justify-center ml-2 mr-3`}
-                style={{ width: 40, height: 40 }}
+                className="flex items-center justify-center mr-3"
+                style={{ width: 40, height: 40, marginLeft: 0 }}
               >
                 <Icon
                   className={`${
@@ -138,13 +141,13 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   <span
                     className={`${
                       active ? "text-blue-600" : "text-white"
-                    } text-[15px] font-normal tracking-tight`}
+                    } text-[15px] font-normal tracking-tight pr-3`}
                     style={{ letterSpacing: "-0.01em" }}
                   >
                     {item.label}
                   </span>
                   {item.new && (
-                    <span className="ml-2 px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
+                    <span className="px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
                       New
                     </span>
                   )}
