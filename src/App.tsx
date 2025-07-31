@@ -17,13 +17,12 @@ function Layout() {
   const showTertiary = location.pathname.startsWith("/people");
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-0 h-full">
       <TopBar />
-      {/* Set explicit height for the row under TopBar */}
-      <div className="flex flex-1 min-h-0" style={{ height: "calc(100vh - 56px)" }}>
+      <div className="flex flex-1 min-h-0 h-full">
         <SideNav />
         {showTertiary && <TertiaryMenu />}
-        <div className="flex-1 min-h-0 bg-gray-100">
+        <div className="flex-1 min-h-0 bg-gray-100 h-full">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/people/*" element={<People />} />
