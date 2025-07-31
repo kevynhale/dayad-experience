@@ -32,12 +32,10 @@ function Layout() {
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Main content and SetupPanel side by side */}
+        {/* Main content and SetupPanel overlay */}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
-            marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
-            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
             overflow: "hidden",
           }}
         >
@@ -54,7 +52,7 @@ function Layout() {
               width: SETUP_PANEL_WIDTH,
               minWidth: SETUP_PANEL_WIDTH,
               maxWidth: SETUP_PANEL_WIDTH,
-              transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
+              transform: setupOpen ? "translateX(0)" : "translateX(100%)",
               zIndex: 30,
               pointerEvents: setupOpen ? "auto" : "none",
             }}
