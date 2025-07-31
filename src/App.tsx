@@ -22,16 +22,27 @@ const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
 function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onTogglePanel: () => void }) {
   const [input, setInput] = React.useState("");
   const maxLen = 500;
+
+  // Position: fixed, right: 32px, top: 70px (just under top bar), no overlay
+  // Responsive: max-w-[420px], min-w-[340px], min-h-[220px]
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/10"
-      style={{ animation: "fadeIn 0.2s" }}
+      className="fixed z-[100] flex flex-col"
+      style={{
+        right: 32,
+        top: 70,
+        maxWidth: 420,
+        minWidth: 340,
+        minHeight: 220,
+        width: "100%",
+        pointerEvents: "auto",
+      }}
       aria-modal="true"
       role="dialog"
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 mt-12 flex flex-col"
-        style={{ minHeight: 260, minWidth: 400 }}
+        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full flex flex-col"
+        style={{ minHeight: 220 }}
       >
         {/* Header */}
         <div className="flex items-center px-6 pt-6 pb-2">
