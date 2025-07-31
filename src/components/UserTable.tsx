@@ -315,6 +315,7 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
     </div>
   );
 
+  // --- CLEANED UP ICON GROUP FOR DEFAULT BAR ---
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-4 flex-shrink-0">
@@ -341,25 +342,40 @@ export function UserTable({ users, sideNavExpanded = true }: UserTableProps) {
         </button>
       </div>
       <div className="flex-1" />
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Download className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
-          <Filter className="w-5 h-5" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-blue-700 hover:bg-blue-50"
-          onClick={() => setPanelOpen(true)}
-          aria-label="Modify table"
-        >
-          <SlidersHorizontal className="w-5 h-5" />
-        </Button>
+      {/* Divider to the left of the icon group */}
+      <div className="flex items-center gap-0">
+        <div className="h-6 w-px bg-gray-200 mr-2" />
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Export"
+          >
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Filter"
+          >
+            <Filter className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Modify table"
+            onClick={() => setPanelOpen(true)}
+          >
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </div>
       </div>
     </div>
   );
+  // --- END CLEANUP ---
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
