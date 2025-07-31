@@ -1,7 +1,7 @@
 import React from "react";
 import { UserTable } from "@/components/UserTable";
 
-const USERS = [
+export const USERS = [
   {
     id: 1,
     name: "Aaron Jones",

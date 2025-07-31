@@ -8,6 +8,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
+import { USERS } from "./Users"; // Import USERS array
 
 // Custom Attendant Console Icon: phone with menu overlay
 function AttendantConsoleIcon() {
@@ -82,7 +83,6 @@ const PRODUCT_ROWS = [
       },
     ],
     showDropdown: true,
-    // highlight: true, // Removed highlight
   },
   {
     name: "GoTo Webinar Lite",
@@ -93,7 +93,6 @@ const PRODUCT_ROWS = [
       { icon: CustomerEngagementIcon, color: "", label: "Monitor", tooltip: "Monitor", isCustomerEngagement: true },
     ],
     showDropdown: false,
-    // highlight: false,
   },
 ];
 
@@ -111,9 +110,9 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
   );
 }
 
-// Metrics data
+// Metrics data (users count is dynamic)
 const METRICS = [
-  { label: "users", value: 333 },
+  { label: "users", value: USERS.length },
   { label: "direct extensions", value: 120 },
   {
     label: "phone numbers",
@@ -325,3 +324,6 @@ export default function Products() {
     </TooltipProvider>
   );
 }
+
+// Export USERS for use in Products page
+export { USERS } from "./Users";
