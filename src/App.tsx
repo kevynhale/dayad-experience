@@ -19,7 +19,8 @@ function Layout() {
   return (
     <div className="flex flex-col min-h-screen">
       <TopBar />
-      <div className="flex flex-1 min-h-0 h-0">
+      {/* Set explicit height for the row under TopBar */}
+      <div className="flex flex-1 min-h-0" style={{ height: "calc(100vh - 56px)" }}>
         <SideNav />
         {showTertiary && <TertiaryMenu />}
         <div className="flex-1 min-h-0 bg-gray-100">
