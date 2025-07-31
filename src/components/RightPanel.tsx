@@ -38,6 +38,8 @@ export function RightPanel({
         "flex flex-col bg-white dark:bg-[#23272c]",
         "transition-transform duration-300 ease-in-out",
         open && type ? "translate-x-0" : "translate-x-full",
+        // Remove border and shadow, ensure flush
+        "border-0 shadow-none",
       ].join(" ")}
       style={{
         width: PANEL_WIDTH,
@@ -45,8 +47,6 @@ export function RightPanel({
         maxWidth: PANEL_WIDTH,
         height: "100%",
         flexShrink: 0,
-        // No border, no shadow
-        // pointerEvents: open ? "auto" : "none",
       }}
       aria-hidden={!open}
     >
