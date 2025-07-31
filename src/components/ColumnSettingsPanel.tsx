@@ -34,17 +34,22 @@ export function ColumnSettingsPanel({
   density,
   onDensityChange,
 }: Props) {
-  if (!open) return null;
-
+  // Always render the panel for animation, but slide it out when closed
   return (
     <div
-      className="h-full bg-white shadow-lg border-l border-gray-200 flex flex-col relative"
+      className={[
+        "h-full bg-white shadow-lg border-l border-gray-200 flex flex-col relative",
+        "transition-transform duration-300 ease-in-out",
+        open ? "translate-x-0" : "translate-x-full",
+      ].join(" ")}
       style={{
         width: 340,
         minWidth: 340,
         maxWidth: 340,
-        transition: "box-shadow 0.2s",
+        willChange: "transform",
+        pointerEvents: open ? "auto" : "none",
       }}
+      aria-hidden={!open}
     >
       <button
         className="absolute top-4 right-4 text-gray-500 hover:text-black z-10"
