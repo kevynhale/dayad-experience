@@ -53,8 +53,8 @@ const PRODUCT_ROWS = [
       {
         icon: Waves,
         color: "bg-[#3bcbfa]",
-        label: "Audio broadcast",
-        tooltip: "Audio broadcast",
+        label: "Customer engagement",
+        tooltip: "Customer engagement",
       },
       {
         icon: AttendantConsoleIcon,
