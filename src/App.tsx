@@ -10,7 +10,10 @@ import Users from "./pages/Users";
 import { SideNav } from "@/components/SideNav";
 import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
+import { SetupPanel } from "@/components/SetupPanel";
 import React, { useState } from "react";
+
+const SETUP_PANEL_WIDTH = 380;
 
 function Layout() {
   const location = useLocation();
@@ -20,20 +23,46 @@ function Layout() {
   // SideNav expanded/collapsed state
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
+  // SetupPanel open state
+  const [setupOpen, setSetupOpen] = useState(false);
+
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar />
+      <TopBar setupOpen={setupOpen} setSetupOpen={setSetupOpen} />
       <div className="flex flex-1 min-h-0 h-full">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {/* Add min-w-0 and flex-1 to prevent overflow */}
-        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full">
+        {/* Main content and SetupPanel side by side */}
+        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
+          style={{
+            marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
+            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+          }}
+        >
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+        </div>
+        {/* SetupPanel slides in/out and pushes content left */}
+        <div
+          className="h-full transition-transform duration-300 ease-in-out"
+          style={{
+            width: SETUP_PANEL_WIDTH,
+            minWidth: SETUP_PANEL_WIDTH,
+            maxWidth: SETUP_PANEL_WIDTH,
+            transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
+            position: "absolute",
+            right: 0,
+            top: 0,
+            zIndex: 30,
+            pointerEvents: setupOpen ? "auto" : "none",
+          }}
+          aria-hidden={!setupOpen}
+        >
+          <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
         </div>
       </div>
     </div>

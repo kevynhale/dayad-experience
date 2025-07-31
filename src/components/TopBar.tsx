@@ -2,7 +2,6 @@ import { GoToLogo } from "@/components/GoToLogo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { SetupPanel } from "@/components/SetupPanel";
 import {
   ChevronDown,
   Rocket,
@@ -68,14 +67,18 @@ function getInitialTheme(): "light" | "dark" | "auto" {
   return "light";
 }
 
-export function TopBar() {
+type TopBarProps = {
+  setupOpen: boolean;
+  setSetupOpen: (open: boolean) => void;
+};
+
+export function TopBar({ setupOpen, setSetupOpen }: TopBarProps) {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
-  const [setupOpen, setSetupOpen] = useState(false);
 
   // Set theme on mount and when theme changes
   React.useEffect(() => {
@@ -175,7 +178,7 @@ export function TopBar() {
               size="icon"
               className={`p-0 w-8 h-8 ${setupOpen ? "bg-blue-50" : ""}`}
               aria-label="Rocket"
-              onClick={() => setSetupOpen((v) => !v)}
+              onClick={() => setSetupOpen(!setupOpen)}
             >
               <Rocket className={`w-5 h-5 ${setupOpen ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
@@ -298,7 +301,6 @@ export function TopBar() {
           </Popover>
         </div>
       </header>
-      <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
     </>
   );
 }

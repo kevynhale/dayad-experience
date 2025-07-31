@@ -66,13 +66,17 @@ export function SetupPanel({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <div
       className={[
-        "fixed top-0 right-0 h-full bg-white shadow-2xl border-l border-gray-200 z-50 transition-transform duration-300 ease-in-out flex flex-col",
+        "h-full bg-white shadow-2xl border-l border-gray-200 z-30 transition-transform duration-300 ease-in-out flex flex-col",
         open ? "translate-x-0" : "translate-x-full",
       ].join(" ")}
       style={{
         width: 380,
-        maxWidth: "100vw",
-        minHeight: 0,
+        minWidth: 380,
+        maxWidth: 380,
+        willChange: "transform",
+        pointerEvents: open ? "auto" : "none",
+        position: "relative",
+        height: "100%",
       }}
       aria-hidden={!open}
     >
