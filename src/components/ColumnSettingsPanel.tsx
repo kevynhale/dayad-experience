@@ -42,6 +42,8 @@ type Props = {
   columnOrder?: ColumnKey[];
   onColumnOrderChange?: (order: ColumnKey[]) => void;
   mode?: PanelMode;
+  // For GoPilot panel/modal toggle
+  onRequestModal?: () => void;
 };
 
 function SortableColumnRow({
@@ -186,22 +188,12 @@ function SortableColumnList({
   );
 }
 
-// --- GOPILOT PANEL/MODAL ---
-function GoPilotPanel({ onClose }: { onClose: () => void }) {
+// --- GOPILOT PANEL (no modal logic here) ---
+function GoPilotPanel({ onClose, onRequestModal }: { onClose: () => void; onRequestModal?: () => void }) {
   const [input, setInput] = useState("");
-  const [modal, setModal] = useState(false);
   const maxLen = 500;
 
-  // For accessibility, focus input when modal opens
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    if (modal && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [modal]);
-
-  // The content of the GoPilot experience
-  const content = (
+  return (
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
       <div className="flex items-center px-5 pt-6 pb-2">
@@ -213,8 +205,8 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         </div>
         <button
           className="mr-2 p-1 rounded hover:bg-gray-100"
-          aria-label={modal ? "Show as panel" : "Show as modal"}
-          onClick={() => setModal((v) => !v)}
+          aria-label="Show as modal"
+          onClick={() => onRequestModal && onRequestModal()}
           type="button"
         >
           <Monitor className="w-5 h-5 text-gray-700" />
@@ -254,7 +246,6 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-end gap-2">
           <div className="flex-1 relative">
             <input
-              ref={inputRef}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
               placeholder="Ask a question or jump to a page"
               value={input}
@@ -274,30 +265,6 @@ function GoPilotPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="text-xs text-gray-400 text-right mt-1">{input.length}/{maxLen}</div>
       </form>
-    </div>
-  );
-
-  // Modal overlay
-  if (modal) {
-    return (
-      <div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/10"
-        style={{ animation: "fadeIn 0.2s" }}
-        aria-modal="true"
-        role="dialog"
-      >
-        <div className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-xl mx-4 my-8 flex flex-col"
-          style={{ minHeight: 340, minWidth: 350 }}>
-          {content}
-        </div>
-      </div>
-    );
-  }
-
-  // Side panel
-  return (
-    <div className="flex flex-col h-full bg-white">
-      {content}
     </div>
   );
 }
@@ -448,6 +415,7 @@ export function ColumnSettingsPanel({
   columnOrder,
   onColumnOrderChange,
   mode = "table",
+  onRequestModal,
 }: Props) {
   // Always render the panel for animation, but slide it out when closed
   // The order of columns is determined by columnOrder
@@ -465,7 +433,7 @@ export function ColumnSettingsPanel({
   } else if (mode === "help") {
     content = <PlaceholderPanel title="Help" />;
   } else if (mode === "gopilot") {
-    content = <GoPilotPanel onClose={() => onOpenChange(false)} />;
+    content = <GoPilotPanel onClose={() => onOpenChange(false)} onRequestModal={onRequestModal} />;
   } else {
     content = (
       <div className="px-6 py-6 flex-1 overflow-y-auto">

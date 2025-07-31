@@ -11,11 +11,104 @@ import { TopBar } from "@/components/TopBar";
 import { TertiaryMenu } from "@/components/TertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
+import { X, Monitor } from "lucide-react";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
 const PANEL_WIDTH = 340;
 const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
+
+// --- GoPilotModal component ---
+function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onTogglePanel: () => void }) {
+  const [input, setInput] = React.useState("");
+  const maxLen = 500;
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/10"
+      style={{ animation: "fadeIn 0.2s" }}
+      aria-modal="true"
+      role="dialog"
+    >
+      <div
+        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 mt-12 flex flex-col"
+        style={{ minHeight: 260, minWidth: 400 }}
+      >
+        {/* Header */}
+        <div className="flex items-center px-6 pt-6 pb-2">
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-2xl text-black">Need help? Ask GoPilot</span>
+            </div>
+            <div className="text-xs text-gray-500 font-medium mt-0.5">Powered by OpenAI</div>
+          </div>
+          <button
+            className="mr-2 p-1 rounded hover:bg-gray-100"
+            aria-label="Show as panel"
+            onClick={onTogglePanel}
+            type="button"
+          >
+            <Monitor className="w-5 h-5 text-gray-700" />
+          </button>
+          <button
+            className="p-1 rounded hover:bg-gray-100"
+            aria-label="Close"
+            onClick={onClose}
+            type="button"
+          >
+            <X className="w-5 h-5 text-gray-500" />
+          </button>
+        </div>
+        {/* Intro message */}
+        <div className="px-6 pt-4 pb-2">
+          <div className="bg-gray-50 rounded-lg p-3 text-base text-gray-900 mb-3">
+            Hi, I'm GoPilot! As your AI assistant, I can answer all kinds of questions about GoTo products and am always learning more.
+          </div>
+          <div className="bg-gray-50 rounded-lg p-3 text-base text-gray-900">
+            Ask me a question like{" "}
+            <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I add a voicemail greeting?</a>
+            {" "} ,{" "}
+            <a href="#" className="text-blue-600 underline hover:text-blue-800">How do I add SMS to a phone number?</a>
+            {" "}or jump right to a page by entering <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">/</span> and the page you want to visit, like <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">"/Users"</span>.
+          </div>
+        </div>
+        {/* Chat area (empty for now) */}
+        <div className="flex-1" />
+        {/* Input bar */}
+        <form
+          className="px-6 pb-6 pt-2"
+          onSubmit={e => {
+            e.preventDefault();
+            // No-op for now
+          }}
+        >
+          <div className="flex items-end gap-2">
+            <div className="flex-1 relative">
+              <input
+                className="w-full border border-gray-300 rounded-lg px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                placeholder="Ask a question or jump to a page"
+                value={input}
+                maxLength={maxLen}
+                onChange={e => setInput(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="absolute right-2 bottom-2 text-gray-400 hover:text-blue-600"
+                tabIndex={-1}
+                aria-label="Send"
+                disabled={input.trim().length === 0}
+              >
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div className="text-xs text-gray-400 text-right mt-1">{input.length}/{maxLen}</div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// --- End GoPilotModal ---
 
 function Layout() {
   const location = useLocation();
@@ -25,11 +118,14 @@ function Layout() {
   // RightPanel state
   const [rightPanel, setRightPanel] = useState<PanelMode>(null);
   const [tablePanelProps, setTablePanelProps] = useState<any>({});
+  // GoPilot modal state
+  const [goPilotModalOpen, setGoPilotModalOpen] = useState(false);
 
   // Open setup as right panel in setup mode
   const handleOpenSetupPanel = () => {
     setRightPanel("setup");
     setTablePanelProps({});
+    setGoPilotModalOpen(false);
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "setup" } }));
   };
 
@@ -38,19 +134,30 @@ function Layout() {
     if (rightPanel === "table") {
       setRightPanel(null);
       setTablePanelProps({});
+      setGoPilotModalOpen(false);
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
     } else {
       setRightPanel("table");
       setTablePanelProps(props);
+      setGoPilotModalOpen(false);
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "table" } }));
     }
   };
 
-  // Open GoPilot panel
+  // Open GoPilot as panel
   const handleOpenGoPilotPanel = () => {
     setRightPanel("gopilot");
     setTablePanelProps({});
+    setGoPilotModalOpen(false);
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "gopilot" } }));
+  };
+
+  // Open GoPilot as modal
+  const handleOpenGoPilotModal = () => {
+    setRightPanel(null);
+    setTablePanelProps({});
+    setGoPilotModalOpen(true);
+    window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
   // Open other panel modes
@@ -58,10 +165,12 @@ function Layout() {
     if (rightPanel === mode) {
       setRightPanel(null);
       setTablePanelProps({});
+      setGoPilotModalOpen(false);
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
     } else {
       setRightPanel(mode);
       setTablePanelProps({});
+      setGoPilotModalOpen(false);
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: mode } }));
     }
   };
@@ -69,11 +178,17 @@ function Layout() {
   const handleClosePanel = () => {
     setRightPanel(null);
     setTablePanelProps({});
+    setGoPilotModalOpen(false);
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
-  // Only render RightPanel when open
-  const isPanelOpen = rightPanel !== null;
+  // Only render RightPanel when open and not in GoPilot modal mode
+  const isPanelOpen = rightPanel !== null && !goPilotModalOpen;
+
+  // For GoPilot panel/modal toggle: pass a callback to the panel to open modal and close panel
+  const goPilotPanelProps = {
+    onRequestModal: handleOpenGoPilotModal,
+  };
 
   return (
     <div className="flex flex-col min-h-0 h-full">
@@ -127,9 +242,22 @@ function Layout() {
             type={rightPanel}
             open={isPanelOpen}
             onClose={handleClosePanel}
-            tablePanelProps={rightPanel === "table" ? tablePanelProps : {}}
+            tablePanelProps={
+              rightPanel === "table"
+                ? tablePanelProps
+                : rightPanel === "gopilot"
+                ? { ...goPilotPanelProps }
+                : {}
+            }
           />
         </div>
+        {/* GoPilot Modal rendered at root if open */}
+        {goPilotModalOpen && (
+          <GoPilotModal
+            onClose={() => setGoPilotModalOpen(false)}
+            onTogglePanel={handleOpenGoPilotPanel}
+          />
+        )}
       </div>
     </div>
   );
