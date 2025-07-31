@@ -33,11 +33,18 @@ import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 import { ExportUsersModal } from "@/components/ExportUsersModal";
 
-// ... (user data and constants remain unchanged)
+// --- Type definitions ---
+type UsersProps = {
+  sideNavExpanded: boolean;
+};
 
+type ColumnKey = "name" | "email" | "status" | "role" | "userGroups" | "capabilities" | "extension";
+type SortDirection = "asc" | "desc";
+
+// --- Constants ---
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-const DEFAULT_VISIBLE = {
+const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
   name: true,
   email: true,
   status: true,
@@ -47,7 +54,7 @@ const DEFAULT_VISIBLE = {
   extension: true,
 };
 
-const DEFAULT_ORDER = [
+const DEFAULT_ORDER: ColumnKey[] = [
   "name",
   "email",
   "status",
@@ -55,6 +62,30 @@ const DEFAULT_ORDER = [
   "userGroups",
   "capabilities",
   "extension",
+];
+
+// --- Mock user data ---
+const users = [
+  {
+    id: 1,
+    name: "Alice Smith",
+    email: "alice@example.com",
+    status: "Active",
+    role: "Admin",
+    userGroups: "Group A",
+    capabilities: "Voice, Video",
+    extension: "1001",
+  },
+  {
+    id: 2,
+    name: "Bob Johnson",
+    email: "bob@example.com",
+    status: "Inactive",
+    role: "User",
+    userGroups: "Group B",
+    capabilities: "Voice",
+    extension: "1002",
+  },
 ];
 
 export default function Users({ sideNavExpanded }: UsersProps) {
@@ -67,10 +98,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // Fix: define panelOpen state
   const [panelOpen, setPanelOpen] = useState(false);
 
-  // Column settings panel state
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>(DEFAULT_ORDER);
@@ -83,6 +112,28 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     }
   }, [search, rowsPerPage, selected.length]);
 
-  // ... (rest of the code remains unchanged)
-  // (No other changes needed)
+  // Minimal table rendering for demonstration
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Users</h1>
+      <table className="min-w-full border">
+        <thead>
+          <tr>
+            {columnOrder.filter(col => visible[col]).map(col => (
+              <th key={col} className="border px-4 py-2 text-left capitalize">{col}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {users.map(user => (
+            <tr key={user.id}>
+              {columnOrder.filter(col => visible[col]).map(col => (
+                <td key={col} className="border px-4 py-2">{(user as any)[col]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
