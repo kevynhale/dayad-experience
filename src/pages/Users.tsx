@@ -221,6 +221,16 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
   extension: true,
 };
 
+const DEFAULT_ORDER: ColumnKey[] = [
+  "name",
+  "email",
+  "status",
+  "role",
+  "userGroups",
+  "capabilities",
+  "extension",
+];
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -235,6 +245,7 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>(DEFAULT_ORDER);
 
   useLayoutEffect(() => {
     if (headerRef.current) {
@@ -300,11 +311,15 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   function handleResetColumns() {
     setVisible(DEFAULT_VISIBLE);
     setDensity("comfortable");
+    setColumnOrder(DEFAULT_ORDER);
   }
 
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
   const panelWidth = panelOpen ? PANEL_WIDTH : 0;
   const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING + panelWidth}px)`;
+
+  // The columns to render, in the current order
+  const orderedColumns: ColumnKey[] = columnOrder;
 
   // Selection bar actions (checkbox removed)
   const selectionBar = (
@@ -514,136 +529,173 @@ export default function Users({ sideNavExpanded }: UsersProps) {
             <table className="min-w-[900px] w-full text-sm">
               <thead>
                 <tr className="border-t border-b border-gray-200">
-                  {visible.name && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
-                      <div className="flex items-center gap-2">
-                        <SquareCheckbox
-                          checked={allSelected}
-                          indeterminate={someSelected}
-                          onCheckedChange={handleSelectAllCheckbox}
-                          aria-label="Select all"
-                          className="w-4 h-4"
-                          iconClassName="w-3 h-3"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleNameSort}
-                          className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                          aria-label="Sort by name"
-                          tabIndex={0}
-                        >
-                          {nameSort === "asc" ? (
-                            <ArrowUp className="w-4 h-4 text-gray-500" />
-                          ) : (
-                            <ArrowDown className="w-4 h-4 text-gray-500" />
-                          )}
-                        </button>
-                        <span className="font-bold">Name</span>
-                      </div>
-                    </th>
-                  )}
-                  {visible.email && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
-                  )}
-                  {visible.status && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
-                      <div className="flex items-center gap-1">
-                        <span className="font-bold">Status</span>
-                        <Info className="w-4 h-4 text-gray-900" />
-                      </div>
-                    </th>
-                  )}
-                  {visible.role && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
-                  )}
-                  {visible.userGroups && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
-                  )}
-                  {visible.capabilities && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
-                  )}
-                  {visible.extension && (
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
-                  )}
+                  {orderedColumns.map((colKey) => {
+                    if (!visible[colKey]) return null;
+                    if (colKey === "name") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
+                          <div className="flex items-center gap-2">
+                            <SquareCheckbox
+                              checked={allSelected}
+                              indeterminate={someSelected}
+                              onCheckedChange={handleSelectAllCheckbox}
+                              aria-label="Select all"
+                              className="w-4 h-4"
+                              iconClassName="w-3 h-3"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleNameSort}
+                              className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                              aria-label="Sort by name"
+                              tabIndex={0}
+                            >
+                              {nameSort === "asc" ? (
+                                <ArrowUp className="w-4 h-4 text-gray-500" />
+                              ) : (
+                                <ArrowDown className="w-4 h-4 text-gray-500" />
+                              )}
+                            </button>
+                            <span className="font-bold">Name</span>
+                          </div>
+                        </th>
+                      );
+                    }
+                    if (colKey === "email") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
+                      );
+                    }
+                    if (colKey === "status") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold">Status</span>
+                            <Info className="w-4 h-4 text-gray-900" />
+                          </div>
+                        </th>
+                      );
+                    }
+                    if (colKey === "role") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
+                      );
+                    }
+                    if (colKey === "userGroups") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
+                      );
+                    }
+                    if (colKey === "capabilities") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
+                      );
+                    }
+                    if (colKey === "extension") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
+                      );
+                    }
+                    return null;
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {paged.map((user) => (
                   <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    {visible.name && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <div className="flex items-center gap-2">
-                          <SquareCheckbox
-                            checked={selected.includes(user.id)}
-                            onCheckedChange={() => toggleSelect(user.id)}
-                            aria-label={`Select ${user.name}`}
-                            className="w-4 h-4"
-                            iconClassName="w-3 h-3"
-                          />
-                          <div className="flex items-center gap-3">
-                            <Avatar className="w-8 h-8">
-                              {user.avatar ? (
-                                <AvatarImage src={user.avatar} alt={user.name} />
-                              ) : (
-                                <AvatarFallback>
-                                  {user.name
-                                    .split(" ")
-                                    .map((n) => n[0])
-                                    .join("")
-                                    .slice(0, 2)
-                                    .toUpperCase()}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <span className="font-medium">{user.name}</span>
-                          </div>
-                        </div>
-                      </td>
-                    )}
-                    {visible.email && <td className={`${cellPad} ${rowPad}`}>{user.email}</td>}
-                    {visible.status && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
-                        >
-                          {user.status}
-                          {STATUS_ICONS[user.status] || null}
-                        </span>
-                      </td>
-                    )}
-                    {visible.role && <td className={`${cellPad} ${rowPad}`}>{user.role}</td>}
-                    {visible.userGroups && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        {user.userGroups.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {user.userGroups.map((g) => (
-                              <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
-                                {g}
-                              </Badge>
-                            ))}
-                          </div>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    )}
-                    {visible.capabilities && (
-                      <td className={`${cellPad} ${rowPad}`}>
-                        <div className="flex gap-2">
-                          {user.capabilities.length > 0
-                            ? user.capabilities.map((c) => (
-                                <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                              ))
-                            : "-"}
-                        </div>
-                      </td>
-                    )}
-                    {visible.extension && <td className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>}
+                    {orderedColumns.map((colKey) => {
+                      if (!visible[colKey]) return null;
+                      if (colKey === "name") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <div className="flex items-center gap-2">
+                              <SquareCheckbox
+                                checked={selected.includes(user.id)}
+                                onCheckedChange={() => toggleSelect(user.id)}
+                                aria-label={`Select ${user.name}`}
+                                className="w-4 h-4"
+                                iconClassName="w-3 h-3"
+                              />
+                              <div className="flex items-center gap-3">
+                                <Avatar className="w-8 h-8">
+                                  {user.avatar ? (
+                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                  ) : (
+                                    <AvatarFallback>
+                                      {user.name
+                                        .split(" ")
+                                        .map((n) => n[0])
+                                        .join("")
+                                        .slice(0, 2)
+                                        .toUpperCase()}
+                                    </AvatarFallback>
+                                  )}
+                                </Avatar>
+                                <span className="font-medium">{user.name}</span>
+                              </div>
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (colKey === "email") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.email}</td>;
+                      }
+                      if (colKey === "status") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                            >
+                              {user.status}
+                              {STATUS_ICONS[user.status] || null}
+                            </span>
+                          </td>
+                        );
+                      }
+                      if (colKey === "role") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.role}</td>;
+                      }
+                      if (colKey === "userGroups") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            {user.userGroups.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {user.userGroups.map((g) => (
+                                  <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                                    {g}
+                                  </Badge>
+                                ))}
+                              </<dyad-write path="src/pages/Users.tsx" description="(continued) Store and use column order state, update table and panel to use it.">
+                              </div>
+                            )) : (
+                              "-"
+                            )}
+                          </td>
+                        );
+                      }
+                      if (colKey === "capabilities") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <div className="flex gap-2">
+                              {user.capabilities.length > 0
+                                ? user.capabilities.map((c) => (
+                                    <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                                  ))
+                                : "-"}
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (colKey === "extension") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>;
+                      }
+                      return null;
+                    })}
                   </tr>
                 ))}
                 {paged.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="text-center py-8 text-gray-400">
+                    <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
                       No users found.
                     </td>
                   </tr>
@@ -704,6 +756,8 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           onReset={handleResetColumns}
           density={density}
           onDensityChange={setDensity}
+          columnOrder={columnOrder}
+          onColumnOrderChange={setColumnOrder}
         />
       )}
     </div>
