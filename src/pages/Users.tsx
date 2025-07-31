@@ -1,0 +1,391 @@
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Download, Filter, Settings, Plus, Info, RefreshCw, Phone, Video, Monitor } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
+const USERS = [
+  {
+    id: 1,
+    name: "Aaron Jones",
+    email: "aaron.jones@logmein.com",
+    status: "Inactive",
+    role: "[Migrated] - Contact Center Access",
+    userGroups: [],
+    capabilities: [],
+    extension: "0397",
+    avatar: "",
+  },
+  {
+    id: 2,
+    name: "Adam Batchelder",
+    email: "adam.batchelder@goto.com",
+    status: "Active",
+    role: "Super admin",
+    userGroups: [],
+    capabilities: [],
+    extension: "",
+    avatar: "",
+  },
+  {
+    id: 3,
+    name: "Adam Sisouphanh",
+    email: "adam.sisouphanh@goto.com",
+    status: "Inactive",
+    role: "[Migrated] - Contact Center Access",
+    userGroups: [],
+    capabilities: [],
+    extension: "",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+  },
+  {
+    id: 4,
+    name: "Admin User",
+    email: "g2c-boss-child-2@jedix.com",
+    status: "Inactive",
+    role: "Super admin",
+    userGroups: [],
+    capabilities: [],
+    extension: "0404",
+    avatar: "",
+  },
+  {
+    id: 5,
+    name: "Agent 10",
+    email: "agentten@mailinator.com",
+    status: "Invite sent",
+    role: "Member",
+    userGroups: [],
+    capabilities: ["phone", "video", "monitor"],
+    extension: "3010",
+    avatar: "",
+  },
+  {
+    id: 6,
+    name: "Agent 9",
+    email: "agentnine@mailinator.com",
+    status: "Invite sent",
+    role: "Member",
+    userGroups: ["Support"],
+    capabilities: ["phone", "video", "monitor"],
+    extension: "3009",
+    avatar: "",
+  },
+  {
+    id: 7,
+    name: "Agent Five",
+    email: "agentfive@mailinator.com",
+    status: "No products",
+    role: "Member",
+    userGroups: [],
+    capabilities: [],
+    extension: "",
+    avatar: "",
+  },
+  {
+    id: 8,
+    name: "Agent Four",
+    email: "agentfour@mailinator.net",
+    status: "No products",
+    role: "Member",
+    userGroups: ["Admin Support"],
+    capabilities: [],
+    extension: "",
+    avatar: "",
+  },
+  {
+    id: 9,
+    name: "Agent Two",
+    email: "agenttwo@mailinator.net",
+    status: "Invite sent",
+    role: "Member",
+    userGroups: ["Support"],
+    capabilities: ["phone"],
+    extension: "3002",
+    avatar: "",
+  },
+  {
+    id: 10,
+    name: "Agent Three",
+    email: "agentthree@mailinator.com",
+    status: "No products",
+    role: "Member",
+    userGroups: ["Sales Support"],
+    capabilities: [],
+    extension: "",
+    avatar: "",
+  },
+  {
+    id: 11,
+    name: "Agent 7",
+    email: "agentseven@mailinator.com",
+    status: "Invite sent",
+    role: "Member",
+    userGroups: [],
+    capabilities: ["phone"],
+    extension: "3007",
+    avatar: "",
+  },
+  {
+    id: 12,
+    name: "Agent 11",
+    email: "agenteleven@mailinator.com",
+    status: "Invite sent",
+    role: "[Migrated] - Supervisors",
+    userGroups: ["Administrators"],
+    capabilities: ["phone", "video", "monitor"],
+    extension: "0234",
+    avatar: "",
+  },
+];
+
+const STATUS_COLORS: Record<string, string> = {
+  "Active": "bg-green-100 text-green-800",
+  "Inactive": "bg-gray-100 text-gray-700",
+  "Invite sent": "bg-yellow-100 text-yellow-800",
+  "No products": "bg-rose-100 text-rose-800",
+};
+
+const STATUS_ICONS: Record<string, React.ReactNode> = {
+  "Invite sent": <RefreshCw className="inline w-4 h-4 ml-1 text-blue-400" />,
+};
+
+const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
+  phone: <Phone className="w-5 h-5 text-green-500 bg-green-100 rounded p-0.5" />,
+  video: <Video className="w-5 h-5 text-orange-500 bg-orange-100 rounded p-0.5" />,
+  monitor: <Monitor className="w-5 h-5 text-blue-700 bg-blue-100 rounded p-0.5" />,
+};
+
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
+
+export default function Users() {
+  const [selected, setSelected] = useState<number[]>([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+
+  // Filtered users
+  const filtered = USERS.filter(
+    (u) =>
+      u.name.toLowerCase().includes(search.toLowerCase()) ||
+      u.email.toLowerCase().includes(search.toLowerCase())
+  );
+  const total = filtered.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const paged = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  // Selection logic
+  const allSelected = paged.length > 0 && paged.every((u) => selected.includes(u.id));
+  const someSelected = paged.some((u) => selected.includes(u.id));
+
+  function toggleSelectAll() {
+    if (allSelected) {
+      setSelected(selected.filter((id) => !paged.some((u) => u.id === id)));
+    } else {
+      setSelected([...selected, ...paged.filter((u) => !selected.includes(u.id)).map((u) => u.id)]);
+    }
+  }
+
+  function toggleSelect(id: number) {
+    setSelected(selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id]);
+  }
+
+  function handleRowsPerPage(e: React.ChangeEvent<HTMLSelectElement>) {
+    setRowsPerPage(Number(e.target.value));
+    setPage(1);
+  }
+
+  return (
+    <div className="flex flex-col h-full w-full px-6 py-8">
+      {/* Header row */}
+      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+        <h1 className="text-3xl font-bold">Users</h1>
+        <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+          <Plus className="w-5 h-5 mr-1" />
+          Add user
+        </Button>
+      </div>
+      {/* Actions row */}
+      <div className="flex items-center justify-between mb-2 gap-4 flex-wrap">
+        <div className="flex items-center gap-4 flex-wrap">
+          <div className="relative">
+            <Input
+              className="pl-9 w-56 rounded"
+              placeholder="Search..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <span className="absolute left-2 top-1.5 text-gray-400">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+            </span>
+          </div>
+          <button
+            className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+            onClick={toggleSelectAll}
+          >
+            Select all {total}
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+            <Filter className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+            <Settings className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+      {/* Table */}
+      <div className="overflow-x-auto bg-white rounded border border-gray-200">
+        <table className="min-w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200">
+              <th className="px-2 py-3 text-left w-10">
+                <Checkbox
+                  checked={allSelected}
+                  indeterminate={!allSelected && someSelected}
+                  onCheckedChange={toggleSelectAll}
+                  aria-label="Select all"
+                />
+              </th>
+              <th className="px-2 py-3 text-left min-w-[180px]">
+                <div className="flex items-center gap-1">
+                  <span>Name</span>
+                </div>
+              </th>
+              <th className="px-2 py-3 text-left min-w-[200px]">Email</th>
+              <th className="px-2 py-3 text-left min-w-[120px]">
+                <div className="flex items-center gap-1">
+                  Status
+                  <Info className="w-4 h-4 text-gray-400" />
+                </div>
+              </th>
+              <th className="px-2 py-3 text-left min-w-[180px]">Role</th>
+              <th className="px-2 py-3 text-left min-w-[160px]">User groups</th>
+              <th className="px-2 py-3 text-left min-w-[160px]">Capabilities</th>
+              <th className="px-2 py-3 text-left min-w-[120px]">Primary extension</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.map((user) => (
+              <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                <td className="px-2 py-2">
+                  <Checkbox
+                    checked={selected.includes(user.id)}
+                    onCheckedChange={() => toggleSelect(user.id)}
+                    aria-label={`Select ${user.name}`}
+                  />
+                </td>
+                <td className="px-2 py-2">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="w-8 h-8">
+                      {user.avatar ? (
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                      ) : (
+                        <AvatarFallback>
+                          {user.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                    <span className="font-medium">{user.name}</span>
+                  </div>
+                </td>
+                <td className="px-2 py-2">{user.email}</td>
+                <td className="px-2 py-2">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
+                  >
+                    {user.status}
+                    {STATUS_ICONS[user.status] || null}
+                  </span>
+                </td>
+                <td className="px-2 py-2">{user.role}</td>
+                <td className="px-2 py-2">
+                  {user.userGroups.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {user.userGroups.map((g) => (
+                        <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                          {g}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    "-"
+                  )}
+                </td>
+                <td className="px-2 py-2">
+                  <div className="flex gap-2">
+                    {user.capabilities.length > 0
+                      ? user.capabilities.map((c) => (
+                          <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                        ))
+                      : "-"}
+                  </div>
+                </td>
+                <td className="px-2 py-2">{user.extension || "-"}</td>
+              </tr>
+            ))}
+            {paged.length === 0 && (
+              <tr>
+                <td colSpan={8} className="text-center py-8 text-gray-400">
+                  No users found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {/* Pagination */}
+      <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Rows per page</span>
+          <select
+            className="border border-gray-300 rounded px-2 py-1 text-sm"
+            value={rowsPerPage}
+            onChange={handleRowsPerPage}
+          >
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">
+          {total === 0
+            ? "0"
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+          <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={page === pageCount || pageCount === 0}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
