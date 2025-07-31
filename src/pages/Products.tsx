@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InfoBanner } from "@/components/InfoBanner";
-import { Phone, Video, Waves, ChevronDown } from "lucide-react";
+import { Phone, Video, ChevronDown } from "lucide-react";
 import {
   Tooltip,
   TooltipProvider,
@@ -32,6 +32,21 @@ function AttendantConsoleIcon() {
   );
 }
 
+// Custom Customer Engagement Icon to match screenshot
+function CustomerEngagementIcon() {
+  return (
+    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg" style={{ background: "#3bcbfa" }}>
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <g>
+          <circle cx="11" cy="11" r="1.5" fill="#fff"/>
+          <path d="M7.8 11a3.2 3.2 0 0 1 6.4 0" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+          <path d="M5.5 11a5.5 5.5 0 0 1 11 0" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+        </g>
+      </svg>
+    </span>
+  );
+}
+
 const PRODUCT_ROWS = [
   {
     name: "GoTo Connect Standard Plus",
@@ -51,10 +66,11 @@ const PRODUCT_ROWS = [
         tooltip: "Meetings",
       },
       {
-        icon: Waves,
-        color: "bg-[#3bcbfa]",
+        icon: CustomerEngagementIcon,
+        color: "",
         label: "Customer engagement",
         tooltip: "Customer engagement",
+        isCustomerEngagement: true,
       },
       {
         icon: AttendantConsoleIcon,
@@ -73,7 +89,7 @@ const PRODUCT_ROWS = [
     licenses: { used: 1, total: 5, text: "1/5" },
     capabilities: [
       { icon: Video, color: "bg-[#f7931d]", label: "Video", tooltip: "Video" },
-      { icon: Waves, color: "bg-[#38649a]", label: "Monitor", tooltip: "Monitor" },
+      { icon: CustomerEngagementIcon, color: "", label: "Monitor", tooltip: "Monitor", isCustomerEngagement: true },
     ],
     showDropdown: false,
     highlight: false,
@@ -196,7 +212,7 @@ export default function Products() {
                       <div className="flex items-center gap-2">
                         {row.capabilities.map((cap, i) => {
                           const IconComp = cap.icon;
-                          // All icons have tooltips, show below, and cursor default
+                          // Attendant Console
                           if (cap.isAttendant) {
                             return (
                               <Tooltip key={cap.label}>
@@ -215,6 +231,26 @@ export default function Products() {
                               </Tooltip>
                             );
                           }
+                          // Customer Engagement (custom icon, no color class)
+                          if (cap.isCustomerEngagement) {
+                            return (
+                              <Tooltip key={cap.label + i}>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    className="inline-flex items-center justify-center"
+                                    style={{ cursor: "default" }}
+                                    title={cap.label}
+                                  >
+                                    <IconComp />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" className="bg-black text-white rounded px-3 py-1.5 text-base font-normal">
+                                  {cap.tooltip}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          }
+                          // Default (Phone, Meetings, etc)
                           return (
                             <Tooltip key={cap.label + i}>
                               <TooltipTrigger asChild>
