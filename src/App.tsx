@@ -59,7 +59,7 @@ function Layout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
-  // Animate margin-right of main content to slide when right panel is open
+  // Only render RightPanel when open
   const isPanelOpen = rightPanel !== null;
 
   return (
@@ -76,8 +76,7 @@ function Layout() {
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
             overflow: "hidden",
-            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
-            marginRight: isPanelOpen ? `${PANEL_WIDTH}px` : 0,
+            // marginRight removed!
           }}
         >
           <Routes>
