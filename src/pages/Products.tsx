@@ -44,6 +44,16 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
   );
 }
 
+// Example metric values (replace with real data as needed)
+const METRICS = [
+  { label: "users", value: 333 },
+  { label: "direct extensions", value: 120 },
+  { label: "phone numbers", value: 45 },
+  { label: "devices", value: 87 },
+  { label: "dial plans", value: 12 },
+  { label: "emergency locations", value: 8 },
+];
+
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
 
@@ -72,15 +82,13 @@ export default function Products() {
         {/* GoTo Connect Summary */}
         <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
         {/* Metrics */}
-        <div className="flex gap-10 mb-8">
-          <div>
-            <div className="text-4xl font-bold leading-tight text-black dark:text-white">333</div>
-            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">users</div>
-          </div>
-          <div>
-            <div className="text-4xl font-bold leading-tight text-black dark:text-white">45</div>
-            <div className="text-base text-gray-600 dark:text-gray-300 font-medium">numbers</div>
-          </div>
+        <div className="flex gap-10 mb-8 flex-wrap">
+          {METRICS.map((metric) => (
+            <div key={metric.label} className="min-w-[90px]">
+              <div className="text-4xl font-bold leading-tight text-black dark:text-white">{metric.value}</div>
+              <div className="text-base text-gray-600 dark:text-gray-300 font-medium">{metric.label}</div>
+            </div>
+          ))}
         </div>
         {/* Product Table */}
         <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
