@@ -2,10 +2,10 @@ import { GoToLogo } from "@/components/GoToLogo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { Input } from "@/components/ui/input";
 import {
   ChevronDown,
-  Send,
+  Rocket,
+  ShoppingCart,
   Bell,
   HelpCircle,
   Grid,
@@ -96,19 +96,24 @@ export function TopBar() {
             Ask GoPilot
           </span>
         </Button>
-        {/* Icons */}
-        <Button variant="ghost" size="icon" className="mx-1">
-          <Send className="w-5 h-5 text-gray-700" />
-        </Button>
-        <Button variant="ghost" size="icon" className="mx-1">
-          <Bell className="w-5 h-5 text-gray-700" />
-        </Button>
-        <Button variant="ghost" size="icon" className="mx-1">
-          <HelpCircle className="w-5 h-5 text-gray-700" />
-        </Button>
-        <Button variant="ghost" size="icon" className="mx-1">
-          <Grid className="w-5 h-5 text-gray-700" />
-        </Button>
+        {/* Icons - match screenshot: rocket, cart, bell, question, grid */}
+        <div className="flex items-center gap-2 ml-2">
+          <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Rocket">
+            <Rocket className="w-5 h-5 text-black" strokeWidth={2} />
+          </Button>
+          <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Cart">
+            <ShoppingCart className="w-5 h-5 text-black" strokeWidth={2} />
+          </Button>
+          <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Notifications">
+            <Bell className="w-5 h-5 text-black" strokeWidth={2} />
+          </Button>
+          <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Help">
+            <HelpCircle className="w-5 h-5 text-black" strokeWidth={2} />
+          </Button>
+          <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Apps">
+            <Grid className="w-5 h-5 text-black" strokeWidth={2} />
+          </Button>
+        </div>
         {/* User Avatar */}
         <Avatar className="ml-2 w-8 h-8">
           <AvatarImage src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" />
