@@ -15,8 +15,8 @@ import {
   ExternalLink,
   ChevronRight,
   Moon,
-  Sun,
   User as UserIcon,
+  Check,
 } from "lucide-react";
 import React, { useState } from "react";
 
@@ -33,11 +33,19 @@ const accountOptions = [
   "Globex Inc",
 ];
 
+const THEME_OPTIONS = [
+  { label: "Light", value: "light" },
+  { label: "Dark", value: "dark" },
+  { label: "Auto (syncs with OS settings)", value: "auto" },
+];
+
 export function TopBar() {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [themePopoverOpen, setThemePopoverOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark" | "auto">("light");
 
   // Hardcoded user info for demo
   const user = {
@@ -148,10 +156,10 @@ export function TopBar() {
             <div className="flex flex-col">
               {/* User info */}
               <div className="flex items-center gap-3 px-5 pt-5 pb-4">
-                <Avatar className="w-12 h-12">
+                <Avatar className="w-8 h-8">
                   <AvatarImage src={user.avatar} alt={user.name} />
                   <AvatarFallback>
-                    <UserCircle2 className="w-8 h-8 text-gray-400" />
+                    <UserCircle2 className="w-6 h-6 text-gray-400" />
                   </AvatarFallback>
                 </Avatar>
                 <div>
@@ -161,17 +169,52 @@ export function TopBar() {
               </div>
               <div className="border-t border-gray-200" />
               {/* Menu items */}
-              <div className="flex flex-col py-1">
-                <button
-                  className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
-                  type="button"
-                >
-                  <span className="mr-3">
-                    <Moon className="w-5 h-5 text-gray-700 group-hover:text-black" />
-                  </span>
-                  <span className="flex-1 text-left">Theme</span>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
-                </button>
+              <div className="flex flex-col py-1 relative">
+                {/* Theme popover */}
+                <Popover open={themePopoverOpen} onOpenChange={setThemePopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
+                      type="button"
+                      onClick={() => setThemePopoverOpen((v) => !v)}
+                    >
+                      <span className="mr-3">
+                        <Moon className="w-5 h-5 text-gray-700 group-hover:text-black" />
+                      </span>
+                      <span className="flex-1 text-left">Theme</span>
+                      <ChevronRight className="w-4 h-4 text-gray-400" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    side="left"
+                    sideOffset={8}
+                    className="w-64 p-0 shadow-lg rounded-md"
+                  >
+                    <div className="flex flex-col py-2">
+                      {THEME_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          className={`flex items-center w-full px-4 py-2 text-base text-gray-900 hover:bg-gray-100 transition ${
+                            theme === opt.value ? "bg-gray-100 font-semibold" : ""
+                          }`}
+                          type="button"
+                          onClick={() => {
+                            setTheme(opt.value as "light" | "dark" | "auto");
+                            setThemePopoverOpen(false);
+                          }}
+                        >
+                          <span className="w-5 flex items-center justify-center mr-2">
+                            {theme === opt.value ? (
+                              <Check className="w-4 h-4 text-black" />
+                            ) : null}
+                          </span>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
                 <button
                   className="flex items-center w-full px-5 py-3 text-base text-gray-900 hover:bg-gray-100 transition group"
                   type="button"
