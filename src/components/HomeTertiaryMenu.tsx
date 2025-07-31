@@ -59,10 +59,23 @@ export function HomeTertiaryMenu() {
   const location = useLocation();
 
   // Helper to check if a route is active
-  const isActive = (to: string) =>
-    to === "/"
-      ? location.pathname === "/"
-      : location.pathname === to || location.pathname.startsWith(to + "/");
+  const isActive = (to: string) => {
+    if (to === "/") {
+      // Home is active for / and all main subpages except add-ons
+      return (
+        location.pathname === "/" ||
+        [
+          "/orders",
+          "/system-health",
+          "/reports",
+          "/activity",
+          "/integrations",
+          "/network",
+        ].some((p) => location.pathname.startsWith(p))
+      );
+    }
+    return location.pathname === to || location.pathname.startsWith(to + "/");
+  };
 
   return (
     <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px]">
