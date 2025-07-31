@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InfoBanner } from "@/components/InfoBanner";
-import { Phone, Video, Monitor, Wifi, Users, ChevronDown } from "lucide-react";
+import { Phone, Video, Waves, Monitor, ChevronDown } from "lucide-react";
 
 const PRODUCT_ROWS = [
   {
@@ -8,11 +8,10 @@ const PRODUCT_ROWS = [
     description: "Voice software for phones with low usage.",
     licenses: { used: 43, total: 43, text: "43 in use" },
     capabilities: [
-      { icon: Phone, color: "bg-[#19a463]", label: "Phone" },
-      { icon: Video, color: "bg-[#f7931d]", label: "Video" },
-      { icon: Monitor, color: "bg-[#38649a]", label: "Monitor" },
-      { icon: Wifi, color: "bg-[#3b82f6]", label: "Wifi" },
-      { icon: Users, color: "bg-[#38649a]", label: "Users" },
+      { icon: Phone, color: "bg-[#19a463]", label: "Phone" },         // Green phone
+      { icon: Video, color: "bg-[#f7931d]", label: "Video" },         // Orange video
+      { icon: Waves, color: "bg-[#3bcbfa]", label: "Audio broadcast" }, // Blue waves
+      { icon: Phone, color: "bg-[#38649a]", label: "Extension" },     // Dark blue phone (for dialpad/extension)
     ],
     showDropdown: true,
     highlight: true,
