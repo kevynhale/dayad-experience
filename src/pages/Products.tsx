@@ -1,6 +1,36 @@
 import { useState } from "react";
 import { InfoBanner } from "@/components/InfoBanner";
-import { Phone, Video, Waves, Monitor, ChevronDown } from "lucide-react";
+import { Phone, Video, Waves, ChevronDown } from "lucide-react";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+
+// Custom Attendant Console Icon: phone with menu overlay
+function AttendantConsoleIcon() {
+  return (
+    <span className="relative inline-flex items-center justify-center w-8 h-8">
+      <Phone className="w-5 h-5 text-white" />
+      {/* Menu/grid overlay in top right */}
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 13 13"
+        className="absolute right-0.5 top-0.5"
+        style={{ zIndex: 2 }}
+      >
+        <rect x="0" y="0" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+        <rect x="5" y="0" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+        <rect x="10" y="0" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+        <rect x="0" y="5" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+        <rect x="5" y="5" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+        <rect x="10" y="5" width="3" height="3" rx="0.7" fill="#fff" opacity="0.85" />
+      </svg>
+    </span>
+  );
+}
 
 const PRODUCT_ROWS = [
   {
@@ -8,10 +38,31 @@ const PRODUCT_ROWS = [
     description: "Voice software for phones with low usage.",
     licenses: { used: 43, total: 43, text: "43 in use" },
     capabilities: [
-      { icon: Phone, color: "bg-[#19a463]", label: "Phone" },         // Green phone
-      { icon: Video, color: "bg-[#f7931d]", label: "Video" },         // Orange video
-      { icon: Waves, color: "bg-[#3bcbfa]", label: "Audio broadcast" }, // Blue waves
-      { icon: Phone, color: "bg-[#38649a]", label: "Extension" },     // Dark blue phone (for dialpad/extension)
+      {
+        icon: Phone,
+        color: "bg-[#19a463]",
+        label: "Phone",
+        tooltip: "Phone",
+      },
+      {
+        icon: Video,
+        color: "bg-[#f7931d]",
+        label: "Video",
+        tooltip: "Video",
+      },
+      {
+        icon: Waves,
+        color: "bg-[#3bcbfa]",
+        label: "Audio broadcast",
+        tooltip: "Audio broadcast",
+      },
+      {
+        icon: AttendantConsoleIcon,
+        color: "bg-[#38649a]",
+        label: "Attendant Console",
+        tooltip: "Attendant Console",
+        isAttendant: true,
+      },
     ],
     showDropdown: true,
     highlight: true,
@@ -21,8 +72,8 @@ const PRODUCT_ROWS = [
     description: "Easily host engaging events.",
     licenses: { used: 1, total: 5, text: "1/5" },
     capabilities: [
-      { icon: Video, color: "bg-[#f7931d]", label: "Video" },
-      { icon: Monitor, color: "bg-[#38649a]", label: "Monitor" },
+      { icon: Video, color: "bg-[#f7931d]", label: "Video", tooltip: "Video" },
+      { icon: Waves, color: "bg-[#38649a]", label: "Monitor", tooltip: "Monitor" },
     ],
     showDropdown: false,
     highlight: false,
@@ -65,103 +116,126 @@ export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
 
   return (
-    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c]">
-      {/* Header */}
-      <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-        <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-          <h1 className="text-3xl font-bold text-black dark:text-white">Your products</h1>
+    <TooltipProvider>
+      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c]">
+        {/* Header */}
+        <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
+          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+            <h1 className="text-3xl font-bold text-black dark:text-white">Your products</h1>
+          </div>
+          {/* Info banner */}
+          {showBanner && (
+            <InfoBanner onClose={() => setShowBanner(false)}>
+              <a
+                href="#"
+                className="text-black font-semibold underline hover:opacity-80"
+              >
+                Resolve
+              </a>{" "}
+              is managed from another account.
+            </InfoBanner>
+          )}
         </div>
-        {/* Info banner */}
-        {showBanner && (
-          <InfoBanner onClose={() => setShowBanner(false)}>
-            <a
-              href="#"
-              className="text-black font-semibold underline hover:opacity-80"
-            >
-              Resolve
-            </a>{" "}
-            is managed from another account.
-          </InfoBanner>
-        )}
-      </div>
-      {/* Main content */}
-      <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
-        {/* GoTo Connect Summary */}
-        <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
-        {/* Metrics */}
-        <div className="flex gap-10 mb-8 flex-wrap">
-          {METRICS.map((metric) => (
-            <div key={metric.label} className="min-w-[110px]">
-              <div className="text-4xl font-bold leading-tight text-black dark:text-white">{metric.value}</div>
-              <div className="text-base text-gray-600 dark:text-gray-300 font-medium">{metric.label}</div>
-              {metric.label === "phone numbers" && metric.breakdown && (
-                <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight">
-                  {metric.breakdown.map((b) => (
-                    <div key={b.label}>
-                      {b.value} {b.label}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-        {/* Product Table */}
-        <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
-          <table className="w-full text-sm" style={{ minWidth: 700 }}>
-            <thead>
-              <tr className="border-b border-gray-200 dark:border-[#23272c]">
-                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Name</th>
-                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Licenses</th>
-                <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Capabilities</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PRODUCT_ROWS.map((row, idx) => (
-                <tr
-                  key={row.name}
-                  className={
-                    (row.highlight
-                      ? "bg-gray-100"
-                      : "bg-white dark:bg-[#23272c]") +
-                    " border-b last:border-b-0 border-gray-200 dark:border-[#23272c]"
-                  }
-                >
-                  {/* Name & description */}
-                  <td className="py-3 px-4 align-top min-w-[220px]">
-                    <div className="font-medium text-base text-black dark:text-white">{row.name}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">{row.description}</div>
-                  </td>
-                  {/* Licenses */}
-                  <td className="py-3 px-4 align-middle min-w-[180px]">
-                    <div className="flex items-center gap-3">
-                      <LicenseBar used={row.licenses.used} total={row.licenses.total} />
-                      <span className="text-base text-gray-700 dark:text-gray-200 font-medium">{row.licenses.text}</span>
-                    </div>
-                  </td>
-                  {/* Capabilities */}
-                  <td className="py-3 px-4 align-middle min-w-[180px]">
-                    <div className="flex items-center gap-2">
-                      {row.capabilities.map((cap, i) => (
-                        <span
-                          key={cap.label + i}
-                          className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
-                          title={cap.label}
-                        >
-                          <cap.icon className="w-5 h-5 text-white" />
-                        </span>
-                      ))}
-                      {row.showDropdown && (
-                        <ChevronDown className="w-5 h-5 text-gray-700 ml-2" />
-                      )}
-                    </div>
-                  </td>
+        {/* Main content */}
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+          {/* GoTo Connect Summary */}
+          <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
+          {/* Metrics */}
+          <div className="flex gap-10 mb-8 flex-wrap">
+            {METRICS.map((metric) => (
+              <div key={metric.label} className="min-w-[110px]">
+                <div className="text-4xl font-bold leading-tight text-black dark:text-white">{metric.value}</div>
+                <div className="text-base text-gray-600 dark:text-gray-300 font-medium">{metric.label}</div>
+                {metric.label === "phone numbers" && metric.breakdown && (
+                  <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight">
+                    {metric.breakdown.map((b) => (
+                      <div key={b.label}>
+                        {b.value} {b.label}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {/* Product Table */}
+          <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
+            <table className="w-full text-sm" style={{ minWidth: 700 }}>
+              <thead>
+                <tr className="border-b border-gray-200 dark:border-[#23272c]">
+                  <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Name</th>
+                  <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Licenses</th>
+                  <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c]">Capabilities</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {PRODUCT_ROWS.map((row) => (
+                  <tr
+                    key={row.name}
+                    className={
+                      (row.highlight
+                        ? "bg-gray-100"
+                        : "bg-white dark:bg-[#23272c]") +
+                      " border-b last:border-b-0 border-gray-200 dark:border-[#23272c]"
+                    }
+                  >
+                    {/* Name & description */}
+                    <td className="py-3 px-4 align-top min-w-[220px]">
+                      <div className="font-medium text-base text-black dark:text-white">{row.name}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">{row.description}</div>
+                    </td>
+                    {/* Licenses */}
+                    <td className="py-3 px-4 align-middle min-w-[180px]">
+                      <div className="flex items-center gap-3">
+                        <LicenseBar used={row.licenses.used} total={row.licenses.total} />
+                        <span className="text-base text-gray-700 dark:text-gray-200 font-medium">{row.licenses.text}</span>
+                      </div>
+                    </td>
+                    {/* Capabilities */}
+                    <td className="py-3 px-4 align-middle min-w-[180px]">
+                      <div className="flex items-center gap-2">
+                        {row.capabilities.map((cap, i) => {
+                          const IconComp = cap.icon;
+                          // Only Attendant Console gets tooltip
+                          if (cap.isAttendant) {
+                            return (
+                              <Tooltip key={cap.label}>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color} cursor-pointer`}
+                                    title={cap.label}
+                                  >
+                                    <IconComp />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="bg-black text-white rounded px-3 py-1.5 text-base font-normal">
+                                  Attendant Console
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          }
+                          return (
+                            <span
+                              key={cap.label + i}
+                              className={`inline-flex items-center justify-center w-8 h-8 rounded ${cap.color}`}
+                              title={cap.label}
+                            >
+                              <IconComp className="w-5 h-5 text-white" />
+                            </span>
+                          );
+                        })}
+                        {row.showDropdown && (
+                          <ChevronDown className="w-5 h-5 text-gray-700 ml-2" />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }
