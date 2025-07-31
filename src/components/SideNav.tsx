@@ -117,9 +117,9 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center my-1 transition-colors ${
+              className={`relative flex items-center my-1 transition-colors ${
                 active
-                  ? `bg-white rounded-lg ${horizontalPad}`
+                  ? `bg-white rounded-lg ${horizontalPad} ml-1`
                   : `bg-transparent hover:bg-white/10 rounded-2xl ${horizontalPad}`
               }`}
               style={{ minHeight: 56 }}
@@ -147,7 +147,10 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                     {item.label}
                   </span>
                   {item.new && (
-                    <span className="px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none">
+                    <span
+                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-yellow-300 text-black text-xs font-bold leading-none"
+                      style={{ pointerEvents: "none" }}
+                    >
                       New
                     </span>
                   )}
