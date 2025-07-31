@@ -694,15 +694,17 @@ export default function Users({ sideNavExpanded }: UsersProps) {
           </div>
         </div>
       </div>
-      <ColumnSettingsPanel
-        open={panelOpen}
-        onOpenChange={setPanelOpen}
-        visible={visible}
-        onToggle={handleToggleColumn}
-        onReset={handleResetColumns}
-        density={density}
-        onDensityChange={setDensity}
-      />
+      {panelOpen && (
+        <ColumnSettingsPanel
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
+          visible={visible}
+          onToggle={handleToggleColumn}
+          onReset={handleResetColumns}
+          density={density}
+          onDensityChange={setDensity}
+        />
+      )}
     </div>
   );
 }

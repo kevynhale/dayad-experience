@@ -38,23 +38,25 @@ export function ColumnSettingsPanel({
 
   return (
     <div
-      className="fixed top-0 right-0 h-full z-30 bg-white shadow-lg border-l border-gray-200 flex flex-col"
+      className="h-full bg-white shadow-lg border-l border-gray-200 flex flex-col relative"
       style={{
         width: 340,
-        maxWidth: "100vw",
-        transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+        minWidth: 340,
+        maxWidth: 340,
+        transition: "box-shadow 0.2s",
       }}
     >
+      <button
+        className="absolute top-4 right-4 text-gray-500 hover:text-black z-10"
+        onClick={() => onOpenChange(false)}
+        aria-label="Close"
+        type="button"
+      >
+        <X className="w-5 h-5" />
+      </button>
       <div className="px-6 py-6 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xl font-semibold">Modify table</h2>
-          <button
-            className="text-gray-500 hover:text-black"
-            onClick={() => onOpenChange(false)}
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
         <div className="mt-6">
           <div className="mb-5">
