@@ -32,7 +32,6 @@ import {
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
-// USERS array definition (sample data)
 const USERS = [
   {
     id: 1,
@@ -168,6 +167,42 @@ const USERS = [
   },
 ];
 
+const STATUS_COLORS: Record<string, string> = {
+  "Active": "bg-green-100 text-green-800",
+  "Inactive": "bg-gray-100 text-gray-700",
+  "Invite sent": "bg-yellow-100 text-yellow-800",
+  "No products": "bg-rose-100 text-rose-800",
+};
+
+const STATUS_ICONS: Record<string, React.ReactNode> = {
+  "Invite sent": <RefreshCw className="inline w-4 h-4 ml-1 text-blue-400" />,
+};
+
+const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
+  phone: <Phone className="w-5 h-5 text-green-500 bg-green-100 rounded p-0.5" />,
+  video: <Video className="w-5 h-5 text-orange-500 bg-orange-100 rounded p-0.5" />,
+  monitor: <Monitor className="w-5 h-5 text-blue-700 bg-blue-100 rounded p-0.5" />,
+};
+
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
+
+const SIDENAV_WIDTH_EXPANDED = 176;
+const SIDENAV_WIDTH_COLLAPSED = 64;
+const TERTIARY_WIDTH = 256;
+const TABLE_PADDING = 24;
+const PANEL_WIDTH = 340;
+
+const MORE_MENU_ITEMS = [
+  "Change settings",
+  "Add products",
+  "Remove products",
+  "Remove from user groups",
+  "Change role",
+  "Resend invitation",
+  "Reassign meetings",
+  "Suspend",
+];
+
 type UsersProps = {
   sideNavExpanded: boolean;
 };
@@ -195,11 +230,11 @@ const DEFAULT_ORDER: ColumnKey[] = [
   "extension",
 ];
 
-function Users({ sideNavExpanded }: UsersProps) {
+export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [nameSort, setNameSort] = useState<SortDirection>("asc");
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -277,12 +312,6 @@ function Users({ sideNavExpanded }: UsersProps) {
     setDensity("comfortable");
     setColumnOrder(DEFAULT_ORDER);
   }
-
-  const SIDENAV_WIDTH_EXPANDED = 176;
-  const SIDENAV_WIDTH_COLLAPSED = 64;
-  const TERTIARY_WIDTH = 256;
-  const TABLE_PADDING = 24;
-  const PANEL_WIDTH = 340;
 
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
   const panelWidth = panelOpen ? PANEL_WIDTH : 0;
@@ -369,16 +398,7 @@ function Users({ sideNavExpanded }: UsersProps) {
             </Tooltip>
             <PopoverContent align="end" className="w-64 p-0">
               <div className="py-2">
-                {[
-                  "Change settings",
-                  "Add products",
-                  "Remove products",
-                  "Remove from user groups",
-                  "Change role",
-                  "Resend invitation",
-                  "Reassign meetings",
-                  "Suspend",
-                ].map((item) => (
+                {MORE_MENU_ITEMS.map((item) => (
                   <button
                     key={item}
                     className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
@@ -421,7 +441,6 @@ function Users({ sideNavExpanded }: UsersProps) {
     </div>
   );
 
-  // --- UPDATED ICON GROUP BELOW ---
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-4 flex-shrink-0">
@@ -448,39 +467,25 @@ function Users({ sideNavExpanded }: UsersProps) {
         </button>
       </div>
       <div className="flex-1" />
-      {/* Icon group with divider and minimal padding */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        <div className="h-6 w-px bg-gray-200 mx-2" />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-blue-600 hover:bg-transparent focus:bg-transparent p-0 m-0"
-          style={{ minWidth: 32, minHeight: 32 }}
-        >
-          <Download className="w-6 h-6" />
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50">
+          <Filter className="w-5 h-5" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
-          className="text-blue-600 hover:bg-transparent focus:bg-transparent p-0 m-0"
-          style={{ minWidth: 32, minHeight: 32 }}
-        >
-          <Filter className="w-6 h-6" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-blue-600 hover:bg-transparent focus:bg-transparent p-0 m-0"
-          style={{ minWidth: 32, minHeight: 32 }}
+          className="text-blue-700 hover:bg-blue-50"
           onClick={() => setPanelOpen(true)}
           aria-label="Modify table"
         >
-          <SlidersHorizontal className="w-6 h-6" />
+          <SlidersHorizontal className="w-5 h-5" />
         </Button>
       </div>
     </div>
   );
-  // --- END UPDATED ICON GROUP ---
 
   // Table row/column padding based on density
   const rowPad = density === "compact" ? "py-2" : "py-3";
@@ -488,245 +493,254 @@ function Users({ sideNavExpanded }: UsersProps) {
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative">
-      <div className="flex-1 flex flex-col h-full min-w-0">
+      <div
+        className="flex flex-col flex-1 min-h-0"
+        style={{
+          transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+          maxWidth: panelOpen ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw",
+        }}
+      >
         <div
           ref={headerRef}
-          className="flex flex-col gap-0 border-b border-gray-200 bg-white px-6"
+          className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+          style={{ maxWidth: "100vw" }}
         >
-          <div className="flex items-center justify-between py-4">
-            <h1 className="text-2xl font-bold text-black">Users</h1>
-            <Button variant="default" className="flex items-center gap-2">
-              <Plus className="w-5 h-5" />
+          <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+            <h1 className="text-3xl font-bold">Users</h1>
+            <Button className="bg-black text-white hover:bg-gray-900 flex items-center gap-2 px-4 py-2 rounded" size="sm">
+              <Plus className="w-5 h-5 mr-1" />
               Add user
             </Button>
           </div>
-          <div className="mb-2">
+          <div className="mb-2 max-w-full">
             {selected.length > 0 ? selectionBar : defaultBar}
           </div>
         </div>
-        <div
-          className="overflow-x-auto flex-1 bg-white"
-          style={{ maxWidth: tableMaxWidth }}
-        >
-          <table className="min-w-full border-separate border-spacing-0">
-            <thead>
-              <tr className="bg-gray-50">
-                <th className="sticky left-0 z-10 bg-gray-50 border-b border-gray-200 px-4 py-2 text-left text-xs font-semibold text-gray-700">
-                  <SquareCheckbox
-                    checked={allSelected}
-                    indeterminate={someSelected}
-                    onCheckedChange={handleSelectAllCheckbox}
-                    aria-label="Select all"
-                  />
-                </th>
-                {orderedColumns.map(
-                  (col) =>
-                    visible[col] && (
-                      <th
-                        key={col}
-                        className={`border-b border-gray-200 text-left text-xs font-semibold text-gray-700 ${cellPad} ${rowPad}`}
-                      >
-                        {col === "name" ? (
-                          <button
-                            className="flex items-center gap-1 font-semibold text-xs text-gray-700 hover:underline"
-                            onClick={handleNameSort}
-                          >
-                            Name
-                            {nameSort === "asc" ? (
-                              <ArrowUp className="w-3 h-3" />
-                            ) : (
-                              <ArrowDown className="w-3 h-3" />
-                            )}
-                          </button>
-                        ) : col === "userGroups" ? (
-                          "User groups"
-                        ) : col === "capabilities" ? (
-                          "Capabilities"
-                        ) : col === "extension" ? (
-                          "Primary extension"
-                        ) : (
-                          col.charAt(0).toUpperCase() + col.slice(1)
-                        )}
-                      </th>
-                    )
-                )}
-                <th className="border-b border-gray-200 px-4 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {paged.map((user) => (
-                <tr
-                  key={user.id}
-                  className="hover:bg-gray-50 transition-colors"
-                >
-                  <td className="sticky left-0 z-10 bg-white border-b border-gray-100 px-4 py-2">
-                    <SquareCheckbox
-                      checked={selected.includes(user.id)}
-                      onCheckedChange={() => toggleSelect(user.id)}
-                      aria-label={`Select ${user.name}`}
-                    />
-                  </td>
-                  {orderedColumns.map(
-                    (col) =>
-                      visible[col] && (
-                        <td
-                          key={col}
-                          className={`border-b border-gray-100 align-middle ${cellPad} ${rowPad} text-sm`}
-                        >
-                          {col === "name" ? (
+        <div className="flex flex-col flex-1 min-h-0 px-6 pb-6">
+          <div
+            className="flex-1 min-h-0 overflow-y-auto bg-white rounded"
+            style={{
+              maxWidth: tableMaxWidth,
+              width: "100%",
+              transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+            }}
+          >
+            <table className="min-w-[900px] w-full text-sm">
+              <thead>
+                <tr className="border-t border-b border-gray-200">
+                  {orderedColumns.map((colKey) => {
+                    if (!visible[colKey]) return null;
+                    if (colKey === "name") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
+                          <div className="flex items-center gap-2">
+                            <SquareCheckbox
+                              checked={allSelected}
+                              indeterminate={someSelected}
+                              onCheckedChange={handleSelectAllCheckbox}
+                              aria-label="Select all"
+                              className="w-4 h-4"
+                              iconClassName="w-3 h-3"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleNameSort}
+                              className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                              aria-label="Sort by name"
+                              tabIndex={0}
+                            >
+                              {nameSort === "asc" ? (
+                                <ArrowUp className="w-4 h-4 text-gray-500" />
+                              ) : (
+                                <ArrowDown className="w-4 h-4 text-gray-500" />
+                              )}
+                            </button>
+                            <span className="font-bold">Name</span>
+                          </div>
+                        </th>
+                      );
+                    }
+                    if (colKey === "email") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white`}>Email</th>
+                      );
+                    }
+                    if (colKey === "status") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold">Status</span>
+                            <Info className="w-4 h-4 text-gray-900" />
+                          </div>
+                        </th>
+                      );
+                    }
+                    if (colKey === "role") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Role</th>
+                      );
+                    }
+                    if (colKey === "userGroups") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>User groups</th>
+                      );
+                    }
+                    if (colKey === "capabilities") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Capabilities</th>
+                      );
+                    }
+                    if (colKey === "extension") {
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Primary extension</th>
+                      );
+                    }
+                    return null;
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map((user) => (
+                  <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    {orderedColumns.map((colKey) => {
+                      if (!visible[colKey]) return null;
+                      if (colKey === "name") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
                             <div className="flex items-center gap-2">
-                              <Avatar className="w-8 h-8">
-                                {user.avatar ? (
-                                  <AvatarImage src={user.avatar} alt={user.name} />
-                                ) : (
-                                  <AvatarFallback>
-                                    {user.name
-                                      .split(" ")
-                                      .map((n) => n[0])
-                                      .join("")
-                                      .slice(0, 2)
-                                      .toUpperCase()}
-                                  </AvatarFallback>
-                                )}
-                              </Avatar>
-                              <span className="font-medium text-gray-900">
-                                {user.name}
-                              </span>
+                              <SquareCheckbox
+                                checked={selected.includes(user.id)}
+                                onCheckedChange={() => toggleSelect(user.id)}
+                                aria-label={`Select ${user.name}`}
+                                className="w-4 h-4"
+                                iconClassName="w-3 h-3"
+                              />
+                              <div className="flex items-center gap-3">
+                                <Avatar className="w-8 h-8">
+                                  {user.avatar ? (
+                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                  ) : (
+                                    <AvatarFallback>
+                                      {user.name
+                                        .split(" ")
+                                        .map((n) => n[0])
+                                        .join("")
+                                        .slice(0, 2)
+                                        .toUpperCase()}
+                                    </AvatarFallback>
+                                  )}
+                                </Avatar>
+                                <span className="font-medium">{user.name}</span>
+                              </div>
                             </div>
-                          ) : col === "status" ? (
-                            <Badge
-                              variant={
-                                user.status === "Active"
-                                  ? "default"
-                                  : user.status === "Invite sent"
-                                  ? "secondary"
-                                  : "outline"
-                              }
-                              className={
-                                user.status === "Active"
-                                  ? "bg-green-100 text-green-800 border-green-200"
-                                  : user.status === "Invite sent"
-                                  ? "bg-yellow-100 text-yellow-800 border-yellow-200"
-                                  : "bg-gray-100 text-gray-600 border-gray-200"
-                              }
+                          </td>
+                        );
+                      }
+                      if (colKey === "email") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.email}</td>;
+                      }
+                      if (colKey === "status") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700"}`}
                             >
                               {user.status}
-                            </Badge>
-                          ) : col === "userGroups" ? (
-                            <div className="flex flex-wrap gap-1">
-                              {user.userGroups && user.userGroups.length > 0
-                                ? user.userGroups.map((g: string) => (
-                                    <Badge
-                                      key={g}
-                                      variant="secondary"
-                                      className="bg-blue-100 text-blue-800 border-blue-200"
-                                    >
-                                      {g}
-                                    </Badge>
-                                  ))
-                                : <span className="text-gray-400">—</span>}
-                            </div>
-                          ) : col === "capabilities" ? (
-                            <div className="flex gap-1">
-                              {user.capabilities && user.capabilities.length > 0 ? (
-                                <>
-                                  {user.capabilities.includes("phone") && (
-                                    <Phone className="w-4 h-4 text-blue-500" />
-                                  )}
-                                  {user.capabilities.includes("video") && (
-                                    <Video className="w-4 h-4 text-purple-500" />
-                                  )}
-                                  {user.capabilities.includes("monitor") && (
-                                    <Monitor className="w-4 h-4 text-green-500" />
-                                  )}
-                                </>
-                              ) : (
-                                <span className="text-gray-400">—</span>
-                              )}
-                            </div>
-                          ) : col === "role" ? (
-                            <span className="text-gray-700">{user.role}</span>
-                          ) : col === "extension" ? (
-                            user.extension ? (
-                              <span className="text-gray-700">{user.extension}</span>
+                              {STATUS_ICONS[user.status] || null}
+                            </span>
+                          </td>
+                        );
+                      }
+                      if (colKey === "role") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.role}</td>;
+                      }
+                      if (colKey === "userGroups") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            {user.userGroups.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {user.userGroups.map((g) => (
+                                  <Badge key={g} variant="secondary" className="bg-gray-100 text-gray-700 font-normal">
+                                    {g}
+                                  </Badge>
+                                ))}
+                              </div>
                             ) : (
-                              <span className="text-gray-400">—</span>
-                            )
-                          ) : col === "email" ? (
-                            <span className="text-gray-700">{user.email}</span>
-                          ) : null}
-                        </td>
-                      )
-                  )}
-                  <td className="border-b border-gray-100 px-4 py-2 text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-gray-400 hover:text-blue-600"
-                    >
-                      <Info className="w-5 h-5" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-              {paged.length === 0 && (
-                <tr>
-                  <td colSpan={orderedColumns.length + 2} className="text-center py-12 text-gray-400">
-                    No users found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        {/* Pagination */}
-        <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-white">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">
-              Rows per page:
-            </span>
-            <select
-              className="border border-gray-200 rounded px-2 py-1 text-sm"
-              value={rowsPerPage}
-              onChange={handleRowsPerPage}
-            >
-              {[10, 25, 50, 100].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-            <span className="text-sm text-gray-600 ml-4">
+                              "-"
+                            )}
+                          </td>
+                        );
+                      }
+                      if (colKey === "capabilities") {
+                        return (
+                          <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <div className="flex gap-2">
+                              {user.capabilities.length > 0
+                                ? user.capabilities.map((c) => (
+                                    <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                                  ))
+                                : "-"}
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (colKey === "extension") {
+                        return <td key={colKey} className={`${cellPad} ${rowPad}`}>{user.extension || "-"}</td>;
+                      }
+                      return null;
+                    })}
+                  </tr>
+                ))}
+                {paged.length === 0 && (
+                  <tr>
+                    <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
+                      No users found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {/* Sticky Pagination */}
+          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Rows per page</span>
+              <select
+                className="border border-gray-300 rounded px-2 py-1 text-sm"
+                value={rowsPerPage}
+                onChange={handleRowsPerPage}
+              >
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+            </div>
+            <div className="text-sm text-gray-600">
               {total === 0
                 ? "0"
-                : `${(page - 1) * rowsPerPage + 1}-${
-                    Math.min(page * rowsPerPage, total)
-                  }`}{" "}
-              of {total}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-gray-500"
-              disabled={page === 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              <ArrowUp className="w-4 h-4 rotate-90" />
-            </Button>
-            <span className="text-sm text-gray-600">
-              Page {page} of {pageCount || 1}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-gray-500"
-              disabled={page === pageCount || pageCount === 0}
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-            >
-              <ArrowDown className="w-4 h-4 rotate-90" />
-            </Button>
+                : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </Button>
+              <span className="text-sm">{`Page ${page}/${pageCount || 1}`}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={page === pageCount || pageCount === 0}
+                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              >
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -747,5 +761,3 @@ function Users({ sideNavExpanded }: UsersProps) {
     </div>
   );
 }
-
-export default Users;
