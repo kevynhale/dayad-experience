@@ -3,10 +3,36 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Download, Filter, Settings, Plus, Info, RefreshCw, Phone, Video, Monitor } from "lucide-react";
+import {
+  Download,
+  Filter,
+  Settings,
+  Plus,
+  Info,
+  RefreshCw,
+  Phone,
+  Video,
+  Monitor,
+  Users as UsersIcon,
+  Trash2,
+  MoreVertical,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
 
 const USERS = [
+  // ... (unchanged user data)
   {
     id: 1,
     name: "Aaron Jones",
@@ -170,6 +196,17 @@ type UsersProps = {
   sideNavExpanded: boolean;
 };
 
+const MORE_MENU_ITEMS = [
+  "Change settings",
+  "Add products",
+  "Remove products",
+  "Remove from user groups",
+  "Change role",
+  "Resend invitation",
+  "Reassign meetings",
+  "Suspend",
+];
+
 export default function Users({ sideNavExpanded }: UsersProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -177,13 +214,14 @@ export default function Users({ sideNavExpanded }: UsersProps) {
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Dynamically calculate header height for scrollable area
   useLayoutEffect(() => {
     if (headerRef.current) {
       setHeaderHeight(headerRef.current.offsetHeight);
     }
-  }, [search, rowsPerPage]);
+  }, [search, rowsPerPage, selected.length]);
 
   // Filtered users
   const filtered = USERS.filter(
@@ -216,9 +254,161 @@ export default function Users({ sideNavExpanded }: UsersProps) {
     setPage(1);
   }
 
+  function handleClearSelection() {
+    setSelected([]);
+  }
+
   // Calculate maxWidth for the table container based on nav state
   const sideNavWidth = sideNavExpanded ? SIDENAV_WIDTH_EXPANDED : SIDENAV_WIDTH_COLLAPSED;
   const tableMaxWidth = `calc(100vw - ${sideNavWidth + TERTIARY_WIDTH + TABLE_PADDING}px)`;
+
+  // Selection bar actions
+  const selectionBar = (
+    <div className="flex items-center gap-2 w-full min-h-[40px]">
+      {/* Search box (disabled when selection) */}
+      <div className="relative w-56">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+          </svg>
+        </span>
+        <input
+          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+          placeholder="Search..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          type="text"
+          aria-label="Search"
+          disabled
+        />
+      </div>
+      {/* Divider */}
+      <div className="h-6 w-px bg-gray-200 mx-2" />
+      {/* Selected count */}
+      <span className="text-base text-black font-medium">{selected.length} selected</span>
+      {/* Select all */}
+      <button
+        className="ml-2 text-base font-semibold text-blue-700 hover:underline"
+        onClick={() => setSelected(filtered.map(u => u.id))}
+        tabIndex={0}
+        type="button"
+      >
+        Select all {total}
+      </button>
+      {/* Clear */}
+      <button
+        className="ml-2 text-base font-normal text-blue-700 hover:underline"
+        onClick={handleClearSelection}
+        tabIndex={0}
+        type="button"
+      >
+        Clear
+      </button>
+      {/* Spacer */}
+      <div className="flex-1" />
+      {/* Actions */}
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <UsersIcon className="w-5 h-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Add to user groups</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Download className="w-5 h-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Export selection</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Trash2 className="w-5 h-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Delete selection</TooltipContent>
+        </Tooltip>
+        {/* More menu */}
+        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+          <Tooltip>
+            <PopoverTrigger asChild>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+                  <MoreVertical className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+            </PopoverTrigger>
+            <TooltipContent>More actions</TooltipContent>
+          </Tooltip>
+          <PopoverContent align="end" className="w-64 p-0">
+            <div className="py-2">
+              {MORE_MENU_ITEMS.map((item) => (
+                <button
+                  key={item}
+                  className="w-full text-left px-4 py-2 hover:bg-gray-100 text-base text-gray-900"
+                  tabIndex={0}
+                  type="button"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+        {/* Divider */}
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <Filter className="w-5 h-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Filter</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-blue-700 hover:bg-blue-50" tabIndex={0}>
+              <SlidersHorizontal className="w-5 h-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Columns</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </div>
+  );
+
+  // Default bar (no selection)
+  const defaultBar = (
+    <div className="flex items-center gap-4 flex-wrap w-full min-h-[40px]">
+      {/* Search box */}
+      <div className="relative w-56">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+          </svg>
+        </span>
+        <input
+          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+          placeholder="Search..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          type="text"
+          aria-label="Search"
+        />
+      </div>
+      <button
+        className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
+        onClick={toggleSelectAll}
+      >
+        Select all {total}
+      </button>
+    </div>
+  );
 
   return (
     <div className="flex flex-col h-full w-full items-stretch">
@@ -238,40 +428,22 @@ export default function Users({ sideNavExpanded }: UsersProps) {
         </div>
         {/* Actions row */}
         <div className="flex items-center justify-between mb-2 gap-4 flex-wrap max-w-full">
-          <div className="flex items-center gap-4 flex-wrap">
-            {/* Updated search box */}
-            <div className="relative w-56">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-                </svg>
-              </span>
-              <input
-                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-                placeholder="Search..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                type="text"
-                aria-label="Search"
-              />
-            </div>
-            <button
-              className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
-              onClick={toggleSelectAll}
-            >
-              Select all {total}
-            </button>
-          </div>
+          {selected.length > 0 ? selectionBar : defaultBar}
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-              <Download className="w-5 h-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-              <Filter className="w-5 h-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-gray-100">
-              <Settings className="w-5 h-5" />
-            </Button>
+            {/* Hide these actions in selection mode */}
+            {selected.length === 0 && (
+              <>
+                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+                  <Download className="w-5 h-5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+                  <Filter className="w-5 h-5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="hover:bg-gray-100">
+                  <Settings className="w-5 h-5" />
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>
