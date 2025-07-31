@@ -18,7 +18,6 @@ const navItems = [
     icon: User,
     to: "/people",
   },
-  // Add more items here as needed
 ];
 
 export function SideNav() {
@@ -27,7 +26,7 @@ export function SideNav() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 h-full bg-black flex flex-col justify-between transition-all duration-200 z-50 ${
+      className={`h-full bg-black flex flex-col justify-between transition-all duration-200 ${
         expanded ? "w-44" : "w-16"
       }`}
       style={{ minWidth: expanded ? 176 : 64 }}
