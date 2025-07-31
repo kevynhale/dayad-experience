@@ -24,7 +24,7 @@ export function TablePageLayout({
       <div
         className="flex flex-col flex-1 min-h-0 transition-[max-width] duration-300"
         style={{
-          maxWidth: rightPanelOpen
+          maxWidth: rightPanelOpen && rightPanel
             ? `calc(100vw - ${panelWidth}px)`
             : "100vw",
         }}
@@ -42,19 +42,15 @@ export function TablePageLayout({
         </div>
       </div>
       {/* Only render the panel in the DOM when rightPanelOpen is true */}
-      {rightPanel && (
+      {rightPanelOpen && rightPanel && (
         <div
-          className={[
-            "h-full bg-white shadow-lg border-l border-gray-200 flex flex-col absolute top-0 right-0 transition-transform duration-300 ease-in-out z-30",
-            rightPanelOpen ? "translate-x-0" : "translate-x-full pointer-events-none",
-          ].join(" ")}
+          className="h-full bg-white shadow-lg border-l border-gray-200 flex flex-col absolute top-0 right-0 transition-transform duration-300 ease-in-out z-30"
           style={{
             width: panelWidth,
             minWidth: panelWidth,
             maxWidth: panelWidth,
             willChange: "transform",
           }}
-          aria-hidden={!rightPanelOpen}
         >
           {rightPanel}
         </div>
