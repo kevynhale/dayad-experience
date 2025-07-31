@@ -46,7 +46,7 @@ function Layout() {
 
   const handleClosePanel = () => setRightPanel(null);
 
-  // When panel is open, push content left by PANEL_WIDTH
+  // Use flex row, no marginRight on main content
   return (
     <div className="flex flex-col min-h-0 h-full">
       <TopBar
@@ -61,7 +61,7 @@ function Layout() {
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
           style={{
             overflow: "hidden",
-            marginRight: rightPanel ? PANEL_WIDTH : 0,
+            // marginRight: rightPanel ? PANEL_WIDTH : 0, // REMOVE THIS LINE
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
         >
