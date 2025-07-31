@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { InfoBanner } from "@/components/InfoBanner";
 
 const PRODUCTS = [
   {
@@ -23,19 +23,16 @@ export default function Products() {
         <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
           <h1 className="text-3xl font-bold text-black dark:text-white">Your products</h1>
         </div>
-        {/* Info box */}
-        <div className="flex items-center gap-3 border rounded-lg px-4 py-2 bg-white mb-4 shadow-sm w-fit">
-          <Info className="w-5 h-5 text-gray-700" />
-          <span>
-            <a
-              href="#"
-              className="text-blue-700 font-medium underline hover:text-blue-900"
-            >
-              Resolve
-            </a>{" "}
-            is managed from another account.
-          </span>
-        </div>
+        {/* Info banner */}
+        <InfoBanner>
+          <a
+            href="#"
+            className="text-blue-700 font-medium underline hover:text-blue-900"
+          >
+            Resolve
+          </a>{" "}
+          is managed from another account.
+        </InfoBanner>
       </div>
       {/* Main content */}
       <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
