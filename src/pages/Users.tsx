@@ -264,7 +264,7 @@ export default function Users() {
           maxHeight: `calc(100vh - ${headerHeight}px - 56px)`, // 56px for TopBar
         }}
       >
-        <div className="w-full max-w-full overflow-x-auto bg-white rounded border border-gray-200">
+        <div className="overflow-x-auto bg-white rounded border border-gray-200">
           <table className="min-w-[900px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
