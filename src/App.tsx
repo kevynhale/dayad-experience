@@ -33,36 +33,37 @@ function Layout() {
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {/* Main content and SetupPanel side by side */}
-        <div className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative transition-all duration-300"
-          style={{
-            marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
-            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
-          }}
-        >
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </div>
-        {/* SetupPanel slides in/out and pushes content left */}
-        <div
-          className="h-full transition-transform duration-300 ease-in-out"
-          style={{
-            width: SETUP_PANEL_WIDTH,
-            minWidth: SETUP_PANEL_WIDTH,
-            maxWidth: SETUP_PANEL_WIDTH,
-            transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
-            position: "absolute",
-            right: 0,
-            top: 0,
-            zIndex: 30,
-            pointerEvents: setupOpen ? "auto" : "none",
-          }}
-          aria-hidden={!setupOpen}
-        >
-          <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
+        <div className="flex flex-1 min-h-0 h-full relative transition-all duration-300">
+          <div
+            className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full transition-all duration-300"
+            style={{
+              marginRight: setupOpen ? SETUP_PANEL_WIDTH : 0,
+              transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+            }}
+          >
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/people/*" element={<People sideNavExpanded={sideNavExpanded} />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </div>
+          {/* SetupPanel slides in/out and pushes content left, always below TopBar */}
+          <div
+            className="h-full transition-transform duration-300 ease-in-out"
+            style={{
+              width: SETUP_PANEL_WIDTH,
+              minWidth: SETUP_PANEL_WIDTH,
+              maxWidth: SETUP_PANEL_WIDTH,
+              transform: setupOpen ? "translateX(0)" : `translateX(${SETUP_PANEL_WIDTH}px)`,
+              pointerEvents: setupOpen ? "auto" : "none",
+              zIndex: 30,
+              position: "relative",
+            }}
+            aria-hidden={!setupOpen}
+          >
+            <SetupPanel open={setupOpen} onClose={() => setSetupOpen(false)} />
+          </div>
         </div>
       </div>
     </div>
