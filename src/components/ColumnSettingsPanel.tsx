@@ -32,13 +32,14 @@ const COLUMNS: { key: ColumnKey; label: string; locked?: boolean }[] = [
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  visible: Record<ColumnKey, boolean>;
-  onToggle: (key: ColumnKey) => void;
-  onReset: () => void;
-  density: "comfortable" | "compact";
-  onDensityChange: (d: "comfortable" | "compact") => void;
-  columnOrder: ColumnKey[];
-  onColumnOrderChange: (order: ColumnKey[]) => void;
+  visible?: Record<ColumnKey, boolean>;
+  onToggle?: (key: ColumnKey) => void;
+  onReset?: () => void;
+  density?: "comfortable" | "compact";
+  onDensityChange?: (d: "comfortable" | "compact") => void;
+  columnOrder?: ColumnKey[];
+  onColumnOrderChange?: (order: ColumnKey[]) => void;
+  mode?: "table" | "setup";
 };
 
 function SortableColumnRow({
@@ -183,6 +184,104 @@ function SortableColumnList({
   );
 }
 
+function SetupContent({ onClose }: { onClose: () => void }) {
+  // 4/5 steps completed = 80%
+  const progress = 80;
+  const steps = [
+    {
+      title: "Add your locations",
+      content: null,
+      completed: true,
+    },
+    {
+      title: "Get your phone numbers",
+      content: null,
+      completed: true,
+    },
+    {
+      title: "Register emergency locations",
+      content: null,
+      completed: true,
+    },
+    {
+      title: "Create a dial plan",
+      content: null,
+      completed: true,
+    },
+    {
+      title: "Setup incoming calls",
+      content: (
+        <div className="pt-2">
+          <div className="text-sm text-gray-700 mb-2">Choose where your inbound calls should be redirected</div>
+          <div className="text-xs text-gray-500 font-semibold mb-1">519/524 numbers routed</div>
+          <div className="flex flex-col gap-1 mb-2">
+            {[
+              "+1 412 388 8004",
+              "+1 412 572 6143",
+              "+1 412 904 7323",
+              "+1 419 247 2452",
+            ].map((num) => (
+              <div key={num} className="flex justify-between items-center text-sm">
+                <span>{num}</span>
+                <span className="text-blue-700 font-semibold cursor-pointer">Route</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-col items-start">
+            <a
+              href="#"
+              className="flex items-center gap-1 text-blue-700 text-sm font-medium hover:underline"
+            >
+              <span className="bg-black text-yellow-400 rounded px-1.5 py-0.5 font-bold text-xs mr-1">G</span>
+              Discover GoTo Connect
+            </a>
+            <a href="#" className="text-xs text-blue-500 mt-1 hover:underline">Check your network</a>
+          </div>
+        </div>
+      ),
+      completed: false,
+    },
+  ];
+
+  return (
+    <div className="px-8 pt-8 pb-2">
+      <h2 className="text-2xl font-bold mb-2">Setup</h2>
+      <div className="text-sm text-gray-700 mb-4">Complete these steps to get your account up and running</div>
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs text-gray-500 font-medium"> </span>
+        <span className="text-base font-semibold text-gray-900">{progress}%</span>
+      </div>
+      <div className="w-full bg-gray-100 rounded h-2 mb-6">
+        <div className="bg-blue-600 h-2 rounded" style={{ width: `${progress}%` }} />
+      </div>
+      <div className="flex-1 overflow-y-auto px-2 pb-4">
+        <div>
+          {steps.map((step, idx) => (
+            <div key={step.title} className="mb-4">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-black bg-black">
+                  {step.completed ? (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <circle cx="10" cy="10" r="10" fill="black" />
+                      <path d="M6 10.5l2.5 2.5L14 8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  ) : (
+                    <span className="text-base font-bold text-gray-700">{idx + 1}</span>
+                  )}
+                </span>
+                <span className="text-base font-semibold text-gray-900 flex-1 text-left">{step.title}</span>
+              </div>
+              {step.content && (
+                <div className="pl-10 pt-2">{step.content}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ColumnSettingsPanel({
   open,
   onOpenChange,
@@ -193,10 +292,13 @@ export function ColumnSettingsPanel({
   onDensityChange,
   columnOrder,
   onColumnOrderChange,
+  mode = "table",
 }: Props) {
   // Always render the panel for animation, but slide it out when closed
   // The order of columns is determined by columnOrder
-  const orderedColumns = columnOrder.map(key => COLUMNS.find(c => c.key === key)!).filter(Boolean);
+  const orderedColumns = columnOrder
+    ? columnOrder.map(key => COLUMNS.find(c => c.key === key)!).filter(Boolean)
+    : [];
 
   return (
     <div
@@ -222,54 +324,62 @@ export function ColumnSettingsPanel({
       >
         <X className="w-5 h-5" />
       </button>
-      <div className="px-6 py-6 flex-1 overflow-y-auto">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl font-semibold">Modify table</h2>
-        </div>
-        <div className="mt-6">
-          <div className="mb-5">
-            <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
-            <div className="flex gap-6">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="density"
-                  checked={density === "comfortable"}
-                  onChange={() => onDensityChange("comfortable")}
-                  className="accent-blue-600"
-                />
-                <span className="text-sm">Comfortable</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="density"
-                  checked={density === "compact"}
-                  onChange={() => onDensityChange("compact")}
-                  className="accent-blue-600"
-                />
-                <span className="text-sm">Compact</span>
-              </label>
+      {mode === "setup" ? (
+        <SetupContent onClose={() => onOpenChange(false)} />
+      ) : (
+        <div className="px-6 py-6 flex-1 overflow-y-auto">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-xl font-semibold">Modify table</h2>
+          </div>
+          <div className="mt-6">
+            <div className="mb-5">
+              <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
+              <div className="flex gap-6">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="density"
+                    checked={density === "comfortable"}
+                    onChange={() => onDensityChange && onDensityChange("comfortable")}
+                    className="accent-blue-600"
+                  />
+                  <span className="text-sm">Comfortable</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="density"
+                    checked={density === "compact"}
+                    onChange={() => onDensityChange && onDensityChange("compact")}
+                    className="accent-blue-600"
+                  />
+                  <span className="text-sm">Compact</span>
+                </label>
+              </div>
             </div>
+            <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
+            <div className="flex flex-col gap-1">
+              {visible && onToggle && onColumnOrderChange && columnOrder && (
+                <SortableColumnList
+                  columns={orderedColumns}
+                  visible={visible}
+                  onToggle={onToggle}
+                  onOrderChange={onColumnOrderChange}
+                />
+              )}
+            </div>
+            {onReset && (
+              <Button
+                variant="outline"
+                className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
+                onClick={onReset}
+              >
+                Reset
+              </Button>
+            )}
           </div>
-          <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
-          <div className="flex flex-col gap-1">
-            <SortableColumnList
-              columns={orderedColumns}
-              visible={visible}
-              onToggle={onToggle}
-              onOrderChange={onColumnOrderChange}
-            />
-          </div>
-          <Button
-            variant="outline"
-            className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
-            onClick={onReset}
-          >
-            Reset
-          </Button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

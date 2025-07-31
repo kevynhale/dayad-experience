@@ -17,20 +17,27 @@ function Layout() {
   const showTertiary = location.pathname.startsWith("/people");
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // Only one right panel at a time: "setup" | "table" | null
-  const [rightPanel, setRightPanel] = useState<"setup" | "table" | null>(null);
+  // Only one right panel at a time: "table" | null
+  const [rightPanel, setRightPanel] = useState<"table" | null>(null);
   const [tablePanelProps, setTablePanelProps] = useState<any>(null);
 
-  const handleOpenSetupPanel = () => setRightPanel("setup");
-  const handleOpenTablePanel = (props: any) => {
-    setTablePanelProps(props);
+  // Open setup as table panel in setup mode
+  const handleOpenSetupPanel = () => {
+    setTablePanelProps({ mode: "setup" });
     setRightPanel("table");
   };
+
+  // Open table panel in table mode
+  const handleOpenTablePanel = (props: any) => {
+    setTablePanelProps({ ...props, mode: "table" });
+    setRightPanel("table");
+  };
+
   const handleClosePanel = () => setRightPanel(null);
 
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <TopBar setupOpen={rightPanel === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
+      <TopBar setupOpen={rightPanel === "table" && tablePanelProps?.mode === "setup"} setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()} />
       <div className="flex flex-1 min-h-0 h-full overflow-hidden">
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
@@ -43,7 +50,7 @@ function Layout() {
                 <People
                   sideNavExpanded={sideNavExpanded}
                   onOpenTablePanel={handleOpenTablePanel}
-                  rightPanelOpen={rightPanel === "table"}
+                  rightPanelOpen={rightPanel === "table" && tablePanelProps?.mode === "table"}
                   onClosePanel={handleClosePanel}
                 />
               }
@@ -54,8 +61,7 @@ function Layout() {
             type={rightPanel}
             open={rightPanel !== null}
             onClose={handleClosePanel}
-            setupPanelProps={{ onClose: handleClosePanel }}
-            tablePanelProps={tablePanelProps ? { ...tablePanelProps, onClose: handleClosePanel } : undefined}
+            tablePanelProps={tablePanelProps}
           />
         </div>
       </div>

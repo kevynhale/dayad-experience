@@ -1,29 +1,24 @@
 import React from "react";
-import { SetupPanel } from "@/components/SetupPanel";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
-type RightPanelType = "setup" | "table" | null;
-
-type SetupPanelProps = {
-  onClose: () => void;
-};
+type RightPanelType = "table" | null;
 
 type TablePanelProps = {
   onClose: () => void;
-  visible: Record<string, boolean>;
-  onToggle: (key: any) => void;
-  onReset: () => void;
-  density: "comfortable" | "compact";
-  onDensityChange: (d: "comfortable" | "compact") => void;
-  columnOrder: string[];
-  onColumnOrderChange: (order: string[]) => void;
+  visible?: Record<string, boolean>;
+  onToggle?: (key: any) => void;
+  onReset?: () => void;
+  density?: "comfortable" | "compact";
+  onDensityChange?: (d: "comfortable" | "compact") => void;
+  columnOrder?: string[];
+  onColumnOrderChange?: (order: string[]) => void;
+  mode?: "table" | "setup";
 };
 
 type RightPanelProps = {
   type: RightPanelType;
   open: boolean;
   onClose: () => void;
-  setupPanelProps?: SetupPanelProps;
   tablePanelProps?: TablePanelProps;
 };
 
@@ -33,7 +28,6 @@ export function RightPanel({
   type,
   open,
   onClose,
-  setupPanelProps,
   tablePanelProps,
 }: RightPanelProps) {
   return (
@@ -49,9 +43,6 @@ export function RightPanel({
       }}
       aria-hidden={!open}
     >
-      {type === "setup" && open && setupPanelProps && (
-        <SetupPanel open={true} onClose={setupPanelProps.onClose} />
-      )}
       {type === "table" && open && tablePanelProps && (
         <ColumnSettingsPanel
           open={true}
