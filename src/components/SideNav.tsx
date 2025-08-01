@@ -132,11 +132,15 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
                 />
-                {/* Show "New" label on icon in collapsed mode */}
+                {/* Show "New" label on icon in collapsed mode, absolutely positioned */}
                 {item.new && !expanded && (
                   <span
-                    className="absolute top-1 right-1 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10"
-                    style={{ pointerEvents: "none" }}
+                    className="absolute top-1 right-1 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
+                    style={{
+                      // Absolutely position so it doesn't affect icon alignment
+                      minWidth: 0,
+                      minHeight: 0,
+                    }}
                   >
                     New
                   </span>
@@ -152,10 +156,14 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   >
                     {item.label}
                   </span>
+                  {/* Absolutely position "New" label so it doesn't affect text alignment */}
                   {item.new && (
                     <span
-                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10"
-                      style={{ pointerEvents: "none" }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
+                      style={{
+                        minWidth: 0,
+                        minHeight: 0,
+                      }}
                     >
                       New
                     </span>
