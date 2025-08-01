@@ -281,7 +281,7 @@ function UserTable({
             </div>
           </div>
           {/* Main content area: table and pagination */}
-          <div className={`flex-1 min-h-0 flex flex-col ${noHorizontalPadding ? "" : "px-6"}`}>
+          <div className={`flex flex-col flex-1 min-h-0 ${noHorizontalPadding ? "" : "px-6"}`}>
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
               style={{
