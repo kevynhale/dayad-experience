@@ -21,8 +21,9 @@ import {
   Laptop2,
   Search,
 } from "lucide-react";
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
+import { useNavigate } from "react-router-dom";
 
 const pbxOptions = [
   "Search PBXs",
@@ -80,6 +81,10 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
+
+  // For navigation on account change
+  const navigate = useNavigate();
+  const prevAccountRef = useRef(currentAccount);
 
   // Track which right panel is open for icon state
   const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help" | "gopilot">(setupOpen ? "setup" : null);
@@ -152,6 +157,14 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const filteredAccounts = accounts.filter(a =>
     a.toLowerCase().includes(accountSearch.toLowerCase())
   );
+
+  // Navigate to home page when account changes
+  useEffect(() => {
+    if (prevAccountRef.current !== currentAccount) {
+      navigate("/");
+      prevAccountRef.current = currentAccount;
+    }
+  }, [currentAccount, navigate]);
 
   return (
     <>
