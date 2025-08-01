@@ -11,6 +11,7 @@ import {
   ArrowUp,
   ArrowDown,
   Minus,
+  X,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -25,6 +26,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 const PANEL_WIDTH = 340;
@@ -91,7 +93,6 @@ const TEAM_COLORS = [
 ];
 
 export const INBOXES: Inbox[] = [
-  // ... unchanged ...
   {
     id: 1,
     name: "Location",
@@ -224,8 +225,100 @@ const MORE_MENU_ITEMS = [
   "Delete inbox",
 ];
 
+// --- Modify Table Panel: show all columns ---
+import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
+function InboxColumnSettingsPanel(props: any) {
+  // For Inbox, columns are: name (locked), channels, team
+  const COLUMNS = [
+    { key: "name", label: "Name", locked: true },
+    { key: "channels", label: "Channels" },
+    { key: "team", label: "Team" },
+  ];
+  // Map props to match ColumnSettingsPanel
+  return (
+    <ColumnSettingsPanel
+      {...props}
+      columnOrder={props.columnOrder}
+      onColumnOrderChange={props.onColumnOrderChange}
+      visible={props.visible}
+      onToggle={props.onToggle}
+      onReset={props.onReset}
+      density={props.density}
+      onDensityChange={props.onDensityChange}
+      mode="table"
+      columns={COLUMNS}
+    />
+  );
+}
+
+// --- Create Inbox Modal ---
+function CreateInboxModal({ open, onClose, onCreate }: { open: boolean; onClose: () => void; onCreate: (name: string) => void }) {
+  const [name, setName] = useState("");
+  const canCreate = name.trim().length > 0;
+  return (
+    <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
+      <DialogContent className="rounded-2xl p-0 max-w-md w-full shadow-2xl border border-gray-200" style={{ minWidth: 380 }}>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            if (canCreate) {
+              onCreate(name.trim());
+              setName("");
+            }
+          }}
+        >
+          <div className="p-8 pb-4">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-black">Create an inbox</h2>
+              <button
+                type="button"
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Close"
+                onClick={onClose}
+              >
+                <X className="w-5 h-5 text-gray-700" />
+              </button>
+            </div>
+            <label className="block text-base font-medium text-gray-900 mb-2" htmlFor="inbox-name">
+              Inbox name
+            </label>
+            <input
+              id="inbox-name"
+              className="w-full border border-gray-400 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+              placeholder="Give your inbox a name"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              autoFocus
+            />
+          </div>
+          <div className="flex items-center justify-end gap-4 px-8 pb-6 pt-2">
+            <button
+              type="button"
+              className="text-base font-medium text-gray-700 hover:underline"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`rounded px-5 py-2 text-base font-semibold transition ${
+                canCreate
+                  ? "bg-black text-white hover:bg-gray-900"
+                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
+              }`}
+              disabled={!canCreate}
+            >
+              Create
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function InboxTable({
-  inboxes,
+  inboxes: inboxesProp,
   onOpenTablePanel,
   visible: visibleProp,
   density: densityProp,
@@ -252,6 +345,25 @@ export function InboxTable({
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const [hoveredPopover, setHoveredPopover] = useState<number | null>(null);
 
+  // Create Inbox Modal
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [inboxes, setInboxes] = useState<Inbox[]>(inboxesProp);
+
+  // Add new inbox
+  function handleCreateInbox(name: string) {
+    setInboxes([
+      ...inboxes,
+      {
+        id: Math.max(0, ...inboxes.map(i => i.id)) + 1,
+        name,
+        channels: [],
+        team: [],
+      },
+    ]);
+    setCreateModalOpen(false);
+  }
+
+  // Filter, sort, and paginate
   const filtered = inboxes.filter(
     (i) => i.name.toLowerCase().includes(search.toLowerCase())
   );
@@ -303,6 +415,144 @@ export function InboxTable({
 
   const rowPad = density === "compact" ? "py-2" : "py-3";
   const cellPad = density === "compact" ? "px-2" : "px-2";
+
+  // --- Selection bar (appears when rows are selected) ---
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black dark:text-white font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
+        <button
+          className="text-base font-semibold text-black dark:text-white hover:underline"
+          onClick={() => setSelected(sorted.map(i => i.id))}
+          tabIndex={0}
+          type="button"
+        >
+          Select all {total}
+        </button>
+        <button
+          className="ml-2 text-base font-normal text-black dark:text-white hover:underline"
+          onClick={handleClearSelection}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+                <UsersIcon className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Add to team</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+                <Download className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Export selection</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+                <Trash2 className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Delete selection</TooltipContent>
+          </Tooltip>
+          <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+            <Tooltip>
+              <PopoverTrigger asChild>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+                    <MoreVertical className="w-5 h-5" />
+                  </Button>
+                </TooltipTrigger>
+              </PopoverTrigger>
+              <TooltipContent>More actions</TooltipContent>
+            </Tooltip>
+            <PopoverContent align="end" className="w-64 p-0 dark:bg-[#23272c]">
+              <div className="py-2">
+                {MORE_MENU_ITEMS.map((item) => (
+                  <button
+                    key={item}
+                    className="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
+                    tabIndex={0}
+                    type="button"
+                    onClick={() => setMoreOpen(false)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+          <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`p-0.5 w-8 h-8 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : "text-blue-700 dark:text-blue-400"} ${filterBarOpen ? "bg-blue-50 dark:bg-[#23272c]" : "hover:bg-transparent focus:bg-transparent"}`}
+                aria-label="Filter"
+                onClick={() => setFilterBarOpen((v) => !v)}
+              >
+                <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : ""}`} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Filter</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+                aria-label="Modify table"
+                onClick={() => {
+                  if (onOpenTablePanel) {
+                    onOpenTablePanel({
+                      visible,
+                      onToggle: handleToggleColumn,
+                      onReset: handleResetColumns,
+                      density,
+                      onDensityChange: setDensity ? setDensity : setLocalDensity,
+                      columnOrder,
+                      onColumnOrderChange: setColumnOrder ? setColumnOrder : setLocalColumnOrder,
+                    });
+                  }
+                }}
+              >
+                <SlidersHorizontal className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Modify table</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    </div>
+  );
 
   // --- Top bar (search + actions), matches Users page ---
   const topBar = (
@@ -378,296 +628,447 @@ export function InboxTable({
   );
 
   return (
-    <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
-      <div
-        className="relative flex-1 min-w-0 h-full"
-        style={{
-          marginRight: rightPanelOpen ? PANEL_WIDTH : 0,
-          transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
-        }}
-      >
-        <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
-          <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold text-black dark:text-white">Inboxes</h1>
-              <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
-                <Plus className="w-5 h-5 mr-1" />
-                Create an inbox
-              </Button>
-            </div>
-            {topBar}
-            {/* Filter bar (optional, as in Users page) */}
-            {filterBarOpen && (
-              <div className="pt-2">
-                <div className="border-t border-gray-200 dark:border-[#23272c]" />
+    <>
+      <CreateInboxModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreate={handleCreateInbox}
+      />
+      <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
+        <div
+          className="relative flex-1 min-w-0 h-full"
+          style={{
+            marginRight: rightPanelOpen ? PANEL_WIDTH : 0,
+            transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+          }}
+        >
+          <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
+            <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
+              <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+                <h1 className="text-3xl font-bold text-black dark:text-white">Inboxes</h1>
+                <Button
+                  className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded"
+                  size="sm"
+                  onClick={() => setCreateModalOpen(true)}
+                >
+                  <Plus className="w-5 h-5 mr-1" />
+                  Create an inbox
+                </Button>
               </div>
-            )}
-            <div
-              className={`overflow-hidden transition-all duration-300 ease-in-out`}
-              style={{
-                maxHeight: filterBarOpen ? 52 : 0,
-                opacity: filterBarOpen ? 1 : 0,
-              }}
-            >
-              <div className="flex items-center px-0 pt-3 pb-1">
-                {filterPopoverOpen ? (
-                  <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
-                    <PopoverTrigger asChild>
-                      <button
-                        className="w-8 h-8 flex items-center justify-center rounded bg-black dark:bg-[#181c20]"
-                        aria-label="Remove filter"
-                        type="button"
-                        tabIndex={0}
-                        style={{ minWidth: 32, minHeight: 32 }}
-                      >
-                        <Minus className="w-6 h-6 text-white" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
-                      <div className="p-4">
-                        <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">Filter by</div>
-                        <div className="flex flex-col gap-2">
-                          {FILTER_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
-                              tabIndex={0}
-                              type="button"
-                              onClick={() => setFilterPopoverOpen(false)}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                ) : (
-                  <Button
-                    variant="default"
-                    className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] rounded px-4 py-2 text-base font-medium flex items-center gap-2"
-                    size="sm"
-                    onClick={() => setFilterPopoverOpen(true)}
-                  >
-                    <Plus className="w-5 h-5 mr-1" />
-                    Add filter
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
-            <div
-              className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
-              style={{
-                transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-              }}
-            >
-              <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                <thead>
-                  <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
-                    {columnOrder.map((colKey) => {
-                      if (!visible[colKey]) return null;
-                      if (colKey === "name") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
-                            <div className="flex items-center gap-2">
-                              <SquareCheckbox
-                                checked={allSelected}
-                                indeterminate={someSelected}
-                                onCheckedChange={handleSelectAllCheckbox}
-                                aria-label="Select all"
-                                className="w-4 h-4"
-                                iconClassName="w-3 h-3"
-                              />
+              {selected.length > 0 ? selectionBar : topBar}
+              {/* Filter bar (optional, as in Users page) */}
+              {filterBarOpen && (
+                <div className="pt-2">
+                  <div className="border-t border-gray-200 dark:border-[#23272c]" />
+                </div>
+              )}
+              <div
+                className={`overflow-hidden transition-all duration-300 ease-in-out`}
+                style={{
+                  maxHeight: filterBarOpen ? 52 : 0,
+                  opacity: filterBarOpen ? 1 : 0,
+                }}
+              >
+                <div className="flex items-center px-0 pt-3 pb-1">
+                  {filterPopoverOpen ? (
+                    <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
+                      <PopoverTrigger asChild>
+                        <button
+                          className="w-8 h-8 flex items-center justify-center rounded bg-black dark:bg-[#181c20]"
+                          aria-label="Remove filter"
+                          type="button"
+                          tabIndex={0}
+                          style={{ minWidth: 32, minHeight: 32 }}
+                        >
+                          <Minus className="w-6 h-6 text-white" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
+                        <div className="p-4">
+                          <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">Filter by</div>
+                          <div className="flex flex-col gap-2">
+                            {FILTER_OPTIONS.map((opt) => (
                               <button
-                                type="button"
-                                onClick={handleNameSort}
-                                className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                                aria-label="Sort by name"
+                                key={opt.value}
+                                className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
                                 tabIndex={0}
+                                type="button"
+                                onClick={() => setFilterPopoverOpen(false)}
                               >
-                                {nameSort === "asc" ? (
-                                  <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                ) : (
-                                  <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                )}
+                                {opt.label}
                               </button>
-                              <span className="font-bold">Name</span>
-                            </div>
-                          </th>
-                        );
-                      }
-                      if (colKey === "channels") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
-                        );
-                      }
-                      if (colKey === "team") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Team</th>
-                        );
-                      }
-                      return null;
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {paged.map((inbox) => (
-                    <tr key={inbox.id} className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]">
+                            ))}
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  ) : (
+                    <Button
+                      variant="default"
+                      className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] rounded px-4 py-2 text-base font-medium flex items-center gap-2"
+                      size="sm"
+                      onClick={() => setFilterPopoverOpen(true)}
+                    >
+                      <Plus className="w-5 h-5 mr-1" />
+                      Add filter
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+              <div
+                className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
+                style={{
+                  transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+                }}
+              >
+                <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                  <thead>
+                    <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
                         if (colKey === "name") {
                           return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                            <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
                               <div className="flex items-center gap-2">
                                 <SquareCheckbox
-                                  checked={selected.includes(inbox.id)}
-                                  onCheckedChange={() => toggleSelect(inbox.id)}
-                                  aria-label={`Select ${inbox.name}`}
+                                  checked={allSelected}
+                                  indeterminate={someSelected}
+                                  onCheckedChange={handleSelectAllCheckbox}
+                                  aria-label="Select all"
                                   className="w-4 h-4"
                                   iconClassName="w-3 h-3"
                                 />
-                                <span className="font-medium text-black dark:text-white">{inbox.name}</span>
+                                <button
+                                  type="button"
+                                  onClick={handleNameSort}
+                                  className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                                  aria-label="Sort by name"
+                                  tabIndex={0}
+                                >
+                                  {nameSort === "asc" ? (
+                                    <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                                  ) : (
+                                    <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                                  )}
+                                </button>
+                                <span className="font-bold">Name</span>
                               </div>
-                            </td>
+                            </th>
                           );
                         }
                         if (colKey === "channels") {
-                          if (inbox.channels.length === 0) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-gray-700 dark:text-gray-300">—</span>
-                              </td>
-                            );
-                          }
-                          if (inbox.channels.length === 1) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-black dark:text-white">
-                                  {inbox.channels[0].label}
-                                </span>
-                              </td>
-                            );
-                          }
                           return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div
-                                onMouseEnter={() => setHoveredPopover(inbox.id)}
-                                onMouseLeave={() => setHoveredPopover(null)}
-                                className="inline-block"
-                              >
-                                <Popover open={hoveredPopover === inbox.id}>
-                                  <PopoverTrigger asChild>
-                                    <button
-                                      className="text-black dark:text-white font-medium underline underline-offset-2 hover:text-[#316be8] focus:text-[#316be8] transition"
-                                      type="button"
-                                      tabIndex={0}
-                                    >
-                                      {inbox.channels.length} channels
-                                    </button>
-                                  </PopoverTrigger>
-                                  <PopoverContent align="start" className="w-80 p-0">
-                                    <div className="p-3">
-                                      {inbox.channels.map((ch, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 py-1">
-                                          <span>
-                                            {CHANNEL_ICONS[ch.type] || null}
-                                          </span>
-                                          <span className="font-medium text-black">{ch.label}</span>
-                                          {ch.extra && (
-                                            <span className="ml-2 text-gray-500 text-sm">{ch.extra}</span>
-                                          )}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "team") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              {inbox.team.length === 0 ? (
-                                <span className="text-gray-700 dark:text-gray-300">—</span>
-                              ) : (
-                                <div className="flex items-center gap-1">
-                                  {inbox.team.slice(0, 3).map((member, idx) => (
-                                    <Avatar key={idx} className={`w-8 h-8 ${member.color}`}>
-                                      <AvatarFallback className="text-white font-bold text-base" style={{ background: "transparent" }}>
-                                        {member.initials}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                  ))}
-                                  {inbox.team.length > 3 && (
-                                    <span className="ml-1 text-xs font-semibold bg-gray-900 text-white rounded-full px-2 py-1">
-                                      +{inbox.team.length - 3}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            </td>
-                          );
-                        }
-                        return null;
-                      })}
-                    </tr>
-                  ))}
-                  {paged.length === 0 && (
-                    <tr>
-                      <td colSpan={columnOrder.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
-                        No inboxes found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
-                <select
-                  className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
-                  value={rowsPerPage}
-                  onChange={handleRowsPerPage}
-                >
-                  {PAGE_SIZE_OPTIONS.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="text-sm text-gray-600 dark:text-gray-300">
-                {total === 0
-                  ? "0"
-                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-black dark:text-white"
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </Button>
-                <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-black dark:text-white"
-                  disabled={page === pageCount || pageCount === 0}
-                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                >
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </Button>
-              </div>
+                            <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
+Here’s how I’ll address your requests:
+
+1. **Modify Table Panel:** The panel will now show toggles for all three columns: Name (locked), Channels, and Team.
+2. **Selection Bar:** When rows are selected, a selection bar with "Select all", "Clear", and action icons will appear, just like on the Users page.
+3. **Create Inbox Modal:** Clicking "Create an inbox" opens a modal (matching your screenshot) to input the inbox name, with Cancel/Create buttons and correct enable/disable logic.
+
+---
+
+<dyad-write path="src/components/ColumnSettingsPanel.tsx" description="Allow InboxTable to pass custom columns for modify table panel.">
+import React, { useState } from "react";
+import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { Button } from "@/components/ui/button";
+import { X, GripVertical, Lock, ChevronDown, Check, ArrowUpRight, Monitor } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
+type ColumnKey = string;
+
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  visible?: Record<ColumnKey, boolean>;
+  onToggle?: (key: ColumnKey) => void;
+  onReset?: () => void;
+  density?: "comfortable" | "compact";
+  onDensityChange?: (d: "comfortable" | "compact") => void;
+  columnOrder?: ColumnKey[];
+  onColumnOrderChange?: (order: ColumnKey[]) => void;
+  mode?: PanelMode;
+  columns?: { key: ColumnKey; label: string; locked?: boolean }[];
+  onRequestModal?: () => void;
+};
+
+function SortableColumnRow({
+  col,
+  visible,
+  onToggle,
+  disabled,
+  listeners,
+  attributes,
+  isDragging,
+  style,
+}: {
+  col: { key: ColumnKey; label: string; locked?: boolean };
+  visible: boolean;
+  onToggle: (key: ColumnKey) => void;
+  disabled: boolean;
+  listeners?: any;
+  attributes?: any;
+  isDragging?: boolean;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div
+      className={[
+        "flex items-center gap-2 py-1 bg-white",
+        isDragging ? "z-20 shadow-lg rounded" : "",
+      ].join(" ")}
+      style={style}
+      {...attributes}
+      {...listeners}
+    >
+      <span
+        className={[
+          "flex items-center justify-center cursor-grab",
+          disabled ? "opacity-40 cursor-not-allowed" : "",
+        ].join(" ")}
+        tabIndex={-1}
+        aria-label="Drag handle"
+      >
+        <GripVertical className="w-4 h-4 text-gray-400" />
+      </span>
+      {col.locked ? (
+        <span className="flex items-center gap-1 text-sm font-medium text-gray-900">
+          {col.label}
+          <Lock className="w-3 h-3 ml-1 text-gray-400" />
+        </span>
+      ) : (
+        <>
+          <span className="text-sm text-gray-900 flex-1">{col.label}</span>
+          <SquareCheckbox
+            checked={visible}
+            onCheckedChange={() => onToggle(col.key)}
+            aria-label={`Show ${col.label}`}
+            className="w-4 h-4"
+            iconClassName="w-3 h-3"
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function SortableColumnList({
+  columns,
+  visible,
+  onToggle,
+  onOrderChange,
+}: {
+  columns: { key: ColumnKey; label: string; locked?: boolean }[];
+  visible: Record<ColumnKey, boolean>;
+  onToggle: (key: ColumnKey) => void;
+  onOrderChange: (order: ColumnKey[]) => void;
+}) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  const locked = columns.filter((c) => c.locked);
+  const sortable = columns.filter((c) => !c.locked);
+  const sortableIds = sortable.map((c) => c.key);
+
+  function SortableItem({ col }: { col: { key: ColumnKey; label: string; locked?: boolean } }) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+      id: col.key,
+      disabled: !!col.locked,
+    });
+    const style: React.CSSProperties = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.7 : 1,
+      background: isDragging ? "#f3f4f6" : undefined,
+    };
+    return (
+      <div ref={setNodeRef}>
+        <SortableColumnRow
+          col={col}
+          visible={visible[col.key]}
+          onToggle={onToggle}
+          disabled={!!col.locked}
+          listeners={listeners}
+          attributes={attributes}
+          isDragging={isDragging}
+          style={style}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={event => {
+        const { active, over } = event;
+        if (active.id !== over?.id && over) {
+          const oldIndex = sortableIds.indexOf(active.id as ColumnKey);
+          const newIndex = sortableIds.indexOf(over.id as ColumnKey);
+          const newOrder = arrayMove(sortableIds, oldIndex, newIndex);
+          onOrderChange([...locked.map(c => c.key), ...newOrder]);
+        }
+      }}
+    >
+      {locked.map(col => (
+        <SortableColumnRow
+          key={col.key}
+          col={col}
+          visible={visible[col.key]}
+          onToggle={onToggle}
+          disabled={true}
+        />
+      ))}
+      <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
+        {sortable.map(col => (
+          <SortableItem key={col.key} col={col} />
+        ))}
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+export function ColumnSettingsPanel({
+  open,
+  onOpenChange,
+  visible,
+  onToggle,
+  onReset,
+  density,
+  onDensityChange,
+  columnOrder,
+  onColumnOrderChange,
+  mode = "table",
+  columns,
+  onRequestModal,
+}: Props) {
+  // Use custom columns if provided (for Inbox), else default to Users columns
+  const COLUMNS =
+    columns ||
+    [
+      { key: "name", label: "Name", locked: true },
+      { key: "email", label: "Email" },
+      { key: "status", label: "Status" },
+      { key: "role", label: "Role" },
+      { key: "userGroups", label: "User groups" },
+      { key: "capabilities", label: "Capabilities" },
+      { key: "extension", label: "Primary extension" },
+    ];
+
+  const orderedColumns = columnOrder
+    ? columnOrder.map(key => COLUMNS.find(c => c.key === key)!).filter(Boolean)
+    : [];
+
+  let content: React.ReactNode = null;
+  if (mode === "setup") {
+    content = <div>Setup content</div>;
+  } else if (mode === "cart") {
+    content = <div>Cart</div>;
+  } else if (mode === "notifications") {
+    content = <div>Notifications</div>;
+  } else if (mode === "help") {
+    content = <div>Help</div>;
+  } else if (mode === "gopilot") {
+    content = <div>GoPilot</div>;
+  } else {
+    content = (
+      <div className="px-6 py-6 flex-1 overflow-y-auto">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xl font-semibold">Modify table</h2>
+          <button
+            className="ml-2 p-1 rounded hover:bg-gray-100"
+            aria-label="Close"
+            onClick={() => onOpenChange(false)}
+            type="button"
+          >
+            <X className="w-5 h-5 text-gray-500" />
+          </button>
+        </div>
+        <div className="mt-6">
+          <div className="mb-5">
+            <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
+            <div className="flex gap-6">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="density"
+                  checked={density === "comfortable"}
+                  onChange={() => onDensityChange && onDensityChange("comfortable")}
+                  className="accent-blue-600"
+                />
+                <span className="text-sm">Comfortable</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="density"
+                  checked={density === "compact"}
+                  onChange={() => onDensityChange && onDensityChange("compact")}
+                  className="accent-blue-600"
+                />
+                <span className="text-sm">Compact</span>
+              </label>
             </div>
           </div>
+          <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
+          <div className="flex flex-col gap-1">
+            {visible && onToggle && onColumnOrderChange && columnOrder && (
+              <SortableColumnList
+                columns={orderedColumns}
+                visible={visible}
+                onToggle={onToggle}
+                onOrderChange={onColumnOrderChange}
+              />
+            )}
+          </div>
+          {onReset && (
+            <Button
+              variant="outline"
+              className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
+              onClick={onReset}
+            >
+              Reset
+            </Button>
+          )}
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div
+      className={[
+        "h-full bg-white dark:bg-[#23272c] flex flex-col relative",
+        "transition-transform duration-300 ease-in-out",
+        open ? "translate-x-0" : "translate-x-full",
+        "border-0 shadow-none m-0 p-0",
+      ].join(" ")}
+      style={{
+        width: 340,
+        minWidth: 340,
+        maxWidth: 340,
+        willChange: "transform",
+        pointerEvents: open ? "auto" : "none",
+      }}
+      aria-hidden={!open}
+    >
+      {content}
     </div>
   );
 }
