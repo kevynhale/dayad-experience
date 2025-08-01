@@ -101,7 +101,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
         height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
       }}
     >
-      <div className="flex flex-col flex-1 gap-2 mt-4">
+      <div className="flex flex-col flex-1 gap-1 mt-2">
         {navItems.map((item) => {
           // Fix: active for all /people subroutes
           const active =
@@ -128,7 +128,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 <Icon
                   className={`${
                     active ? "text-blue-600" : "text-white"
-                  } w-5 h-5`}
+                  } w-6 h-6`}
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
                 />
