@@ -1,66 +1,95 @@
 import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+  DialogOverlay,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
 
-const ROLES = [
+const INITIAL_ROLES = [
   {
     name: "Super admin",
     system: true,
     description: "All permissions, including managing other admins.",
     users: 121,
+    permissions: [
+      "manage_phone_system",
+      "manage_licenses",
+      "manage_users",
+      "manage_user_product_settings",
+      "manage_user_groups",
+      "manage_device_groups",
+      "manage_settings_templates",
+      "access_user_history",
+      "access_call_recordings",
+      "access_invoices",
+      "pay_invoices",
+    ],
   },
   {
     name: "Admin",
     system: true,
     description: "All permissions, except managing other admins and managing billing information.",
     users: 1,
+    permissions: [],
   },
   {
     name: "Member",
     system: true,
     description: "End user. Cannot access admin console.",
     users: 90,
+    permissions: [],
   },
   {
     name: "[Migrated] - Contact Center Access",
     system: false,
     description: "-",
     users: 63,
+    permissions: [],
   },
   {
     name: "[Migrated] Pay invoices, View invoices, Configure billing",
     system: false,
     description: "-",
     users: 1,
+    permissions: [],
   },
   {
     name: "[Migrated] - Supervisors",
     system: false,
     description: "-",
     users: 5,
+    permissions: [],
   },
   {
     name: "[Migrated] View reports",
     system: false,
     description: "-",
     users: 2,
+    permissions: [],
   },
   {
     name: "Customer Service",
     system: false,
     description: "-",
     users: 0,
+    permissions: [],
   },
   {
     name: "Testing manager role",
     system: false,
     description: "-",
     users: 1,
+    permissions: [],
   },
 ];
 
@@ -217,8 +246,28 @@ function renderPermissionRows(
   return { rows, nextIndex: idx };
 }
 
+// Helper to flatten permission keys from tree
+function getAllEnabledKeys(tree: any[], enabled: Record<string, boolean>): string[] {
+  let keys: string[] = [];
+  for (const perm of tree) {
+    if (enabled[perm.key]) keys.push(perm.key);
+    if (perm.children) {
+      keys = keys.concat(getAllEnabledKeys(perm.children, enabled));
+    }
+  }
+  return keys;
+}
+
 // --- Add Role Modal ---
-function AddRoleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+function AddRoleModal({
+  open,
+  onOpenChange,
+  onCreate,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onCreate: (name: string, permissions: string[]) => void;
+}) {
   const [roleName, setRoleName] = useState("");
   const [enabled, setEnabled] = useState<Record<string, boolean>>({});
 
@@ -226,10 +275,17 @@ function AddRoleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   function renderPermissionToggles(perms: any[], depth = 0) {
     return perms.map((perm) => {
       const hasChildren = Array.isArray(perm.children) && perm.children.length > 0;
-      const isParent = hasChildren;
       const toggleId = perm.key;
       return (
-        <div key={toggleId} className="mb-2" style={{ marginLeft: depth * 24 }}>
+        <div
+          key={toggleId}
+          className="pb-4"
+          style={{
+            marginLeft: depth * 24,
+            borderLeft: depth > 0 ? "2px solid #f3f4f6" : undefined,
+            paddingLeft: depth > 0 ? 12 : 0,
+          }}
+        >
           <div className="flex items-center gap-3">
             <div className="flex-1">
               <div className="flex items-center gap-1">
@@ -255,7 +311,7 @@ function AddRoleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
             />
           </div>
           {hasChildren && (
-            <div className="mt-1">
+            <div className="mt-2">
               {renderPermissionToggles(perm.children, depth + 1)}
             </div>
           )}
@@ -271,14 +327,24 @@ function AddRoleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   }
 
   function handleCreate() {
-    // For now, just close modal and reset
+    const selectedPermissions = getAllEnabledKeys(PERMISSIONS, enabled);
+    onCreate(roleName.trim(), selectedPermissions);
     setRoleName("");
     setEnabled({});
     onOpenChange(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange>
+      <DialogOverlay
+        style={{
+          background: "rgba(255,255,255,0.75)",
+          backdropFilter: "blur(2px)",
+          position: "fixed",
+          inset: 0,
+          zIndex: 50,
+        }}
+      />
       <DialogContent className="max-w-lg w-full">
         <DialogHeader>
           <DialogTitle>Add role</DialogTitle>
@@ -345,8 +411,11 @@ export default function RolesAndPermissions({
     { key: "users", label: "Users" },
   ] as { key: ColumnKey; label: string; locked?: boolean }[];
 
+  // Roles state (now mutable)
+  const [roles, setRoles] = useState(INITIAL_ROLES);
+
   // Filter roles by search
-  const filteredRoles = ROLES.filter((role) =>
+  const filteredRoles = roles.filter((role) =>
     role.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -384,9 +453,23 @@ export default function RolesAndPermissions({
   // Height for sticky pagination row
   const PAGINATION_HEIGHT = 64;
 
+  // Add role handler
+  function handleAddRole(name: string, permissions: string[]) {
+    setRoles((prev) => [
+      ...prev,
+      {
+        name,
+        system: false,
+        description: "-",
+        users: 0,
+        permissions,
+      },
+    ]);
+  }
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
-      <AddRoleModal open={addRoleOpen} onOpenChange={setAddRoleOpen} />
+      <AddRoleModal open={addRoleOpen} onOpenChange={setAddRoleOpen} onCreate={handleAddRole} />
       <div className="flex flex-1 min-h-0 min-w-0 h-full relative" style={{ position: "relative" }}>
         {/* Main content area */}
         <div
