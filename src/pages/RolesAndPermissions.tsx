@@ -429,18 +429,126 @@ export default function RolesAndPermissions({
                   <table className="w-full text-sm" style={{ minWidth: 700 }}>
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-[#23272c]">
-                        <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
-                          Permission
-                        </th>
-                        <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
-                          Users with permission
-                        </th>
+                        {columnOrder.map((colKey) => {
+                          if (!visible[colKey]) return null;
+                          const col = columns.find(c => c.key === colKey)!;
+                          return (
+                            <th
+                              key={colKey}
+                              className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white"
+                            >
+                              {col.label}
+                            </th>
+                          );
+                        })}
                       </tr>
                     </thead>
                     <tbody>
-                      {renderPermissionRows(PERMISSIONS).rows}
+                      {paged.map((role, idx) => (
+                        <tr
+                          key={role.name}
+                          className={
+                            "border-b last:border-b-0 border-gray-200 dark:border-[#23272c] transition-colors " +
+                            "hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                          }
+                          style={{ height: 56 }}
+                        >
+                          {columnOrder.map((colKey) => {
+                            if (!visible[colKey]) return null;
+                            if (colKey === "name") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[220px] align-middle">
+                                  <div className="flex items-center gap-2 h-full">
+                                    <span className="font-medium text-black dark:text-white">{role.name}</span>
+                                    {role.system && (
+                                      <span className="inline-block bg-gray-100 dark:bg-[#23272c] text-gray-700 dark:text-gray-300 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
+                                        System
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                              );
+                            }
+                            if (colKey === "description") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[320px] align-middle">
+                                  <div className="flex items-center h-full">
+                                    <span className="text-black dark:text-white">{role.description}</span>
+                                  </div>
+                                </td>
+                              );
+                            }
+                            if (colKey === "users") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[80px] align-middle">
+                                  <div className="flex items-center h-full">
+                                    <span className="text-black dark:text-white">{role.users}</span>
+                                  </div>
+                                </td>
+                              );
+                            }
+                            return null;
+                          })}
+                        </tr>
+                      ))}
+                      {paged.length === 0 && (
+                        <tr>
+                          <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400 dark:text-gray-500">
+                            No roles found.
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
+                </div>
+                {/* Sticky Pagination at the very bottom, matching Users table */}
+                <div
+                  className="sticky bottom-0 w-full z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3"
+                  style={{
+                    minHeight: PAGINATION_HEIGHT - 16,
+                  }}
+                >
+                  <div className="flex items-center gap-2 pl-2">
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                    <select
+                      className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
+                      value={rowsPerPage}
+                      onChange={e => {
+                        setRowsPerPage(Number(e.target.value));
+                        setPage(1);
+                      }}
+                    >
+                      {PAGE_SIZE_OPTIONS.map((n) => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300">
+                    {total === 0
+                      ? "0"
+                      : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                  </div>
+                  <div className="flex items-center gap-1 pr-2">
+                    <button
+                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
+                      disabled={page === 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      aria-label="Previous page"
+                      type="button"
+                    >
+                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
+                    <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                    <button
+                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
+                      disabled={page === pageCount || pageCount === 0}
+                      onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                      aria-label="Next page"
+                      type="button"
+                    >
+                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </TabsContent>
