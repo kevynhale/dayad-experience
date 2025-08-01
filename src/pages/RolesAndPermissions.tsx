@@ -59,8 +59,6 @@ function AddRoleModal({
   );
 }
 
-// ... (rest of the code remains unchanged)
-
 export default function RolesAndPermissions({
   sideNavExpanded = true,
 }: {
@@ -75,7 +73,14 @@ export default function RolesAndPermissions({
     console.log("Role created:", roleName);
   };
 
-  // ... (other state and logic unchanged)
+  // Add missing panelOpen state and tablePanelProps
+  const [panelOpen, setPanelOpen] = useState(false);
+  const PANEL_WIDTH = 340;
+  const tablePanelProps = {};
+
+  // Add missing tab state for Tabs
+  const [tab, setTab] = useState<"roles" | "permissions">("roles");
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
@@ -109,6 +114,7 @@ export default function RolesAndPermissions({
               <Tabs
                 value={tab}
                 onValueChange={(v) => {
+                  setTab(v as "roles" | "permissions");
                   if (v === "roles") navigate("/people/roles");
                   else navigate("/people/roles/permissions");
                 }}
@@ -196,6 +202,7 @@ export default function RolesAndPermissions({
           <Tabs
             value={tab}
             onValueChange={(v) => {
+              setTab(v as "roles" | "permissions");
               if (v === "roles") navigate("/people/roles");
               else navigate("/people/roles/permissions");
             }}
