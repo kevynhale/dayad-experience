@@ -1,65 +1,8 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Download, SlidersHorizontal, Users as UsersIcon } from "lucide-react";
-import { INITIAL_USERS } from "@/data/initialModel";
+import { Download, SlidersHorizontal } from "lucide-react";
+import { directExtensions } from "@/data/extensionUserLinkModel";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-
-// Helper to generate a unique 4-digit extension number
-function generateUniqueExtensions(count: number): string[] {
-  const used = new Set<string>();
-  const exts: string[] = [];
-  while (exts.length < count) {
-    const ext = (Math.floor(1000 + Math.random() * 9000)).toString();
-    if (!used.has(ext)) {
-      used.add(ext);
-      exts.push(ext);
-    }
-  }
-  return exts;
-}
-
-// Helper to pick random users
-function pickRandomUsers(users: typeof INITIAL_USERS, n: number, excludeIds: number[] = []) {
-  const pool = users.filter(u => !excludeIds.includes(u.id));
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, n);
-}
-
-// Generate 20–40 direct extensions
-const EXT_COUNT = Math.floor(20 + Math.random() * 21);
-const EXT_NUMBERS = generateUniqueExtensions(EXT_COUNT);
-
-const usersPool = [...INITIAL_USERS];
-const userCount = usersPool.length;
-const assignedCount = Math.floor(EXT_COUNT * 0.8);
-
-const directExtensions = EXT_NUMBERS.map((ext, idx) => {
-  if (idx < assignedCount) {
-    // Assign to a real user
-    const user = usersPool[idx % userCount];
-    // 40% chance to have secondaries (1–3)
-    let secondaries: typeof INITIAL_USERS = [];
-    if (Math.random() < 0.4) {
-      secondaries = pickRandomUsers(usersPool, Math.floor(1 + Math.random() * 3), [user.id]);
-    }
-    return {
-      extension: ext,
-      name: user.name,
-      primary: user,
-      secondary: secondaries,
-      omit: Math.random() < 0.2,
-    };
-  } else {
-    // Unassigned
-    return {
-      extension: ext,
-      name: `Unassigned ext ${ext}`,
-      primary: null,
-      secondary: [],
-      omit: Math.random() < 0.2,
-    };
-  }
-});
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
