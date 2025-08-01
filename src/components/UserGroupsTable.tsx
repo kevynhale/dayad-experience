@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, ChevronDown } from "lucide-react";
+import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, ChevronDown, Users, Trash2, MoreVertical } from "lucide-react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
 
@@ -115,6 +115,9 @@ export function UserGroupsTable() {
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [panelOpen, setPanelOpen] = useState(false);
+
+  // Row hover state
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
   // Flattened and filtered groups for rendering
   function filterGroups(groups: UserGroup[]): UserGroup[] {
@@ -330,12 +333,14 @@ export function UserGroupsTable() {
                   }
                   return null;
                 })}
+                {/* Extra th for actions column */}
+                <th className="w-1"></th>
               </tr>
             </thead>
             <tbody>
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
+                  <td colSpan={orderedColumns.length + 1} className="text-center py-8 text-gray-400 dark:text-gray-500">
                     No user groups found.
                   </td>
                 </tr>
@@ -343,7 +348,10 @@ export function UserGroupsTable() {
               {paged.map(({ group, depth }) => (
                 <tr
                   key={group.id}
-                  className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]"
+                  className={`border-b border-gray-100 dark:border-[#23272c] group hover:bg-gray-100`}
+                  onMouseEnter={() => setHoveredRow(group.id)}
+                  onMouseLeave={() => setHoveredRow(null)}
+                  style={{ background: hoveredRow === group.id ? "#f3f5f7" : undefined }}
                 >
                   {orderedColumns.map((colKey) => {
                     if (!visible[colKey]) return null;
@@ -412,6 +420,52 @@ export function UserGroupsTable() {
                     }
                     return null;
                   })}
+                  {/* Actions cell */}
+                  <td className="px-2 py-3 text-right align-middle">
+                    <div
+                      className={`flex items-center gap-2 justify-end transition-opacity duration-150 ${
+                        hoveredRow === group.id ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                      style={{ minWidth: 0 }}
+                    >
+                      <button
+                        className="bg-white border border-gray-200 rounded p-1 hover:bg-gray-50"
+                        title="Manage members"
+                        type="button"
+                        tabIndex={hoveredRow === group.id ? 0 : -1}
+                        style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <Users className="w-5 h-5 text-blue-600" />
+                      </button>
+                      <button
+                        className="bg-white border border-gray-200 rounded p-1 hover:bg-gray-50"
+                        title="Export"
+                        type="button"
+                        tabIndex={hoveredRow === group.id ? 0 : -1}
+                        style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <Download className="w-5 h-5 text-blue-600" />
+                      </button>
+                      <button
+                        className="bg-white border border-gray-200 rounded p-1 hover:bg-gray-50"
+                        title="Delete"
+                        type="button"
+                        tabIndex={hoveredRow === group.id ? 0 : -1}
+                        style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <Trash2 className="w-5 h-5 text-blue-600" />
+                      </button>
+                      <button
+                        className="bg-white border border-gray-200 rounded p-1 hover:bg-gray-50"
+                        title="More"
+                        type="button"
+                        tabIndex={hoveredRow === group.id ? 0 : -1}
+                        style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <MoreVertical className="w-5 h-5 text-blue-600" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
