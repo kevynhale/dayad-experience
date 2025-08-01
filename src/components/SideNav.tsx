@@ -122,36 +122,6 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 }`}
               style={{ minHeight: 48, height: 48 }}
             >
-              {/* "New" flag in upper right of selected container */}
-              {item.new && active && (
-                <span
-                  className="absolute"
-                  style={{
-                    top: 6,
-                    right: 8,
-                    zIndex: 20,
-                    pointerEvents: "none",
-                  }}
-                >
-                  <span
-                    className="bg-yellow-300 text-black font-extrabold"
-                    style={{
-                      fontSize: 9,
-                      padding: "1px 5px",
-                      borderRadius: 6,
-                      letterSpacing: 0.2,
-                      fontWeight: 800,
-                      boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-                      minWidth: 0,
-                      minHeight: 0,
-                      lineHeight: 1.1,
-                      display: "inline-block",
-                    }}
-                  >
-                    NEW
-                  </span>
-                </span>
-              )}
               <div
                 className={`flex items-center justify-center relative ${expanded ? "mr-2" : ""}`}
                 style={{
@@ -167,6 +137,18 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
                 />
+                {/* Show "New" label on icon in collapsed mode, absolutely positioned */}
+                {item.new && !expanded && (
+                  <span
+                    className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
+                    style={{
+                      minWidth: 0,
+                      minHeight: 0,
+                    }}
+                  >
+                    New
+                  </span>
+                )}
               </div>
               {expanded && (
                 <div className="flex items-center min-w-0 flex-1 relative" style={{height: 32}}>
@@ -187,6 +169,19 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   >
                     {item.label}
                   </span>
+                  {/* Absolutely position "New" label so it doesn't affect text alignment */}
+                  {item.new && (
+                    <span
+                      className="absolute right-0 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
+                      style={{
+                        minWidth: 0,
+                        minHeight: 0,
+                        marginLeft: 2,
+                      }}
+                    >
+                      New
+                    </span>
+                  )}
                 </div>
               )}
             </Link>
