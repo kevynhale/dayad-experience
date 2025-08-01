@@ -88,7 +88,7 @@ export function DialPlansTable() {
             </div>
           </div>
           {/* Table */}
-          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0 overflow-y-auto">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
@@ -96,7 +96,7 @@ export function DialPlansTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
-                <thead>
+                <thead className="sticky top-0 z-20 bg-white">
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
                       <button

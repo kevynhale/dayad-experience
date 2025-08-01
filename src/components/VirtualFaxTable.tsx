@@ -64,7 +64,7 @@ export function VirtualFaxTable() {
             </div>
           </div>
           {/* Table */}
-          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0 overflow-y-auto">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
@@ -72,7 +72,95 @@ export function VirtualFaxTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                <thead>
+                <thead className="sticky top-0 z-20 bg-white">
+                  <tr className="border-t border-b border-gray-200">
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 font-bold bg-transparent border-0 p-0 m-0"
+                        onClick={() => setSortAsc((v) => !v)}
+                        aria-label="Sort by extension"
+                      >
+                        <span className="font-bold">{sortAsc ? "↑" : "↓"}</span>
+                        Extension
+                      </button>
+                    </th>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[180<dyad-write path="src/components/SharedVoicemailTable.tsx" description="Make the header row sticky for vertical scrolling.">
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { SlidersHorizontal } from "lucide-react";
+import { SHARED_VOICEMAIL_MODEL } from "@/data/extensionsModel";
+
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
+
+export function SharedVoicemailTable() {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [sortAsc, setSortAsc] = useState(true);
+
+  // Search and sort
+  const filtered = SHARED_VOICEMAIL_MODEL.filter(
+    (row) =>
+      row.extension.toLowerCase().includes(search.toLowerCase()) ||
+      row.name.toLowerCase().includes(search.toLowerCase())
+  );
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortAsc) return a.extension.localeCompare(b.extension);
+    return b.extension.localeCompare(a.extension);
+  });
+  const total = sorted.length;
+  const pageCount = Math.max(1, Math.ceil(total / rowsPerPage));
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  const rowPad = "py-4";
+  const cellPad = "px-2";
+
+  return (
+    <div className="flex flex-col h-full min-h-0 w-full">
+      {/* Table area */}
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
+          {/* Search and actions bar */}
+          <div className="flex items-center w-full min-h-[40px] mb-2">
+            <div className="relative w-56">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                </svg>
+              </span>
+              <input
+                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                placeholder="Search..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                type="text"
+                aria-label="Search"
+                style={{ fontSize: 16 }}
+              />
+            </div>
+            <div className="flex-1" />
+            <div className="flex items-center gap-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-black p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+                aria-label="Modify table"
+              >
+                <SlidersHorizontal className="w-5 h-5" />
+              </Button>
+            </div>
+          </div>
+          {/* Table */}
+          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0 overflow-y-auto">
+            <div
+              className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
+              style={{
+                transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+              }}
+            >
+              <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                <thead className="sticky top-0 z-20 bg-white">
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
                       <button
@@ -93,7 +181,7 @@ export function VirtualFaxTable() {
                   {paged.length === 0 && (
                     <tr>
                       <td colSpan={3} className="text-center py-8 text-gray-400">
-                        No virtual fax found.
+                        No shared voicemail found.
                       </td>
                     </tr>
                   )}
