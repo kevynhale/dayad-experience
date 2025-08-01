@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, SlidersHorizontal } from "lucide-react";
-import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
 const ROLES = [
   {
@@ -68,7 +67,6 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
   users: true,
 };
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
-const PANEL_WIDTH = 340;
 
 export default function RolesAndPermissions({
   sideNavExpanded = true,
@@ -83,16 +81,6 @@ export default function RolesAndPermissions({
   const tab =
     location.pathname.endsWith("/permissions") ? "permissions" : "roles";
 
-  // Table column settings state
-  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
-  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
-  const [panelOpen, setPanelOpen] = useState(false);
-
-  // Filter roles by search
-  const filteredRoles = ROLES.filter((role) =>
-    role.name.toLowerCase().includes(search.toLowerCase())
-  );
-
   // Table columns config
   const columns = [
     { key: "name", label: "Role", locked: true },
@@ -100,25 +88,14 @@ export default function RolesAndPermissions({
     { key: "users", label: "Users" },
   ] as { key: ColumnKey; label: string; locked?: boolean }[];
 
-  // Table panel props for ColumnSettingsPanel
-  const tablePanelProps = {
-    open: panelOpen,
-    onOpenChange: setPanelOpen,
-    visible,
-    onToggle: (key: ColumnKey) => {
-      if (key === "name") return; // name is locked
-      setVisible((v) => ({ ...v, [key]: !v[key] }));
-    },
-    onReset: () => {
-      setVisible(DEFAULT_VISIBLE);
-      setColumnOrder([...DEFAULT_ORDER]);
-    },
-    density: "comfortable",
-    onDensityChange: () => {},
-    columnOrder,
-    onColumnOrderChange: setColumnOrder,
-    mode: "table" as const,
-  };
+  // Filter roles by search
+  const filteredRoles = ROLES.filter((role) =>
+    role.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // The columns to render, in the current order
+  const columnOrder: ColumnKey[] = DEFAULT_ORDER;
+  const visible: Record<ColumnKey, boolean> = DEFAULT_VISIBLE;
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
@@ -243,23 +220,17 @@ export default function RolesAndPermissions({
                       type="button"
                       className="p-2 rounded hover:bg-gray-100 transition"
                       aria-label="Modify table"
-                      onClick={() => setPanelOpen(true)}
+                      // No-op: do nothing on click
+                      onClick={() => {}}
                     >
                       <SlidersHorizontal className="w-5 h-5 text-blue-700" />
                     </button>
                   )}
                 </div>
-                {/* Main content area: table and panel */}
+                {/* Main content area: table only */}
                 <div className="relative flex-1 min-h-0 min-w-0 h-full">
                   <div className="relative flex h-full min-h-0 min-w-0">
-                    {/* Table area */}
-                    <div
-                      className="flex-1 min-w-0 h-full"
-                      style={{
-                        marginRight: sideNavExpanded && panelOpen ? PANEL_WIDTH : 0,
-                        transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
-                      }}
-                    >
+                    <div className="flex-1 min-w-0 h-full">
                       <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
                         <table className="w-full text-sm" style={{ minWidth: 700 }}>
                           <thead>
@@ -333,28 +304,6 @@ export default function RolesAndPermissions({
                         </table>
                       </div>
                     </div>
-                    {/* Column settings panel as sibling, absolutely positioned, full height, flush right */}
-                    {sideNavExpanded && panelOpen && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 0,
-                          height: "100%",
-                          width: PANEL_WIDTH,
-                          minWidth: PANEL_WIDTH,
-                          maxWidth: PANEL_WIDTH,
-                          zIndex: 30,
-                          borderLeft: "1px solid #e5e7eb",
-                          background: "#fff",
-                          boxShadow: "none",
-                          display: "flex",
-                        }}
-                        className="dark:bg-[#23272c] dark:border-[#23272c]"
-                      >
-                        <ColumnSettingsPanel {...tablePanelProps} />
-                      </div>
-                    )}
                   </div>
                 </div>
               </TabsContent>
