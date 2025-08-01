@@ -178,7 +178,7 @@ export default function UserGroupProfile() {
               marginBottom: 0,
             }}
           />
-          <TabsContent value="overview" className="pt-6">
+          <TabsContent value="overview" className="">
             <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
               {/* Details card */}
               <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
@@ -221,12 +221,12 @@ export default function UserGroupProfile() {
               </div>
             </div>
           </TabsContent>
-          <TabsContent value="members" className="pt-6">
+          <TabsContent value="members" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
               <UserTable users={memberUsers} hideTitle={true} hideAddButton={true} />
             </div>
           </TabsContent>
-          <TabsContent value="managers" className="pt-6">
+          <TabsContent value="managers" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
               <UserTable users={managerUsers} hideTitle={true} hideAddButton={true} />
             </div>
