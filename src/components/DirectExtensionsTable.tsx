@@ -17,16 +17,21 @@ export function DirectExtensionsTable() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [sortAsc, setSortAsc] = useState(true);
 
-  // Search filter
+  // Search and sort
   const filtered = DIRECT_EXTENSIONS.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
   );
-  const total = filtered.length;
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortAsc) return a.extension.localeCompare(b.extension, undefined, { numeric: true });
+    return b.extension.localeCompare(a.extension, undefined, { numeric: true });
+  });
+  const total = sorted.length;
   const pageCount = Math.ceil(total / rowsPerPage);
-  const paged = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   // Table row/column padding
   const rowPad = "py-4";
@@ -90,7 +95,15 @@ export function DirectExtensionsTable() {
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
                       style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
-                      Primary
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 font-bold bg-transparent border-0 p-0 m-0"
+                        onClick={() => setSortAsc((v) => !v)}
+                        aria-label="Sort by extension"
+                      >
+                        <span className="font-bold">{sortAsc ? "↑" : "↓"}</span>
+                        Primary
+                      </button>
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}
                       style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>

@@ -30,7 +30,7 @@ export function ExtensionsOverviewTable() {
   const cellPad = "px-2";
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full">
+    <div className="flex flex-col h-full min-h-0 w-full" style={{ minHeight: "100vh" }}>
       {/* Table area */}
       <div className="flex-1 min-h-0 flex flex-col">
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
