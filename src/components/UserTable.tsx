@@ -32,16 +32,15 @@ import {
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 
-const STATUS_COLORS: Record<string, string> = {
-  "Active": "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  "Inactive": "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-  "Invite sent": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-  "No products": "bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200",
+// Status badge color and style mapping
+const STATUS_STYLES: Record<string, { bg: string; text: string; border?: string }> = {
+  "Active": { bg: "#eaf4ef", text: "#2a473d" },
+  "Inactive": { bg: "#f5f6f7", text: "#222" },
+  "Invite sent": { bg: "#fff9e3", text: "#7a6a1b" },
+  "No products": { bg: "#fbeaec", text: "#a13a4a" },
 };
 
-const STATUS_ICONS: Record<string, React.ReactNode> = {
-  "Invite sent": <RefreshCw className="inline w-4 h-4 ml-1 text-blue-400" />,
-};
+const STATUS_LABELS = ["Active", "Inactive", "Invite sent", "No products"];
 
 // Custom capability icon wrappers to match screenshot style
 function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" }) {
@@ -662,14 +661,52 @@ function UserTable({ users, sideNavExpanded = true, onOpenTablePanel }: UserTabl
                           return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.email}</td>;
                         }
                         if (colKey === "status") {
+                          // Custom badge style
+                          const style = STATUS_STYLES[user.status] || { bg: "#f5f6f7", text: "#222" };
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${STATUS_COLORS[user.status] || "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}
-                              >
-                                {user.status}
-                                {STATUS_ICONS[user.status] || null}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="rounded-full font-medium text-xs"
+                                  style={{
+                                    background: style.bg,
+                                    color: style.text,
+                                    padding: "2px 14px",
+                                    display: "inline-block",
+                                    minWidth: 0,
+                                    border: "none",
+                                    letterSpacing: 0,
+                                    lineHeight: "20px",
+                                  }}
+                                >
+                                  {user.status}
+                                </span>
+                                {user.status === "Invite sent" && (
+                                  <button
+                                    type="button"
+                                    className="ml-1 p-0.5"
+                                    aria-label="Resend invitation"
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      background: "none",
+                                      border: "none",
+                                      cursor: "pointer",
+                                      verticalAlign: "middle",
+                                    }}
+                                  >
+                                    <RefreshCw
+                                      className="w-4 h-4"
+                                      style={{
+                                        color: "#316be8",
+                                        marginLeft: 0,
+                                        marginRight: 0,
+                                        verticalAlign: "middle",
+                                      }}
+                                    />
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           );
                         }
