@@ -141,6 +141,8 @@ type UserTableProps = {
   roles?: { name: string }[];
   setUsers?: (users: User[]) => void;
   onRowClick?: (user: User) => void;
+  hideTitle?: boolean;
+  hideAddButton?: boolean;
 };
 
 const FILTER_OPTIONS = [
@@ -150,7 +152,14 @@ const FILTER_OPTIONS = [
   { label: "User group", value: "userGroup" },
 ];
 
-function UserTable({ users, sideNavExpanded = true, onOpenTablePanel, onRowClick }: UserTableProps) {
+function UserTable({
+  users,
+  sideNavExpanded = true,
+  onOpenTablePanel,
+  onRowClick,
+  hideTitle = false,
+  hideAddButton = false,
+}: UserTableProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -401,12 +410,14 @@ function UserTable({ users, sideNavExpanded = true, onOpenTablePanel, onRowClick
               aria-label="Search"
             />
           </div>
-          <button
-            className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
-            onClick={handleSelectAllCheckbox}
-          >
-            Select all {total}
-          </button>
+          {!hideAddButton && (
+            <button
+              className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
+              onClick={handleSelectAllCheckbox}
+            >
+              Select all {total}
+            </button>
+          )}
         </div>
         <div className="flex-1" />
         {/* Divider to the left of the icon group */}
@@ -532,11 +543,15 @@ function UserTable({ users, sideNavExpanded = true, onOpenTablePanel, onRowClick
             style={{ maxWidth: "100vw" }}
           >
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold text-black dark:text-white">Users</h1>
-              <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
-                <Plus className="w-5 h-5 mr-1" />
-                Add user
-              </Button>
+              {!hideTitle && (
+                <h1 className="text-3xl font-bold text-black dark:text-white">Users</h1>
+              )}
+              {!hideAddButton && (
+                <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
+                  <Plus className="w-5 h-5 mr-1" />
+                  Add user
+                </Button>
+              )}
             </div>
             <div className="mb-2 max-w-full">
               {selected.length > 0 ? selectionBar : defaultBar}

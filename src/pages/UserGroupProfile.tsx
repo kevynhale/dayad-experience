@@ -1,4 +1,6 @@
 import React from "react";
+import { useParams, Link, useNavigate } from "react-router<dyad-write path="src/pages/UserGroupProfile.tsx" description="Hide users table title and add user button in members and group manager tabs.">
+import React from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Users, ChevronLeft } from "lucide-react";
 import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
@@ -56,7 +58,7 @@ export default function UserGroupProfile() {
   const memberUsers: UserType[] = INITIAL_USERS.filter(
     (u) => u.userGroups && u.userGroups.includes(group.name)
   );
-  // For demo, let's say "Group manager" is anyone whose role includes "manager" and is in this group
+  // For demo, let's say "Group manager" is anyone whose role includes "manager" or "supervisor" and is in this group
   const managerUsers: UserType[] = INITIAL_USERS.filter(
     (u) =>
       (u.role.toLowerCase().includes("manager") || u.role.toLowerCase().includes("supervisor")) &&
@@ -223,12 +225,12 @@ export default function UserGroupProfile() {
           </TabsContent>
           <TabsContent value="members" className="pt-6">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <UserTable users={memberUsers} />
+              <UserTable users={memberUsers} hideTitle={true} hideAddButton={true} />
             </div>
           </TabsContent>
           <TabsContent value="managers" className="pt-6">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <UserTable users={managerUsers} />
+              <UserTable users={managerUsers} hideTitle={true} hideAddButton={true} />
             </div>
           </TabsContent>
         </Tabs>
