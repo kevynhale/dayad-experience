@@ -357,9 +357,10 @@ export function PhoneNumbersTable() {
                   {paged.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
+                      onClick={() => navigate(`/phone-system/phone-numbers/${row.id}`)}
                     >
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
@@ -370,22 +371,17 @@ export function PhoneNumbersTable() {
                                 <input
                                   type="checkbox"
                                   checked={selected.includes(row.id)}
-                                  onClick={e => e.stopPropagation()}
-                                  onChange={() => toggleSelect(row.id)}
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                  }}
+                                  onChange={e => {
+                                    e.stopPropagation();
+                                    toggleSelect(row.id);
+                                  }}
                                   aria-label={`Select ${row.number}`}
                                   className="w-4 h-4 accent-blue-600"
                                 />
-                                <button
-                                  type="button"
-                                  className="font-medium text-black underline hover:text-blue-700 focus:text-blue-700 transition"
-                                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    navigate(`/phone-system/phone-numbers/${row.id}`);
-                                  }}
-                                >
-                                  {row.number}
-                                </button>
+                                <span className="font-medium text-black">{row.number}</span>
                               </div>
                             </td>
                           );
