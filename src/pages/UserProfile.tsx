@@ -6,6 +6,14 @@ import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowL
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 
+// Status badge color and style mapping (same as in UserTable)
+const STATUS_STYLES: Record<string, { bg: string }> = {
+  "Active": { bg: "#eaf4ef" },
+  "Inactive": { bg: "#f5f6f7" },
+  "Invite sent": { bg: "#fff9e3" },
+  "No products": { bg: "#fbeaec" },
+};
+
 function UserProfile() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
@@ -36,6 +44,9 @@ function UserProfile() {
       </div>
     );
   }
+
+  // Status badge style
+  const statusStyle = STATUS_STYLES[user.status] || { bg: "#f5f6f7" };
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
@@ -96,9 +107,36 @@ function UserProfile() {
         </Avatar>
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold text-black">{user.name}</h1>
+            <h1 className="text-3xl font-bold text-black flex items-center">
+              {user.name}
+              <span
+                className="rounded-full font-medium text-xs ml-3"
+                style={{
+                  background: statusStyle.bg,
+                  color: "#222",
+                  padding: "4px 16px",
+                  display: "inline-block",
+                  minWidth: 0,
+                  border: "none",
+                  letterSpacing: 0,
+                  lineHeight: "20px",
+                  whiteSpace: "nowrap",
+                  fontWeight: 500,
+                }}
+              >
+                {user.status}
+              </span>
+            </h1>
           </div>
-          <div className="text-base text-gray-500">{user.email}</div>
+          <div className="text-base text-gray-500 flex items-center">
+            {user.email}
+            {user.role === "Super admin" && (
+              <>
+                <span className="mx-2 text-gray-300" style={{ fontSize: 18, lineHeight: 1 }}>·</span>
+                <span className="text-gray-500">Super admin</span>
+              </>
+            )}
+          </div>
         </div>
         <div className="flex-1" />
         <Button variant="ghost" className="ml-2 px-2 py-2 text-black" aria-label="More actions">
