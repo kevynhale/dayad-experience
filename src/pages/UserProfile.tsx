@@ -24,7 +24,7 @@ function UserProfile() {
         <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
           <Link to="/people" className="hover:underline text-gray-500">People</Link>
           <span>/</span>
-          <Link to="/people/users" className="hover:underline text-gray-500">Users</Link>
+          <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
           <span>/</span>
           <span className="text-black">User not found</span>
         </div>
@@ -39,31 +39,45 @@ function UserProfile() {
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Breadcrumb + arrows */}
-      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <button
-          className="p-1 rounded hover:bg-gray-100"
-          disabled={!prevUser}
-          aria-label="Previous user"
-          onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
-          style={{ opacity: prevUser ? 1 : 0.3 }}
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <button
-          className="p-1 rounded hover:bg-gray-100"
-          disabled={!nextUser}
-          aria-label="Next user"
-          onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
-          style={{ opacity: nextUser ? 1 : 0.3 }}
-        >
-          <ArrowRight className="w-5 h-5" />
-        </button>
-        <Link to="/people" className="hover:underline text-gray-500 ml-2">People</Link>
-        <span>/</span>
-        <Link to="/people/users" className="hover:underline text-gray-500">Users</Link>
-        <span>/</span>
-        <span className="text-black">{user.name}</span>
+      {/* Breadcrumb with arrows on the right */}
+      <div className="flex items-center justify-between text-sm text-gray-500 px-8 pt-8 pb-2">
+        <div className="flex items-center gap-2">
+          <Link to="/people" className="hover:underline text-gray-500">People</Link>
+          <span>/</span>
+          <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
+          <span>/</span>
+          <span className="text-black">{user.name}</span>
+        </div>
+        <div className="flex items-center gap-1 ml-4">
+          <button
+            className="p-1 rounded"
+            disabled={!prevUser}
+            aria-label="Previous user"
+            onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
+            style={{
+              opacity: prevUser ? 1 : 0.3,
+              color: prevUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              cursor: prevUser ? "pointer" : "not-allowed",
+              background: "transparent",
+            }}
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <button
+            className="p-1 rounded"
+            disabled={!nextUser}
+            aria-label="Next user"
+            onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
+            style={{
+              opacity: nextUser ? 1 : 0.3,
+              color: nextUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              cursor: nextUser ? "pointer" : "not-allowed",
+              background: "transparent",
+            }}
+          >
+            <ArrowRight className="w-5 h-5" />
+          </button>
+        </div>
       </div>
       {/* Header */}
       <div className="flex items-center gap-6 px-8 pt-2 pb-4">
