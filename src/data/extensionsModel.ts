@@ -1,22 +1,28 @@
 import { faker } from "@faker-js/faker";
 import { INITIAL_USERS } from "@/data/initialModel";
 
-// Helper to generate a unique extension number (4-5 digits, string, not in usedExts)
+// Helper to generate a unique 4-digit extension number (string, not in usedExts)
 function generateUniqueExtension(usedExts: Set<string>): string {
   let ext: string;
   do {
-    ext = faker.number.int({ min: 1000, max: 99999 }).toString().padStart(4, "0");
+    ext = faker.number.int({ min: 1000, max: 9999 }).toString();
   } while (usedExts.has(ext));
   usedExts.add(ext);
   return ext;
 }
 
-// Direct extensions: use actual users
+// Direct extensions: use actual users, but ensure 4-digit extension
 const usedExtensions = new Set<string>();
 const directExtensions = INITIAL_USERS.map(user => {
-  usedExtensions.add(user.extension);
+  // If user.extension is not 4 digits, generate a new one
+  let ext = user.extension;
+  if (!/^\d{4}$/.test(ext)) {
+    ext = generateUniqueExtension(usedExtensions);
+  } else {
+    usedExtensions.add(ext);
+  }
   return {
-    extension: user.extension,
+    extension: ext,
     name: user.name,
     type: "Direct extension",
     omitFromDirectory: faker.datatype.boolean(),
@@ -44,7 +50,7 @@ const virtualFaxCount = faker.number.int({ min: 5, max: 10 });
 const sharedVoicemailCount = faker.number.int({ min: 5, max: 10 });
 const conferenceBridgesCount = faker.number.int({ min: 1, max: 5 });
 
-// --- DIAL PLANS: Randomly generate 10-20 dial plans ---
+// --- DIAL PLANS: Randomly generate 10-20 dial plans with 4-digit extensions ---
 const dialPlansCount = faker.number.int({ min: 10, max: 20 });
 const dialPlans = Array.from({ length: dialPlansCount }).map(() => ({
   extension: generateUniqueExtension(usedExtensions),
