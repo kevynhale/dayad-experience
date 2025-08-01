@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
 import { directExtensions } from "@/data/extensionUserLinkModel";
+import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -55,7 +56,7 @@ export default function Products() {
   const SUMMARY = [
     { label: "users", value: 12 },
     { label: "direct extensions", value: directExtensions.length },
-    { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
+    { label: "phone numbers", value: PHONE_NUMBERS.length, sub: ["1 standard", "1 international", "1 toll-free"] },
     { label: "devices", value: 87 },
     { label: "dial plans", value: 12 },
     { label: "emergency locations", value: 8 },
