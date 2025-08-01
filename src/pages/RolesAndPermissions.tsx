@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, SlidersHorizontal } from "lucide-react";
-import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
+import { RightPanel } from "@/components/RightPanel";
 
 const ROLES = [
   {
@@ -70,6 +70,11 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 const PANEL_WIDTH = 340;
 
+function EmptySetupPanel() {
+  // This renders nothing, so the panel is empty
+  return <div className="flex-1" />;
+}
+
 export default function RolesAndPermissions({
   sideNavExpanded = true,
 }: {
@@ -83,16 +88,6 @@ export default function RolesAndPermissions({
   const tab =
     location.pathname.endsWith("/permissions") ? "permissions" : "roles";
 
-  // Table column settings state
-  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
-  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
-  const [panelOpen, setPanelOpen] = useState(false);
-
-  // Filter roles by search
-  const filteredRoles = ROLES.filter((role) =>
-    role.name.toLowerCase().includes(search.toLowerCase())
-  );
-
   // Table columns config
   const columns = [
     { key: "name", label: "Role", locked: true },
@@ -100,25 +95,17 @@ export default function RolesAndPermissions({
     { key: "users", label: "Users" },
   ] as { key: ColumnKey; label: string; locked?: boolean }[];
 
-  // Table panel props for ColumnSettingsPanel
-  const tablePanelProps = {
-    open: panelOpen,
-    onOpenChange: setPanelOpen,
-    visible,
-    onToggle: (key: ColumnKey) => {
-      if (key === "name") return; // name is locked
-      setVisible((v) => ({ ...v, [key]: !v[key] }));
-    },
-    onReset: () => {
-      setVisible(DEFAULT_VISIBLE);
-      setColumnOrder([...DEFAULT_ORDER]);
-    },
-    density: "comfortable",
-    onDensityChange: () => {},
-    columnOrder,
-    onColumnOrderChange: setColumnOrder,
-    mode: "table" as const,
-  };
+  // Filter roles by search
+  const filteredRoles = ROLES.filter((role) =>
+    role.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // The columns to render, in the current order
+  const columnOrder: ColumnKey[] = DEFAULT_ORDER;
+  const visible: Record<ColumnKey, boolean> = DEFAULT_VISIBLE;
+
+  // RightPanel state
+  const [panelOpen, setPanelOpen] = useState(false);
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
@@ -333,25 +320,37 @@ export default function RolesAndPermissions({
                         </table>
                       </div>
                     </div>
-                    {/* Column settings panel as sibling, absolutely positioned, full height, flush right */}
-                    {panelOpen && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 0,
-                          height: "100%",
-                          width: PANEL_WIDTH,
-                          minWidth: PANEL_WIDTH,
-                          maxWidth: PANEL_WIDTH,
-                          zIndex: 30,
-                          display: "flex",
+                    {/* RightPanel in setup mode, but empty */}
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        height: "100%",
+                        width: PANEL_WIDTH,
+                        minWidth: PANEL_WIDTH,
+                        maxWidth: PANEL_WIDTH,
+                        zIndex: 30,
+                        display: panelOpen ? "flex" : "none",
+                      }}
+                    >
+                      <RightPanel
+                        type={panelOpen ? "setup" : null}
+                        open={panelOpen}
+                        onClose={() => setPanelOpen(false)}
+                        tablePanelProps={{
+                          // Override mode to "setup" and render nothing
+                          mode: "setup",
+                          // Provide a custom panel content that is empty
+                          // This will be picked up by ColumnSettingsPanel in RightPanel
+                          // but we want it to render nothing
+                          // So we pass a dummy prop that disables all content
+                          // (ColumnSettingsPanel will ignore all props except open/onOpenChange/mode)
+                          // This is a workaround to render an empty panel
+                          // If you want to customize the panel, you can update RightPanel/ColumnSettingsPanel
                         }}
-                        className="bg-white dark:bg-[#23272c] border-l border-gray-200 dark:border-[#23272c]"
-                      >
-                        <ColumnSettingsPanel {...tablePanelProps} />
-                      </div>
-                    )}
+                      />
+                    </div>
                   </div>
                 </div>
               </TabsContent>
