@@ -119,7 +119,7 @@ export default function RolesAndPermissions({
     mode: "table" as const,
   };
 
-  // For tab underline: full-width line under tabs, blue indicator sits above, flush (no gap)
+  // For tab underline: full-width line under tabs, blue indicator above, flush (no gap)
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
       <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
@@ -320,8 +320,21 @@ export default function RolesAndPermissions({
                   </tbody>
                 </table>
               </div>
-              {/* Column settings panel */}
-              {sideNavExpanded && <ColumnSettingsPanel {...tablePanelProps} />}
+              {/* Column settings panel as right overlay */}
+              {sideNavExpanded && panelOpen && (
+                <div
+                  style={{
+                    position: "fixed",
+                    top: 0,
+                    right: 0,
+                    height: "100vh",
+                    width: 340,
+                    zIndex: 50,
+                  }}
+                >
+                  <ColumnSettingsPanel {...tablePanelProps} />
+                </div>
+              )}
             </TabsContent>
             <TabsContent value="permissions" className="pt-4">
               <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
