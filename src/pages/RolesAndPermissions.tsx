@@ -390,7 +390,7 @@ export default function RolesAndPermissions({
               if (v === "roles") navigate("/people/roles");
               else navigate("/people/roles/permissions");
             }}
-            className="w-full flex-1 flex flex-col"
+            className="w-full"
           >
             <TabsContent value="roles" className="pt-4 flex-1 flex flex-col">
               {/* Search bar and modify table icon */}
