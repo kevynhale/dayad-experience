@@ -531,11 +531,16 @@ function UserTable({
   );
   // --- END CLEANUP ---
 
+  // Padding for Users page (matches User Groups page): px-6 pt-8 pb-6
+  const mainContainerPadding = !hideTitle
+    ? "px-6 pt-8 pb-6"
+    : "";
+
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
         <div
-          className={`flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative${!hideTitle ? " px-6" : ""}`}
+          className={`flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative ${mainContainerPadding}`}
         >
           <div
             ref={headerRef}
@@ -557,7 +562,7 @@ function UserTable({
               {selected.length > 0 ? selectionBar : defaultBar}
             </div>
           </div>
-          <div className="flex flex-col flex-1 min-h-0 pb-6 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 min-w-0">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
               style={{
