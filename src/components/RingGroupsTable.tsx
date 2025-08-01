@@ -1,41 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, SlidersHorizontal } from "lucide-react";
+import { RING_GROUPS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-type RingGroupRow = {
-  extension: string;
-  name: string;
-  omitFromDirectory: boolean;
-};
-
-const MOCK_DATA: RingGroupRow[] = [
-  { extension: "0026", name: "USPC", omitFromDirectory: false },
-  { extension: "0117", name: "2nd Tier Ring", omitFromDirectory: false },
-  { extension: "0135", name: "SigHw", omitFromDirectory: false },
-  { extension: "0141", name: "Financeiro", omitFromDirectory: false },
-  { extension: "0146", name: "Support Ring Group", omitFromDirectory: false },
-  { extension: "0148", name: "Support 1", omitFromDirectory: false },
-  { extension: "0153", name: "Digital", omitFromDirectory: false },
-  { extension: "0162", name: "Sales", omitFromDirectory: false },
-  { extension: "0166", name: "Whole Office", omitFromDirectory: false },
-  { extension: "0172", name: "Sales", omitFromDirectory: false },
-  { extension: "0174", name: "Separ", omitFromDirectory: false },
-  { extension: "0177", name: "NLS ALL", omitFromDirectory: false },
-  { extension: "0181", name: "Ibr ring group", omitFromDirectory: false },
-  { extension: "0188", name: "Sales Team", omitFromDirectory: false },
-  { extension: "0193", name: "Keiths Sales Team", omitFromDirectory: false },
-  { extension: "0238", name: "Main office", omitFromDirectory: false },
-  { extension: "0240", name: "Support 2", omitFromDirectory: false },
-  { extension: "0250", name: "Support 3", omitFromDirectory: false },
-  { extension: "0255", name: "Support 4", omitFromDirectory: false },
-  { extension: "0260", name: "Support 5", omitFromDirectory: false },
-  { extension: "0265", name: "Support 6", omitFromDirectory: false },
-  { extension: "0270", name: "Support 7", omitFromDirectory: false },
-  { extension: "0275", name: "Support 8", omitFromDirectory: false },
-  { extension: "0280", name: "Support 9", omitFromDirectory: false },
-];
 
 export function RingGroupsTable() {
   const [search, setSearch] = useState("");
@@ -44,7 +12,7 @@ export function RingGroupsTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = MOCK_DATA.filter(
+  const filtered = RING_GROUPS_MODEL.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())

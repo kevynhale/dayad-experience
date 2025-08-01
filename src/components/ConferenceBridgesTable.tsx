@@ -1,22 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
+import { CONFERENCE_BRIDGES_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-type ConferenceBridgeRow = {
-  extension: string;
-  name: string;
-  omitFromDirectory: boolean;
-  participantPin: string;
-  hostPin: string;
-};
-
-const MOCK_DATA: ConferenceBridgeRow[] = [
-  { extension: "0140", name: "Sala teste", omitFromDirectory: false, participantPin: "12345", hostPin: "54321" },
-  { extension: "1003", name: "Jeremy Conference Bridge", omitFromDirectory: false, participantPin: "1234", hostPin: "4321" },
-  { extension: "1011", name: "Test", omitFromDirectory: false, participantPin: "123", hostPin: "-" },
-];
 
 export function ConferenceBridgesTable() {
   const [search, setSearch] = useState("");
@@ -25,7 +12,7 @@ export function ConferenceBridgesTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = MOCK_DATA.filter(
+  const filtered = CONFERENCE_BRIDGES_MODEL.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
@@ -100,14 +87,12 @@ export function ConferenceBridgesTable() {
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Name</th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[140px] font-bold bg-white`}>Participant PIN</th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[140px] font-bold bg-white`}>Host PIN</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paged.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="text-center py-8 text-gray-400">
+                      <td colSpan={3} className="text-center py-8 text-gray-400">
                         No conference bridges found.
                       </td>
                     </tr>
@@ -128,8 +113,6 @@ export function ConferenceBridgesTable() {
                           <span className="text-black">No</span>
                         )}
                       </td>
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.participantPin || "-"}</td>
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.hostPin || "-"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,7 +151,7 @@ export function ConferenceBridgesTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button

@@ -1,18 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
+import { SHARED_VOICEMAIL_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-type SharedVoicemailRow = {
-  extension: string;
-  name: string;
-  omitFromDirectory: boolean;
-};
-
-const MOCK_DATA: SharedVoicemailRow[] = [
-  { extension: "1002", name: "USPC", omitFromDirectory: false },
-];
 
 export function SharedVoicemailTable() {
   const [search, setSearch] = useState("");
@@ -21,7 +12,7 @@ export function SharedVoicemailTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = MOCK_DATA.filter(
+  const filtered = SHARED_VOICEMAIL_MODEL.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
@@ -160,7 +151,7 @@ export function SharedVoicemailTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
