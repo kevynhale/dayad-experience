@@ -69,7 +69,11 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
 };
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 
-export default function RolesAndPermissions() {
+export default function RolesAndPermissions({
+  sideNavExpanded = true,
+}: {
+  sideNavExpanded?: boolean;
+}) {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -115,7 +119,7 @@ export default function RolesAndPermissions() {
     mode: "table" as const,
   };
 
-  // For tab underline: full-width line under tabs, blue indicator above
+  // For tab underline: full-width line under tabs, blue indicator sits above, flush (no gap)
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
       <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
@@ -202,7 +206,7 @@ export default function RolesAndPermissions() {
                   Permissions
                 </TabsTrigger>
               </TabsList>
-              {/* Full-width gray line under tabs, blue indicator sits above */}
+              {/* Full-width gray line under tabs, blue indicator sits above, flush (no gap) */}
               <div
                 className="absolute left-0 right-0"
                 style={{
@@ -215,7 +219,7 @@ export default function RolesAndPermissions() {
             </div>
             <TabsContent value="roles" className="pt-4">
               {/* Search bar and modify table icon */}
-              <div className="flex items-center mb-4">
+              <div className="flex items-center mb-4 relative">
                 <div className="relative w-80">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                     <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
@@ -231,14 +235,17 @@ export default function RolesAndPermissions() {
                     aria-label="Search"
                   />
                 </div>
-                <button
-                  type="button"
-                  className="ml-3 p-2 rounded hover:bg-gray-100 transition"
-                  aria-label="Modify table"
-                  onClick={() => setPanelOpen(true)}
-                >
-                  <SlidersHorizontal className="w-5 h-5 text-blue-700" />
-                </button>
+                <div className="flex-1" />
+                {sideNavExpanded && (
+                  <button
+                    type="button"
+                    className="p-2 rounded hover:bg-gray-100 transition"
+                    aria-label="Modify table"
+                    onClick={() => setPanelOpen(true)}
+                  >
+                    <SlidersHorizontal className="w-5 h-5 text-blue-700" />
+                  </button>
+                )}
               </div>
               {/* Table */}
               <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
@@ -314,7 +321,7 @@ export default function RolesAndPermissions() {
                 </table>
               </div>
               {/* Column settings panel */}
-              <ColumnSettingsPanel {...tablePanelProps} />
+              {sideNavExpanded && <ColumnSettingsPanel {...tablePanelProps} />}
             </TabsContent>
             <TabsContent value="permissions" className="pt-4">
               <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
