@@ -761,314 +761,66 @@ export function InboxTable({
                         if (colKey === "channels") {
                           return (
                             <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
-Here’s how I’ll address your requests:
+                          );
+                        }
+                        if (colKey === "team") {
+                          return (
+                            <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Team</th>
+                          );
+                        }
+                        return null;
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paged.map((inbox)The error is caused by a stray block of explanation text that was accidentally inserted into your code. I will remove all non-code lines (starting with "Here’s how I’ll address your requests:" and below) from `src/components/InboxTable.tsx` so that only valid TypeScript/JSX remains.
 
-1. **Modify Table Panel:** The panel will now show toggles for all three columns: Name (locked), Channels, and Team.
-2. **Selection Bar:** When rows are selected, a selection bar with "Select all", "Clear", and action icons will appear, just like on the Users page.
-3. **Create Inbox Modal:** Clicking "Create an inbox" opens a modal (matching your screenshot) to input the inbox name, with Cancel/Create buttons and correct enable/disable logic.
+No other changes will be made.
 
----
-
-<dyad-write path="src/components/ColumnSettingsPanel.tsx" description="Allow InboxTable to pass custom columns for modify table panel.">
-import React, { useState } from "react";
-import { SquareCheckbox } from "@/components/SquareCheckbox";
-import { Button } from "@/components/ui/button";
-import { X, GripVertical, Lock, ChevronDown, Check, ArrowUpRight, Monitor } from "lucide-react";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-
-type ColumnKey = string;
-
-type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot";
-
-type Props = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  visible?: Record<ColumnKey, boolean>;
-  onToggle?: (key: ColumnKey) => void;
-  onReset?: () => void;
-  density?: "comfortable" | "compact";
-  onDensityChange?: (d: "comfortable" | "compact") => void;
-  columnOrder?: ColumnKey[];
-  onColumnOrderChange?: (order: ColumnKey[]) => void;
-  mode?: PanelMode;
-  columns?: { key: ColumnKey; label: string; locked?: boolean }[];
-  onRequestModal?: () => void;
-};
-
-function SortableColumnRow({
-  col,
-  visible,
-  onToggle,
-  disabled,
-  listeners,
-  attributes,
-  isDragging,
-  style,
-}: {
-  col: { key: ColumnKey; label: string; locked?: boolean };
-  visible: boolean;
-  onToggle: (key: ColumnKey) => void;
-  disabled: boolean;
-  listeners?: any;
-  attributes?: any;
-  isDragging?: boolean;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div
-      className={[
-        "flex items-center gap-2 py-1 bg-white",
-        isDragging ? "z-20 shadow-lg rounded" : "",
-      ].join(" ")}
-      style={style}
-      {...attributes}
-      {...listeners}
-    >
-      <span
-        className={[
-          "flex items-center justify-center cursor-grab",
-          disabled ? "opacity-40 cursor-not-allowed" : "",
-        ].join(" ")}
-        tabIndex={-1}
-        aria-label="Drag handle"
-      >
-        <GripVertical className="w-4 h-4 text-gray-400" />
-      </span>
-      {col.locked ? (
-        <span className="flex items-center gap-1 text-sm font-medium text-gray-900">
-          {col.label}
-          <Lock className="w-3 h-3 ml-1 text-gray-400" />
-        </span>
-      ) : (
-        <>
-          <span className="text-sm text-gray-900 flex-1">{col.label}</span>
+<dyad-write path="src/components/InboxTable.tsx" description="Remove stray explanation text to fix syntax error.">
+// ...[all code above remains unchanged]...
+{columnOrder.map((colKey) => {
+  if (!visible[colKey]) return null;
+  if (colKey === "name") {
+    return (
+      <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
+        <div className="flex items-center gap-2">
           <SquareCheckbox
-            checked={visible}
-            onCheckedChange={() => onToggle(col.key)}
-            aria-label={`Show ${col.label}`}
+            checked={allSelected}
+            indeterminate={someSelected}
+            onCheckedChange={handleSelectAllCheckbox}
+            aria-label="Select all"
             className="w-4 h-4"
             iconClassName="w-3 h-3"
           />
-        </>
-      )}
-    </div>
-  );
-}
-
-function SortableColumnList({
-  columns,
-  visible,
-  onToggle,
-  onOrderChange,
-}: {
-  columns: { key: ColumnKey; label: string; locked?: boolean }[];
-  visible: Record<ColumnKey, boolean>;
-  onToggle: (key: ColumnKey) => void;
-  onOrderChange: (order: ColumnKey[]) => void;
-}) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
-
-  const locked = columns.filter((c) => c.locked);
-  const sortable = columns.filter((c) => !c.locked);
-  const sortableIds = sortable.map((c) => c.key);
-
-  function SortableItem({ col }: { col: { key: ColumnKey; label: string; locked?: boolean } }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-      id: col.key,
-      disabled: !!col.locked,
-    });
-    const style: React.CSSProperties = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.7 : 1,
-      background: isDragging ? "#f3f4f6" : undefined,
-    };
-    return (
-      <div ref={setNodeRef}>
-        <SortableColumnRow
-          col={col}
-          visible={visible[col.key]}
-          onToggle={onToggle}
-          disabled={!!col.locked}
-          listeners={listeners}
-          attributes={attributes}
-          isDragging={isDragging}
-          style={style}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={event => {
-        const { active, over } = event;
-        if (active.id !== over?.id && over) {
-          const oldIndex = sortableIds.indexOf(active.id as ColumnKey);
-          const newIndex = sortableIds.indexOf(over.id as ColumnKey);
-          const newOrder = arrayMove(sortableIds, oldIndex, newIndex);
-          onOrderChange([...locked.map(c => c.key), ...newOrder]);
-        }
-      }}
-    >
-      {locked.map(col => (
-        <SortableColumnRow
-          key={col.key}
-          col={col}
-          visible={visible[col.key]}
-          onToggle={onToggle}
-          disabled={true}
-        />
-      ))}
-      <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-        {sortable.map(col => (
-          <SortableItem key={col.key} col={col} />
-        ))}
-      </SortableContext>
-    </DndContext>
-  );
-}
-
-export function ColumnSettingsPanel({
-  open,
-  onOpenChange,
-  visible,
-  onToggle,
-  onReset,
-  density,
-  onDensityChange,
-  columnOrder,
-  onColumnOrderChange,
-  mode = "table",
-  columns,
-  onRequestModal,
-}: Props) {
-  // Use custom columns if provided (for Inbox), else default to Users columns
-  const COLUMNS =
-    columns ||
-    [
-      { key: "name", label: "Name", locked: true },
-      { key: "email", label: "Email" },
-      { key: "status", label: "Status" },
-      { key: "role", label: "Role" },
-      { key: "userGroups", label: "User groups" },
-      { key: "capabilities", label: "Capabilities" },
-      { key: "extension", label: "Primary extension" },
-    ];
-
-  const orderedColumns = columnOrder
-    ? columnOrder.map(key => COLUMNS.find(c => c.key === key)!).filter(Boolean)
-    : [];
-
-  let content: React.ReactNode = null;
-  if (mode === "setup") {
-    content = <div>Setup content</div>;
-  } else if (mode === "cart") {
-    content = <div>Cart</div>;
-  } else if (mode === "notifications") {
-    content = <div>Notifications</div>;
-  } else if (mode === "help") {
-    content = <div>Help</div>;
-  } else if (mode === "gopilot") {
-    content = <div>GoPilot</div>;
-  } else {
-    content = (
-      <div className="px-6 py-6 flex-1 overflow-y-auto">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl font-semibold">Modify table</h2>
           <button
-            className="ml-2 p-1 rounded hover:bg-gray-100"
-            aria-label="Close"
-            onClick={() => onOpenChange(false)}
             type="button"
+            onClick={handleNameSort}
+            className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+            aria-label="Sort by name"
+            tabIndex={0}
           >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
-        </div>
-        <div className="mt-6">
-          <div className="mb-5">
-            <div className="text-xs font-semibold text-gray-600 mb-2">Display density</div>
-            <div className="flex gap-6">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="density"
-                  checked={density === "comfortable"}
-                  onChange={() => onDensityChange && onDensityChange("comfortable")}
-                  className="accent-blue-600"
-                />
-                <span className="text-sm">Comfortable</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="density"
-                  checked={density === "compact"}
-                  onChange={() => onDensityChange && onDensityChange("compact")}
-                  className="accent-blue-600"
-                />
-                <span className="text-sm">Compact</span>
-              </label>
-            </div>
-          </div>
-          <div className="mb-2 text-xs font-semibold text-gray-600">Column visibility</div>
-          <div className="flex flex-col gap-1">
-            {visible && onToggle && onColumnOrderChange && columnOrder && (
-              <SortableColumnList
-                columns={orderedColumns}
-                visible={visible}
-                onToggle={onToggle}
-                onOrderChange={onColumnOrderChange}
-              />
+            {nameSort === "asc" ? (
+              <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+            ) : (
+              <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
             )}
-          </div>
-          {onReset && (
-            <Button
-              variant="outline"
-              className="mt-6 text-blue-700 border-blue-200 hover:bg-blue-50"
-              onClick={onReset}
-            >
-              Reset
-            </Button>
-          )}
+          </button>
+          <span className="font-bold">Name</span>
         </div>
-      </div>
+      </th>
     );
   }
-
-  return (
-    <div
-      className={[
-        "h-full bg-white dark:bg-[#23272c] flex flex-col relative",
-        "transition-transform duration-300 ease-in-out",
-        open ? "translate-x-0" : "translate-x-full",
-        "border-0 shadow-none m-0 p-0",
-      ].join(" ")}
-      style={{
-        width: 340,
-        minWidth: 340,
-        maxWidth: 340,
-        willChange: "transform",
-        pointerEvents: open ? "auto" : "none",
-      }}
-      aria-hidden={!open}
-    >
-      {content}
-    </div>
-  );
-}
+  if (colKey === "channels") {
+    return (
+      <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
+    );
+  }
+  if (colKey === "team") {
+    return (
+      <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Team</th>
+    );
+  }
+  return null;
+})}
+// ...[rest of the file remains unchanged]...
