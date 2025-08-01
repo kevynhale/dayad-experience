@@ -1,19 +1,6 @@
 import React from "react";
 import { UserTable } from "@/components/UserTable";
 
-// The roles that are available in the roles table
-export const USER_ROLES = [
-  "Super admin",
-  "Admin",
-  "Member",
-  "[Migrated] - Contact Center Access",
-  "[Migrated] Pay invoices, View invoices, Configure billing",
-  "[Migrated] - Supervisors",
-  "[Migrated] View reports",
-  "Customer Service",
-  "Testing manager role",
-];
-
 export const USERS = [
   {
     id: 1,
