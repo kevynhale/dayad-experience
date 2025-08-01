@@ -217,10 +217,24 @@ export function UserGroupsTable() {
   // The columns to render, in the current order
   const orderedColumns: ColumnKey[] = columnOrder;
 
+  // Style for shifting header/topbar left when panel is open
+  const shiftStyle = panelOpen
+    ? {
+        marginRight: PANEL_WIDTH,
+        transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+      }
+    : {
+        marginRight: 0,
+        transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+      };
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative">
       {/* Header */}
-      <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
+      <div
+        className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+        style={{ maxWidth: "100vw", ...shiftStyle }}
+      >
         <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
           <h1 className="text-3xl font-bold text-black dark:text-white">User groups</h1>
           <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
@@ -229,7 +243,7 @@ export function UserGroupsTable() {
           </Button>
         </div>
         {/* Top bar: search, select all, actions */}
-        <div className="flex items-center w-full min-h-[40px] mb-2">
+        <div className="flex items-center w-full min-h-[40px] mb-2" style={shiftStyle}>
           <div className="flex items-center gap-4 flex-shrink-0">
             <div className="relative w-56">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
