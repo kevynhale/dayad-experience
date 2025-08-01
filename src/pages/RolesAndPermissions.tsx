@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
+import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
 const ROLES = [
   {
@@ -61,20 +61,61 @@ const ROLES = [
   },
 ];
 
+type ColumnKey = "name" | "description" | "users";
+const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
+  name: true,
+  description: true,
+  users: true,
+};
+const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
+
 export default function RolesAndPermissions() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Determine tab from URL
+  // Tabs logic
   const tab =
     location.pathname.endsWith("/permissions") ? "permissions" : "roles";
+
+  // Table column settings state
+  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // Filter roles by search
   const filteredRoles = ROLES.filter((role) =>
     role.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  // Table columns config
+  const columns = [
+    { key: "name", label: "Role", locked: true },
+    { key: "description", label: "Description" },
+    { key: "users", label: "Users" },
+  ] as { key: ColumnKey; label: string; locked?: boolean }[];
+
+  // Table panel props for ColumnSettingsPanel
+  const tablePanelProps = {
+    open: panelOpen,
+    onOpenChange: setPanelOpen,
+    visible,
+    onToggle: (key: ColumnKey) => {
+      if (key === "name") return; // name is locked
+      setVisible((v) => ({ ...v, [key]: !v[key] }));
+    },
+    onReset: () => {
+      setVisible(DEFAULT_VISIBLE);
+      setColumnOrder([...DEFAULT_ORDER]);
+    },
+    density: "comfortable",
+    onDensityChange: () => {},
+    columnOrder,
+    onColumnOrderChange: setColumnOrder,
+    mode: "table" as const,
+  };
+
+  // For tab underline: full-width line under tabs, blue indicator above
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
       <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
@@ -103,7 +144,7 @@ export default function RolesAndPermissions() {
           </div>
         </div>
         {/* Tabs */}
-        <div className="flex w-full">
+        <div className="flex w-full flex-col">
           <Tabs
             value={tab}
             onValueChange={(v) => {
@@ -112,53 +153,68 @@ export default function RolesAndPermissions() {
             }}
             className="w-full"
           >
-            <TabsList
-              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
-              style={{
-                boxShadow: "none",
-                borderRadius: 0,
-                paddingLeft: 0,
-                justifyContent: "flex-start",
-                gap: 0,
-              }}
-            >
-              <TabsTrigger
-                value="roles"
-                className={`text-base font-medium px-0 py-3 mr-8 border-b-2 ${
-                  tab === "roles"
-                    ? "border-b-2 border-[#316be8] text-black dark:text-white"
-                    : "border-b-2 border-transparent text-gray-500"
-                }`}
+            <div className="relative">
+              <TabsList
+                className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
                 style={{
-                  background: "transparent",
                   boxShadow: "none",
                   borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
+                  paddingLeft: 0,
+                  justifyContent: "flex-start",
+                  gap: 0,
+                  minHeight: 0,
                 }}
               >
-                User roles
-              </TabsTrigger>
-              <TabsTrigger
-                value="permissions"
-                className={`text-base font-medium px-0 py-3 border-b-2 ${
-                  tab === "permissions"
-                    ? "border-b-2 border-[#316be8] text-black dark:text-white"
-                    : "border-b-2 border-transparent text-gray-500"
-                }`}
+                <TabsTrigger
+                  value="roles"
+                  className={`text-base font-medium px-0 py-3 mr-8 border-b-2 ${
+                    tab === "roles"
+                      ? "border-b-2 border-[#316be8] text-black dark:text-white"
+                      : "border-b-2 border-transparent text-gray-500"
+                  }`}
+                  style={{
+                    background: "transparent",
+                    boxShadow: "none",
+                    borderRadius: 0,
+                    minWidth: 0,
+                    transition: "color 0.15s",
+                    zIndex: 10,
+                  }}
+                >
+                  User roles
+                </TabsTrigger>
+                <TabsTrigger
+                  value="permissions"
+                  className={`text-base font-medium px-0 py-3 border-b-2 ${
+                    tab === "permissions"
+                      ? "border-b-2 border-[#316be8] text-black dark:text-white"
+                      : "border-b-2 border-transparent text-gray-500"
+                  }`}
+                  style={{
+                    background: "transparent",
+                    boxShadow: "none",
+                    borderRadius: 0,
+                    minWidth: 0,
+                    transition: "color 0.15s",
+                    zIndex: 10,
+                  }}
+                >
+                  Permissions
+                </TabsTrigger>
+              </TabsList>
+              {/* Full-width gray line under tabs, blue indicator sits above */}
+              <div
+                className="absolute left-0 right-0"
                 style={{
-                  background: "transparent",
-                  boxShadow: "none",
-                  borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
+                  bottom: 0,
+                  height: 1,
+                  background: "#e5e7eb",
+                  zIndex: 0,
                 }}
-              >
-                Permissions
-              </TabsTrigger>
-            </TabsList>
+              />
+            </div>
             <TabsContent value="roles" className="pt-4">
-              {/* Search bar */}
+              {/* Search bar and modify table icon */}
               <div className="flex items-center mb-4">
                 <div className="relative w-80">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -175,15 +231,32 @@ export default function RolesAndPermissions() {
                     aria-label="Search"
                   />
                 </div>
+                <button
+                  type="button"
+                  className="ml-3 p-2 rounded hover:bg-gray-100 transition"
+                  aria-label="Modify table"
+                  onClick={() => setPanelOpen(true)}
+                >
+                  <SlidersHorizontal className="w-5 h-5 text-blue-700" />
+                </button>
               </div>
               {/* Table */}
               <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
                 <table className="w-full text-sm" style={{ minWidth: 700 }}>
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left font-bold py-3 px-4 bg-white">Role</th>
-                      <th className="text-left font-bold py-3 px-4 bg-white">Description</th>
-                      <th className="text-left font-bold py-3 px-4 bg-white">Users</th>
+                      {columnOrder.map((colKey) => {
+                        if (!visible[colKey]) return null;
+                        const col = columns.find(c => c.key === colKey)!;
+                        return (
+                          <th
+                            key={colKey}
+                            className="text-left font-bold py-3 px-4 bg-white"
+                          >
+                            {col.label}
+                          </th>
+                        );
+                      })}
                     </tr>
                   </thead>
                   <tbody>
@@ -194,32 +267,45 @@ export default function RolesAndPermissions() {
                           "border-b last:border-b-0 border-gray-200 transition-colors " +
                           "hover:bg-gray-100"
                         }
-                        style={{ height: 56 }} // match users table row height (py-3 = 12px + font, so ~56px)
+                        style={{ height: 56 }}
                       >
-                        {/* Role name and system badge */}
-                        <td className="py-3 px-4 align-top min-w-[220px]">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-black">{role.name}</span>
-                            {role.system && (
-                              <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
-                                System
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        {/* Description */}
-                        <td className="py-3 px-4 align-top min-w-[320px]">
-                          <span className="text-black">{role.description}</span>
-                        </td>
-                        {/* Users */}
-                        <td className="py-3 px-4 align-top min-w-[80px]">
-                          <span className="text-black">{role.users}</span>
-                        </td>
+                        {columnOrder.map((colKey) => {
+                          if (!visible[colKey]) return null;
+                          if (colKey === "name") {
+                            return (
+                              <td key={colKey} className="py-3 px-4 align-top min-w-[220px]">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium text-black">{role.name}</span>
+                                  {role.system && (
+                                    <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
+                                      System
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            );
+                          }
+                          if (colKey === "description") {
+                            return (
+                              <td key={colKey} className="py-3 px-4 align-top min-w-[320px]">
+                                <span className="text-black">{role.description}</span>
+                              </td>
+                            );
+                          }
+                          if (colKey === "users") {
+                            return (
+                              <td key={colKey} className="py-3 px-4 align-top min-w-[80px]">
+                                <span className="text-black">{role.users}</span>
+                              </td>
+                            );
+                          }
+                          return null;
+                        })}
                       </tr>
                     ))}
                     {filteredRoles.length === 0 && (
                       <tr>
-                        <td colSpan={3} className="text-center py-8 text-gray-400">
+                        <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
                           No roles found.
                         </td>
                       </tr>
@@ -227,6 +313,8 @@ export default function RolesAndPermissions() {
                   </tbody>
                 </table>
               </div>
+              {/* Column settings panel */}
+              <ColumnSettingsPanel {...tablePanelProps} />
             </TabsContent>
             <TabsContent value="permissions" className="pt-4">
               <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
