@@ -535,7 +535,7 @@ function UserTable({
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
         <div
-          className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
+          className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative"
         >
           <div
             ref={headerRef}
@@ -794,8 +794,8 @@ function UserTable({
                 </tbody>
               </table>
             </div>
-            {/* Sticky Pagination */}
-            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+            {/* Sticky Pagination changed to absolute */}
+            <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
                 <select
