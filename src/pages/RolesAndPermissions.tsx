@@ -126,7 +126,7 @@ export default function RolesAndPermissions({
     mode: "table" as const,
   };
 
-  // Add bottom padding to prevent last row from being hidden behind the fixed pagination
+  // Add bottom padding to prevent last row from being hidden behind the sticky pagination
   const PAGINATION_HEIGHT = 64;
 
   return (
@@ -282,7 +282,7 @@ export default function RolesAndPermissions({
               </div>
               {/* Main content area: table */}
               <div
-                className="flex-1 flex flex-col min-h-0 min-w-0 px-6"
+                className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6"
                 style={{ paddingBottom: PAGINATION_HEIGHT }}
               >
                 <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
@@ -361,56 +361,55 @@ export default function RolesAndPermissions({
                     </tbody>
                   </table>
                 </div>
-              </div>
-              {/* Fixed Pagination at the bottom of the page */}
-              <div
-                className="fixed left-0 right-0 z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between flex-wrap gap-2 px-6 py-3"
-                style={{
-                  bottom: 0,
-                  minHeight: PAGINATION_HEIGHT - 16,
-                  boxShadow: "0 -2px 8px 0 rgba(0,0,0,0.03)",
-                }}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
-                  <select
-                    className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
-                    value={rowsPerPage}
-                    onChange={e => {
-                      setRowsPerPage(Number(e.target.value));
-                      setPage(1);
-                    }}
-                  >
-                    {PAGE_SIZE_OPTIONS.map((n) => (
-                      <option key={n} value={n}>{n}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">
-                  {total === 0
-                    ? "0"
-                    : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    aria-label="Previous page"
-                    type="button"
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </button>
-                  <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
-                  <button
-                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
-                    disabled={page === pageCount || pageCount === 0}
-                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                    aria-label="Next page"
-                    type="button"
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </button>
+                {/* Sticky Pagination at the bottom of the content area */}
+                <div
+                  className="sticky bottom-0 w-full z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between flex-wrap gap-2 px-0 py-3"
+                  style={{
+                    minHeight: PAGINATION_HEIGHT - 16,
+                    boxShadow: "0 -2px 8px 0 rgba(0,0,0,0.03)",
+                  }}
+                >
+                  <div className="flex items-center gap-2 pl-2">
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                    <select
+                      className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
+                      value={rowsPerPage}
+                      onChange={e => {
+                        setRowsPerPage(Number(e.target.value));
+                        setPage(1);
+                      }}
+                    >
+                      {PAGE_SIZE_OPTIONS.map((n) => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300">
+                    {total === 0
+                      ? "0"
+                      : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                  </div>
+                  <div className="flex items-center gap-1 pr-2">
+                    <button
+                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
+                      disabled={page === 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      aria-label="Previous page"
+                      type="button"
+                    >
+                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
+                    <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                    <button
+                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
+                      disabled={page === pageCount || pageCount === 0}
+                      onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                      aria-label="Next page"
+                      type="button"
+                    >
+                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </TabsContent>
