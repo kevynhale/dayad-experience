@@ -32,7 +32,7 @@ export default function InboxDetail() {
   const inbox = INBOXES.find((i) => i.id === inboxId);
 
   // Phone numbers state (mock, static for now)
-  const [phoneNumbers, setPhoneNumbers] = useState(MOCK_PHONE_NUMBERS);
+  const [phoneNumbers] = useState(MOCK_PHONE_NUMBERS);
 
   // Team table state
   const [teamSearch, setTeamSearch] = useState("");
@@ -136,9 +136,9 @@ export default function InboxDetail() {
       </div>
       {/* Tab content */}
       <div className="px-8 pt-6 flex-1 min-h-0">
-        <Tabs defaultValue="general" className="w-full">
+        <Tabs defaultValue="general" className="w-full h-full flex flex-col min-h-0">
           {/* General Tab */}
-          <TabsContent value="general" className="w-full">
+          <TabsContent value="general" className="w-full flex flex-col min-h-0 h-full">
             {/* Phone numbers section */}
             <div className="mb-8">
               <div className="text-lg font-semibold mb-1">Phone numbers</div>
@@ -191,7 +191,7 @@ export default function InboxDetail() {
               </div>
             </div>
             {/* Inbox team section */}
-            <div>
+            <div className="flex flex-col min-h-0 flex-1">
               <div className="text-lg font-semibold mb-1">Inbox team</div>
               <div className="flex items-center gap-2 mb-3">
                 <input
@@ -222,123 +222,127 @@ export default function InboxDetail() {
                 ))}
                 <span className="text-gray-400 ml-2">{INITIAL_USERS.length} seats used</span>
               </div>
-              <div className="border rounded-lg overflow-hidden">
-                <table className="w-full text-base">
-                  <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 w-1/3">
-                        <button
-                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                          type="button"
-                          tabIndex={0}
-                        >
-                          Name
-                          <ChevronDownIcon />
-                        </button>
-                      </th>
-                      <th className="text-left font-medium px-6 py-3 w-1/3">Email</th>
-                      <th className="text-center font-medium px-6 py-3 w-1/6">Agent</th>
-                      <th className="text-center font-medium px-6 py-3 w-1/6">Supervisor</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagedUsers.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="text-center py-8 text-gray-400">
-                          No users found.
-                        </td>
-                      </tr>
-                    ) : (
-                      pagedUsers.map((user) => (
-                        <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
-                          <td className="px-6 py-3 flex items-center gap-3">
-                            <Avatar className="w-9 h-9">
-                              {user.avatar ? (
-                                <AvatarImage src={user.avatar} alt={user.name} />
-                              ) : (
-                                <AvatarFallback>
-                                  {getInitials(user.name)}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <div>
-                              <div className="font-semibold text-black">{user.name}</div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-3">
-                            <span className="text-black">{user.email}</span>
-                          </td>
-                          <td className="px-6 py-3 text-center">
-                            <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
-                          </td>
-                          <td className="px-6 py-3 text-center">
-                            <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
-                          </td>
+              <div className="flex flex-col min-h-0 flex-1">
+                <div className="border rounded-lg overflow-hidden flex-1 min-h-0 flex flex-col">
+                  <div className="flex-1 min-h-0 overflow-auto">
+                    <table className="w-full text-base">
+                      <thead>
+                        <tr className="bg-gray-50 border-b border-gray-200">
+                          <th className="text-left font-medium px-6 py-3 w-1/3">
+                            <button
+                              className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
+                              type="button"
+                              tabIndex={0}
+                            >
+                              Name
+                              <ChevronDownIcon />
+                            </button>
+                          </th>
+                          <th className="text-left font-medium px-6 py-3 w-1/3">Email</th>
+                          <th className="text-center font-medium px-6 py-3 w-1/6">Agent</th>
+                          <th className="text-center font-medium px-6 py-3 w-1/6">Supervisor</th>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {/* Pagination */}
-              <div className="flex items-center justify-between mt-2 px-1">
-                <div>
-                  <select
-                    className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
-                    value={pageSize}
-                    onChange={e => {
-                      setPageSize(Number(e.target.value));
-                      setPage(1);
-                    }}
-                  >
-                    {[10, 25, 50, 100].map(n => (
-                      <option key={n} value={n}>{`Show ${n}`}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="text-gray-600 text-base">
-                  {total === 0
-                    ? "0"
-                    : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    aria-label="Previous page"
-                    type="button"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === 1}
-                    onClick={() => setPage(1)}
-                    aria-label="First page"
-                    type="button"
-                  >
-                    &lt;&lt;
-                  </button>
-                  <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === pageCount}
-                    onClick={() => setPage(pageCount)}
-                    aria-label="Last page"
-                    type="button"
-                  >
-                    &gt;&gt;
-                  </button>
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === pageCount}
-                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                    aria-label="Next page"
-                    type="button"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                      </thead>
+                      <tbody>
+                        {pagedUsers.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} className="text-center py-8 text-gray-400">
+                              No users found.
+                            </td>
+                          </tr>
+                        ) : (
+                          pagedUsers.map((user) => (
+                            <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
+                              <td className="px-6 py-3 flex items-center gap-3">
+                                <Avatar className="w-9 h-9">
+                                  {user.avatar ? (
+                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                  ) : (
+                                    <AvatarFallback>
+                                      {getInitials(user.name)}
+                                    </AvatarFallback>
+                                  )}
+                                </Avatar>
+                                <div>
+                                  <div className="font-semibold text-black">{user.name}</div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-3">
+                                <span className="text-black">{user.email}</span>
+                              </td>
+                              <td className="px-6 py-3 text-center">
+                                <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                              </td>
+                              <td className="px-6 py-3 text-center">
+                                <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* Sticky Pagination */}
+                  <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
+                    <div>
+                      <select
+                        className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
+                        value={pageSize}
+                        onChange={e => {
+                          setPageSize(Number(e.target.value));
+                          setPage(1);
+                        }}
+                      >
+                        {[10, 25, 50, 100].map(n => (
+                          <option key={n} value={n}>{`Show ${n}`}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="text-gray-600 text-base">
+                      {total === 0
+                        ? "0"
+                        : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        aria-label="Previous page"
+                        type="button"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === 1}
+                        onClick={() => setPage(1)}
+                        aria-label="First page"
+                        type="button"
+                      >
+                        &lt;&lt;
+                      </button>
+                      <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === pageCount}
+                        onClick={() => setPage(pageCount)}
+                        aria-label="Last page"
+                        type="button"
+                      >
+                        &gt;&gt;
+                      </button>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === pageCount}
+                        onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                        aria-label="Next page"
+                        type="button"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
