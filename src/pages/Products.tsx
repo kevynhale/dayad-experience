@@ -8,7 +8,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
-import { USERS } from "./Users"; // Import USERS array
+import { INITIAL_USERS as USERS } from "./Users"; // Fix: import INITIAL_USERS as USERS
 
 // Custom Attendant Console Icon: phone with menu overlay
 function AttendantConsoleIcon() {
@@ -355,4 +355,4 @@ export default function Products() {
 }
 
 // Export USERS for use in Products page
-export { USERS } from "./Users";
+export { INITIAL_USERS as USERS } from "./Users";
