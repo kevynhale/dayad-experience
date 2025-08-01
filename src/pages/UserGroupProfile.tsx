@@ -4,6 +4,8 @@ import { Users, ChevronLeft } from "lucide-react";
 import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { UserTable } from "@/components/UserTable";
+import { INITIAL_USERS, UserType } from "./Users";
 
 function getInitials(name: string) {
   return name
@@ -49,6 +51,18 @@ export default function UserGroupProfile() {
       </div>
     );
   }
+
+  // Filter users for this group
+  const memberUsers: UserType[] = INITIAL_USERS.filter(
+    (u) => u.userGroups && u.userGroups.includes(group.name)
+  );
+  // For demo, let's say "Group manager" is anyone whose role includes "manager" and is in this group
+  const managerUsers: UserType[] = INITIAL_USERS.filter(
+    (u) =>
+      (u.role.toLowerCase().includes("manager") || u.role.toLowerCase().includes("supervisor")) &&
+      u.userGroups &&
+      u.userGroups.includes(group.name)
+  );
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
@@ -178,33 +192,45 @@ export default function UserGroupProfile() {
                   <div className="mb-1"><span className="font-medium">Name</span><br />{group.name}</div>
                 </div>
               </div>
-              {/* Child user groups */}
-              <div className="border rounded-lg bg-white p-5 col-span-2 flex flex-col">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-semibold text-lg">Child user groups</span>
-                  <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5">
-                    + Add child group
-                  </Button>
+              {/* Child and Parent user groups side by side */}
+              <div className="md:col-span-2 flex flex-row gap-6">
+                {/* Child user groups */}
+                <div className="border rounded-lg bg-white p-5 flex-1 flex flex-col min-w-[0]">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-semibold text-lg">Child user groups</span>
+                    <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5">
+                      + Add child group
+                    </Button>
+                  </div>
+                  <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
+                    <Users className="w-8 h-8 mb-2" />
+                    <span className="text-base">Child user groups will appear here</span>
+                  </div>
                 </div>
-                <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
-                  <Users className="w-8 h-8 mb-2" />
-                  <span className="text-base">Child user groups will appear here</span>
-                </div>
-              </div>
-              {/* Parent user groups */}
-              <div className="border rounded-lg bg-white p-5 col-span-2 flex flex-col">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-semibold text-lg">Parent user groups</span>
-                  <span />
-                </div>
-                <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
-                  <Users className="w-8 h-8 mb-2" />
-                  <span className="text-base">Parent user groups will appear here</span>
+                {/* Parent user groups, floated right */}
+                <div className="border rounded-lg bg-white p-5 flex-1 flex flex-col min-w-[0] justify-self-end">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-semibold text-lg">Parent user groups</span>
+                    <span />
+                  </div>
+                  <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
+                    <Users className="w-8 h-8 mb-2" />
+                    <span className="text-base">Parent user groups will appear here</span>
+                  </div>
                 </div>
               </div>
             </div>
           </TabsContent>
-          {/* Other tabs can be filled in as needed */}
+          <TabsContent value="members" className="pt-6">
+            <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+              <UserTable users={memberUsers} />
+            </div>
+          </TabsContent>
+          <TabsContent value="managers" className="pt-6">
+            <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+              <UserTable users={managerUsers} />
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
     </div>
