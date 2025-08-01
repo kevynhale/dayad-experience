@@ -293,8 +293,8 @@ export default function InboxDetail() {
                               <ChevronDownIcon />
                             </button>
                           </th>
-                          <th className="text-center font-medium px-6 py-3 w-1/4">Agent</th>
-                          <th className="text-center font-medium px-6 py-3 w-1/4">Supervisor</th>
+                          <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
+                          <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -322,10 +322,10 @@ export default function InboxDetail() {
                                   <div className="text-xs text-gray-500">{user.email}</div>
                                 </div>
                               </td>
-                              <td className="px-6 py-3 text-center">
+                              <td className="px-6 py-3 text-right">
                                 <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
                               </td>
-                              <td className="px-6 py-3 text-center">
+                              <td className="px-6 py-3 text-right">
                                 <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
                               </td>
                             </tr>
