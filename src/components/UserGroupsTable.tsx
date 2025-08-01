@@ -187,7 +187,7 @@ export function UserGroupsTable() {
         transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
       };
 
-  // --- Selection Bar (matches Users table, with icon group and divider) ---
+  // --- Selection Bar (4 selection icons, divider, then download and modify table) ---
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px]" style={shiftStyle}>
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -227,30 +227,39 @@ export function UserGroupsTable() {
       </div>
       <div className="flex-1" />
       <div className="flex items-center gap-0">
-        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-            <Users className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-            <Download className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-            <Trash2 className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-            <MoreVertical className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-            aria-label="Modify table"
-            onClick={() => setPanelOpen(true)}
-          >
-            <SlidersHorizontal className="w-5 h-5" />
-          </Button>
-        </div>
+        {/* 4 selection icons */}
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Users className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Trash2 className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <MoreVertical className="w-5 h-5" />
+        </Button>
+        {/* Divider */}
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
+        {/* Download and modify table */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Export"
+        >
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Modify table"
+          onClick={() => setPanelOpen(true)}
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
       </div>
     </div>
   );
