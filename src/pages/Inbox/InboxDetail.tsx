@@ -47,8 +47,9 @@ export default function InboxDetail() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // All users for the team table
-  let filteredUsers = INITIAL_USERS;
+  // Only show users with agent or supervisor role
+  let filteredUsers = INITIAL_USERS.filter(u => u.agent || u.supervisor);
+
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
       (user) =>
@@ -257,7 +258,7 @@ export default function InboxDetail() {
                     {f.label}
                   </button>
                 ))}
-                <span className="text-gray-400 ml-2">{INITIAL_USERS.length} seats used</span>
+                <span className="text-gray-400 ml-2">{filteredUsers.length} seats used</span>
               </div>
               <div className="flex flex-col min-h-0 flex-1">
                 <div className="border rounded-lg overflow-hidden flex-1 min-h-0 flex flex-col">
