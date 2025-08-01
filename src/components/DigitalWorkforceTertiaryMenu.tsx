@@ -49,11 +49,12 @@ export function DigitalWorkforceTertiaryMenu() {
               className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
                 ${
                   active
-                    ? "bg-[#316be8] border-[#316be8] text-white font-semibold"
+                    ? "bg-[#316be8] border-[#316be8] text-white"
                     : "bg-transparent border-transparent text-gray-800 hover:bg-gray-100"
                 }
+                text-base
               `}
-              style={{ minHeight: 44 }}
+              style={{ minHeight: 44, fontWeight: 400 }}
             >
               <item.icon
                 className={`w-5 h-5 ${
@@ -81,11 +82,12 @@ export function DigitalWorkforceTertiaryMenu() {
               className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
                 ${
                   active
-                    ? "bg-[#316be8] border-[#316be8] text-white font-semibold"
+                    ? "bg-[#316be8] border-[#316be8] text-white"
                     : "bg-transparent border-transparent text-gray-800 hover:bg-gray-100"
                 }
+                text-base
               `}
-              style={{ minHeight: 44 }}
+              style={{ minHeight: 44, fontWeight: 400 }}
             >
               <item.icon
                 className={`w-5 h-5 ${

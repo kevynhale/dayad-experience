@@ -206,7 +206,7 @@ export function PhoneSystemTertiaryMenu() {
 
   // Unified selected style for all menu items
   const selectedClass =
-    "bg-[#316be8] border-[#316be8] text-white font-semibold";
+    "bg-[#316be8] border-[#316be8] text-white";
   const unselectedClass =
     "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]";
 
@@ -223,10 +223,10 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors ${
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors text-base ${
                 active ? selectedClass : unselectedClass
               }`}
-              style={{ minHeight: 44 }}
+              style={{ minHeight: 44, fontWeight: 400 }}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
             >
@@ -253,10 +253,10 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors ${
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors text-base ${
                 active ? selectedClass : unselectedClass
               }`}
-              style={{ minHeight: 40 }}
+              style={{ minHeight: 40, fontWeight: 400 }}
             >
               <item.icon className={`w-5 h-5 ${active ? "text-white" : "text-gray-500 dark:text-gray-400"}`} />
               <span>{item.label}</span>
@@ -274,10 +274,10 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors ${
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors text-base ${
                 active ? selectedClass : unselectedClass
               }`}
-              style={{ minHeight: 40 }}
+              style={{ minHeight: 40, fontWeight: 400 }}
             >
               <item.icon className={`w-5 h-5 ${active ? "text-white" : "text-gray-500 dark:text-gray-400"}`} />
               <span>{item.label}</span>
@@ -295,10 +295,10 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors ${
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors text-base ${
                 active ? selectedClass : unselectedClass
               }`}
-              style={{ minHeight: 40 }}
+              style={{ minHeight: 40, fontWeight: 400 }}
             >
               <item.icon className={`w-5 h-5 ${active ? "text-white" : "text-gray-500 dark:text-gray-400"}`} />
               <span>{item.label}</span>
@@ -321,10 +321,10 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors ${
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors text-base ${
                 active ? selectedClass : unselectedClass
               }`}
-              style={{ minHeight: 40 }}
+              style={{ minHeight: 40, fontWeight: 400 }}
             >
               <item.icon className={`w-5 h-5 ${active ? "text-white" : "text-gray-500 dark:text-gray-400"}`} />
               <span>{item.label}</span>
