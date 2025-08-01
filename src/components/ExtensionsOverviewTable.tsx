@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, Download, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, Download } from "lucide-react";
 
 // Mock data for all extension types
 const DIRECT_EXTENSIONS = [
@@ -140,12 +140,22 @@ export function ExtensionsOverviewTable() {
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
+                maxHeight: 520, // for sticky header demo, adjust as needed
+                overflowY: "auto",
               }}
             >
-              <table className="w-full text-sm" style={{ minWidth: 900 }}>
-                <thead>
+              <table className="w-full text-sm" style={{ minWidth: 900, borderCollapse: "separate", borderSpacing: 0 }}>
+                <thead className="bg-white z-10">
                   <tr className="border-t border-b border-gray-200">
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
+                    <th
+                      className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        background: "#fff",
+                      }}
+                    >
                       <button
                         type="button"
                         className="flex items-center gap-1 font-bold bg-transparent border-0 p-0 m-0"
@@ -156,9 +166,39 @@ export function ExtensionsOverviewTable() {
                         Extension
                       </button>
                     </th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Name</th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}>Type</th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
+                    <th
+                      className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        background: "#fff",
+                      }}
+                    >
+                      Name
+                    </th>
+                    <th
+                      className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        background: "#fff",
+                      }}
+                    >
+                      Type
+                    </th>
+                    <th
+                      className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        background: "#fff",
+                      }}
+                    >
+                      Omit from directory
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
