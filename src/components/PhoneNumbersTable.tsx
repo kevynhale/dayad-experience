@@ -6,6 +6,7 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -118,6 +119,8 @@ export function PhoneNumbersTable() {
   const [columnOrder, setColumnOrder] = useState<string[]>([...DEFAULT_ORDER]);
   const [filterBarOpen, setFilterBarOpen] = useState(false);
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
+
+  const navigate = useNavigate();
 
   // Filtering
   const filtered = MOCK_DATA.filter(
@@ -349,7 +352,10 @@ export function PhoneNumbersTable() {
                   {paged.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
+                      onClick={() => navigate(`/phone-system/phone-numbers/${row.id}`)}
+                      tabIndex={0}
+                      style={{ userSelect: "none" }}
                     >
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
@@ -360,6 +366,7 @@ export function PhoneNumbersTable() {
                                 <input
                                   type="checkbox"
                                   checked={selected.includes(row.id)}
+                                  onClick={e => e.stopPropagation()}
                                   onChange={() => toggleSelect(row.id)}
                                   aria-label={`Select ${row.number}`}
                                   className="w-4 h-4 accent-blue-600"
@@ -411,7 +418,7 @@ export function PhoneNumbersTable() {
         <div className="text-sm text-gray-600">
           {total === 0
             ? "0"
-            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(pageCount, total)} of ${total}`}
         </div>
         <div className="flex items-center gap-1 pr-2">
           <Button

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { PhoneSystemTertiaryMenu } from "@/components/PhoneSystemTertiaryMenu";
 import PhoneNumbers from "./PhoneSystem/PhoneNumbers";
+import PhoneNumberDetail from "./PhoneSystem/PhoneNumberDetail";
 import ExtensionsOverview from "./PhoneSystem/ExtensionsOverview";
 import CallReports from "./PhoneSystem/CallReports";
 import DirectExtensions from "./PhoneSystem/DirectExtensions";
@@ -44,6 +45,7 @@ const PhoneSystem = () => (
     <Route element={<PhoneSystemLayout />}>
       <Route index element={<Navigate to="phone-numbers" replace />} />
       <Route path="phone-numbers" element={<PhoneNumbers />} />
+      <Route path="phone-numbers/:id" element={<PhoneNumberDetail />} />
       <Route path="extensions-overview" element={<ExtensionsOverview />} />
       <Route path="call-reports" element={<CallReports />} />
       <Route path="direct-extensions" element={<DirectExtensions />} />
