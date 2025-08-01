@@ -1,38 +1,17 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
+import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 type DialPlanRow = {
   extension: string;
   name: string;
-  assignedPhoneNumbers: string[]; // empty means "None"
+  assignedPhoneNumbers?: string[]; // empty means "None"
   omitFromDirectory: boolean;
-  callVolume: number;
+  callVolume?: number;
 };
-
-const MOCK_DATA: DialPlanRow[] = [
-  { extension: "0005", name: "training", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0006", name: "Blanco", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0007", name: "The Tech Agency.IO", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0024", name: "HIren", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0025", name: "USPC", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0029", name: "Anto", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0030", name: "Arizona Home Care", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0032", name: "Kim", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0033", name: "Keyser Main", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0036", name: "Test Main", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0037", name: "New", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0038", name: "Thomas", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0043", name: "PowerOutage", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0049", name: "john demo", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0054", name: "Collin Test", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  { extension: "0058", name: "Pueblo", assignedPhoneNumbers: [], omitFromDirectory: false, callVolume: 0 },
-  // ...add more rows as needed for pagination demo
-];
-
-const TOTAL_ROWS = 156; // For pagination display
 
 export function DialPlansTable() {
   const [search, setSearch] = useState("");
@@ -40,14 +19,12 @@ export function DialPlansTable() {
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [sortAsc, setSortAsc] = useState(true);
 
-  // For demo, repeat MOCK_DATA to fill up to TOTAL_ROWS
-  const allRows = Array.from({ length: TOTAL_ROWS }, (_, i) => {
-    const base = MOCK_DATA[i % MOCK_DATA.length];
-    return {
-      ...base,
-      extension: (parseInt(base.extension) + i).toString().padStart(4, "0"),
-    };
-  });
+  // Use the generated dial plans, add mock callVolume and assignedPhoneNumbers for demo
+  const allRows: DialPlanRow[] = DIAL_PLANS_MODEL.map((plan) => ({
+    ...plan,
+    assignedPhoneNumbers: [],
+    callVolume: Math.floor(Math.random() * 100),
+  }));
 
   // Search and sort
   const filtered = allRows.filter(
@@ -141,7 +118,7 @@ export function DialPlansTable() {
                 </thead>
                 <tbody>
                   {paged.length === 0 && (
-                    <tr>
+                    <tr className="border-b border-gray-200">
                       <td colSpan={5} className="text-center py-8 text-gray-400">
                         No dial plans found.
                       </td>
@@ -150,18 +127,18 @@ export function DialPlansTable() {
                   {paged.map((row, idx) => (
                     <tr
                       key={row.extension + row.name}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="border-b border-gray-200 hover:bg-gray-50 transition"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
                     >
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
                       <td className={`${cellPad} ${rowPad}`}>
-                        {row.assignedPhoneNumbers.length === 0 ? (
+                        {row.assignedPhoneNumbers && row.assignedPhoneNumbers.length === 0 ? (
                           <span className="text-[#316be8] font-medium cursor-pointer hover:underline">None</span>
                         ) : (
-                          row.assignedPhoneNumbers.map((num, i) => (
-                            <span key={num} className="text-black">{num}{i < row.assignedPhoneNumbers.length - 1 ? ", " : ""}</span>
+                          row.assignedPhoneNumbers?.map((num, i) => (
+                            <span key={num} className="text-black">{num}{i < (row.assignedPhoneNumbers?.length ?? 0) - 1 ? ", " : ""}</span>
                           ))
                         )}
                       </td>
@@ -172,7 +149,7 @@ export function DialPlansTable() {
                           <span className="text-black">No</span>
                         )}
                       </td>
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.callVolume}</td>
+                      <td className={`${cellPad} ${rowPad} text-black`}>{row.callVolume ?? 0}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -213,7 +190,7 @@ export function DialPlansTable() {
           >
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
-          <span className="text-sm text-black">{`Page ${page}/${pageCount || 1}`}</span>
+          <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
             variant="ghost"
             size="icon"

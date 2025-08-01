@@ -44,6 +44,15 @@ const virtualFaxCount = faker.number.int({ min: 5, max: 10 });
 const sharedVoicemailCount = faker.number.int({ min: 5, max: 10 });
 const conferenceBridgesCount = faker.number.int({ min: 1, max: 5 });
 
+// --- DIAL PLANS: Randomly generate 10-20 dial plans ---
+const dialPlansCount = faker.number.int({ min: 10, max: 20 });
+const dialPlans = Array.from({ length: dialPlansCount }).map(() => ({
+  extension: generateUniqueExtension(usedExtensions),
+  name: faker.company.name(),
+  type: "Dial plan",
+  omitFromDirectory: faker.datatype.boolean(),
+}));
+
 const ringGroups = generateExtensions("Ring group", ringGroupsCount);
 const virtualFax = generateExtensions("Virtual fax", virtualFaxCount);
 const sharedVoicemail = generateExtensions("Shared voicemail", sharedVoicemailCount);
@@ -52,8 +61,12 @@ const conferenceBridges = generateExtensions("Conference bridge", conferenceBrid
 // Combine all
 export const ALL_EXTENSIONS_MODEL = [
   ...directExtensions,
+  ...dialPlans,
   ...ringGroups,
   ...virtualFax,
   ...sharedVoicemail,
   ...conferenceBridges,
 ];
+
+// Export dial plans for use in the DialPlansTable
+export const DIAL_PLANS_MODEL = dialPlans;
