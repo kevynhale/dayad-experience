@@ -69,6 +69,7 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
 };
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 const PANEL_WIDTH = 340;
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 export default function RolesAndPermissions({
   sideNavExpanded = true,
@@ -76,6 +77,8 @@ export default function RolesAndPermissions({
   sideNavExpanded?: boolean;
 }) {
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -94,6 +97,11 @@ export default function RolesAndPermissions({
   const filteredRoles = ROLES.filter((role) =>
     role.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  // Pagination
+  const total = filteredRoles.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const paged = filteredRoles.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   // The columns to render, in the current order
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
@@ -129,34 +137,22 @@ export default function RolesAndPermissions({
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
         >
-          {/* Page header and tabs */}
+          {/* Page header and actions */}
           <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            <div className="flex items-center justify-between mb-2 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
-              <div className="flex items-center gap-4">
-                <a
-                  href="#"
-                  className="text-blue-700 text-base font-medium hover:underline flex items-center gap-1"
-                  style={{ whiteSpace: "nowrap" }}
-                >
-                  Learn more about roles &amp; permissions
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="inline ml-1">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <polyline points="15 3 21 3 21 9" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <line x1="10" y1="14" x2="21" y2="3" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </a>
-                <button
-                  className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900 transition flex items-center gap-2"
-                  type="button"
-                >
-                  <Plus className="w-5 h-5" />
-                  Create role
-                </button>
-              </div>
+            <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
+            <div className="flex items-center gap-4 mt-6">
+              <button
+                className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900 transition flex items-center gap-2"
+                type="button"
+              >
+                <Plus className="w-5 h-5" />
+                Create role
+              </button>
             </div>
-            {/* Tabs */}
-            <div className="flex w-full flex-col">
+            {/* 40px space below title before tabs */}
+            <div className="mt-10" />
+            {/* Tabs and "Learn more" link row */}
+            <div className="flex items-end justify-between mb-0">
               <Tabs
                 value={tab}
                 onValueChange={(v) => {
@@ -225,116 +221,188 @@ export default function RolesAndPermissions({
                     }}
                   />
                 </div>
-                <TabsContent value="roles" className="pt-4">
-                  {/* Search bar and modify table icon */}
-                  <div className="flex items-center mb-4 relative">
-                    <div className="relative w-80">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-                          <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-                        </svg>
-                      </span>
-                      <input
-                        className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-                        placeholder="Search..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        type="text"
-                        aria-label="Search"
-                      />
-                    </div>
-                    <div className="flex-1" />
-                    {sideNavExpanded && (
-                      <button
-                        type="button"
-                        className="p-2 rounded hover:bg-gray-100 transition"
-                        aria-label="Modify table"
-                        onClick={() => setPanelOpen(true)}
-                      >
-                        <SlidersHorizontal className="w-5 h-5 text-blue-700" />
-                      </button>
-                    )}
-                  </div>
-                  {/* Main content area: table */}
-                  <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
-                    <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                      <thead>
-                        <tr className="border-b border-gray-200">
-                          {columnOrder.map((colKey) => {
-                            if (!visible[colKey]) return null;
-                            const col = columns.find(c => c.key === colKey)!;
-                            return (
-                              <th
-                                key={colKey}
-                                className="text-left font-bold py-3 px-4 bg-white"
-                              >
-                                {col.label}
-                              </th>
-                            );
-                          })}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredRoles.map((role, idx) => (
-                          <tr
-                            key={role.name}
-                            className={
-                              "border-b last:border-b-0 border-gray-200 transition-colors " +
-                              "hover:bg-gray-100"
-                            }
-                            style={{ height: 56 }}
-                          >
-                            {columnOrder.map((colKey) => {
-                              if (!visible[colKey]) return null;
-                              if (colKey === "name") {
-                                return (
-                                  <td key={colKey} className="py-3 px-4 align-top min-w-[220px]">
-                                    <div className="flex items-center gap-2">
-                                      <span className="font-medium text-black">{role.name}</span>
-                                      {role.system && (
-                                        <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
-                                          System
-                                        </span>
-                                      )}
-                                    </div>
-                                  </td>
-                                );
-                              }
-                              if (colKey === "description") {
-                                return (
-                                  <td key={colKey} className="py-3 px-4 align-top min-w-[320px]">
-                                    <span className="text-black">{role.description}</span>
-                                  </td>
-                                );
-                              }
-                              if (colKey === "users") {
-                                return (
-                                  <td key={colKey} className="py-3 px-4 align-top min-w-[80px]">
-                                    <span className="text-black">{role.users}</span>
-                                  </td>
-                                );
-                              }
-                              return null;
-                            })}
-                          </tr>
-                        ))}
-                        {filteredRoles.length === 0 && (
-                          <tr>
-                            <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
-                              No roles found.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </TabsContent>
-                <TabsContent value="permissions" className="pt-4">
-                  <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
-                </TabsContent>
               </Tabs>
+              <a
+                href="#"
+                className="text-blue-700 text-base font-medium hover:underline flex items-center gap-1 mb-2"
+                style={{ whiteSpace: "nowrap" }}
+              >
+                Learn more about roles &amp; permissions
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="inline ml-1">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <polyline points="15 3 21 3 21 9" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <line x1="10" y1="14" x2="21" y2="3" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </a>
             </div>
           </div>
+          {/* Tabs content */}
+          <Tabs
+            value={tab}
+            onValueChange={(v) => {
+              if (v === "roles") navigate("/people/roles");
+              else navigate("/people/roles/permissions");
+            }}
+            className="w-full flex-1 flex flex-col"
+          >
+            <TabsContent value="roles" className="pt-4 flex-1 flex flex-col">
+              {/* Search bar and modify table icon */}
+              <div className="flex items-center mb-4 relative px-6">
+                <div className="relative w-80">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+                      <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                    </svg>
+                  </span>
+                  <input
+                    className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                    placeholder="Search..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    type="text"
+                    aria-label="Search"
+                  />
+                </div>
+                <div className="flex-1" />
+                {sideNavExpanded && (
+                  <button
+                    type="button"
+                    className="p-2 rounded hover:bg-gray-100 transition"
+                    aria-label="Modify table"
+                    onClick={() => setPanelOpen(true)}
+                  >
+                    <SlidersHorizontal className="w-5 h-5 text-blue-700" />
+                  </button>
+                )}
+              </div>
+              {/* Main content area: table */}
+              <div className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6">
+                <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
+                  <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                    <thead>
+                      <tr className="border-b border-gray-200">
+                        {columnOrder.map((colKey) => {
+                          if (!visible[colKey]) return null;
+                          const col = columns.find(c => c.key === colKey)!;
+                          return (
+                            <th
+                              key={colKey}
+                              className="text-left font-bold py-3 px-4 bg-white"
+                            >
+                              {col.label}
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paged.map((role, idx) => (
+                        <tr
+                          key={role.name}
+                          className={
+                            "border-b last:border-b-0 border-gray-200 transition-colors " +
+                            "hover:bg-gray-100"
+                          }
+                          style={{ height: 56 }}
+                        >
+                          {columnOrder.map((colKey) => {
+                            if (!visible[colKey]) return null;
+                            if (colKey === "name") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[220px] align-middle">
+                                  <div className="flex items-center gap-2 h-full">
+                                    <span className="font-medium text-black">{role.name}</span>
+                                    {role.system && (
+                                      <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
+                                        System
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                              );
+                            }
+                            if (colKey === "description") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[320px] align-middle">
+                                  <div className="flex items-center h-full">
+                                    <span className="text-black">{role.description}</span>
+                                  </div>
+                                </td>
+                              );
+                            }
+                            if (colKey === "users") {
+                              return (
+                                <td key={colKey} className="py-3 px-4 min-w-[80px] align-middle">
+                                  <div className="flex items-center h-full">
+                                    <span className="text-black">{role.users}</span>
+                                  </div>
+                                </td>
+                              );
+                            }
+                            return null;
+                          })}
+                        </tr>
+                      ))}
+                      {paged.length === 0 && (
+                        <tr>
+                          <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
+                            No roles found.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                  {/* Sticky Pagination */}
+                  <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                      <select
+                        className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
+                        value={rowsPerPage}
+                        onChange={e => {
+                          setRowsPerPage(Number(e.target.value));
+                          setPage(1);
+                        }}
+                      >
+                        {PAGE_SIZE_OPTIONS.map((n) => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                      {total === 0
+                        ? "0"
+                        : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        aria-label="Previous page"
+                        type="button"
+                      >
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      </button>
+                      <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                      <button
+                        className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === pageCount || pageCount === 0}
+                        onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                        aria-label="Next page"
+                        type="button"
+                      >
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+            <TabsContent value="permissions" className="pt-4">
+              <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
+            </TabsContent>
+          </Tabs>
         </div>
         {/* RightPanel as sibling, absolutely positioned for full height */}
         <div
