@@ -265,7 +265,7 @@ export default function InboxDetail() {
                     <table className="w-full text-base">
                       <thead>
                         <tr className="bg-gray-50 border-b border-gray-200">
-                          <th className="text-left font-medium px-6 py-3 w-1/3">
+                          <th className="text-left font-medium px-6 py-3 w-1/2">
                             <button
                               className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
                               type="button"
@@ -275,15 +275,14 @@ export default function InboxDetail() {
                               <ChevronDownIcon />
                             </button>
                           </th>
-                          <th className="text-left font-medium px-6 py-3 w-1/3">Email</th>
-                          <th className="text-center font-medium px-6 py-3 w-1/6">Agent</th>
-                          <th className="text-center font-medium px-6 py-3 w-1/6">Supervisor</th>
+                          <th className="text-center font-medium px-6 py-3 w-1/4">Agent</th>
+                          <th className="text-center font-medium px-6 py-3 w-1/4">Supervisor</th>
                         </tr>
                       </thead>
                       <tbody>
                         {pagedUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={4} className="text-center py-8 text-gray-400">
+                            <td colSpan={3} className="text-center py-8 text-gray-400">
                               No users found.
                             </td>
                           </tr>
@@ -302,10 +301,8 @@ export default function InboxDetail() {
                                 </Avatar>
                                 <div>
                                   <div className="font-semibold text-black">{user.name}</div>
+                                  <div className="text-xs text-gray-500">{user.email}</div>
                                 </div>
-                              </td>
-                              <td className="px-6 py-3">
-                                <span className="text-black">{user.email}</span>
                               </td>
                               <td className="px-6 py-3 text-center">
                                 <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
