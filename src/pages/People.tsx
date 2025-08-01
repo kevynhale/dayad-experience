@@ -3,6 +3,7 @@ import Users from "./Users";
 import RolesAndPermissions from "./RolesAndPermissions";
 import UserProfile from "./UserProfile";
 import UserGroups from "./UserGroups";
+import UserGroupProfile from "./UserGroupProfile";
 
 type PeopleProps = {
   sideNavExpanded: boolean;
@@ -24,6 +25,7 @@ const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
       />
       <Route path="users/:id" element={<UserProfile />} />
       <Route path="groups" element={<UserGroups />} />
+      <Route path="groups/:id" element={<UserGroupProfile />} />
       <Route path="roles/*" element={<RolesAndPermissions />} />
       {/* Future: add more routes as needed */}
     </Routes>
