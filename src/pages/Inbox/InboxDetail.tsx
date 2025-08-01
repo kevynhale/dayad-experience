@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
-import { Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical } from "lucide-react";
 
 function getInitials(name: string) {
   return name
@@ -76,6 +76,37 @@ export default function InboxDetail() {
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+      {/* Top header */}
+      <div className="px-8 pt-8 pb-2">
+        <div className="flex items-center text-sm text-gray-500 gap-2 mb-2">
+          <Link to="/inbox/inboxes" className="hover:underline text-blue-600">Inboxes</Link>
+          <span>/</span>
+          <span className="text-black">{inbox.name}</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <h1 className="text-4xl font-bold text-black flex items-center">
+            {inbox.name}
+            <button className="ml-2 p-1 rounded hover:bg-gray-100" aria-label="Edit name">
+              <Pencil className="w-5 h-5 text-gray-500" />
+            </button>
+          </h1>
+          <div className="flex-1" />
+          <Button
+            variant="outline"
+            className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
+          >
+            Go to inbox
+            <ExternalLink className="w-4 h-4 ml-1" />
+          </Button>
+          <Button
+            variant="ghost"
+            className="ml-2 px-2 py-2 text-black"
+            style={{ minWidth: 40, minHeight: 40 }}
+          >
+            <MoreVertical className="w-6 h-6" />
+          </Button>
+        </div>
+      </div>
       {/* Tabs */}
       <div className="px-0 border-b border-gray-200">
         <Tabs defaultValue="general" className="w-full">
