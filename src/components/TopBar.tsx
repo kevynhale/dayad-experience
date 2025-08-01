@@ -131,34 +131,28 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   // Helper to handle icon click/toggle
   function handlePanelIconClick(panel: "setup" | "cart" | "notifications" | "help") {
     if (activePanel === panel) {
-      // Close if already open
       setActivePanel(null);
       if (panel === "setup") setSetupOpen(false);
-      else onOpenPanel(null as any); // will close in App
-      // Notify App to close
+      else onOpenPanel(null as any);
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
     } else {
       setActivePanel(panel);
       if (panel === "setup") setSetupOpen(true);
       else onOpenPanel(panel);
-      // Notify App to open
       window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel } }));
     }
   }
 
-  // Determine selected state for each icon
   const isSetupSelected = activePanel === "setup";
   const isCartSelected = activePanel === "cart";
   const isNotificationsSelected = activePanel === "notifications";
   const isHelpSelected = activePanel === "help";
   const isGoPilotSelected = activePanel === "gopilot";
 
-  // Filtered accounts for search
   const filteredAccounts = accounts.filter(a =>
     a.toLowerCase().includes(accountSearch.toLowerCase())
   );
 
-  // Navigate to home page when account changes
   useEffect(() => {
     if (prevAccountRef.current !== currentAccount) {
       navigate("/");
@@ -170,13 +164,9 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     <>
       <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
         <div className="flex items-center h-14 px-4 gap-4">
-          {/* GoTo Logo */}
           <GoToLogo />
-          {/* Admin label */}
           <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
-          {/* Divider */}
           <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
-          {/* PBX Select */}
           <select
             className="border border-gray-300 dark:border-[#23272c] rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white dark:bg-[#23272c] min-w-[170px] text-gray-900 dark:text-white"
             value={selectedPBX}
@@ -186,7 +176,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
               <option key={opt} value={opt}>{opt}</option>
             ))}
           </select>
-          {/* Account Selector */}
           <Popover open={accountOpen} onOpenChange={setAccountOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -237,15 +226,12 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
               </div>
             </PopoverContent>
           </Popover>
-          {/* Spacer */}
           <div className="flex-1" />
-          {/* Ask GoPilot Button */}
           <Button
             variant="ghost"
             className={`flex items-center gap-2 px-3 py-1.5 font-medium text-sm ${isGoPilotSelected ? "bg-blue-50" : ""}`}
             onClick={() => {
               if (isGoPilotSelected) {
-                // Close GoPilot panel
                 window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
               } else {
                 onOpenGoPilotPanel();
@@ -261,7 +247,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
               Ask GoPilot
             </span>
           </Button>
-          {/* Icons - match screenshot: rocket, cart, bell, question, grid */}
           <div className="flex items-center gap-2 ml-2">
             <Button
               variant="ghost"
@@ -319,7 +304,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 </Avatar>
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c]">
+            <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c] z-50">
               <div className="flex flex-col">
                 {/* User info */}
                 <div className="flex items-center gap-3 px-5 pt-5 pb-4">
