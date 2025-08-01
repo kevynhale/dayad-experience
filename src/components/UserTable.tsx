@@ -539,7 +539,7 @@ function UserTable({
         >
           <div
             ref={headerRef}
-            className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
+            className="flex flex-col gap-0 px-6 pt-2 pb-2 bg-transparent z-10"
             style={{ maxWidth: "100vw" }}
           >
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
