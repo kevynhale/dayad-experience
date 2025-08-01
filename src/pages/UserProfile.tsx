@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon } from "lucide-react";
+import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
@@ -60,19 +60,204 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function OverviewTab({ user }: { user: any }) {
+// Modal for adding user to a group
+function AddUserToGroupModal({
+  open,
+  onOpenChange,
+  groups,
+  userId,
+  onAdd,
+  userGroupIds,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  groups: typeof INITIAL_USER_GROUPS;
+  userId: number;
+  onAdd: (groupId: number) => void;
+  userGroupIds: number[];
+}) {
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<number | null>(null);
+
+  // Filter out groups the user is already a member of
+  const availableGroups = groups.filter(
+    (g) => !userGroupIds.includes(g.id) && g.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  React.useEffect(() => {
+    if (!open) {
+      setSearch("");
+      setSelected(null);
+    }
+  }, [open]);
+
+  if (!open) return null;
+  return (
+    <div>
+      {/* Overlay */}
+      <div
+        className="fixed inset-0 z-50"
+        style={{
+          background: "rgba(60, 60, 60, 0.32)",
+        }}
+        onClick={() => onOpenChange(false)}
+      />
+      {/* Modal */}
+      <div
+        className="fixed z-50 left-1/2 top-1/2 bg-white rounded-lg shadow-xl border border-gray-200"
+        style={{
+          minWidth: 400,
+          maxWidth: "90vw",
+          width: 420,
+          transform: "translate(-50%, -50%)",
+        }}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-center justify-between px-6 pt-5 pb-2">
+          <h2 className="text-xl font-semibold">Add to a group</h2>
+          <button
+            className="p-1 rounded hover:bg-gray-100"
+            aria-label="Close"
+            onClick={() => onOpenChange(false)}
+            type="button"
+          >
+            <ChevronDown className="w-5 h-5 text-gray-500" />
+          </button>
+        </div>
+        <div className="px-6 pb-2">
+          <div className="relative mb-4">
+            <input
+              className="w-full border border-gray-300 rounded pl-10 pr-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+              placeholder="Search groups"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              autoFocus
+            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          </div>
+          <div className="max-h-60 overflow-y-auto">
+            {availableGroups.length === 0 ? (
+              <div className="text-gray-400 text-center py-8">No groups found.</div>
+            ) : (
+              <ul>
+                {availableGroups.map(group => (
+                  <li
+                    key={group.id}
+                    className={`flex items-center gap-3 px-3 py-2 rounded cursor-pointer hover:bg-gray-100 ${selected === group.id ? "bg-gray-100" : ""}`}
+                    onClick={() => setSelected(group.id)}
+                    tabIndex={0}
+                    aria-selected={selected === group.id}
+                  >
+                    <span
+                      className="inline-flex items-center justify-center rounded-full font-bold text-white"
+                      style={{
+                        width: 28,
+                        height: 28,
+                        background: group.color,
+                        fontSize: 14,
+                        fontFamily: "sans-serif",
+                        userSelect: "none",
+                        verticalAlign: "middle",
+                      }}
+                    >
+                      {getInitials(group.name)}
+                    </span>
+                    <span className="font-medium text-black">{group.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        <div className="border-t border-gray-200 mt-4" />
+        <div className="flex justify-end gap-2 px-6 py-4">
+          <button
+            type="button"
+            className="px-4 py-2 rounded border border-gray-300 bg-white text-black font-medium hover:bg-gray-100"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 rounded bg-black text-white font-medium ${selected ? "hover:bg-gray-900" : "opacity-50 cursor-not-allowed"}`}
+            disabled={!selected}
+            onClick={() => {
+              if (selected) {
+                onAdd(selected);
+                onOpenChange(false);
+              }
+            }}
+          >
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OverviewTab({
+  user,
+  userGroups,
+  setUserGroups,
+  allUsers,
+  setAllUsers,
+}: {
+  user: any;
+  userGroups: typeof INITIAL_USER_GROUPS;
+  setUserGroups: React.Dispatch<React.SetStateAction<typeof INITIAL_USER_GROUPS>>;
+  allUsers: typeof INITIAL_USERS;
+  setAllUsers: React.Dispatch<React.SetStateAction<typeof INITIAL_USERS>>;
+}) {
   const [devicesOpen, setDevicesOpen] = useState(true);
   const [networkOpen, setNetworkOpen] = useState(true);
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [billedOpen, setBilledOpen] = useState(true);
   const [groupTab, setGroupTab] = useState<"member" | "manager">("member");
+  const [addGroupOpen, setAddGroupOpen] = useState(false);
 
   // Find groups where user is a member or manager
-  const memberGroups = INITIAL_USER_GROUPS.filter(g => Array.isArray(g.members) && g.members.includes(user.id));
-  const managerGroups = INITIAL_USER_GROUPS.filter(g => Array.isArray(g.managers) && g.managers.includes(user.id));
+  const memberGroups = userGroups.filter(g => Array.isArray(g.members) && g.members.includes(user.id));
+  const managerGroups = userGroups.filter(g => Array.isArray(g.managers) && g.managers.includes(user.id));
+  const userGroupIds = userGroups.filter(g => Array.isArray(g.members) && g.members.includes(user.id)).map(g => g.id);
+
+  // Add user to group and update model everywhere
+  function handleAddUserToGroup(groupId: number) {
+    setUserGroups(prev =>
+      prev.map(g =>
+        g.id === groupId
+          ? { ...g, members: [...g.members, user.id] }
+          : g
+      )
+    );
+    setAllUsers(prev =>
+      prev.map(u =>
+        u.id === user.id
+          ? {
+              ...u,
+              userGroups: [
+                ...u.userGroups,
+                userGroups.find(g => g.id === groupId)?.name || "",
+              ].filter(Boolean),
+            }
+          : u
+      )
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 items-start">
+      {/* Add to group modal */}
+      <AddUserToGroupModal
+        open={addGroupOpen}
+        onOpenChange={setAddGroupOpen}
+        groups={userGroups}
+        userId={user.id}
+        onAdd={handleAddUserToGroup}
+        userGroupIds={userGroupIds}
+      />
       {/* Left column */}
       <div className="flex flex-col gap-6 min-w-[260px] max-w-[340px]">
         {/* Details card */}
@@ -190,7 +375,12 @@ function OverviewTab({ user }: { user: any }) {
           <div className="flex items-center justify-between px-6 pt-5 pb-2">
             <span className="font-semibold text-lg">User groups</span>
             <div className="flex items-center gap-2 ml-auto">
-              <Button variant="outline" size="sm" className="border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1"
+                onClick={() => setAddGroupOpen(true)}
+              >
                 <Plus className="w-4 h-4 mr-1" />
                 Add to a group
               </Button>
@@ -310,10 +500,15 @@ function OverviewTab({ user }: { user: any }) {
 function UserProfile() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
-  const user = INITIAL_USERS.find((u) => u.id === userId);
+
+  // Local state for users and groups, so changes propagate everywhere
+  const [allUsers, setAllUsers] = useState(INITIAL_USERS);
+  const [userGroups, setUserGroups] = useState(INITIAL_USER_GROUPS);
+
+  const user = allUsers.find((u) => u.id === userId);
   const navigate = useNavigate();
 
-  const sortedUsers = [...INITIAL_USERS].sort((a, b) => a.id - b.id);
+  const sortedUsers = [...allUsers].sort((a, b) => a.id - b.id);
   const idx = sortedUsers.findIndex(u => u.id === userId);
   const prevUser = idx > 0 ? sortedUsers[idx - 1] : null;
   const nextUser = idx < sortedUsers.length - 1 ? sortedUsers[idx + 1] : null;
@@ -559,7 +754,13 @@ function UserProfile() {
             }}
           />
           <TabsContent value="overview" className="">
-            <OverviewTab user={user} />
+            <OverviewTab
+              user={user}
+              userGroups={userGroups}
+              setUserGroups={setUserGroups}
+              allUsers={allUsers}
+              setAllUsers={setAllUsers}
+            />
           </TabsContent>
           <TabsContent value="products" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
