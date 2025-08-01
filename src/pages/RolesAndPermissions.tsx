@@ -140,6 +140,7 @@ export default function RolesAndPermissions({
           {/* Page header and actions */}
           <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
             <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
+            {/* Create role button below title */}
             <div className="flex items-center gap-4 mt-6">
               <button
                 className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900 transition flex items-center gap-2"
@@ -152,7 +153,7 @@ export default function RolesAndPermissions({
             {/* 40px space below title before tabs */}
             <div className="mt-10" />
             {/* Tabs and "Learn more" link row */}
-            <div className="flex items-end justify-between mb-0">
+            <div className="flex items-end justify-between mb-0 w-full">
               <Tabs
                 value={tab}
                 onValueChange={(v) => {
@@ -161,7 +162,7 @@ export default function RolesAndPermissions({
                 }}
                 className="w-full"
               >
-                <div className="relative">
+                <div className="relative flex-1 flex items-end">
                   <TabsList
                     className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
                     style={{
@@ -210,7 +211,21 @@ export default function RolesAndPermissions({
                       Permissions
                     </TabsTrigger>
                   </TabsList>
-                  {/* Full-width gray line under tabs, blue indicator sits above, flush (no gap) */}
+                  {/* Learn more link right-aligned */}
+                  <div className="flex-1" />
+                  <a
+                    href="#"
+                    className="text-blue-700 text-base font-medium hover:underline flex items-center gap-1 mb-2"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    Learn more about roles &amp; permissions
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="inline ml-1">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <polyline points="15 3 21 3 21 9" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <line x1="10" y1="14" x2="21" y2="3" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </a>
+                  {/* Full-width gray line under tabs and link */}
                   <div
                     className="absolute left-0 right-0"
                     style={{
@@ -222,18 +237,6 @@ export default function RolesAndPermissions({
                   />
                 </div>
               </Tabs>
-              <a
-                href="#"
-                className="text-blue-700 text-base font-medium hover:underline flex items-center gap-1 mb-2"
-                style={{ whiteSpace: "nowrap" }}
-              >
-                Learn more about roles &amp; permissions
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="inline ml-1">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <polyline points="15 3 21 3 21 9" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <line x1="10" y1="14" x2="21" y2="3" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </a>
             </div>
           </div>
           {/* Tabs content */}
