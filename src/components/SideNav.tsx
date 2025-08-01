@@ -119,7 +119,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 rounded-2xl"
               }`}
-              style={{ minHeight: 56 }}
+              style={{ minHeight: 56, height: 56 }}
             >
               <div
                 className="flex items-center justify-center mr-3 relative"
@@ -137,7 +137,6 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   <span
                     className="absolute top-1 right-1 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
                     style={{
-                      // Absolutely position so it doesn't affect icon alignment
                       minWidth: 0,
                       minHeight: 0,
                     }}
@@ -147,28 +146,29 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 )}
               </div>
               {expanded && (
-                <>
+                <div className="flex items-center min-w-0 flex-1 relative" style={{height: 40}}>
                   <span
                     className={`${
                       active ? "text-blue-600" : "text-white"
-                    } text-sm font-normal tracking-tight pr-3`}
-                    style={{ letterSpacing: "-0.01em" }}
+                    } text-sm font-normal tracking-tight pr-3 whitespace-nowrap overflow-hidden text-ellipsis`}
+                    style={{ letterSpacing: "-0.01em", maxWidth: 110, lineHeight: "1.2" }}
                   >
                     {item.label}
                   </span>
                   {/* Absolutely position "New" label so it doesn't affect text alignment */}
                   {item.new && (
                     <span
-                      className="absolute right-3 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
                       style={{
                         minWidth: 0,
                         minHeight: 0,
+                        marginLeft: 4,
                       }}
                     >
                       New
                     </span>
                   )}
-                </>
+                </div>
               )}
             </Link>
           );
