@@ -531,20 +531,15 @@ function UserTable({
   );
   // --- END CLEANUP ---
 
-  // Padding for Users page (matches User Groups page): px-6 pt-8 pb-6
-  const mainContainerPadding = !hideTitle
-    ? "px-6 pt-8 pb-6"
-    : "";
-
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
         <div
-          className={`flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative ${mainContainerPadding}`}
+          className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
         >
           <div
             ref={headerRef}
-            className="flex flex-col gap-0 px-6 pt-2 pb-2 bg-transparent z-10"
+            className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
             style={{ maxWidth: "100vw" }}
           >
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
@@ -562,7 +557,7 @@ function UserTable({
               {selected.length > 0 ? selectionBar : defaultBar}
             </div>
           </div>
-          <div className="flex flex-col flex-1 min-h-0 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
               style={{
@@ -799,8 +794,8 @@ function UserTable({
                 </tbody>
               </table>
             </div>
-            {/* Sticky Pagination changed to absolute */}
-            <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+            {/* Sticky Pagination */}
+            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
                 <select
