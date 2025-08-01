@@ -5,7 +5,7 @@ import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { UserTable } from "@/components/UserTable";
-import { INITIAL_USERS, UserType } from "@/data/initialModel"; // Fixed import
+import { INITIAL_USERS, UserType } from "@/data/initialModel";
 
 function getInitials(name: string) {
   return name
@@ -52,16 +52,12 @@ function UserGroupProfile() {
     );
   }
 
-  // Filter users for this group
+  // Filter users for this group using user IDs
   const memberUsers: UserType[] = INITIAL_USERS.filter(
-    (u) => u.userGroups && u.userGroups.includes(group.name)
+    (u) => Array.isArray(group.members) && group.members.includes(u.id)
   );
-  // For demo, let's say "Group manager" is anyone whose role includes "manager" or "supervisor" and is in this group
   const managerUsers: UserType[] = INITIAL_USERS.filter(
-    (u) =>
-      (u.role.toLowerCase().includes("manager") || u.role.toLowerCase().includes("supervisor")) &&
-      u.userGroups &&
-      u.userGroups.includes(group.name)
+    (u) => Array.isArray(group.managers) && group.managers.includes(u.id)
   );
 
   return (
@@ -95,7 +91,7 @@ function UserGroupProfile() {
             <h1 className="text-3xl font-bold text-black">{group.name}</h1>
           </div>
           <div className="text-base text-gray-500">
-            {group.members} members &middot; {group.managers} managers
+            {Array.isArray(group.members) ? group.members.length : 0} members &middot; {Array.isArray(group.managers) ? group.managers.length : 0} managers
           </div>
         </div>
         <div className="flex-1" />
