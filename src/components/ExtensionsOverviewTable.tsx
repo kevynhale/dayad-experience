@@ -78,8 +78,7 @@ export function ExtensionsOverviewTable() {
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-                maxHeight: 520,
-                overflowY: "auto",
+                // Removed maxHeight and overflowY
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900, borderCollapse: "separate", borderSpacing: 0 }}>
