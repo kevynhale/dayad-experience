@@ -70,11 +70,6 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 const PANEL_WIDTH = 340;
 
-function EmptySetupPanel() {
-  // This renders nothing, so the panel is empty
-  return <div className="flex-1" />;
-}
-
 export default function RolesAndPermissions({
   sideNavExpanded = true,
 }: {
@@ -101,11 +96,27 @@ export default function RolesAndPermissions({
   );
 
   // The columns to render, in the current order
-  const columnOrder: ColumnKey[] = DEFAULT_ORDER;
-  const visible: Record<ColumnKey, boolean> = DEFAULT_VISIBLE;
-
-  // RightPanel state
+  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [panelOpen, setPanelOpen] = useState(false);
+
+  // Table panel props for ColumnSettingsPanel
+  const tablePanelProps = {
+    visible,
+    onToggle: (key: ColumnKey) => {
+      if (key === "name") return; // name is locked
+      setVisible((v) => ({ ...v, [key]: !v[key] }));
+    },
+    onReset: () => {
+      setVisible(DEFAULT_VISIBLE);
+      setColumnOrder([...DEFAULT_ORDER]);
+    },
+    density: "comfortable",
+    onDensityChange: () => {},
+    columnOrder,
+    onColumnOrderChange: setColumnOrder,
+    mode: "table" as const,
+  };
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
@@ -320,7 +331,7 @@ export default function RolesAndPermissions({
                         </table>
                       </div>
                     </div>
-                    {/* RightPanel in setup mode, but empty */}
+                    {/* RightPanel in table mode for modify table */}
                     <div
                       style={{
                         position: "absolute",
@@ -335,20 +346,10 @@ export default function RolesAndPermissions({
                       }}
                     >
                       <RightPanel
-                        type={panelOpen ? "setup" : null}
+                        type={panelOpen ? "table" : null}
                         open={panelOpen}
                         onClose={() => setPanelOpen(false)}
-                        tablePanelProps={{
-                          // Override mode to "setup" and render nothing
-                          mode: "setup",
-                          // Provide a custom panel content that is empty
-                          // This will be picked up by ColumnSettingsPanel in RightPanel
-                          // but we want it to render nothing
-                          // So we pass a dummy prop that disables all content
-                          // (ColumnSettingsPanel will ignore all props except open/onOpenChange/mode)
-                          // This is a workaround to render an empty panel
-                          // If you want to customize the panel, you can update RightPanel/ColumnSettingsPanel
-                        }}
+                        tablePanelProps={tablePanelProps}
                       />
                     </div>
                   </div>
