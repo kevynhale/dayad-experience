@@ -5,7 +5,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
-import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone } from "lucide-react";
+import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowRight, ExternalLink as ExtLink } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 function getInitials(name: string) {
   return name
@@ -20,6 +21,69 @@ const ROLE_FILTERS = [
   { label: "Agents", value: "agent" },
   { label: "Supervisors", value: "supervisor" },
   { label: "No role", value: "none" },
+];
+
+const CHANNELS = [
+  {
+    key: "email",
+    label: "Email",
+    title: "Email",
+    subtitle: "Connect an email account",
+    type: "toggle",
+    steps: [],
+  },
+  {
+    key: "webchat",
+    label: "Webchat",
+    title: "WebChat",
+    subtitle: "Enable webchat on this inbox queue",
+    type: "toggle",
+    steps: [],
+  },
+  {
+    key: "facebook",
+    label: "Facebook & Instagram",
+    title: "Facebook & Instagram",
+    subtitle: "Enable Messenger via Facebook Pages and Instagram",
+    type: "connect",
+    steps: [
+      {
+        title: "Log into your Facebook...",
+        desc: "Make sure your account has Pages linked to it.",
+      },
+      {
+        title: "Select the pages you'd...",
+        desc: "Customers will reach out to you through those Pages.",
+      },
+      {
+        title: "Allow GoTo full access ...",
+        desc: "They are needed to manage conversations using inbox...",
+      },
+    ],
+    note: "Facebook pages and Instagram Accounts cannot be associated with more than one inbox queue.",
+  },
+  {
+    key: "whatsapp",
+    label: "WhatsApp",
+    title: "WhatsApp",
+    subtitle: "Connect a WhatsApp Business Account",
+    type: "connect",
+    steps: [
+      {
+        title: "Log into Facebook",
+        desc: "Make sure it's the profile you use for WhatsApp...",
+      },
+      {
+        title: "Select your accounts",
+        desc: "Choose your Meta and WhatsApp Business...",
+      },
+      {
+        title: "Verify your number",
+        desc: "Confirm the WhatsApp number to finish.",
+      },
+    ],
+    note: "Let your team see and respond to messages from WhatsApp users.",
+  },
 ];
 
 export default function InboxDetail() {
@@ -39,6 +103,11 @@ export default function InboxDetail() {
   const [roleFilter, setRoleFilter] = useState<"agent" | "supervisor" | "none" | "all">("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  // Channels tab state
+  const [selectedChannel, setSelectedChannel] = useState("email");
+  const [emailEnabled, setEmailEnabled] = useState(false);
+  const [webchatEnabled, setWebchatEnabled] = useState(false);
 
   // Build a lookup for agent/supervisor roles for each user in this inbox
   const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
@@ -90,6 +159,100 @@ export default function InboxDetail() {
         </div>
       </div>
     );
+  }
+
+  // --- Channels tab content ---
+  function renderChannelContent() {
+    const channel = CHANNELS.find((c) => c.key === selectedChannel);
+    if (!channel) return null;
+
+    if (channel.key === "email") {
+      return (
+        <div>
+          <div className="flex items-center gap-4 mb-2">
+            <span className="text-2xl font-bold">{channel.title}</span>
+            <Switch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
+          </div>
+          <div className="text-base text-gray-700 mb-6">{channel.subtitle}</div>
+        </div>
+      );
+    }
+    if (channel.key === "webchat") {
+      return (
+        <div>
+          <div className="flex items-center gap-4 mb-2">
+            <span className="text-2xl font-bold">{channel.title}</span>
+            <Switch checked={webchatEnabled} onCheckedChange={setWebchatEnabled} />
+          </div>
+          <div className="text-base text-gray-700 mb-6">{channel.subtitle}</div>
+        </div>
+      );
+    }
+    if (channel.key === "facebook") {
+      return (
+        <div>
+          <div className="flex items-center gap-4 mb-2">
+            <span className="text-2xl font-bold">{channel.title}</span>
+            <Button
+              variant="outline"
+              className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
+            >
+              Connect <ExtLink className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+          <div className="text-base text-gray-700 mb-1">{channel.subtitle}</div>
+          <div className="text-sm text-gray-500 mb-4">{channel.note}</div>
+          {/* Stepper */}
+          <div className="flex items-center gap-0 mb-8 mt-4">
+            {channel.steps.map((step, idx) => (
+              <React.Fragment key={step.title}>
+                <div className="flex flex-col items-center min-w-[180px]">
+                  <div className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white font-bold mb-1">{idx + 1}</div>
+                  <div className="text-sm font-medium text-black text-center truncate max-w-[160px]">{step.title}</div>
+                  <div className="text-xs text-gray-500 text-center mt-0.5 truncate max-w-[160px]">{step.desc}</div>
+                </div>
+                {idx < channel.steps.length - 1 && (
+                  <div className="h-1 w-12 bg-blue-200 mx-2 rounded" />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    if (channel.key === "whatsapp") {
+      return (
+        <div>
+          <div className="flex items-center gap-4 mb-2">
+            <span className="text-2xl font-bold">{channel.title}</span>
+            <Button
+              variant="outline"
+              className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
+            >
+              Connect <ExtLink className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+          <div className="text-base text-gray-700 mb-1">{channel.subtitle}</div>
+          <div className="text-sm text-gray-500 mb-4">{channel.note}</div>
+          {/* Stepper */}
+          <div className="flex items-center gap-0 mb-8 mt-4">
+            {channel.steps.map((step, idx) => (
+              <React.Fragment key={step.title}>
+                <div className="flex flex-col items-center min-w-[180px]">
+                  <div className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white font-bold mb-1">{idx + 1}</div>
+                  <div className="text-sm font-medium text-black text-center truncate max-w-[160px]">{step.title}</div>
+                  <div className="text-xs text-gray-500 text-center mt-0.5 truncate max-w-[160px]">{step.desc}</div>
+                </div>
+                {idx < channel.steps.length - 1 && (
+                  <div className="h-1 w-12 bg-blue-200 mx-2 rounded" />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return null;
   }
 
   return (
@@ -187,6 +350,7 @@ export default function InboxDetail() {
         <Tabs defaultValue="general" className="w-full h-full flex flex-col min-h-0">
           {/* General Tab */}
           <TabsContent value="general" className="w-full flex flex-col min-h-0 h-full">
+            {/* ...existing General tab content... */}
             {/* Phone numbers section */}
             <div className="mb-8">
               <div className="text-lg font-semibold mb-1">Phone numbers</div>
@@ -406,8 +570,39 @@ export default function InboxDetail() {
             <div className="p-8 text-gray-500">Settings for this inbox will appear here.</div>
           </TabsContent>
           {/* Channels Tab */}
-          <TabsContent value="channels" className="pt-6">
-            <div className="p-8 text-gray-500">Channels for this inbox will appear here.</div>
+          <TabsContent value="channels" className="pt-0">
+            <div className="flex w-full h-full min-h-[400px]">
+              {/* Sidebar */}
+              <div className="w-56 min-w-[180px] max-w-[220px] border-r border-gray-200 pt-8 pr-0">
+                <nav className="flex flex-col gap-0">
+                  {CHANNELS.map((ch) => (
+                    <button
+                      key={ch.key}
+                      className={`w-full text-left px-6 py-2 rounded-none font-medium text-base transition
+                        ${selectedChannel === ch.key
+                          ? "bg-blue-600 text-white"
+                          : "bg-transparent text-black hover:bg-gray-100"
+                        }`}
+                      style={{
+                        minHeight: 44,
+                        fontWeight: 500,
+                        outline: "none",
+                        border: "none",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => setSelectedChannel(ch.key)}
+                      type="button"
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+              {/* Content */}
+              <div className="flex-1 min-w-0 px-10 py-8">
+                {renderChannelContent()}
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
