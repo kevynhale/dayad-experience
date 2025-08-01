@@ -66,7 +66,16 @@ export default function RolesAndPermissions({
 }: {
   sideNavExpanded?: boolean;
 }) {
-  // ... (state and logic unchanged)
+  // Add missing state and handler
+  const [addRoleOpen, setAddRoleOpen] = useState(false);
+  const handleAddRole = (roleName: string) => {
+    // You can implement role creation logic here
+    // For now, just log to console
+    // eslint-disable-next-line no-console
+    console.log("Role created:", roleName);
+  };
+
+  // ... (other state and logic unchanged)
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
