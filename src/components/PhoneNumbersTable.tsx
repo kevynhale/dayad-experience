@@ -284,8 +284,7 @@ export function PhoneNumbersTable() {
 
   // Animated filter bar
   const animatedFilterBar = (
-    <div
-      className={`overflow-hidden transition-all duration-300 ease-in-out`}
+    <div className={`overflow-hidden transition-all duration-300 ease-in-out`}
       style={{
         maxHeight: filterBarOpen ? 52 : 0,
         opacity: filterBarOpen ? 1 : 0,
@@ -328,7 +327,7 @@ export function PhoneNumbersTable() {
           className={`border text-base font-medium rounded-full transition-colors
             ${
               tab === t.value
-                ? "border-[#316be8] bg-[#eaf0fe] text-[#316be8]"
+                ? "border-[#316be8] bg-[#316be8] text-white"
                 : "border-gray-300 bg-white text-gray-800 hover:bg-gray-100"
             }
           `}
