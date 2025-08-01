@@ -236,33 +236,27 @@ export function UserGroupsTable() {
         <div className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]">
           <table className="w-full text-sm" style={{ minWidth: 700 }}>
             <thead>
-              <tr className="border-t border-b border-gray-200 dark:border-[#23272c] border-[1px]">
+              <tr className="border-b border-gray-200 dark:border-[#23272c]">
                 {orderedColumns.map((colKey) => {
                   if (!visible[colKey]) return null;
                   if (colKey === "name") {
                     return (
-                      <th key={colKey} className="px-4 py-3 text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]">
-                        Name
-                      </th>
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]">Name</th>
                     );
                   }
                   if (colKey === "members") {
                     return (
-                      <th key={colKey} className="px-4 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">
-                        Members
-                      </th>
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Members</th>
                     );
                   }
                   if (colKey === "managers") {
                     return (
-                      <th key={colKey} className="px-4 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">
-                        Managers
-                      </th>
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Managers</th>
                     );
                   }
                   return null;
                 })}
-                <th className="px-4 py-3 text-right min-w-[80px] bg-white dark:bg-[#23272c]"></th>
+                <th className="px-2 py-3 text-right min-w-[80px] bg-white dark:bg-[#23272c]"></th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +281,7 @@ export function UserGroupsTable() {
                     if (!visible[colKey]) return null;
                     if (colKey === "name") {
                       return (
-                        <td key={colKey} className="px-4 py-3">
+                        <td key={colKey} className="px-2 py-3">
                           <div
                             className="flex items-center"
                             style={{
@@ -343,17 +337,17 @@ export function UserGroupsTable() {
                     }
                     if (colKey === "members") {
                       return (
-                        <td key={colKey} className="px-4 py-3 text-black dark:text-white">{group.members}</td>
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.members}</td>
                       );
                     }
                     if (colKey === "managers") {
                       return (
-                        <td key={colKey} className="px-4 py-3 text-black dark:text-white">{group.managers}</td>
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.managers}</td>
                       );
                     }
                     return null;
                   })}
-                  <td className="px-4 py-3 text-right align-middle">
+                  <td className="px-2 py-3 text-right align-middle">
                     <div
                       className={`flex items-center gap-2 justify-end transition-opacity duration-150 ${
                         hoveredRow === group.id ? "opacity-100" : "opacity-0 pointer-events-none"
