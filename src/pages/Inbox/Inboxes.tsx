@@ -1,9 +1,79 @@
+import React, { useState } from "react";
 import { InboxTable, INBOXES } from "@/components/InboxTable";
+import { RightPanel } from "@/components/RightPanel";
 
-const Inboxes = ({ onOpenTablePanel }: { onOpenTablePanel?: (props: any) => void }) => (
-  <div className="p-8 h-full w-full flex flex-col">
-    <InboxTable inboxes={INBOXES} onOpenTablePanel={onOpenTablePanel} />
-  </div>
-);
+const DEFAULT_VISIBLE = {
+  name: true,
+  channels: true,
+  team: true,
+};
+const DEFAULT_ORDER = ["name", "channels", "team"] as const;
+type ColumnKey = typeof DEFAULT_ORDER[number];
+
+const PANEL_WIDTH = 340;
+
+const Inboxes = () => {
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
+  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
+
+  // Handler for opening the right panel with correct props
+  function handleOpenTablePanel(props: any) {
+    setRightPanelOpen(true);
+  }
+
+  // Handlers for ColumnSettingsPanel
+  const tablePanelProps = {
+    visible,
+    onToggle: (key: ColumnKey) => setVisible((v) => ({ ...v, [key]: !v[key] })),
+    onReset: () => {
+      setVisible(DEFAULT_VISIBLE);
+      setDensity("comfortable");
+      setColumnOrder([...DEFAULT_ORDER]);
+    },
+    density,
+    onDensityChange: setDensity,
+    columnOrder,
+    onColumnOrderChange: setColumnOrder,
+    mode: "table",
+  };
+
+  return (
+    <div className="p-8 h-full w-full flex flex-col" style={{ position: "relative" }}>
+      <InboxTable
+        inboxes={INBOXES}
+        onOpenTablePanel={handleOpenTablePanel}
+        visible={visible}
+        density={density}
+        columnOrder={columnOrder}
+        setVisible={setVisible}
+        setDensity={setDensity}
+        setColumnOrder={setColumnOrder}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          height: "100%",
+          width: PANEL_WIDTH,
+          pointerEvents: rightPanelOpen ? "auto" : "none",
+          zIndex: 30,
+          transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+          transform: rightPanelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+          display: "flex",
+        }}
+      >
+        <RightPanel
+          type="table"
+          open={rightPanelOpen}
+          onClose={() => setRightPanelOpen(false)}
+          tablePanelProps={tablePanelProps}
+        />
+      </div>
+    </div>
+  );
+};
 
 export default Inboxes;
