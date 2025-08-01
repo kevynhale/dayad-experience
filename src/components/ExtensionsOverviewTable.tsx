@@ -1,69 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, Download } from "lucide-react";
-
-// Mock data for all extension types
-const DIRECT_EXTENSIONS = [
-  { extension: "0001", name: "Janelle Parkinson", type: "Direct extension", omitFromDirectory: true },
-  { extension: "0002", name: "Francesca Gutierrez", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0003", name: "Maximo Arias", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0004", name: "coco coco", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0008", name: "Keith Brinkerhoff", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0009", name: "Pete Belliston", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0010", name: "Josh Scott", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0011", name: "Eric Wagstaff", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0012", name: "Devin Lundgreen", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0013", name: "Mathew Morrell", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0014", name: "Jacob Bell", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0015", name: "Joe Cottrell", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0016", name: "Davis Angell", type: "Direct extension", omitFromDirectory: false },
-  { extension: "0017", name: "Jordan Durfey", type: "Direct extension", omitFromDirectory: false },
-];
-
-const DIAL_PLANS = [
-  { extension: "0005", name: "training", type: "Dial plan", omitFromDirectory: false },
-  { extension: "0006", name: "Blanco", type: "Dial plan", omitFromDirectory: false },
-  { extension: "0007", name: "The Tech Agency.IO", type: "Dial plan", omitFromDirectory: false },
-];
-
-const RING_GROUPS = [
-  { extension: "0026", name: "USPC", type: "Ring group", omitFromDirectory: false },
-  { extension: "0117", name: "2nd Tier Ring", type: "Ring group", omitFromDirectory: false },
-];
-
-const VIRTUAL_FAX = [
-  { extension: "0031", name: "Jason Test", type: "Virtual fax", omitFromDirectory: false },
-  { extension: "1008", name: "Virtual fax", type: "Virtual fax", omitFromDirectory: false },
-];
-
-const SHARED_VOICEMAIL = [
-  { extension: "1002", name: "USPC", type: "Shared voicemail", omitFromDirectory: false },
-];
-
-const CONFERENCE_BRIDGES = [
-  { extension: "0140", name: "Sala teste", type: "Conference bridge", omitFromDirectory: false },
-  { extension: "1003", name: "Jeremy Conference Bridge", type: "Conference bridge", omitFromDirectory: false },
-];
-
-const ALL_EXTENSIONS = [
-  ...DIRECT_EXTENSIONS,
-  ...DIAL_PLANS,
-  ...RING_GROUPS,
-  ...VIRTUAL_FAX,
-  ...SHARED_VOICEMAIL,
-  ...CONFERENCE_BRIDGES,
-];
-
-// For demo, repeat to simulate a large list (554 rows)
-const EXTENSIONS = Array.from({ length: 554 }, (_, i) => {
-  const base = ALL_EXTENSIONS[i % ALL_EXTENSIONS.length];
-  // Pad extension numbers for uniqueness
-  const extNum = (parseInt(base.extension, 10) + i).toString().padStart(4, "0");
-  return {
-    ...base,
-    extension: extNum,
-  };
-});
+import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -74,15 +12,15 @@ export function ExtensionsOverviewTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = EXTENSIONS.filter(
+  const filtered = ALL_EXTENSIONS_MODEL.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase()) ||
       row.type.toLowerCase().includes(search.toLowerCase())
   );
   const sorted = [...filtered].sort((a, b) => {
-    if (sortAsc) return a.extension.localeCompare(b.extension);
-    return b.extension.localeCompare(a.extension);
+    if (sortAsc) return a.extension.localeCompare(b.extension, undefined, { numeric: true });
+    return b.extension.localeCompare(a.extension, undefined, { numeric: true });
   });
   const total = sorted.length;
   const pageCount = Math.max(1, Math.ceil(total / rowsPerPage));
@@ -140,7 +78,7 @@ export function ExtensionsOverviewTable() {
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-                maxHeight: 520, // for sticky header demo, adjust as needed
+                maxHeight: 520,
                 overflowY: "auto",
               }}
             >
