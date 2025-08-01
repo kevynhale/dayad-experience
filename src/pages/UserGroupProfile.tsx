@@ -179,9 +179,9 @@ export default function UserGroupProfile() {
             }}
           />
           <TabsContent value="overview" className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Details */}
-              <div className="border rounded-lg bg-white p-5">
+            <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
+              {/* Details card */}
+              <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-semibold text-lg">Details</span>
                   <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5">
@@ -192,10 +192,10 @@ export default function UserGroupProfile() {
                   <div className="mb-1"><span className="font-medium">Name</span><br />{group.name}</div>
                 </div>
               </div>
-              {/* Child and Parent user groups side by side */}
-              <div className="md:col-span-2 flex flex-row gap-6">
-                {/* Child user groups */}
-                <div className="border rounded-lg bg-white p-5 flex-1 flex flex-col min-w-[0]">
+              {/* Right column: child and parent groups stacked */}
+              <div className="flex flex-col gap-6">
+                {/* Child user groups card */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
                   <div className="flex items-center justify-between mb-4">
                     <span className="font-semibold text-lg">Child user groups</span>
                     <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5">
@@ -207,8 +207,8 @@ export default function UserGroupProfile() {
                     <span className="text-base">Child user groups will appear here</span>
                   </div>
                 </div>
-                {/* Parent user groups, floated right */}
-                <div className="border rounded-lg bg-white p-5 flex-1 flex flex-col min-w-[0] justify-self-end">
+                {/* Parent user groups card */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
                   <div className="flex items-center justify-between mb-4">
                     <span className="font-semibold text-lg">Parent user groups</span>
                     <span />
