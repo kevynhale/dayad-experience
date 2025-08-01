@@ -246,53 +246,33 @@ export function PhoneNumbersTable() {
   );
 
   return (
-    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Tabs and actions */}
-      <div className="flex items-center justify-between mt-2 mb-4">
-        <div className="flex gap-2">
-          {TABS.map((t) => (
-            <button
-              key={t.value}
-              className={`px-4 py-1.5 rounded-full text-base font-medium transition-colors ${
-                tab === t.value
-                  ? "bg-[#316be8] text-white"
-                  : "bg-gray-100 text-gray-800 hover:bg-gray-200"
-              }`}
-              onClick={() => setTab(t.value)}
-              type="button"
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            className="border-gray-200 text-black bg-white hover:bg-gray-100 px-3 py-2 text-base"
+    <div className="flex flex-col h-full min-h-0 w-full">
+      {/* Tabs */}
+      <div className="flex items-center gap-2 mb-2">
+        {TABS.map((t) => (
+          <button
+            key={t.value}
+            className={`px-4 py-1.5 rounded-full text-base font-medium transition-colors ${
+              tab === t.value
+                ? "bg-[#316be8] text-white"
+                : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+            }`}
+            onClick={() => setTab(t.value)}
             type="button"
           >
-            Port existing numbers
-          </Button>
-          <Button
-            className="bg-black text-white hover:bg-gray-900 px-3 py-2 text-base"
-            type="button"
-          >
-            + Order new numbers
-          </Button>
-        </div>
+            {t.label}
+          </button>
+        ))}
       </div>
-      {/* Table card */}
-      <div className="flex flex-col flex-1 min-h-0 min-w-0 px-0 pb-0">
+      {/* Table area */}
+      <div className="flex-1 min-h-0 flex flex-col">
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
-          <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h2 className="text-2xl font-bold text-black">Phone numbers</h2>
-            </div>
+          <div className="flex flex-col gap-0 pt-0 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
             {topBar}
             {filterBarOpen && filterBar}
             {animatedFilterBar}
           </div>
-          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
@@ -397,51 +377,51 @@ export function PhoneNumbersTable() {
                 </tbody>
               </table>
             </div>
-            {/* Pagination */}
-            <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Rows per page</span>
-                <select
-                  className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-                  value={rowsPerPage}
-                  onChange={e => {
-                    setRowsPerPage(Number(e.target.value));
-                    setPage(1);
-                  }}
-                >
-                  {PAGE_SIZE_OPTIONS.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="text-sm text-gray-600">
-                {total === 0
-                  ? "0"
-                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-black"
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </Button>
-                <span className="text-sm text-black">{`Page ${page}/${pageCount || 1}`}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-black"
-                  disabled={page === pageCount || pageCount === 0}
-                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                >
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </Button>
-              </div>
-            </div>
           </div>
+        </div>
+      </div>
+      {/* Sticky pagination at the bottom of the viewport */}
+      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-20 flex items-center justify-between mt-2 flex-wrap gap-2 px-8 py-3" style={{ minHeight: 56 }}>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Rows per page</span>
+          <select
+            className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
+            value={rowsPerPage}
+            onChange={e => {
+              setRowsPerPage(Number(e.target.value));
+              setPage(1);
+            }}
+          >
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">
+          {total === 0
+            ? "0"
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-black"
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+          <span className="text-sm text-black">{`Page ${page}/${pageCount || 1}`}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-black"
+            disabled={page === pageCount || pageCount === 0}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
         </div>
       </div>
     </div>
