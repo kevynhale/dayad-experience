@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Download,
@@ -154,7 +154,7 @@ export function PhoneNumbersTable() {
   }
 
   // Table row/column padding
-  const rowPad = "py-3"; // Match users table
+  const rowPad = "py-4"; // Increased to match users table
   const cellPad = "px-2";
 
   // --- Selection bar (when rows are selected) ---
@@ -234,7 +234,7 @@ export function PhoneNumbersTable() {
             </svg>
           </span>
           <input
-            className="w-full pl-10 pr-3 py-2 rounded-lg bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border border-gray-200 shadow-none"
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
             placeholder="Search..."
             value={search}
             onChange={e => setSearch(e.target.value)}
