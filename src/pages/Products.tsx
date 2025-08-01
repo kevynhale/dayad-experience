@@ -1,32 +1,9 @@
 import { useState } from "react";
-import { Info, Phone, Video, Monitor, Users, ChevronDown, ChevronRight, Plus, Check } from "lucide-react";
+import { Info, Phone, Video, Monitor, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
-
-const SUMMARY = [
-  { label: "users", value: 12 },
-  { label: "direct extensions", value: 120 },
-  { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
-  { label: "devices", value: 87 },
-  { label: "dial plans", value: 12 },
-  { label: "emergency locations", value: 8 },
-];
-
-const PRODUCTS = [
-  {
-    name: "GoTo Connect Standard Plus",
-    desc: "Voice software for phones with low usage.",
-    licenses: { used: 43, total: 43 },
-    capabilities: ["phone", "video", "monitor", "call"],
-  },
-  {
-    name: "GoTo Webinar Lite",
-    desc: "Easily host engaging events.",
-    licenses: { used: 1, total: 5 },
-    capabilities: ["video", "monitor"],
-  },
-];
+import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -68,6 +45,15 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
     </div>
   );
 }
+
+const SUMMARY = [
+  { label: "users", value: PRODUCT_LICENSE_COUNTS.find(p => p.id === "goto-connect-standard-plus")?.used ?? 0 },
+  { label: "direct extensions", value: 120 },
+  { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
+  { label: "devices", value: 87 },
+  { label: "dial plans", value: 12 },
+  { label: "emergency locations", value: 8 },
+];
 
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
@@ -127,7 +113,7 @@ export default function Products() {
             </tr>
           </thead>
           <tbody>
-            {PRODUCTS.map((prod, idx) => (
+            {PRODUCT_LICENSE_COUNTS.map((prod, idx) => (
               <tr key={prod.name} className="border-b last:border-b-0 border-gray-100">
                 <td className="py-4 px-6 align-top min-w-[220px]">
                   <div className="flex flex-col">
@@ -136,11 +122,11 @@ export default function Products() {
                   </div>
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
-                  <LicenseBar used={prod.licenses.used} total={prod.licenses.total} />
+                  <LicenseBar used={prod.used} total={prod.total} />
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
                   <div className="flex items-center gap-2">
-                    {prod.capabilities.map((c, i) => (
+                    {prod.capabilities.map((c: string, i: number) => (
                       <span key={c + i}>{CAPABILITY_ICONS[c]}</span>
                     ))}
                     {idx === 0 && (

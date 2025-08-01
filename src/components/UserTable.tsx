@@ -98,6 +98,7 @@ type User = {
   status: string;
   role: string;
   userGroups: string[];
+  products: string[];
   capabilities: string[];
   extension: string;
   avatar: string;
@@ -486,8 +487,7 @@ function UserTable({
               <PopoverTrigger asChild>
                 <button
                   className="w-8 h-8 flex items-center justify-center rounded bg-black dark:bg-[#181c20]"
-                  aria-label="Remove filter"
-                  type="button"
+                  ariabutton"
                   tabIndex={0}
                   style={{ minWidth: 32, minHeight: 32 }}
                 >
@@ -767,7 +767,7 @@ function UserTable({
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad}`}>
                                 <div className="flex gap-2">
-                                  {user.capabilities.length > 0
+                                  {user.products && user.products.length > 0 && user.capabilities.length > 0
                                     ? user.capabilities.map((c) => (
                                         <span key={c}>{CAPABILITY_ICONS[c]}</span>
                                       ))
