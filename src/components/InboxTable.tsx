@@ -25,9 +25,56 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { INITIAL_USERS } from "@/data/initialModel";
 
-const PAGE_SIZE_OPTIONS = [25, 50, 100];
-const PANEL_WIDTH = 340;
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function getRandomInt(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Generate a random list of inboxes with real users as team
+function generateRandomInboxes() {
+  const inboxCount = getRandomInt(5, 15);
+  const userPool = [...INITIAL_USERS];
+  const inboxes = [];
+  for (let i = 1; i <= inboxCount; i++) {
+    // Pick 2–8 random users for this inbox
+    const teamSize = getRandomInt(2, Math.min(8, userPool.length));
+    // Shuffle userPool and pick teamSize users
+    const shuffled = [...userPool].sort(() => Math.random() - 0.5);
+    const teamUsers = shuffled.slice(0, teamSize);
+    const team = teamUsers.map((user) => {
+      // Randomly assign agent/supervisor roles
+      const agent = Math.random() < 0.7; // 70% chance to be agent
+      const supervisor = Math.random() < 0.3; // 30% chance to be supervisor
+      return {
+        name: user.name,
+        email: user.email,
+        initials: getInitials(user.name),
+        color: "#"+((1<<24)*Math.random()|0).toString(16).padStart(6,"0"),
+        agent,
+        supervisor,
+      };
+    });
+    inboxes.push({
+      id: i,
+      name: `Inbox ${i}`,
+      channels: [],
+      team,
+    });
+  }
+  return inboxes;
+}
+
+export const INBOXES = generateRandomInboxes();
 
 type ChannelType = {
   type: "facebook" | "instagram" | "phone" | "queue";
@@ -38,8 +85,11 @@ type ChannelType = {
 
 type TeamMember = {
   name: string;
+  email: string;
   initials: string;
   color: string;
+  agent?: boolean;
+  supervisor?: boolean;
 };
 
 type Inbox = {
@@ -48,131 +98,6 @@ type Inbox = {
   channels: ChannelType[];
   team: TeamMember[];
 };
-
-const CHANNEL_ICONS: Record<string, React.ReactNode> = {
-  facebook: (
-    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
-      <circle cx="9" cy="9" r="9" fill="#1877F2"/>
-      <path d="M12.5 9.75H10.75V15H8.25V9.75H7V7.5H8.25V6.5C8.25 5.25736 9.25736 4.25 10.5 4.25H12.5V6.5H10.75V7.5H12.5V9.75Z" fill="white"/>
-    </svg>
-  ),
-  instagram: (
-    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
-      <rect width="18" height="18" rx="4" fill="#E1306C"/>
-      <circle cx="9" cy="9" r="3" stroke="white" strokeWidth="1.5"/>
-      <circle cx="13" cy="5" r="1" fill="white"/>
-    </svg>
-  ),
-  phone: (
-    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
-      <rect width="18" height="18" rx="4" fill="#222"/>
-      <path d="M5 6.5C5 10.09 7.91 13 11.5 13H13V11.5C13 11.22 12.78 11 12.5 11H11.5C10.12 11 9 9.88 9 8.5V7.5C9 7.22 8.78 7 8.5 7H7C6.72 7 6.5 6.78 6.5 6.5V5H5V6.5Z" fill="white"/>
-    </svg>
-  ),
-  queue: (
-    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
-      <rect width="18" height="18" rx="4" fill="#222"/>
-      <path d="M5 7h8v1H5V7zm0 3h8v1H5v-1z" fill="white"/>
-    </svg>
-  ),
-};
-
-// Use screenshot colors for first 3 avatars
-const TEAM_COLORS = [
-  "#6b6712", // olive
-  "#16597f", // blue
-  "#a44d0c", // orange
-  "#2d3436", // fallback dark
-  "#f39c12", // fallback yellow
-  "#27ae60", // fallback green
-  "#d35400", // fallback brown
-  "#34495e", // fallback navy
-];
-
-export const INBOXES: Inbox[] = [
-  // ... unchanged ...
-  {
-    id: 1,
-    name: "Location",
-    channels: [{ type: "phone", label: "+1 385 300 2743" }],
-    team: [{ name: "Alice Martin", initials: "AM", color: TEAM_COLORS[0] }],
-  },
-  {
-    id: 2,
-    name: "Lorena test",
-    channels: [],
-    team: [{ name: "Rosa Cruz", initials: "RC", color: TEAM_COLORS[1] }],
-  },
-  {
-    id: 3,
-    name: "Martin Chat",
-    channels: [],
-    team: [{ name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] }],
-  },
-  {
-    id: 4,
-    name: "Martin testfest",
-    channels: [],
-    team: [
-      { name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] },
-      { name: "Sam Doe", initials: "SD", color: TEAM_COLORS[1] },
-    ],
-  },
-  {
-    id: 5,
-    name: "Michel's",
-    channels: [],
-    team: [{ name: "Michel P.", initials: "MP", color: TEAM_COLORS[3] }],
-  },
-  {
-    id: 6,
-    name: "My TalkTalk Inbox",
-    channels: [],
-    team: [],
-  },
-  {
-    id: 7,
-    name: "nnn",
-    channels: [{ type: "phone", label: "+1 385 243 0908" }],
-    team: [
-      { name: "Alice N.", initials: "AN", color: TEAM_COLORS[2] },
-      { name: "Nina R.", initials: "NR", color: TEAM_COLORS[0] },
-      { name: "Rosa S.", initials: "RS", color: TEAM_COLORS[4] },
-    ],
-  },
-  {
-    id: 8,
-    name: "Omnichannel Inbox",
-    channels: [
-      { type: "facebook", label: "Inbox test" },
-      { type: "instagram", label: "Inbox test" },
-      { type: "phone", label: "+13853900710" },
-      { type: "queue", label: "Call Queue Dial Plan 1 385 300 2678", extra: "+1 385 300 2678" },
-    ],
-    team: [
-      { name: "Paul G.", initials: "PG", color: TEAM_COLORS[0] },
-      { name: "Phil W.", initials: "PW", color: TEAM_COLORS[1] },
-      { name: "Wendy B.", initials: "WB", color: TEAM_COLORS[2] },
-      { name: "Extra 1", initials: "E1", color: TEAM_COLORS[3] },
-      { name: "Extra 2", initials: "E2", color: TEAM_COLORS[4] },
-      { name: "Extra 3", initials: "E3", color: TEAM_COLORS[5] },
-      { name: "Extra 4", initials: "E4", color: TEAM_COLORS[6] },
-      { name: "Extra 5", initials: "E5", color: TEAM_COLORS[7] },
-    ],
-  },
-  {
-    id: 9,
-    name: "patate",
-    channels: [],
-    team: [{ name: "Rex E.", initials: "RE", color: TEAM_COLORS[4] }],
-  },
-  {
-    id: 10,
-    name: "PL's chat queue",
-    channels: [],
-    team: [],
-  },
-];
 
 type InboxTableProps = {
   inboxes: Inbox[];
@@ -211,9 +136,6 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
   const maxVisible = 3;
   const visibleMembers = team.slice(0, maxVisible);
   const extraCount = team.length - maxVisible;
-
-  // Use screenshot colors for first 3, fallback to member.color or gray
-  const colorPalette = ["#6b6712", "#16597f", "#a44d0c"];
   const size = 38;
   const fontSize = 17;
 
@@ -228,7 +150,7 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
               left: idx * (size * 0.5),
               width: size,
               height: size,
-              background: colorPalette[idx] || member.color || "#888",
+              background: member.color || "#888",
               zIndex: idx + 1,
               fontWeight: 700,
               fontSize,
@@ -267,7 +189,6 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
             +{extraCount}
           </div>
         )}
-        {/* Container width: enough for all circles */}
         <div style={{ width: (Math.min(team.length, maxVisible) + (extraCount > 0 ? 1 : 0)) * (size * 0.5) + size * 0.5, height: size, pointerEvents: "none" }} />
       </div>
     </div>
@@ -296,7 +217,7 @@ export function InboxTable({
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
   const [moreOpen, setMoreOpen] = useState(false);
   const [filterBarOpen, setFilterBarOpen] = useState(false);
@@ -433,7 +354,7 @@ export function InboxTable({
       <div
         className="relative flex-1 min-w-0 h-full"
         style={{
-          marginRight: rightPanelOpen ? PANEL_WIDTH : 0,
+          marginRight: rightPanelOpen ? 340 : 0,
           transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
         }}
       >
@@ -592,56 +513,9 @@ export function InboxTable({
                           );
                         }
                         if (colKey === "channels") {
-                          if (inbox.channels.length === 0) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-gray-700 dark:text-gray-300">—</span>
-                              </td>
-                            );
-                          }
-                          if (inbox.channels.length === 1) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-black dark:text-white">
-                                  {inbox.channels[0].label}
-                                </span>
-                              </td>
-                            );
-                          }
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div
-                                onMouseEnter={() => setHoveredPopover(inbox.id)}
-                                onMouseLeave={() => setHoveredPopover(null)}
-                                className="inline-block"
-                              >
-                                <Popover open={hoveredPopover === inbox.id}>
-                                  <PopoverTrigger asChild>
-                                    <button
-                                      className="text-black dark:text-white font-medium underline underline-offset-2 hover:text-[#316be8] focus:text-[#316be8] transition"
-                                      type="button"
-                                      tabIndex={0}
-                                    >
-                                      {inbox.channels.length} channels
-                                    </button>
-                                  </PopoverTrigger>
-                                  <PopoverContent align="start" className="w-80 p-0">
-                                    <div className="p-3">
-                                      {inbox.channels.map((ch, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 py-1">
-                                          <span>
-                                            {CHANNEL_ICONS[ch.type] || null}
-                                          </span>
-                                          <span className="font-medium text-black">{ch.label}</span>
-                                          {ch.extra && (
-                                            <span className="ml-2 text-gray-500 text-sm">{ch.extra}</span>
-                                          )}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
-                              </div>
+                              <span className="text-gray-700 dark:text-gray-300">—</span>
                             </td>
                           );
                         }
@@ -678,7 +552,7 @@ export function InboxTable({
                   value={rowsPerPage}
                   onChange={handleRowsPerPage}
                 >
-                  {PAGE_SIZE_OPTIONS.map((n) => (
+                  {[25, 50, 100].map((n) => (
                     <option key={n} value={n}>{n}</option>
                   ))}
                 </select>
