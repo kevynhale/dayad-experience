@@ -1,8 +1,8 @@
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Info, User, Users, Folder, Laptop2, ChevronLeft } from "lucide-react";
+import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 
@@ -10,6 +10,13 @@ function UserProfile() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
   const user = INITIAL_USERS.find((u) => u.id === userId);
+  const navigate = useNavigate();
+
+  // Find previous and next user IDs for navigation
+  const sortedUsers = [...INITIAL_USERS].sort((a, b) => a.id - b.id);
+  const idx = sortedUsers.findIndex(u => u.id === userId);
+  const prevUser = idx > 0 ? sortedUsers[idx - 1] : null;
+  const nextUser = idx < sortedUsers.length - 1 ? sortedUsers[idx + 1] : null;
 
   if (!user) {
     return (
@@ -32,14 +39,31 @@ function UserProfile() {
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Breadcrumb */}
+      {/* Breadcrumb + arrows */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/people" className="hover:underline text-gray-500">People</Link>
+        <button
+          className="p-1 rounded hover:bg-gray-100"
+          disabled={!prevUser}
+          aria-label="Previous user"
+          onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
+          style={{ opacity: prevUser ? 1 : 0.3 }}
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <button
+          className="p-1 rounded hover:bg-gray-100"
+          disabled={!nextUser}
+          aria-label="Next user"
+          onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
+          style={{ opacity: nextUser ? 1 : 0.3 }}
+        >
+          <ArrowRight className="w-5 h-5" />
+        </button>
+        <Link to="/people" className="hover:underline text-gray-500 ml-2">People</Link>
         <span>/</span>
         <Link to="/people/users" className="hover:underline text-gray-500">Users</Link>
         <span>/</span>
         <span className="text-black">{user.name}</span>
-        <ChevronLeft className="w-4 h-4 ml-2 text-gray-400" />
       </div>
       {/* Header */}
       <div className="flex items-center gap-6 px-8 pt-2 pb-4">
@@ -64,11 +88,8 @@ function UserProfile() {
           <div className="text-base text-gray-500">{user.email}</div>
         </div>
         <div className="flex-1" />
-        <Button className="bg-black text-white hover:bg-gray-900 rounded px-4 py-2 text-base font-medium mr-2">
-          Edit user
-        </Button>
-        <Button variant="outline" className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
-          More actions
+        <Button variant="ghost" className="ml-2 px-2 py-2 text-black" aria-label="More actions">
+          <MoreVertical className="w-6 h-6" />
         </Button>
       </div>
       {/* Tabs */}
@@ -174,16 +195,32 @@ function UserProfile() {
               <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-semibold text-lg">Details</span>
-                  <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5">
+                  <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+                    <Pencil className="w-4 h-4 mr-1" />
                     Edit details
                   </Button>
                 </div>
                 <div className="text-sm text-gray-900 mb-2">
-                  <div className="mb-1"><span className="font-medium">Name</span><br />{user.name}</div>
-                  <div className="mb-1"><span className="font-medium">Email</span><br />{user.email}</div>
-                  <div className="mb-1"><span className="font-medium">Role</span><br />{user.role}</div>
-                  <div className="mb-1"><span className="font-medium">Status</span><br />{user.status}</div>
-                  <div className="mb-1"><span className="font-medium">Extension</span><br />{user.extension}</div>
+                  <div className="mb-4">
+                    <div className="text-xs text-gray-500 font-medium mb-0.5">Name</div>
+                    <div>{user.name}</div>
+                  </div>
+                  <div className="mb-4">
+                    <div className="text-xs text-gray-500 font-medium mb-0.5">Email</div>
+                    <div>{user.email}</div>
+                  </div>
+                  <div className="mb-4">
+                    <div className="text-xs text-gray-500 font-medium mb-0.5">Role</div>
+                    <div>{user.role}</div>
+                  </div>
+                  <div className="mb-4">
+                    <div className="text-xs text-gray-500 font-medium mb-0.5">Status</div>
+                    <div>{user.status}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 font-medium mb-0.5">Extension</div>
+                    <div>{user.extension}</div>
+                  </div>
                 </div>
               </div>
               {/* Right column: placeholder cards */}
