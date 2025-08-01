@@ -71,6 +71,147 @@ const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 const PANEL_WIDTH = 340;
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
+// Permissions data for the Permissions tab
+const PERMISSIONS = [
+  {
+    label: "Manage phone system",
+    users: 1,
+    children: [
+      {
+        label: "Manage licenses",
+        description: "Assign and revoke product licenses.",
+        users: 122,
+      },
+      {
+        label: "Manage users",
+        description: "Add, delete, and edit user details.",
+        users: 123,
+        children: [
+          {
+            label: "Manage user product settings",
+            description: "Edit user product settings.",
+            users: 122,
+          },
+        ],
+      },
+      {
+        label: "Manage user groups",
+        description: "Add, delete, and edit user groups.",
+        users: 122,
+      },
+      {
+        label: "Manage device groups",
+        description: "Add, delete, and edit device groups.",
+        users: 122,
+      },
+      {
+        label: "Manage settings templates",
+        description: "Add, delete, and edit settings templates.",
+        users: 122,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    label: "Access user history, usage, and data",
+    description: "View and export user history, usage and data.",
+    users: 195,
+    children: [
+      {
+        label: "Access call recordings",
+        description: "View, listen, and export call recordings.",
+        users: 193,
+      },
+    ],
+  },
+  {
+    label: "Access invoices",
+    description: "View invoices.",
+    users: 123,
+    children: [
+      {
+        label: "Pay invoices",
+        description: "Pay invoices.",
+        users: 123,
+      },
+    ],
+  },
+];
+
+function PermissionRow({
+  label,
+  description,
+  users,
+  depth = 0,
+  highlight = false,
+  rowIndex,
+}: {
+  label: string;
+  description?: string;
+  users: number;
+  depth?: number;
+  highlight?: boolean;
+  rowIndex: number;
+}) {
+  // Indent for sub-permissions
+  const indent = depth * 28;
+  // Alternating row background
+  const bg =
+    highlight
+      ? "bg-gray-100 dark:bg-[#23272c]"
+      : rowIndex % 2 === 1
+      ? "bg-gray-50 dark:bg-[#181c20]"
+      : "bg-white dark:bg-[#23272c]";
+  return (
+    <tr className={`${bg}`}>
+      <td className="py-3 px-4 align-top" style={{ paddingLeft: 16 + indent, minWidth: 320 }}>
+        <div className="flex flex-col">
+          <span className={`text-base font-medium text-black dark:text-white ${depth > 0 ? "" : ""}`}>
+            {label}
+          </span>
+          {description && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-normal mt-0.5">
+              {description}
+            </span>
+          )}
+        </div>
+      </td>
+      <td className="py-3 px-4 align-top text-right min-w-[80px]">
+        <span className="text-base text-black dark:text-white">{users}</span>
+      </td>
+    </tr>
+  );
+}
+
+function renderPermissionRows(
+  permissions: any[],
+  depth = 0,
+  rowIndexStart = 0
+): { rows: React.ReactNode[]; nextIndex: number } {
+  let rows: React.ReactNode[] = [];
+  let idx = rowIndexStart;
+  for (const perm of permissions) {
+    rows.push(
+      <PermissionRow
+        key={perm.label}
+        label={perm.label}
+        description={perm.description}
+        users={perm.users}
+        depth={depth}
+        highlight={perm.highlight}
+        rowIndex={idx}
+      />
+    );
+    idx++;
+    if (perm.children) {
+      const child = renderPermissionRows(perm.children, depth + 1, idx);
+      rows = rows.concat(child.rows);
+      idx = child.nextIndex;
+    }
+  }
+  return { rows, nextIndex: idx };
+}
+
 export default function RolesAndPermissions({
   sideNavExpanded = true,
 }: {
@@ -288,131 +429,42 @@ export default function RolesAndPermissions({
                   <table className="w-full text-sm" style={{ minWidth: 700 }}>
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-[#23272c]">
-                        {columnOrder.map((colKey) => {
-                          if (!visible[colKey]) return null;
-                          const col = columns.find(c => c.key === colKey)!;
-                          return (
-                            <th
-                              key={colKey}
-                              className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white"
-                            >
-                              {col.label}
-                            </th>
-                          );
-                        })}
+                        <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
+                          Permission
+                        </th>
+                        <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
+                          Users with permission
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
-                      {paged.map((role, idx) => (
-                        <tr
-                          key={role.name}
-                          className={
-                            "border-b last:border-b-0 border-gray-200 dark:border-[#23272c] transition-colors " +
-                            "hover:bg-gray-100 dark:hover:bg-[#23272c]"
-                          }
-                          style={{ height: 56 }}
-                        >
-                          {columnOrder.map((colKey) => {
-                            if (!visible[colKey]) return null;
-                            if (colKey === "name") {
-                              return (
-                                <td key={colKey} className="py-3 px-4 min-w-[220px] align-middle">
-                                  <div className="flex items-center gap-2 h-full">
-                                    <span className="font-medium text-black dark:text-white">{role.name}</span>
-                                    {role.system && (
-                                      <span className="inline-block bg-gray-100 dark:bg-[#23272c] text-gray-700 dark:text-gray-300 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
-                                        System
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                              );
-                            }
-                            if (colKey === "description") {
-                              return (
-                                <td key={colKey} className="py-3 px-4 min-w-[320px] align-middle">
-                                  <div className="flex items-center h-full">
-                                    <span className="text-black dark:text-white">{role.description}</span>
-                                  </div>
-                                </td>
-                              );
-                            }
-                            if (colKey === "users") {
-                              return (
-                                <td key={colKey} className="py-3 px-4 min-w-[80px] align-middle">
-                                  <div className="flex items-center h-full">
-                                    <span className="text-black dark:text-white">{role.users}</span>
-                                  </div>
-                                </td>
-                              );
-                            }
-                            return null;
-                          })}
-                        </tr>
-                      ))}
-                      {paged.length === 0 && (
-                        <tr>
-                          <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400 dark:text-gray-500">
-                            No roles found.
-                          </td>
-                        </tr>
-                      )}
+                      {renderPermissionRows(PERMISSIONS).rows}
                     </tbody>
                   </table>
                 </div>
-                {/* Sticky Pagination at the very bottom, matching Users table */}
-                <div
-                  className="sticky bottom-0 w-full z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3"
-                  style={{
-                    minHeight: PAGINATION_HEIGHT - 16,
-                  }}
-                >
-                  <div className="flex items-center gap-2 pl-2">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
-                    <select
-                      className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
-                      value={rowsPerPage}
-                      onChange={e => {
-                        setRowsPerPage(Number(e.target.value));
-                        setPage(1);
-                      }}
-                    >
-                      {PAGE_SIZE_OPTIONS.map((n) => (
-                        <option key={n} value={n}>{n}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">
-                    {total === 0
-                      ? "0"
-                      : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-                  </div>
-                  <div className="flex items-center gap-1 pr-2">
-                    <button
-                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
-                      disabled={page === 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      aria-label="Previous page"
-                      type="button"
-                    >
-                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    </button>
-                    <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
-                    <button
-                      className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
-                      disabled={page === pageCount || pageCount === 0}
-                      onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                      aria-label="Next page"
-                      type="button"
-                    >
-                      <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    </button>
-                  </div>
-                </div>
               </div>
             </TabsContent>
-            <TabsContent value="permissions" className="pt-4">
-              <div className="p-8 text-gray-500 dark:text-gray-400 text-base">Permissions management coming soon.</div>
+            <TabsContent value="permissions" className="pt-4 flex-1 flex flex-col">
+              {/* Permissions Table */}
+              <div className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6">
+                <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
+                  <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                    <thead>
+                      <tr className="border-b border-gray-200 dark:border-[#23272c]">
+                        <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
+                          Permission
+                        </th>
+                        <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
+                          Users with permission
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {renderPermissionRows(PERMISSIONS).rows}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
