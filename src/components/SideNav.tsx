@@ -140,7 +140,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 {/* Show "New" label on icon in collapsed mode, absolutely positioned */}
                 {item.new && !expanded && (
                   <span
-                    className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
+                    className="absolute top-0.5 right-0.5 px-0.5 py-0.5 rounded border border-black/10 bg-yellow-300 text-black text-[8px] font-semibold leading-none z-10 pointer-events-none"
                     style={{
                       minWidth: 0,
                       minHeight: 0,
@@ -172,7 +172,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   {/* Absolutely position "New" label so it doesn't affect text alignment */}
                   {item.new && (
                     <span
-                      className="absolute right-0 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 px-0.5 py-0.5 rounded border border-black/10 bg-yellow-300 text-black text-[8px] font-semibold leading-none z-10 pointer-events-none"
                       style={{
                         minWidth: 0,
                         minHeight: 0,
