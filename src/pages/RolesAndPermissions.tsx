@@ -15,6 +15,50 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
 
+// Minimal AddRoleModal implementation
+function AddRoleModal({
+  open,
+  onOpenChange,
+  onCreate,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreate: (roleName: string) => void;
+}) {
+  const [roleName, setRoleName] = useState("");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogOverlay />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create Role</DialogTitle>
+        </DialogHeader>
+        <Input
+          placeholder="Role name"
+          value={roleName}
+          onChange={e => setRoleName(e.target.value)}
+        />
+        <DialogFooter>
+          <DialogClose asChild>
+            <button
+              className="bg-blue-600 text-white px-4 py-2 rounded"
+              onClick={() => {
+                if (roleName.trim()) {
+                  onCreate(roleName.trim());
+                  setRoleName("");
+                  onOpenChange(false);
+                }
+              }}
+            >
+              Create
+            </button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ... (rest of the code remains unchanged)
 
 export default function RolesAndPermissions({
