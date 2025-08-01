@@ -11,92 +11,9 @@ import {
   Filter,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { PHONE_NUMBERS, PhoneNumberRow } from "@/data/phoneNumbersModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-type PhoneNumberRow = {
-  id: number;
-  number: string;
-  name: string;
-  callerId: string;
-  type: string;
-  routeTo?: string; // optional: undefined means unassigned
-};
-
-const MOCK_DATA: PhoneNumberRow[] = [
-  {
-    id: 1,
-    number: "+1 450 912 6630",
-    name: "+14509126630",
-    callerId: "-",
-    type: "2-way",
-    routeTo: "2004: Tech Support",
-  },
-  {
-    id: 2,
-    number: "+1 801 341 9935",
-    name: "+18013419935",
-    callerId: "Honest Don's",
-    type: "2-way",
-    routeTo: "0409: Moses Test Queue",
-  },
-  {
-    id: 3,
-    number: "+1 819 201 6236",
-    name: "+18192016236",
-    callerId: "CCO",
-    type: "2-way",
-    routeTo: "0369: Call Queue - C2G",
-  },
-  {
-    id: 4,
-    number: "+1 833 883 9076",
-    name: "+18338839076",
-    callerId: "-",
-    type: "2-way",
-    routeTo: "0228: Main office",
-  },
-  {
-    id: 5,
-    number: "+1 833 883 9078",
-    name: "+18338839078",
-    callerId: "-",
-    type: "2-way",
-    routeTo: "0376: Lyle Overbay",
-  },
-  {
-    id: 6,
-    number: "+1 833 883 9083",
-    name: "+18338839083",
-    callerId: "-",
-    type: "2-way",
-    routeTo: "0002: Francesca Gutierrez",
-  },
-  {
-    id: 7,
-    number: "+1 833 883 9087",
-    name: "+18338839087",
-    callerId: "-",
-    type: "2-way",
-    routeTo: "0379: Office Dial Plan",
-  },
-  {
-    id: 8,
-    number: "+1 833 883 9091",
-    name: "+1 833 883 9091",
-    callerId: "Honest",
-    type: "2-way",
-    // routeTo intentionally omitted to show "Configure"
-  },
-  {
-    id: 9,
-    number: "+1 910 216 9496",
-    name: "+19102169496",
-    callerId: "Rene B",
-    type: "2-way",
-    routeTo: "0328: Rene Bezerra",
-  },
-];
 
 const TABS = [
   { label: "All", value: "all" },
@@ -127,11 +44,11 @@ export function PhoneNumbersTable() {
   const navigate = useNavigate();
 
   // Filtering by tab
-  let filteredData = MOCK_DATA;
+  let filteredData = PHONE_NUMBERS;
   if (tab === "assigned") {
-    filteredData = MOCK_DATA.filter((row) => !!row.routeTo);
+    filteredData = PHONE_NUMBERS.filter((row) => !!row.routeTo);
   } else if (tab === "unassigned") {
-    filteredData = MOCK_DATA.filter((row) => !row.routeTo);
+    filteredData = PHONE_NUMBERS.filter((row) => !row.routeTo);
   }
 
   // Search filter
@@ -140,7 +57,7 @@ export function PhoneNumbersTable() {
       row.number.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase()) ||
       row.callerId.toLowerCase().includes(search.toLowerCase()) ||
-      (row.routeTo || "").toLowerCase().includes(search.toLowerCase())
+      (row.routeTo ? (row.routeTo.extension + row.routeTo.name + row.routeTo.type).toLowerCase() : "").includes(search.toLowerCase())
   );
   const total = filtered.length;
   const pageCount = Math.ceil(total / rowsPerPage);
@@ -477,7 +394,13 @@ export function PhoneNumbersTable() {
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
                               {row.routeTo ? (
-                                <span className="text-black">{row.routeTo}</span>
+                                <span className="text-black">
+                                  <span className="font-semibold">{row.routeTo.type}</span>
+                                  {": "}
+                                  <span>{row.routeTo.extension}</span>
+                                  {" – "}
+                                  <span>{row.routeTo.name}</span>
+                                </span>
                               ) : (
                                 <span className="text-[#316be8] font-medium cursor-pointer hover:underline">Configure</span>
                               )}
@@ -514,7 +437,7 @@ export function PhoneNumbersTable() {
         <div className="text-sm text-gray-600">
           {total === 0
             ? "0"
-            : `${(page - 1) * rowsPerPage + 1}-${Math.min(pageCount, total)} of ${total}`}
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
         </div>
         <div className="flex items-center gap-1 pr-2">
           <Button
@@ -524,9 +447,9 @@ export function PhoneNumbersTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
-          <span className="text-sm text-black">{`Page ${page}/${pageCount || 1}`}</span>
+          <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
             variant="ghost"
             size="icon"
