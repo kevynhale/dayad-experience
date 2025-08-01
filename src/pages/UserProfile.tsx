@@ -1,12 +1,11 @@
-import React from "react";
+import React, { useState, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical } from "lucide-react";
+import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 
-// Status badge color and style mapping (same as in UserTable)
 const STATUS_STYLES: Record<string, { bg: string }> = {
   "Active": { bg: "#eaf4ef" },
   "Inactive": { bg: "#f5f6f7" },
@@ -14,17 +13,269 @@ const STATUS_STYLES: Record<string, { bg: string }> = {
   "No products": { bg: "#fbeaec" },
 };
 
+function ScreenshotMenu({ open, anchorEl, onClose }: { open: boolean; anchorEl: HTMLElement | null; onClose: () => void }) {
+  if (!open || !anchorEl) return null;
+  const rect = anchorEl.getBoundingClientRect();
+  const style: React.CSSProperties = {
+    position: "fixed",
+    top: rect.bottom + 6,
+    left: rect.right - 210,
+    minWidth: 210,
+    zIndex: 100,
+    background: "#fff",
+    borderRadius: 12,
+    boxShadow: "0 4px 24px 0 rgba(60,60,60,0.10), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+    border: "1px solid #ececec",
+    padding: 0,
+    fontSize: 16,
+    color: "#222",
+    overflow: "hidden",
+  };
+  return (
+    <div style={style} tabIndex={-1}>
+      <button className="w-full text-left px-4 py-3 hover:bg-gray-50 focus:bg-gray-50" style={{ fontWeight: 500, fontSize: 15, color: "#222", outline: "none", border: "none", background: "none", cursor: "pointer" }} onClick={onClose} type="button">
+        Edit details
+      </button>
+      <button className="w-full text-left px-4 py-3 hover:bg-gray-50 focus:bg-gray-50" style={{ fontWeight: 500, fontSize: 15, color: "#222", outline: "none", border: "none", background: "none", cursor: "pointer" }} onClick={onClose} type="button">
+        Edit custom fields
+      </button>
+      <div className="w-full h-px bg-gray-200" />
+      <button className="w-full text-left px-4 py-3" style={{ fontWeight: 500, fontSize: 15, color: "#bdbdbd", background: "none", border: "none", cursor: "not-allowed" }} disabled type="button">
+        Assign device
+      </button>
+      <button className="w-full text-left px-4 py-3 hover:bg-gray-50 focus:bg-gray-50" style={{ fontWeight: 500, fontSize: 15, color: "#e53935", outline: "none", border: "none", background: "none", cursor: "pointer" }} onClick={onClose} type="button">
+        Delete
+      </button>
+    </div>
+  );
+}
+
+function OverviewTab({ user }: { user: any }) {
+  // Collapsible state for containers with chevrons
+  const [devicesOpen, setDevicesOpen] = useState(true);
+  const [networkOpen, setNetworkOpen] = useState(true);
+  const [groupsOpen, setGroupsOpen] = useState(true);
+  const [billedOpen, setBilledOpen] = useState(true);
+  const [groupTab, setGroupTab] = useState<"member" | "manager">("member");
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 items-start">
+      {/* Left column */}
+      <div className="flex flex-col gap-6 min-w-[260px] max-w-[340px]">
+        {/* Details card */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0 flex flex-col">
+          <div className="flex items-center justify-between px-5 pt-5 pb-2">
+            <span className="font-semibold text-lg">Details</span>
+            <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+              <Pencil className="w-4 h-4 mr-1" />
+              Edit details
+            </Button>
+          </div>
+          <div className="px-5 pb-5 pt-1 text-sm text-gray-900">
+            <div className="mb-2">
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Name</div>
+              <div>{user.name}</div>
+            </div>
+            <div className="mb-2">
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Email</div>
+              <div>{user.email}</div>
+            </div>
+            <div className="mb-2">
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Role</div>
+              <div>{user.role}</div>
+            </div>
+            <div className="mb-2">
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Preferred language</div>
+              <div>English (US)</div>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Time zone</div>
+              <div>(GMT-06:00) Mountain Time (US and Canada)</div>
+            </div>
+          </div>
+        </div>
+        {/* Custom fields card */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0 flex flex-col">
+          <div className="flex items-center justify-between px-5 pt-5 pb-2">
+            <span className="font-semibold text-lg">Custom fields</span>
+            <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+              <Pencil className="w-4 h-4 mr-1" />
+              Edit custom fields
+            </Button>
+          </div>
+          <div className="px-5 pb-5 pt-1 text-sm text-gray-900">
+            <div className="mb-2">
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Location</div>
+              <div>-</div>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 font-medium mb-0.5">Title</div>
+              <div>-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Right column */}
+      <div className="flex flex-col gap-6">
+        {/* Devices */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0">
+          <div className="flex items-center justify-between px-6 pt-5 pb-2">
+            <span className="font-semibold text-lg">Devices</span>
+            <Button variant="outline" size="sm" className="border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 flex items-center gap-1" disabled>
+              <Plus className="w-4 h-4 mr-1" />
+              Assign device
+            </Button>
+            <button
+              className="ml-2 p-1 rounded hover:bg-gray-100"
+              aria-label={devicesOpen ? "Collapse" : "Expand"}
+              onClick={() => setDevicesOpen((v) => !v)}
+              type="button"
+              tabIndex={0}
+              style={{ background: "none", border: "none" }}
+            >
+              {devicesOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+            </button>
+          </div>
+          {devicesOpen && (
+            <div className="flex flex-col items-center justify-center py-10 px-6 text-gray-400">
+              <Laptop2 className="w-10 h-10 mb-2" />
+              <span className="text-base text-gray-500">Assigned devices will appear here.</span>
+            </div>
+          )}
+        </div>
+        {/* Network probes */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0">
+          <div className="flex items-center justify-between px-6 pt-5 pb-2">
+            <span className="font-semibold text-lg">Network probes</span>
+            <button
+              className="ml-2 p-1 rounded hover:bg-gray-100"
+              aria-label={networkOpen ? "Collapse" : "Expand"}
+              onClick={() => setNetworkOpen((v) => !v)}
+              type="button"
+              tabIndex={0}
+              style={{ background: "none", border: "none" }}
+            >
+              {networkOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+            </button>
+          </div>
+          {networkOpen && (
+            <div className="flex flex-col px-6 pb-6">
+              <div className="flex items-start bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2">
+                <Server className="w-5 h-5 text-gray-500 mr-3 mt-0.5" />
+                <div className="text-sm text-gray-900">
+                  The desktop version of the GoTo App provides powerful network testing capabilities that help troubleshoot complex network problems.{" "}
+                  <a href="#" className="underline text-blue-700 hover:text-blue-900">Click for more info.</a>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        {/* User groups */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0">
+          <div className="flex items-center justify-between px-6 pt-5 pb-2">
+            <span className="font-semibold text-lg">User groups</span>
+            <Button variant="outline" size="sm" className="border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+              <Plus className="w-4 h-4 mr-1" />
+              Add to a group
+            </Button>
+            <button
+              className="ml-2 p-1 rounded hover:bg-gray-100"
+              aria-label={groupsOpen ? "Collapse" : "Expand"}
+              onClick={() => setGroupsOpen((v) => !v)}
+              type="button"
+              tabIndex={0}
+              style={{ background: "none", border: "none" }}
+            >
+              {groupsOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+            </button>
+          </div>
+          {groupsOpen && (
+            <div className="px-6 pb-6 pt-2">
+              <div className="flex items-center gap-6 border-b border-gray-200 mb-4">
+                <button
+                  className={`text-base font-medium pb-2 border-b-2 transition-colors ${
+                    groupTab === "member"
+                      ? "border-blue-700 text-blue-700"
+                      : "border-transparent text-gray-500"
+                  }`}
+                  onClick={() => setGroupTab("member")}
+                  type="button"
+                >
+                  Member
+                </button>
+                <button
+                  className={`text-base font-medium pb-2 border-b-2 transition-colors ${
+                    groupTab === "manager"
+                      ? "border-blue-700 text-blue-700"
+                      : "border-transparent text-gray-500"
+                  }`}
+                  onClick={() => setGroupTab("manager")}
+                  type="button"
+                >
+                  Group manager
+                </button>
+              </div>
+              <div className="flex flex-col items-center justify-center py-8 text-gray-400">
+                <Users className="w-10 h-10 mb-2" />
+                <span className="text-base text-gray-500">Associated user groups will appear here.</span>
+              </div>
+            </div>
+          )}
+        </div>
+        {/* Billed resources */}
+        <div className="bg-white border border-gray-200 rounded-lg p-0">
+          <div className="flex items-center justify-between px-6 pt-5 pb-2">
+            <span className="font-semibold text-lg">Billed resources</span>
+            <button
+              className="ml-2 p-1 rounded hover:bg-gray-100"
+              aria-label={billedOpen ? "Collapse" : "Expand"}
+              onClick={() => setBilledOpen((v) => !v)}
+              type="button"
+              tabIndex={0}
+              style={{ background: "none", border: "none" }}
+            >
+              {billedOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+            </button>
+          </div>
+          {billedOpen && (
+            <div className="flex flex-col items-center justify-center py-10 px-6 text-gray-400">
+              <FolderIcon className="w-10 h-10 mb-2" />
+              <span className="text-base text-gray-500">Billing information will appear here.</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function UserProfile() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
   const user = INITIAL_USERS.find((u) => u.id === userId);
   const navigate = useNavigate();
 
-  // Find previous and next user IDs for navigation
   const sortedUsers = [...INITIAL_USERS].sort((a, b) => a.id - b.id);
   const idx = sortedUsers.findIndex(u => u.id === userId);
   const prevUser = idx > 0 ? sortedUsers[idx - 1] : null;
   const nextUser = idx < sortedUsers.length - 1 ? sortedUsers[idx + 1] : null;
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const moreBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    function handle(e: MouseEvent) {
+      if (
+        moreBtnRef.current &&
+        !moreBtnRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("mousedown", handle);
+    return () => window.removeEventListener("mousedown", handle);
+  }, [menuOpen]);
 
   if (!user) {
     return (
@@ -45,7 +296,6 @@ function UserProfile() {
     );
   }
 
-  // Status badge style
   const statusStyle = STATUS_STYLES[user.status] || { bg: "#f5f6f7" };
 
   return (
@@ -57,7 +307,6 @@ function UserProfile() {
         <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
         <span>/</span>
         <span className="text-black">{user.name}</span>
-        {/* Arrows directly after breadcrumb */}
         <span className="flex items-center gap-1 ml-2">
           <button
             className="p-1 rounded"
@@ -65,7 +314,7 @@ function UserProfile() {
             aria-label="Previous user"
             onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
             style={{
-              color: prevUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              color: prevUser ? "#2563eb" : "#9ca3af",
               opacity: prevUser ? 1 : 0.5,
               cursor: prevUser ? "pointer" : "not-allowed",
               background: "transparent",
@@ -79,7 +328,7 @@ function UserProfile() {
             aria-label="Next user"
             onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
             style={{
-              color: nextUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              color: nextUser ? "#2563eb" : "#9ca3af",
               opacity: nextUser ? 1 : 0.5,
               cursor: nextUser ? "pointer" : "not-allowed",
               background: "transparent",
@@ -110,14 +359,15 @@ function UserProfile() {
             <h1 className="text-3xl font-bold text-black flex items-center">
               {user.name}
               <span
-                className="rounded-full font-medium text-xs ml-3"
+                className="ml-3 font-medium text-xs"
                 style={{
                   background: statusStyle.bg,
                   color: "#222",
-                  padding: "2px 3px",
+                  padding: "2px 6px",
                   display: "inline-block",
                   minWidth: 0,
                   border: "none",
+                  borderRadius: 6,
                   letterSpacing: 0,
                   lineHeight: "20px",
                   whiteSpace: "nowrap",
@@ -139,9 +389,19 @@ function UserProfile() {
           </div>
         </div>
         <div className="flex-1" />
-        <Button variant="ghost" className="ml-2 px-2 py-2 text-black" aria-label="More actions">
-          <MoreVertical className="w-6 h-6" />
-        </Button>
+        <div className="relative">
+          <button
+            ref={moreBtnRef}
+            className="ml-2 px-2 py-2"
+            aria-label="More actions"
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          >
+            <MoreVertical className="w-6 h-6" style={{ color: "#2563eb" }} />
+          </button>
+          <ScreenshotMenu open={menuOpen} anchorEl={moreBtnRef.current} onClose={() => setMenuOpen(false)} />
+        </div>
       </div>
       {/* Tabs */}
       <div className="px-8">
@@ -241,61 +501,7 @@ function UserProfile() {
             }}
           />
           <TabsContent value="overview" className="">
-            <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
-              {/* Details card */}
-              <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-semibold text-lg">Details</span>
-                  <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
-                    <Pencil className="w-4 h-4 mr-1" />
-                    Edit details
-                  </Button>
-                </div>
-                <div className="text-sm text-gray-900 mb-2">
-                  <div className="mb-4">
-                    <div className="text-xs text-gray-500 font-medium mb-0.5">Name</div>
-                    <div>{user.name}</div>
-                  </div>
-                  <div className="mb-4">
-                    <div className="text-xs text-gray-500 font-medium mb-0.5">Email</div>
-                    <div>{user.email}</div>
-                  </div>
-                  <div className="mb-4">
-                    <div className="text-xs text-gray-500 font-medium mb-0.5">Role</div>
-                    <div>{user.role}</div>
-                  </div>
-                  <div className="mb-4">
-                    <div className="text-xs text-gray-500 font-medium mb-0.5">Status</div>
-                    <div>{user.status}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 font-medium mb-0.5">Extension</div>
-                    <div>{user.extension}</div>
-                  </div>
-                </div>
-              </div>
-              {/* Right column: placeholder cards */}
-              <div className="flex flex-col gap-6">
-                <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-semibold text-lg">User activity</span>
-                  </div>
-                  <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
-                    <Folder className="w-8 h-8 mb-2" />
-                    <span className="text-base">User activity will appear here</span>
-                  </div>
-                </div>
-                <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-semibold text-lg">Devices</span>
-                  </div>
-                  <div className="flex flex-col items-center justify-center flex-1 py-8 text-gray-400">
-                    <Laptop2 className="w-8 h-8 mb-2" />
-                    <span className="text-base">User devices will appear here</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <OverviewTab user={user} />
           </TabsContent>
           <TabsContent value="products" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
