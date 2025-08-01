@@ -134,20 +134,22 @@ function OverviewTab({ user }: { user: any }) {
         <div className="bg-white border border-gray-200 rounded-lg p-0">
           <div className="flex items-center justify-between px-6 pt-5 pb-2">
             <span className="font-semibold text-lg">Devices</span>
-            <Button variant="outline" size="sm" className="border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 flex items-center gap-1" disabled>
-              <Plus className="w-4 h-4 mr-1" />
-              Assign device
-            </Button>
-            <button
-              className="ml-2 p-1 rounded hover:bg-gray-100"
-              aria-label={devicesOpen ? "Collapse" : "Expand"}
-              onClick={() => setDevicesOpen((v) => !v)}
-              type="button"
-              tabIndex={0}
-              style={{ background: "none", border: "none" }}
-            >
-              {devicesOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
-            </button>
+            <div className="flex items-center gap-2 ml-auto">
+              <Button variant="outline" size="sm" className="border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 flex items-center gap-1" disabled>
+                <Plus className="w-4 h-4 mr-1" />
+                Assign device
+              </Button>
+              <button
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label={devicesOpen ? "Collapse" : "Expand"}
+                onClick={() => setDevicesOpen((v) => !v)}
+                type="button"
+                tabIndex={0}
+                style={{ background: "none", border: "none" }}
+              >
+                {devicesOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+              </button>
+            </div>
           </div>
           {devicesOpen && (
             <div className="flex flex-col items-center justify-center py-10 px-6 text-gray-400">
@@ -187,20 +189,22 @@ function OverviewTab({ user }: { user: any }) {
         <div className="bg-white border border-gray-200 rounded-lg p-0">
           <div className="flex items-center justify-between px-6 pt-5 pb-2">
             <span className="font-semibold text-lg">User groups</span>
-            <Button variant="outline" size="sm" className="border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
-              <Plus className="w-4 h-4 mr-1" />
-              Add to a group
-            </Button>
-            <button
-              className="ml-2 p-1 rounded hover:bg-gray-100"
-              aria-label={groupsOpen ? "Collapse" : "Expand"}
-              onClick={() => setGroupsOpen((v) => !v)}
-              type="button"
-              tabIndex={0}
-              style={{ background: "none", border: "none" }}
-            >
-              {groupsOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
-            </button>
+            <div className="flex items-center gap-2 ml-auto">
+              <Button variant="outline" size="sm" className="border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 flex items-center gap-1">
+                <Plus className="w-4 h-4 mr-1" />
+                Add to a group
+              </Button>
+              <button
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label={groupsOpen ? "Collapse" : "Expand"}
+                onClick={() => setGroupsOpen((v) => !v)}
+                type="button"
+                tabIndex={0}
+                style={{ background: "none", border: "none" }}
+              >
+                {groupsOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+              </button>
+            </div>
           </div>
           {groupsOpen && (
             <div className="px-6 pb-6 pt-2">
