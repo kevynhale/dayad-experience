@@ -20,7 +20,6 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
@@ -469,7 +468,47 @@ export function InboxTable({
                 </tbody>
               </table>
             </div>
-            {/* ...pagination omitted for brevity... */}
+            {/* Pagination */}
+            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-20 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3" style={{ minHeight: 56 }}>
+              <div className="flex items-center gap-2 pl-2">
+                <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                <select
+                  className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
+                  value={rowsPerPage}
+                  onChange={handleRowsPerPage}
+                >
+                  {[10, 25, 50, 100].map(n => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">
+                {total === 0
+                  ? "0"
+                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+              </div>
+              <div className="flex items-center gap-1 pr-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-black dark:text-white"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+                <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-black dark:text-white"
+                  disabled={page === pageCount || pageCount === 0}
+                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
