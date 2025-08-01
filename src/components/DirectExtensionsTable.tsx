@@ -3,9 +3,7 @@ import { Button } from "@/components/ui/button";
 import {
   Download,
   SlidersHorizontal,
-  Users as UsersIcon,
 } from "lucide-react";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -35,7 +33,7 @@ export function DirectExtensionsTable() {
   const cellPad = "px-2";
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full">
+    <div className="flex flex-col h-full min-h-0 w-full" style={{ minHeight: "100vh" }}>
       {/* Table area */}
       <div className="flex-1 min-h-0 flex flex-col">
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
@@ -83,7 +81,7 @@ export function DirectExtensionsTable() {
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-                maxHeight: 520,
+                maxHeight: "100%",
                 overflowY: "auto",
               }}
             >
@@ -92,11 +90,11 @@ export function DirectExtensionsTable() {
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
                       style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
-                      Extension
+                      Primary
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}
                       style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
-                      Name
+                      Secondary
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}
                       style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
