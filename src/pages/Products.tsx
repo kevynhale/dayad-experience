@@ -1,49 +1,177 @@
 import { useState } from "react";
-import { InfoBanner } from "@/components/InfoBanner";
-import { Phone, Video, ChevronDown } from "lucide-react";
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
+import { Info, Phone, Video, Monitor, Users, ChevronDown, ChevronRight, Plus, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
-import { INITIAL_USERS } from "@/data/initialModel"; // Fixed import
 
-function Products() {
-  // Example content for the Products page
-  const [showBanner, setShowBanner] = useState(true);
-  const navigate = useNavigate();
+const SUMMARY = [
+  { label: "users", value: 12 },
+  { label: "direct extensions", value: 120 },
+  { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
+  { label: "devices", value: 87 },
+  { label: "dial plans", value: 12 },
+  { label: "emergency locations", value: 8 },
+];
 
+const PRODUCTS = [
+  {
+    name: "GoTo Connect Standard Plus",
+    desc: "Voice software for phones with low usage.",
+    licenses: { used: 43, total: 43 },
+    capabilities: ["phone", "video", "monitor", "call"],
+  },
+  {
+    name: "GoTo Webinar Lite",
+    desc: "Easily host engaging events.",
+    licenses: { used: 1, total: 5 },
+    capabilities: ["video", "monitor"],
+  },
+];
+
+const CAPABILITY_ICONS: Record<string, JSX.Element> = {
+  phone: (
+    <span className="inline-flex items-center justify-center rounded bg-[#19a463] w-8 h-8 mr-1">
+      <Phone className="w-5 h-5 text-white" />
+    </span>
+  ),
+  video: (
+    <span className="inline-flex items-center justify-center rounded bg-[#f7931d] w-8 h-8 mr-1">
+      <Video className="w-5 h-5 text-white" />
+    </span>
+  ),
+  monitor: (
+    <span className="inline-flex items-center justify-center rounded bg-[#38649a] w-8 h-8 mr-1">
+      <Monitor className="w-5 h-5 text-white" />
+    </span>
+  ),
+  call: (
+    <span className="inline-flex items-center justify-center rounded bg-[#5b6bfa] w-8 h-8 mr-1">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+        <rect width="20" height="20" rx="4" fill="#5b6bfa"/>
+        <path d="M7 8.5C7 12.09 9.91 15 13.5 15H15V13.5C15 13.22 14.78 13 14.5 13H13.5C12.12 13 11 11.88 11 10.5V9.5C11 9.22 10.78 9 10.5 9H9C8.72 9 8.5 8.78 8.5 8.5V7H7V8.5Z" fill="white"/>
+      </svg>
+    </span>
+  ),
+};
+
+function LicenseBar({ used, total }: { used: number; total: number }) {
+  const percent = total === 0 ? 0 : Math.min(100, (used / total) * 100);
   return (
-    <div className="p-8">
-      {showBanner && (
-        <InfoBanner onClose={() => setShowBanner(false)}>
-          Welcome to the Products page! Here you can manage your products.
-        </InfoBanner>
-      )}
-      <h1 className="text-3xl font-bold mb-4">Products</h1>
-      <p className="text-lg text-gray-600 mb-4">
-        This is the Products page. Use the navigation to explore more features.
-      </p>
-      <div className="flex gap-4">
-        <button
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          onClick={() => navigate("/orders")}
-        >
-          <Phone className="w-5 h-5" />
-          Phone system orders
-        </button>
-        <button
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-          onClick={() => navigate("/system-health")}
-        >
-          <Video className="w-5 h-5" />
-          System health
-        </button>
+    <div className="flex items-center gap-2">
+      <div className="flex-1 h-2 bg-gray-200 rounded-full mr-2 min-w-[80px] max-w-[180px]">
+        <div
+          className="h-2 rounded-full bg-blue-600 transition-all"
+          style={{ width: `${percent}%` }}
+        />
       </div>
+      <span className="text-base text-black font-medium">{used}{total > 0 ? ` in use` : ""}{total > 0 && used !== total ? ` / ${total}` : ""}</span>
     </div>
   );
 }
 
-export default Products;
+export default function Products() {
+  const [showBanner, setShowBanner] = useState(true);
+  const navigate = useNavigate();
+
+  return (
+    <div className="p-8 max-w-6xl mx-auto">
+      {/* Info banner */}
+      {showBanner && (
+        <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-6 relative" role="status" aria-live="polite">
+          <Info className="w-5 h-5 text-black flex-shrink-0" />
+          <div className="text-sm text-gray-900 flex-1">
+            <a href="#" className="underline font-medium text-black">Resolve</a> is managed from another account.
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBanner(false)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-200 focus:outline-none"
+            aria-label="Close"
+          >
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="black" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      )}
+
+      {/* Page title */}
+      <h1 className="text-3xl font-bold mb-8">Your products</h1>
+
+      {/* Summary */}
+      <div className="mb-10">
+        <h2 className="text-xl font-semibold mb-6">GoTo Connect Summary</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
+          {SUMMARY.map((item, i) => (
+            <div key={item.label} className="flex flex-col items-start">
+              <span className="text-3xl font-bold text-black">{item.value}</span>
+              <span className="text-base text-gray-700 font-medium">{item.label}</span>
+              {item.sub && (
+                <span className="text-xs text-gray-500 font-normal mt-1">
+                  {(item.sub as string[]).map((s, idx) => (
+                    <div key={idx}>{s}</div>
+                  ))}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Product licenses table */}
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mb-10">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200">
+              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Name</th>
+              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Licenses</th>
+              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Capabilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRODUCTS.map((prod, idx) => (
+              <tr key={prod.name} className="border-b last:border-b-0 border-gray-100">
+                <td className="py-4 px-6 align-top min-w-[220px]">
+                  <div className="flex flex-col">
+                    <span className="font-semibold text-base text-black">{prod.name}</span>
+                    <span className="text-gray-500 text-sm">{prod.desc}</span>
+                  </div>
+                </td>
+                <td className="py-4 px-6 align-top min-w-[180px]">
+                  <LicenseBar used={prod.licenses.used} total={prod.licenses.total} />
+                </td>
+                <td className="py-4 px-6 align-top min-w-[180px]">
+                  <div className="flex items-center gap-2">
+                    {prod.capabilities.map((c, i) => (
+                      <span key={c + i}>{CAPABILITY_ICONS[c]}</span>
+                    ))}
+                    {idx === 0 && (
+                      <ChevronDown className="w-5 h-5 text-gray-400 ml-2" />
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Add-ons banner */}
+      <div className="bg-gray-50 border border-gray-200 rounded-lg px-8 py-8 flex flex-col items-center text-center">
+        <div className="text-2xl font-bold mb-2">
+          Boost your products with add-ons!{" "}
+          <Badge className="ml-2 bg-yellow-300 text-black font-bold px-2 py-1 rounded text-xs align-middle" variant="secondary">
+            Updated
+          </Badge>
+        </div>
+        <div className="text-base text-gray-800 mb-6">
+          Explore powerful features <span className="font-semibold">included in your current plan</span> or browse new add-ons.
+        </div>
+        <Button
+          className="bg-black text-white hover:bg-gray-900 rounded px-6 py-2 text-base font-semibold"
+          onClick={() => navigate("/addons")}
+        >
+          Add-ons
+        </Button>
+      </div>
+    </div>
+  );
+}
