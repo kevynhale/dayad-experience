@@ -261,7 +261,7 @@ function Layout() {
             <Route path="/digital-workforce/*" element={<DigitalWorkforce />} />
             <Route path="/devices" element={<Devices />} />
             <Route path="/locations" element={<Locations />} />
-            <Route path="/phone-system" element={<PhoneSystem />} />
+            <Route path="/phone-system/*" element={<PhoneSystem />} />
             <Route path="/jive-billing/*" element={<JiveBilling />} />
             <Route path="/settings/*" element={<Settings />} />
             <Route
