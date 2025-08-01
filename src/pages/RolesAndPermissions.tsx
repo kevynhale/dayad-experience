@@ -249,7 +249,7 @@ export default function RolesAndPermissions({
                 )}
               </div>
               {/* Table and panel container */}
-              <div className="relative flex flex-row h-full w-full items-stretch min-w-0">
+              <div className="relative flex flex-row h-full w-full items-stretch min-h-0 min-w-0">
                 <div
                   className="relative flex-1 min-w-0 h-full"
                   style={{
@@ -330,7 +330,7 @@ export default function RolesAndPermissions({
                     </table>
                   </div>
                 </div>
-                {/* Column settings panel as side panel, pushes content left, matches Inbox */}
+                {/* Column settings panel as side panel, pushes content left, matches Users/Inbox */}
                 {sideNavExpanded && panelOpen && (
                   <div
                     style={{
