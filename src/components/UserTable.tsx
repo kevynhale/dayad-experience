@@ -3,49 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Download,
-  Filter,
   Plus,
-  Info,
-  RefreshCw,
-  Phone,
-  Video,
-  Monitor,
-  Users as UsersIcon,
-  Trash2,
-  MoreVertical,
   SlidersHorizontal,
   ArrowUp,
   ArrowDown,
-  Minus,
+  Info,
+  RefreshCw,
   X,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 
-// --- CONSTANTS ---
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-const MORE_MENU_ITEMS = [
-  "Change settings",
-  "Add products",
-  "Remove products",
-  "Remove from user groups",
-  "Change role",
-  "Resend invitation",
-  "Reassign meetings",
-  "Suspend",
-];
 
 const STATUS_STYLES: Record<string, { bg: string }> = {
   "Active": { bg: "#eaf4ef" },
@@ -59,13 +28,13 @@ function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" }) {
   let icon = null;
   if (type === "phone") {
     bg = "bg-[#19a463]";
-    icon = <Phone className="w-5 h-5 text-white" />;
+    icon = <ArrowUp className="w-5 h-5 text-white" />;
   } else if (type === "video") {
     bg = "bg-[#f7931d]";
-    icon = <Video className="w-5 h-5 text-white" />;
+    icon = <ArrowDown className="w-5 h-5 text-white" />;
   } else if (type === "monitor") {
     bg = "bg-[#38649a]";
-    icon = <Monitor className="w-5 h-5 text-white" />;
+    icon = <Info className="w-5 h-5 text-white" />;
   }
   return (
     <span
@@ -144,13 +113,6 @@ type UserTableProps = {
   noHorizontalPadding?: boolean;
 };
 
-const FILTER_OPTIONS = [
-  { label: "Products", value: "products" },
-  { label: "Role", value: "role" },
-  { label: "Status", value: "status" },
-  { label: "User group", value: "userGroup" },
-];
-
 function UserTable({
   users,
   sideNavExpanded = true,
@@ -165,16 +127,11 @@ function UserTable({
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [nameSort, setNameSort] = useState<SortDirection>("asc");
-  const [moreOpen, setMoreOpen] = useState(false);
 
   // Column settings panel state
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>(DEFAULT_ORDER);
-
-  // Filter bar state
-  const [filterBarOpen, setFilterBarOpen] = useState(false);
-  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
 
   // Filter
   const filtered = users.filter(
@@ -240,110 +197,101 @@ function UserTable({
   const rowPad = density === "compact" ? "py-2" : "py-3";
   const cellPad = density === "compact" ? "px-2" : "px-2";
 
-  // Selection bar actions
+  // Selection bar (shows when any users are selected)
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px] mb-2">
-      <div className="flex items-center gap-4 flex-shrink-0">
-        <span className="text-base font-medium text-black dark:text-white">{selected.length} selected</span>
+      <span className="text-base font-medium text-black dark:text-white mr-4">{selected.length} selected</span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white p-0.5 w-8 h-8"
+        aria-label="Clear selection"
+        onClick={handleClearSelection}
+      >
+        <X className="w-5 h-5" />
+      </Button>
+      <div className="flex-1" />
+      <div className="flex items-center gap-1">
         <Button
           variant="ghost"
           size="icon"
-          className="text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white p-0.5 w-8 h-8"
-          aria-label="Clear selection"
-          onClick={handleClearSelection}
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Export"
         >
-          <X className="w-5 h-5" />
+          <Download className="w-5 h-5" />
         </Button>
-      </div>
-      <div className="flex-1" />
-      <div className="flex items-center gap-0">
-        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-            aria-label="Export"
-          >
-            <Download className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-            aria-label="Modify table"
-            onClick={() => onOpenTablePanel && onOpenTablePanel({
-              visible,
-              onToggle: handleToggleColumn,
-              onReset: handleResetColumns,
-              density,
-              onDensityChange: setDensity,
-              columnOrder,
-              onColumnOrderChange: setColumnOrder,
-            })}
-          >
-            <SlidersHorizontal className="w-5 h-5" />
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Modify table"
+          onClick={() => onOpenTablePanel && onOpenTablePanel({
+            visible,
+            onToggle: handleToggleColumn,
+            onReset: handleResetColumns,
+            density,
+            onDensityChange: setDensity,
+            columnOrder,
+            onColumnOrderChange: setColumnOrder,
+          })}
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
       </div>
     </div>
   );
 
+  // Default search/actions bar (shows when nothing is selected)
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px] mb-2">
-      <div className="flex items-center gap-4 flex-shrink-0">
-        <div className="relative w-56">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-            </svg>
-          </span>
-          <input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
-            placeholder="Search..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            type="text"
-            aria-label="Search"
-          />
-        </div>
-        <button
-          className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
-          onClick={handleSelectAllCheckbox}
-        >
-          Select all {total}
-        </button>
+      <div className="relative w-56">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+          </svg>
+        </span>
+        <input
+          className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+          placeholder="Search..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          type="text"
+          aria-label="Search"
+        />
       </div>
+      <button
+        className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition ml-4"
+        onClick={handleSelectAllCheckbox}
+      >
+        Select all {total}
+      </button>
       <div className="flex-1" />
-      <div className="flex items-center gap-0">
-        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-            aria-label="Export"
-          >
-            <Download className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-            aria-label="Modify table"
-            onClick={() => onOpenTablePanel && onOpenTablePanel({
-              visible,
-              onToggle: handleToggleColumn,
-              onReset: handleResetColumns,
-              density,
-              onDensityChange: setDensity,
-              columnOrder,
-              onColumnOrderChange: setColumnOrder,
-            })}
-          >
-            <SlidersHorizontal className="w-5 h-5" />
-          </Button>
-        </div>
+      <div className="flex items-center gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Export"
+        >
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+          aria-label="Modify table"
+          onClick={() => onOpenTablePanel && onOpenTablePanel({
+            visible,
+            onToggle: handleToggleColumn,
+            onReset: handleResetColumns,
+            density,
+            onDensityChange: setDensity,
+            columnOrder,
+            onColumnOrderChange: setColumnOrder,
+          })}
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
       </div>
     </div>
   );
