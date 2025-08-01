@@ -92,19 +92,18 @@ function AddRoleModal({
     onOpenChange(false);
   }
 
-  if (!open) return null;
-
   return (
-    <>
-      {/* Custom overlay: darker, no blur, only when open */}
-      <div
-        className="fixed inset-0 z-50"
-        style={{
-          background: "rgba(60, 60, 60, 0.32)",
-        }}
-        onClick={() => onOpenChange(false)}
-      />
-      <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <div
+          className="fixed inset-0 z-50"
+          style={{
+            background: "rgba(60, 60, 60, 0.32)",
+          }}
+          onClick={() => onOpenChange(false)}
+        />
+      )}
+      {open && (
         <DialogContent className="max-w-lg w-full">
           <DialogHeader>
             <DialogTitle>Add role</DialogTitle>
@@ -145,8 +144,8 @@ function AddRoleModal({
             </button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
-    </>
+      )}
+    </Dialog>
   );
 }
 
