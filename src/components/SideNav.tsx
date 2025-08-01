@@ -114,10 +114,10 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex items-center my-1 mx-1.5 px-3 transition-colors ${
+              className={`relative flex items-center my-1 mx-1.5 transition-colors ${
                 active
-                  ? "bg-white rounded-lg"
-                  : "bg-transparent hover:bg-white/10 rounded-2xl"
+                  ? "bg-white rounded-lg px-2"
+                  : "bg-transparent hover:bg-white/10 rounded-2xl px-3"
               }`}
               style={{ minHeight: 56, height: 56 }}
             >
