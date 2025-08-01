@@ -1,6 +1,4 @@
 import React from "react";
-import { useParams, Link, useNavigate } from "react-router<dyad-write path="src/pages/UserGroupProfile.tsx" description="Hide users table title and add user button in members and group manager tabs.">
-import React from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Users, ChevronLeft } from "lucide-react";
 import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
