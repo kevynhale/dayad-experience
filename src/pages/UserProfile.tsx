@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Info, User, Users, Folder, Laptop2, ChevronLeft } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { INITIAL_USERS } from "@/data/initialModel"; // Fixed import
+import { INITIAL_USERS } from "@/data/initialModel";
 
 function UserProfile() {
   const { id } = useParams<{ id: string }>();
@@ -101,7 +101,7 @@ function UserProfile() {
                 Overview
               </TabsTrigger>
               <TabsTrigger
-                value="groups"
+                value="products"
                 className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
                 style={{
                   background: "transparent",
@@ -112,10 +112,38 @@ function UserProfile() {
                   zIndex: 10,
                 }}
               >
-                Groups
+                Products
               </TabsTrigger>
               <TabsTrigger
-                value="activity"
+                value="settings"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Settings
+              </TabsTrigger>
+              <TabsTrigger
+                value="history"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                History &amp; Health
+              </TabsTrigger>
+              <TabsTrigger
+                value="hidden"
                 className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
                 style={{
                   background: "transparent",
@@ -126,7 +154,7 @@ function UserProfile() {
                   zIndex: 10,
                 }}
               >
-                Activity
+                Hidden
               </TabsTrigger>
             </TabsList>
           </div>
@@ -181,14 +209,24 @@ function UserProfile() {
               </div>
             </div>
           </TabsContent>
-          <TabsContent value="groups" className="">
+          <TabsContent value="products" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <div className="p-4 text-gray-500">User's groups will appear here.</div>
+              <div className="p-4 text-gray-500">User's products will appear here.</div>
             </div>
           </TabsContent>
-          <TabsContent value="activity" className="">
+          <TabsContent value="settings" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <div className="p-4 text-gray-500">User's activity will appear here.</div>
+              <div className="p-4 text-gray-500">User's settings will appear here.</div>
+            </div>
+          </TabsContent>
+          <TabsContent value="history" className="">
+            <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+              <div className="p-4 text-gray-500">User's history &amp; health will appear here.</div>
+            </div>
+          </TabsContent>
+          <TabsContent value="hidden" className="">
+            <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+              <div className="p-4 text-gray-500">Hidden user data will appear here.</div>
             </div>
           </TabsContent>
         </Tabs>
