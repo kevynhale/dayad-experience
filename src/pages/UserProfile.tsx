@@ -114,7 +114,7 @@ function UserProfile() {
                 style={{
                   background: statusStyle.bg,
                   color: "#222",
-                  padding: "4px 16px",
+                  padding: "2px 3px",
                   display: "inline-block",
                   minWidth: 0,
                   border: "none",
