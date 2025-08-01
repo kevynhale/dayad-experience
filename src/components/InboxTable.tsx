@@ -12,7 +12,7 @@ import {
   ArrowDown,
   Minus,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Tooltip,
   TooltipProvider,
@@ -40,33 +40,70 @@ function getRandomInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+// Pool of realistic inbox/business names
+const INBOX_NAMES = [
+  "Support",
+  "Sales",
+  "Customer Success",
+  "Billing",
+  "Tech Support",
+  "General Inquiries",
+  "VIP Clients",
+  "Marketing",
+  "Product Feedback",
+  "Onboarding",
+  "Renewals",
+  "Escalations",
+  "Returns",
+  "Partnerships",
+  "Press",
+  "Legal",
+  "HR",
+  "Recruiting",
+  "IT Helpdesk",
+  "Admin",
+  "Logistics",
+  "Procurement",
+  "Compliance",
+  "Events",
+  "Demo Requests",
+  "Account Management",
+];
+
 // Generate a random list of inboxes with real users as team
 function generateRandomInboxes() {
   const inboxCount = getRandomInt(5, 15);
-  const userPool = [...INITIAL_USERS];
+  const usedNames = new Set();
   const inboxes = [];
-  for (let i = 1; i <= inboxCount; i++) {
+  for (let i = 0; i < inboxCount; i++) {
+    // Pick a unique random name
+    let name = "";
+    let tries = 0;
+    while ((!name || usedNames.has(name)) && tries < 10) {
+      name = INBOX_NAMES[getRandomInt(0, INBOX_NAMES.length - 1)];
+      tries++;
+    }
+    usedNames.add(name);
+
     // Pick 2–8 random users for this inbox
-    const teamSize = getRandomInt(2, Math.min(8, userPool.length));
-    // Shuffle userPool and pick teamSize users
-    const shuffled = [...userPool].sort(() => Math.random() - 0.5);
+    const teamSize = getRandomInt(2, Math.min(8, INITIAL_USERS.length));
+    // Shuffle and pick teamSize users
+    const shuffled = [...INITIAL_USERS].sort(() => Math.random() - 0.5);
     const teamUsers = shuffled.slice(0, teamSize);
     const team = teamUsers.map((user) => {
       // Randomly assign agent/supervisor roles
-      const agent = Math.random() < 0.7; // 70% chance to be agent
-      const supervisor = Math.random() < 0.3; // 30% chance to be supervisor
+      const agent = Math.random() < 0.7;
+      const supervisor = Math.random() < 0.3;
       return {
-        name: user.name,
-        email: user.email,
+        ...user,
         initials: getInitials(user.name),
-        color: "#"+((1<<24)*Math.random()|0).toString(16).padStart(6,"0"),
         agent,
         supervisor,
       };
     });
     inboxes.push({
-      id: i,
-      name: `Inbox ${i}`,
+      id: i + 1,
+      name,
       channels: [],
       team,
     });
@@ -83,11 +120,8 @@ type ChannelType = {
   extra?: string;
 };
 
-type TeamMember = {
-  name: string;
-  email: string;
+type TeamMember = typeof INITIAL_USERS[number] & {
   initials: string;
-  color: string;
   agent?: boolean;
   supervisor?: boolean;
 };
@@ -131,13 +165,12 @@ const MORE_MENU_ITEMS = [
   "Delete inbox",
 ];
 
-// Overlapping team avatars, matching screenshot, bigger and +N on top
+// Overlapping team avatars, now using user avatars
 function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
   const maxVisible = 3;
   const visibleMembers = team.slice(0, maxVisible);
   const extraCount = team.length - maxVisible;
   const size = 38;
-  const fontSize = 17;
 
   return (
     <div className="flex items-center" style={{ minWidth: 0 }}>
@@ -145,43 +178,36 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
         {visibleMembers.map((member, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            className="absolute"
             style={{
               left: idx * (size * 0.5),
+              zIndex: idx + 1,
               width: size,
               height: size,
-              background: member.color || "#888",
-              zIndex: idx + 1,
-              fontWeight: 700,
-              fontSize,
-              color: "#fff",
-              fontFamily: "sans-serif",
-              boxSizing: "content-box",
-              transition: "box-shadow 0.2s",
-              boxShadow: "0 0 0 0px #fff",
-              userSelect: "none",
             }}
             title={member.name}
           >
-            {member.initials}
+            <Avatar className="w-9 h-9 border-2 border-white shadow" style={{ background: "#eee" }}>
+              {member.avatar ? (
+                <AvatarImage src={member.avatar} alt={member.name} />
+              ) : (
+                <AvatarFallback>
+                  {member.initials}
+                </AvatarFallback>
+              )}
+            </Avatar>
           </div>
         ))}
         {extraCount > 0 && (
           <div
-            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            className="flex items-center justify-center rounded-full border-2 border-white absolute bg-black text-white font-bold"
             style={{
               left: maxVisible * (size * 0.5),
               width: size,
               height: size,
-              background: "#000",
               zIndex: 99,
-              fontWeight: 700,
-              fontSize,
-              color: "#fff",
+              fontSize: 17,
               fontFamily: "sans-serif",
-              boxSizing: "content-box",
-              transition: "box-shadow 0.2s",
-              boxShadow: "0 0 0 0px #fff",
               userSelect: "none",
             }}
             title={`+${extraCount} more`}

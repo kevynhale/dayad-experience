@@ -4,42 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Pencil, ExternalLink, MoreVertical } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { INBOXES } from "@/components/InboxTable";
-
-// --- MOCK DATA for phone numbers and team members per inbox ---
-const MOCK_PHONE_NUMBERS: Record<number, string[]> = {
-  1: ["+1 833 883 9078", "+18333839078"],
-  2: ["+1 385 300 2743"],
-  3: ["+1 385 300 1234"],
-  4: ["+1 385 300 5678"],
-  5: ["+1 385 300 9999"],
-  6: [],
-  7: ["+1 385 243 0908"],
-  8: ["+1 385 390 0710", "+1 385 300 2678"],
-  9: [],
-  10: [],
-};
-
-const MOCK_TEAM: Record<number, Array<{
-  name: string;
-  email: string;
-  initials: string;
-  color: string;
-  agent: boolean;
-  supervisor: boolean;
-}>> = {
-  1: [
-    { name: "Adam Batchelder", email: "adam.batchelder@goto.com", initials: "AB", color: "#b91c1c", agent: true, supervisor: false },
-    { name: "Admin User", email: "g2c-boss-child-zjejdix.com", initials: "AU", color: "#166534", agent: false, supervisor: true },
-    { name: "Agent 1", email: "agentone@mailinator.com", initials: "A1", color: "#0e7490", agent: true, supervisor: false },
-    { name: "Agent 10", email: "agentten@mailinator.com", initials: "A1", color: "#7c3aed", agent: true, supervisor: false },
-    { name: "Agent 11", email: "agenteleven@mailinator.com", initials: "A1", color: "#7c3aed", agent: true, supervisor: false },
-    { name: "Agent 12", email: "agenttwelve@mailinator.com", initials: "A1", color: "#0e7490", agent: true, supervisor: false },
-    { name: "Agent 13", email: "agentthirteen@mailinator.com", initials: "A1", color: "#0e7490", agent: true, supervisor: false },
-    { name: "Agent 15", email: "agentfifteen@mailinator.com", initials: "A1", color: "#0e7490", agent: true, supervisor: false },
-    { name: "Agent 7", email: "agentseven@mailinator.com", initials: "A7", color: "#ea580c", agent: false, supervisor: false },
-  ],
-  // Fallback for other inboxes
-};
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 function getInitials(name: string) {
   return name
@@ -62,27 +27,20 @@ export default function InboxDetail() {
   const inbox = INBOXES.find((i) => i.id === inboxId);
   const navigate = useNavigate();
 
-  // Use mock data for phone numbers and team
-  const phoneNumbers = MOCK_PHONE_NUMBERS[inboxId] || [];
-  const [numbers, setNumbers] = useState<string[]>(phoneNumbers);
-  const [numberSearch, setNumberSearch] = useState("");
   const [teamSearch, setTeamSearch] = useState("");
-  const allTeam = MOCK_TEAM[inboxId] || [];
   const [roleFilter, setRoleFilter] = useState<"agent" | "supervisor" | "none" | "all">("all");
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-  // Filtered numbers
-  const filteredNumbers = numbers.filter((n) =>
-    n.replace(/\s/g, "").includes(numberSearch.replace(/\s/g, ""))
-  );
-
   // Filtered team
-  let filteredTeam = allTeam.filter(
-    (member) =>
-      member.name.toLowerCase().includes(teamSearch.toLowerCase()) ||
-      member.email.toLowerCase().includes(teamSearch.toLowerCase())
-  );
+  let filteredTeam = inbox?.team ?? [];
+  if (teamSearch) {
+    filteredTeam = filteredTeam.filter(
+      (member) =>
+        member.name.toLowerCase().includes(teamSearch.toLowerCase()) ||
+        member.email.toLowerCase().includes(teamSearch.toLowerCase())
+    );
+  }
   if (roleFilter === "agent") filteredTeam = filteredTeam.filter((m) => m.agent);
   if (roleFilter === "supervisor") filteredTeam = filteredTeam.filter((m) => m.supervisor);
   if (roleFilter === "none") filteredTeam = filteredTeam.filter((m) => !m.agent && !m.supervisor);
@@ -152,91 +110,25 @@ export default function InboxDetail() {
                 General
               </TabsTrigger>
               <TabsTrigger
-                value="settings"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-              >
-                Settings
-              </TabsTrigger>
-              <TabsTrigger
-                value="channels"
+                value="team"
                 className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
-                Channels
+                Team
               </TabsTrigger>
             </TabsList>
           </div>
           <div className="w-full h-px bg-gray-200" />
           {/* General Tab */}
           <TabsContent value="general" className="pt-6">
-            {/* Phone numbers section */}
             <div className="mb-8">
-              <div className="text-lg font-semibold mb-2">Phone numbers</div>
+              <div className="text-lg font-semibold mb-2">Inbox details</div>
               <div className="text-sm text-gray-500 mb-4">
-                Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
-              </div>
-              <div className="flex items-center gap-2 mb-3">
-                <input
-                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  placeholder="Search"
-                  value={numberSearch}
-                  onChange={e => setNumberSearch(e.target.value)}
-                />
-                <div className="flex-1" />
-                <Button
-                  variant="outline"
-                  className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded"
-                >
-                  Add number
-                </Button>
-              </div>
-              <div className="border rounded-lg overflow-hidden">
-                <table className="w-full text-base">
-                  <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 w-1/2">
-                        Number
-                      </th>
-                      <th className="text-left font-medium px-6 py-3 w-1/2">
-                        <button
-                          type="button"
-                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                        >
-                          Name
-                          <span className="ml-1 text-gray-400">↑</span>
-                        </button>
-                      </th>
-                      <th className="w-12"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredNumbers.length === 0 ? (
-                      <tr>
-                        <td colSpan={3} className="text-center py-8 text-gray-400">
-                          No numbers found.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredNumbers.map((num, idx) => (
-                        <tr key={num} className="border-b last:border-b-0 border-gray-100">
-                          <td className="px-6 py-3">{num}</td>
-                          <td className="px-6 py-3">{num.replace(/\D/g, "")}</td>
-                          <td className="px-2 py-3 text-right">
-                            <button
-                              className="text-gray-400 hover:text-black"
-                              aria-label="Remove number"
-                              onClick={() => setNumbers(numbers.filter((n) => n !== num))}
-                            >
-                              ×
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                This is the <span className="font-semibold">{inbox.name}</span> inbox.
               </div>
             </div>
-            {/* Inbox team section */}
+          </TabsContent>
+          {/* Team Tab */}
+          <TabsContent value="team" className="pt-6">
             <div>
               <div className="text-lg font-semibold mb-2">Inbox team</div>
               <div className="flex items-center gap-2 mb-3">
@@ -266,29 +158,24 @@ export default function InboxDetail() {
                     {f.label}
                   </button>
                 ))}
-                <span className="text-gray-400 ml-2">123 seats used</span>
+                <span className="text-gray-400 ml-2">{total} members</span>
               </div>
               <div className="border rounded-lg overflow-hidden">
                 <table className="w-full text-base">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200">
                       <th className="text-left font-medium px-6 py-3 w-1/3">
-                        <button
-                          type="button"
-                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                        >
-                          Name
-                          <span className="ml-1 text-gray-400">↑</span>
-                        </button>
+                        Name
                       </th>
-                      <th className="text-left font-medium px-6 py-3 w-1/3">Agent</th>
-                      <th className="text-left font-medium px-6 py-3 w-1/3">Supervisor</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/3">Email</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/6">Agent</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/6">Supervisor</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pagedTeam.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="text-center py-8 text-gray-400">
+                        <td colSpan={4} className="text-center py-8 text-gray-400">
                           No team members found.
                         </td>
                       </tr>
@@ -296,29 +183,27 @@ export default function InboxDetail() {
                       pagedTeam.map((member, idx) => (
                         <tr key={member.email} className="border-b last:border-b-0 border-gray-100">
                           <td className="px-6 py-3 flex items-center gap-3">
-                            <span
-                              className="inline-flex items-center justify-center rounded-full font-bold text-white"
-                              style={{
-                                width: 36,
-                                height: 36,
-                                background: member.color,
-                                fontSize: 16,
-                                fontFamily: "sans-serif",
-                                userSelect: "none",
-                              }}
-                            >
-                              {member.initials}
-                            </span>
+                            <Avatar className="w-9 h-9">
+                              {member.avatar ? (
+                                <AvatarImage src={member.avatar} alt={member.name} />
+                              ) : (
+                                <AvatarFallback>
+                                  {getInitials(member.name)}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
                             <div>
                               <div className="font-semibold text-black">{member.name}</div>
-                              <div className="text-sm text-gray-500">{member.email}</div>
                             </div>
                           </td>
                           <td className="px-6 py-3">
-                            <input type="checkbox" checked={member.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                            <span className="text-black">{...member.email}</span>
                           </td>
                           <td className="px-6 py-3">
-                            <input type="checkbox" checked={member.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
+                            <input type="checkbox" checked={!!member.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                          </td>
+                          <td className="px-6 py-3">
+                            <input type="checkbox" checked={!!member.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
                           </td>
                         </tr>
                       ))
@@ -383,14 +268,6 @@ export default function InboxDetail() {
                 </div>
               </div>
             </div>
-          </TabsContent>
-          {/* Settings Tab */}
-          <TabsContent value="settings" className="pt-6">
-            <div className="p-6 text-gray-500">Settings for this inbox will appear here.</div>
-          </TabsContent>
-          {/* Channels Tab */}
-          <TabsContent value="channels" className="pt-6">
-            <div className="p-6 text-gray-500">Channels for this inbox will appear here.</div>
           </TabsContent>
         </Tabs>
       </div>
