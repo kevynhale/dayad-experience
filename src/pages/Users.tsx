@@ -148,19 +148,28 @@ export const INITIAL_USERS: UserType[] = [
   },
 ];
 
+const INITIAL_ROLES = [
+  { name: "Super admin" },
+  { name: "Admin" },
+  { name: "Member" },
+  { name: "[Migrated] - Contact Center Access" },
+  { name: "[Migrated] Pay invoices, View invoices, Configure billing" },
+  { name: "[Migrated] - Supervisors" },
+  { name: "[Migrated] View reports" },
+  { name: "Customer Service" },
+  { name: "Testing manager role" },
+];
+
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
-  roles,
-  setUsers,
-  users,
 }: {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
-  roles: { name: string }[];
-  setUsers: React.Dispatch<React.SetStateAction<UserType[]>>;
-  users: UserType[];
 }) {
+  const [users, setUsers] = useState<UserType[]>(INITIAL_USERS);
+  const [roles] = useState<{ name: string }[]>(INITIAL_ROLES);
+
   return (
     <UserTable
       users={users}
