@@ -78,7 +78,6 @@ export function ExtensionsOverviewTable() {
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
                 transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-                // Removed maxHeight and overflowY
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900, borderCollapse: "separate", borderSpacing: 0 }}>
@@ -141,7 +140,7 @@ export function ExtensionsOverviewTable() {
                 <tbody>
                   {paged.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-8 text-gray-400">
+                      <td colSpan={4} className="text-center py-8 text-gray-400 border-b border-gray-200">
                         No extensions found.
                       </td>
                     </tr>
@@ -149,7 +148,7 @@ export function ExtensionsOverviewTable() {
                   {paged.map((row, idx) => (
                     <tr
                       key={row.extension + row.name + row.type}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="border-b border-gray-200 hover:bg-gray-50 transition"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
                     >

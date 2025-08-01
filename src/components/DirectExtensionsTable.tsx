@@ -118,7 +118,7 @@ export function DirectExtensionsTable() {
                 <tbody>
                   {paged.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="text-center py-8 text-gray-400">
+                      <td colSpan={3} className="text-center py-8 text-gray-400 border-b border-gray-200">
                         No direct extensions found.
                       </td>
                     </tr>
@@ -126,7 +126,7 @@ export function DirectExtensionsTable() {
                   {paged.map((row, idx) => (
                     <tr
                       key={row.extension + row.name}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="border-b border-gray-200 hover:bg-gray-50 transition"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
                     >
