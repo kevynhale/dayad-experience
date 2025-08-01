@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
 
 const ROLES = [
@@ -71,68 +74,69 @@ const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
 const PANEL_WIDTH = 340;
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-// Permissions data for the Permissions tab
+// Permissions data for the Permissions tab and Add Role modal
 const PERMISSIONS = [
   {
+    key: "manage_phone_system",
     label: "Manage phone system",
-    users: 1,
+    info: true,
     children: [
       {
+        key: "manage_licenses",
         label: "Manage licenses",
         description: "Assign and revoke product licenses.",
-        users: 122,
       },
       {
+        key: "manage_users",
         label: "Manage users",
         description: "Add, delete, and edit user details.",
-        users: 123,
         children: [
           {
+            key: "manage_user_product_settings",
             label: "Manage user product settings",
             description: "Edit user product settings.",
-            users: 122,
           },
         ],
       },
       {
+        key: "manage_user_groups",
         label: "Manage user groups",
         description: "Add, delete, and edit user groups.",
-        users: 122,
       },
       {
+        key: "manage_device_groups",
         label: "Manage device groups",
         description: "Add, delete, and edit device groups.",
-        users: 122,
       },
       {
+        key: "manage_settings_templates",
         label: "Manage settings templates",
         description: "Add, delete, and edit settings templates.",
-        users: 122,
         highlight: true,
       },
     ],
   },
   {
+    key: "access_user_history",
     label: "Access user history, usage, and data",
     description: "View and export user history, usage and data.",
-    users: 195,
     children: [
       {
+        key: "access_call_recordings",
         label: "Access call recordings",
         description: "View, listen, and export call recordings.",
-        users: 193,
       },
     ],
   },
   {
+    key: "access_invoices",
     label: "Access invoices",
     description: "View invoices.",
-    users: 123,
     children: [
       {
+        key: "pay_invoices",
         label: "Pay invoices",
         description: "Pay invoices.",
-        users: 123,
       },
     ],
   },
@@ -213,6 +217,112 @@ function renderPermissionRows(
   return { rows, nextIndex: idx };
 }
 
+// --- Add Role Modal ---
+function AddRoleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const [roleName, setRoleName] = useState("");
+  const [enabled, setEnabled] = useState<Record<string, boolean>>({});
+
+  // Helper to render permission tree with toggles
+  function renderPermissionToggles(perms: any[], depth = 0) {
+    return perms.map((perm) => {
+      const hasChildren = Array.isArray(perm.children) && perm.children.length > 0;
+      const isParent = hasChildren;
+      const toggleId = perm.key;
+      return (
+        <div key={toggleId} className="mb-2" style={{ marginLeft: depth * 24 }}>
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <div className="flex items-center gap-1">
+                <span className={`text-base font-medium text-black`}>
+                  {perm.label}
+                </span>
+                {perm.info && (
+                  <Info className="w-4 h-4 text-gray-400 ml-1" />
+                )}
+              </div>
+              {perm.description && (
+                <div className="text-xs text-gray-500 font-normal mt-0.5">
+                  {perm.description}
+                </div>
+              )}
+            </div>
+            <Switch
+              checked={!!enabled[toggleId]}
+              onCheckedChange={(v) =>
+                setEnabled((prev) => ({ ...prev, [toggleId]: v }))
+              }
+              aria-label={`Enable ${perm.label}`}
+            />
+          </div>
+          {hasChildren && (
+            <div className="mt-1">
+              {renderPermissionToggles(perm.children, depth + 1)}
+            </div>
+          )}
+        </div>
+      );
+    });
+  }
+
+  function handleCancel() {
+    setRoleName("");
+    setEnabled({});
+    onOpenChange(false);
+  }
+
+  function handleCreate() {
+    // For now, just close modal and reset
+    setRoleName("");
+    setEnabled({});
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg w-full">
+        <DialogHeader>
+          <DialogTitle>Add role</DialogTitle>
+        </DialogHeader>
+        <div className="mt-2">
+          <label className="block text-sm font-medium text-black mb-1" htmlFor="role-name">
+            Name
+          </label>
+          <Input
+            id="role-name"
+            placeholder="Enter a role name"
+            value={roleName}
+            onChange={e => setRoleName(e.target.value)}
+            className="mb-4"
+            autoFocus
+          />
+        </div>
+        <div className="overflow-y-auto max-h-[55vh] pr-1">
+          {renderPermissionToggles(PERMISSIONS)}
+        </div>
+        <DialogFooter className="mt-4 flex justify-end gap-2">
+          <DialogClose asChild>
+            <button
+              type="button"
+              className="px-4 py-2 rounded border border-gray-300 bg-white text-black font-medium hover:bg-gray-100"
+              onClick={handleCancel}
+            >
+              Cancel
+            </button>
+          </DialogClose>
+          <button
+            type="button"
+            className={`px-4 py-2 rounded bg-black text-white font-medium ${roleName.trim() ? "hover:bg-gray-900" : "opacity-50 cursor-not-allowed"}`}
+            disabled={!roleName.trim()}
+            onClick={handleCreate}
+          >
+            Create role
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function RolesAndPermissions({
   sideNavExpanded = true,
 }: {
@@ -250,6 +360,9 @@ export default function RolesAndPermissions({
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [panelOpen, setPanelOpen] = useState(false);
 
+  // Add role modal state
+  const [addRoleOpen, setAddRoleOpen] = useState(false);
+
   // Table panel props for ColumnSettingsPanel
   const tablePanelProps = {
     visible,
@@ -273,6 +386,7 @@ export default function RolesAndPermissions({
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
+      <AddRoleModal open={addRoleOpen} onOpenChange={setAddRoleOpen} />
       <div className="flex flex-1 min-h-0 min-w-0 h-full relative" style={{ position: "relative" }}>
         {/* Main content area */}
         <div
@@ -289,6 +403,7 @@ export default function RolesAndPermissions({
               <button
                 className="bg-black dark:bg-white text-white dark:text-black rounded px-4 py-2 text-base font-medium hover:bg-gray-900 dark:hover:bg-gray-200 transition flex items-center gap-2"
                 type="button"
+                onClick={() => setAddRoleOpen(true)}
               >
                 <Plus className="w-5 h-5" />
                 Create role
