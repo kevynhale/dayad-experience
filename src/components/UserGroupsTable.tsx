@@ -4,18 +4,8 @@ import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, Ch
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
 
-// Flatter, muted group colors
 const GROUP_COLORS = [
-  "#a3a3a3", // gray
-  "#60a5fa", // blue-400
-  "#fbbf24", // yellow-400
-  "#34d399", // green-400
-  "#f87171", // red-400
-  "#f472b6", // pink-400
-  "#facc15", // yellow-300
-  "#38bdf8", // sky-400
-  "#818cf8", // indigo-400
-  "#fca5a5", // rose-400
+  "#a3a3a3", "#60a5fa", "#fbbf24", "#34d399", "#f87171", "#f472b6", "#facc15", "#38bdf8", "#818cf8", "#fca5a5",
 ];
 
 export type UserGroup = {
@@ -41,28 +31,13 @@ export const INITIAL_USER_GROUPS: UserGroup[] = [
     managers: 1,
     color: GROUP_COLORS[5],
     children: [
-      {
-        id: 7,
-        name: "Sales Support",
-        members: 8,
-        managers: 1,
-        color: GROUP_COLORS[6],
-        parentId: 6,
-      },
-      {
-        id: 8,
-        name: "Admin Support",
-        members: 7,
-        managers: 0,
-        color: GROUP_COLORS[7],
-        parentId: 6,
-      },
+      { id: 7, name: "Sales Support", members: 8, managers: 1, color: GROUP_COLORS[6], parentId: 6 },
+      { id: 8, name: "Admin Support", members: 7, managers: 0, color: GROUP_COLORS[7], parentId: 6 },
     ],
   },
   { id: 9, name: "Test", members: 1, managers: 0, color: GROUP_COLORS[8] },
 ];
 
-// Helper to flatten groups for selection and rendering
 function flattenGroups(
   groups: UserGroup[],
   expanded: Record<number, boolean>,
@@ -81,7 +56,6 @@ function flattenGroups(
   return result;
 }
 
-// Helper to get initials
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -110,19 +84,13 @@ export function UserGroupsTable() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
-
-  // Column settings panel state
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [panelOpen, setPanelOpen] = useState(false);
-
-  // Row hover state
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
-  // Flattened and filtered groups for rendering
   function filterGroups(groups: UserGroup[]): UserGroup[] {
     if (!search.trim()) return groups;
-    // Recursively filter groups and their children
     return groups
       .map((g) => {
         if (g.children) {
@@ -142,8 +110,6 @@ export function UserGroupsTable() {
   }
 
   const filteredGroups = filterGroups(groups);
-
-  // Sort groups by name (top-level only, children keep order)
   function sortGroups(groups: UserGroup[]): UserGroup[] {
     const sorted = [...groups].sort((a, b) => {
       if (a.name === b.name) return 0;
@@ -154,18 +120,13 @@ export function UserGroupsTable() {
       g.children ? { ...g, children: g.children } : g
     );
   }
-
   const sortedGroups = sortGroups(filteredGroups);
-
-  // Flatten for rendering
   const flat = flattenGroups(sortedGroups, expanded);
 
-  // Pagination
   const total = flat.length;
   const pageCount = Math.ceil(total / rowsPerPage);
   const paged = flat.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  // Selection logic
   const allSelected = paged.length > 0 && paged.every((g) => selected.includes(g.group.id));
   const someSelected = paged.some((g) => selected.includes(g.group.id)) && !allSelected;
 
@@ -196,11 +157,10 @@ export function UserGroupsTable() {
     setExpanded((exp) => ({ ...exp, [id]: !exp[id] }));
   }
 
-  // Table panel props for ColumnSettingsPanel
   const tablePanelProps = {
     visible,
     onToggle: (key: ColumnKey) => {
-      if (key === "name") return; // name is locked
+      if (key === "name") return;
       setVisible((v) => ({ ...v, [key]: !v[key] }));
     },
     onReset: () => {
@@ -214,10 +174,7 @@ export function UserGroupsTable() {
     mode: "table" as const,
   };
 
-  // The columns to render, in the current order
   const orderedColumns: ColumnKey[] = columnOrder;
-
-  // Style for shifting header/topbar left when panel is open
   const shiftStyle = panelOpen
     ? {
         marginRight: PANEL_WIDTH,
@@ -227,6 +184,114 @@ export function UserGroupsTable() {
         marginRight: 0,
         transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
       };
+
+  // --- Selection Bar (matches Users table) ---
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]" style={shiftStyle}>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black dark:text-white font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mx-2" />
+        <button
+          className="text-base font-semibold text-black dark:text-white hover:underline"
+          onClick={() => setSelected(flat.map(({ group }) => group.id))}
+          tabIndex={0}
+          type="button"
+        >
+          Select all {flat.length}
+        </button>
+        <button
+          className="ml-2 text-base font-normal text-black dark:text-white hover:underline"
+          onClick={handleClearSelection}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Users className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <Trash2 className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+          <MoreVertical className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  // --- Default Top Bar ---
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2" style={shiftStyle}>
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <button
+          className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
+          onClick={handleSelectAllCheckbox}
+        >
+          Select all {total}
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-0">
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Export"
+          >
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Modify table"
+            onClick={() => setPanelOpen(true)}
+          >
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative">
@@ -242,55 +307,8 @@ export function UserGroupsTable() {
             Add user group
           </Button>
         </div>
-        {/* Top bar: search, select all, actions */}
-        <div className="flex items-center w-full min-h-[40px] mb-2" style={shiftStyle}>
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <div className="relative w-56">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-                </svg>
-              </span>
-              <input
-                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
-                placeholder="Search..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                type="text"
-                aria-label="Search"
-              />
-            </div>
-            <button
-              className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
-              onClick={handleSelectAllCheckbox}
-            >
-              Select all {total}
-            </button>
-          </div>
-          <div className="flex-1" />
-          <div className="flex items-center gap-0">
-            <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-                aria-label="Export"
-              >
-                <Download className="w-5 h-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
-                aria-label="Modify table"
-                onClick={() => setPanelOpen(true)}
-              >
-                <SlidersHorizontal className="w-5 h-5" />
-              </Button>
-            </div>
-          </div>
-        </div>
+        {/* Top bar: selection or default */}
+        {selected.length > 0 ? selectionBar : defaultBar}
       </div>
       {/* Table */}
       <div
@@ -347,7 +365,6 @@ export function UserGroupsTable() {
                   }
                   return null;
                 })}
-                {/* Extra th for actions column */}
                 <th className="w-1"></th>
               </tr>
             </thead>
@@ -375,10 +392,9 @@ export function UserGroupsTable() {
                           <div
                             className="flex items-center"
                             style={{
-                              marginLeft: depth === 0 ? 0 : 32 + (depth - 1) * 24, // tab children more
+                              marginLeft: depth === 0 ? 0 : 32 + (depth - 1) * 24,
                             }}
                           >
-                            {/* Expand/collapse arrow if has children */}
                             {group.children && (
                               <button
                                 type="button"
@@ -394,7 +410,6 @@ export function UserGroupsTable() {
                                 )}
                               </button>
                             )}
-                            {/* Checkbox */}
                             <SquareCheckbox
                               checked={selected.includes(group.id)}
                               onCheckedChange={() => toggleSelect(group.id)}
@@ -402,7 +417,6 @@ export function UserGroupsTable() {
                               className="w-4 h-4 mr-2"
                               iconClassName="w-3 h-3"
                             />
-                            {/* Avatar */}
                             <span
                               className="inline-flex items-center justify-center rounded-full font-bold text-white mr-2"
                               style={{
@@ -434,7 +448,6 @@ export function UserGroupsTable() {
                     }
                     return null;
                   })}
-                  {/* Actions cell */}
                   <td className="px-2 py-3 text-right align-middle">
                     <div
                       className={`flex items-center gap-2 justify-end transition-opacity duration-150 ${
@@ -485,7 +498,6 @@ export function UserGroupsTable() {
             </tbody>
           </table>
         </div>
-        {/* Pagination */}
         <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
@@ -527,7 +539,6 @@ export function UserGroupsTable() {
           </div>
         </div>
       </div>
-      {/* RightPanel for modify table */}
       <div
         style={{
           position: "absolute",
