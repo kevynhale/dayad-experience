@@ -1,359 +1,291 @@
-import React, { useState } from "react";
+import React from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Pencil, ExternalLink, MoreVertical, X } from "lucide-react";
+import { ChevronLeft, Pencil, Plus, Users, Settings as SettingsIcon, MessageCircle } from "lucide-react";
+import { INBOXES } from "@/components/InboxTable";
 
-// Mock data for demo
-const MOCK_INBOXES = [
-  { id: 1, name: "After Hours Responses", phoneNumbers: ["+1 833 883 9078", "+18338839078"] },
-  { id: 2, name: "Omnichannel Inbox", phoneNumbers: ["+1 385 243 0908"] },
-];
-
-const MOCK_TEAM = [
-  { id: 1, name: "Adam Batchelder", email: "adam.batchelder@goto.com", initials: "AB", color: "#d32f2f" },
-  { id: 2, name: "Admin User", email: "g2c-boss-child-zjejdix.com", initials: "AU", color: "#388e3c" },
-  { id: 3, name: "Agent 1", email: "agentone@mailinator.com", initials: "A1", color: "#0288d1" },
-  { id: 4, name: "Agent 10", email: "agentten@mailinator.com", initials: "A1", color: "#7b1fa2" },
-  { id: 5, name: "Agent 11", email: "agenteleven@mailinator.com", initials: "A1", color: "#7b1fa2" },
-  { id: 6, name: "Agent 12", email: "agenttwelve@mailinator.com", initials: "A1", color: "#0288d1" },
-  { id: 7, name: "Agent 13", email: "agentthirteen@mailinator.com", initials: "A1", color: "#0288d1" },
-  { id: 8, name: "Agent 15", email: "agentfifteen@mailinator.com", initials: "A1", color: "#0288d1" },
-  { id: 9, name: "Agent 7", email: "agentseven@mailinator.com", initials: "A1", color: "#ff9800" },
-];
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+// Helper to get inbox by id
+function getInboxById(id: number) {
+  return INBOXES.find((i) => i.id === id);
 }
+
+function OverlappingTeamAvatars({ team }: { team: any[] }) {
+  const maxVisible = 5;
+  const visibleMembers = team.slice(0, maxVisible);
+  const extraCount = team.length - maxVisible;
+  const size = 38;
+  const fontSize = 17;
+  return (
+    <div className="flex items-center" style={{ minWidth: 0 }}>
+      <div className="relative flex" style={{ minWidth: 0, height: size }}>
+        {visibleMembers.map((member, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: idx * (size * 0.5),
+              width: size,
+              height: size,
+              background: member.color || "#888",
+              zIndex: idx + 1,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              userSelect: "none",
+            }}
+            title={member.name}
+          >
+            {member.initials}
+          </div>
+        ))}
+        {extraCount > 0 && (
+          <div
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: maxVisible * (size * 0.5),
+              width: size,
+              height: size,
+              background: "#000",
+              zIndex: 99,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              userSelect: "none",
+            }}
+            title={`+${extraCount} more`}
+          >
+            +{extraCount}
+          </div>
+        )}
+        <div style={{ width: (Math.min(team.length, maxVisible) + (extraCount > 0 ? 1 : 0)) * (size * 0.5) + size * 0.5, height: size, pointerEvents: "none" }} />
+      </div>
+    </div>
+  );
+}
+
+const CHANNEL_ICONS: Record<string, React.ReactNode> = {
+  facebook: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <circle cx="9" cy="9" r="9" fill="#1877F2"/>
+      <path d="M12.5 9.75H10.75V15H8.25V9.75H7V7.5H8.25V6.5C8.25 5.25736 9.25736 4.25 10.5 4.25H12.5V6.5H10.75V7.5H12.5V9.75Z" fill="white"/>
+    </svg>
+  ),
+  instagram: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#E1306C"/>
+      <circle cx="9" cy="9" r="3" stroke="white" strokeWidth="1.5"/>
+      <circle cx="13" cy="5" r="1" fill="white"/>
+    </svg>
+  ),
+  phone: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 6.5C5 10.09 7.91 13 11.5 13H13V11.5C13 11.22 12.78 11 12.5 11H11.5C10.12 11 9 9.88 9 8.5V7.5C9 7.22 8.78 7 8.5 7H7C6.72 7 6.5 6.78 6.5 6.5V5H5V6.5Z" fill="white"/>
+    </svg>
+  ),
+  queue: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 7h8v1H5V7zm0 3h8v1H5v-1z" fill="white"/>
+    </svg>
+  ),
+};
 
 export default function InboxDetail() {
   const { id } = useParams<{ id: string }>();
   const inboxId = Number(id);
+  const inbox = getInboxById(inboxId);
   const navigate = useNavigate();
-  const inbox = MOCK_INBOXES.find((i) => i.id === inboxId) || MOCK_INBOXES[0];
 
-  // Editable name
-  const [name, setName] = useState(inbox.name);
-  const [editingName, setEditingName] = useState(false);
-
-  // Phone numbers
-  const [phoneNumbers, setPhoneNumbers] = useState(inbox.phoneNumbers);
-  const [phoneSearch, setPhoneSearch] = useState("");
-  const [addNumberOpen, setAddNumberOpen] = useState(false);
-
-  // Team
-  const [teamSearch, setTeamSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"agents" | "supervisors" | "no-role" | "all">("all");
-  const [checked, setChecked] = useState<{ [id: number]: { agent: boolean; supervisor: boolean } }>({});
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
-  const total = MOCK_TEAM.length;
-  const pageCount = Math.ceil(total / pageSize);
-
-  // Filtered team
-  const filteredTeam = MOCK_TEAM.filter((m) =>
-    m.name.toLowerCase().includes(teamSearch.toLowerCase()) ||
-    m.email.toLowerCase().includes(teamSearch.toLowerCase())
-  );
-  const pagedTeam = filteredTeam.slice((page - 1) * pageSize, page * pageSize);
+  if (!inbox) {
+    return (
+      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+        <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+          <Link to="/inbox" className="hover:underline text-gray-500">Inbox</Link>
+          <span>/</span>
+          <span className="text-black">Inbox not found</span>
+        </div>
+        <div className="flex flex-col items-center justify-center h-full">
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Inbox not found</h1>
+          <p className="text-gray-500 mb-4">The inbox you are looking for does not exist.</p>
+          <Link to="/inbox/inboxes" className="text-blue-600 underline">Back to Inboxes</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col h-full w-full bg-white">
+    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
       {/* Breadcrumb */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/inbox" className="hover:underline text-gray-500">Inboxes</Link>
+        <Link to="/inbox" className="hover:underline text-gray-500">Inbox</Link>
         <span>/</span>
-        <span className="text-black">{name}</span>
+        <Link to="/inbox/inboxes" className="hover:underline text-blue-600">Inboxes</Link>
+        <span>/</span>
+        <span className="text-black">{inbox.name}</span>
+        <span className="flex items-center gap-1 ml-2">
+          <button
+            className="p-1 rounded"
+            aria-label="Back"
+            onClick={() => navigate("/inbox/inboxes")}
+            style={{
+              color: "#2563eb",
+              background: "transparent",
+            }}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        </span>
       </div>
       {/* Header */}
-      <div className="flex items-center justify-between px-8 pt-2 pb-2">
-        <div className="flex items-center gap-3">
-          {editingName ? (
-            <form
-              onSubmit={e => {
-                e.preventDefault();
-                setEditingName(false);
-              }}
-              className="flex items-center gap-2"
-            >
-              <Input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="text-3xl font-bold px-2 py-1"
-                style={{ fontSize: 28, height: 40, width: 320 }}
-                autoFocus
-                onBlur={() => setEditingName(false)}
-              />
-              <Button type="submit" size="sm" className="ml-2">Save</Button>
-              <Button type="button" variant="ghost" size="icon" onClick={() => setEditingName(false)}>
-                <X className="w-5 h-5" />
-              </Button>
-            </form>
-          ) : (
-            <>
-              <h1 className="text-3xl font-bold text-black">{name}</h1>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="ml-1"
-                onClick={() => setEditingName(true)}
-                aria-label="Edit name"
-              >
-                <Pencil className="w-5 h-5 text-gray-500" />
-              </Button>
-            </>
-          )}
+      <div className="flex items-center gap-6 px-8 pt-2 pb-4">
+        <div>
+          <h1 className="text-3xl font-bold text-black flex items-center">
+            {inbox.name}
+          </h1>
+          <div className="text-base text-gray-500 flex items-center mt-1">
+            {inbox.channels.length > 0 ? (
+              <span className="flex items-center gap-2">
+                {inbox.channels.map((ch, idx) => (
+                  <span key={idx} className="flex items-center gap-1">
+                    {CHANNEL_ICONS[ch.type] || null}
+                    <span>{ch.label}</span>
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="text-gray-400">No channels</span>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="flex items-center gap-2" size="sm">
-            Go to inbox <ExternalLink className="w-4 h-4" />
+        <div className="flex-1" />
+        <div className="flex items-center gap-4">
+          <OverlappingTeamAvatars team={inbox.team} />
+          <Button className="bg-black text-white hover:bg-gray-900 rounded px-4 py-2 text-base font-medium flex items-center gap-2">
+            <Plus className="w-5 h-5" />
+            Add team member
           </Button>
-          <Button variant="ghost" size="icon" className="ml-1">
-            <MoreVertical className="w-6 h-6 text-gray-500" />
+          <Button variant="outline" className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2">
+            <Pencil className="w-4 h-4" />
+            Edit inbox
           </Button>
         </div>
       </div>
       {/* Tabs */}
       <div className="px-8">
-        <Tabs defaultValue="general" className="w-full">
+        <Tabs defaultValue="overview" className="w-full">
           <div className="flex items-end">
-            <TabsList className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none">
+            <TabsList
+              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
+              style={{
+                boxShadow: "none",
+                borderRadius: 0,
+                paddingLeft: 0,
+                justifyContent: "flex-start",
+                gap: 0,
+                minHeight: 0,
+              }}
+            >
               <TabsTrigger
-                value="general"
+                value="overview"
                 className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
               >
-                General
+                Overview
+              </TabsTrigger>
+              <TabsTrigger
+                value="team"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Team
               </TabsTrigger>
               <TabsTrigger
                 value="settings"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
               >
                 Settings
               </TabsTrigger>
-              <TabsTrigger
-                value="channels"
-                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-              >
-                Channels
-              </TabsTrigger>
             </TabsList>
           </div>
-          <div className="border-b border-gray-200" />
-          {/* General Tab */}
-          <TabsContent value="general" className="pt-6">
-            {/* Phone numbers */}
-            <div>
-              <div className="font-semibold text-lg mb-1">Phone numbers</div>
-              <div className="text-sm text-gray-500 mb-3">
-                Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
-              </div>
-              <div className="flex items-center gap-2 mb-2">
-                <Input
-                  placeholder="Search"
-                  value={phoneSearch}
-                  onChange={e => setPhoneSearch(e.target.value)}
-                  className="w-64"
-                />
-                <div className="flex-1" />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setAddNumberOpen(true)}
-                >
-                  Add number
-                </Button>
-              </div>
-              <div className="border rounded-lg overflow-hidden mb-6">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="text-left font-medium px-6 py-3">Number</th>
-                      <th className="text-left font-medium px-6 py-3">Name</th>
-                      <th className="w-12"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {phoneNumbers
-                      .filter(num => num.includes(phoneSearch))
-                      .map((num, idx) => (
-                        <tr key={num} className="border-t last:border-b-0 border-gray-200">
-                          <td className="px-6 py-3">{num}</td>
-                          <td className="px-6 py-3">{num.replace(/\D/g, "")}</td>
-                          <td className="px-6 py-3">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() =>
-                                setPhoneNumbers(phoneNumbers.filter((n) => n !== num))
-                              }
-                              aria-label="Remove"
-                            >
-                              <X className="w-5 h-5 text-gray-400" />
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            {/* Inbox team */}
-            <div>
-              <div className="font-semibold text-lg mb-1">Inbox team</div>
-              <div className="flex items-center gap-2 mb-2">
-                <Input
-                  placeholder="Search"
-                  value={teamSearch}
-                  onChange={e => setTeamSearch(e.target.value)}
-                  className="w-64"
-                />
-                <div className="flex-1" />
-                <div className="flex gap-2">
-                  <Button
-                    variant={roleFilter === "agents" ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={() => setRoleFilter("agents")}
-                  >
-                    Agents
-                  </Button>
-                  <Button
-                    variant={roleFilter === "supervisors" ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={() => setRoleFilter("supervisors")}
-                  >
-                    Supervisors
-                  </Button>
-                  <Button
-                    variant={roleFilter === "no-role" ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={() => setRoleFilter("no-role")}
-                  >
-                    No role
-                  </Button>
-                </div>
-                <div className="ml-4 text-gray-500 text-sm flex items-center">
-                  <span className="mr-1">123 seats used</span>
-                </div>
-              </div>
-              <div className="border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="text-left font-medium px-6 py-3">Name</th>
-                      <th className="text-left font-medium px-6 py-3">Agent</th>
-                      <th className="text-left font-medium px-6 py-3">Supervisor</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagedTeam.map((member) => (
-                      <tr key={member.id} className="border-t last:border-b-0 border-gray-200">
-                        <td className="px-6 py-3">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className="inline-flex items-center justify-center rounded-full font-bold text-white"
-                              style={{
-                                width: 36,
-                                height: 36,
-                                background: member.color,
-                                fontSize: 16,
-                                fontFamily: "sans-serif",
-                                userSelect: "none",
-                              }}
-                            >
-                              {getInitials(member.name)}
-                            </span>
-                            <div>
-                              <div className="font-medium text-black">{member.name}</div>
-                              <div className="text-xs text-gray-500">{member.email}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={checked[member.id]?.agent || false}
-                            onChange={e =>
-                              setChecked((prev) => ({
-                                ...prev,
-                                [member.id]: {
-                                  ...prev[member.id],
-                                  agent: e.target.checked,
-                                },
-                              }))
-                            }
-                          />
-                        </td>
-                        <td className="px-6 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={checked[member.id]?.supervisor || false}
-                            onChange={e =>
-                              setChecked((prev) => ({
-                                ...prev,
-                                [member.id]: {
-                                  ...prev[member.id],
-                                  supervisor: e.target.checked,
-                                },
-                              }))
-                            }
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {/* Pagination */}
-              <div className="flex items-center justify-between mt-2">
-                <div>
-                  <select
-                    value={pageSize}
-                    className="border border-gray-300 rounded px-2 py-1 text-sm"
-                    disabled
-                  >
-                    <option value={10}>Show 10</option>
-                  </select>
-                </div>
-                <div className="text-sm text-gray-600">
-                  {`${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, filteredTeam.length)} of ${filteredTeam.length}`}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="rounded-full text-black"
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </Button>
-                  <span className="text-sm text-black">{`Page ${page} of ${pageCount}`}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="rounded-full text-black"
-                    disabled={page === pageCount}
-                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </Button>
-                </div>
-              </div>
+          {/* Divider line under the tab row */}
+          <div
+            style={{
+              width: "100%",
+              height: 1,
+              background: "#e5e7eb",
+              marginTop: 0,
+              marginBottom: 0,
+            }}
+          />
+          <TabsContent value="overview" className="">
+            <div className="p-6">
+              <div className="text-lg text-gray-700 mb-2">Inbox overview and recent activity will appear here.</div>
+              <div className="text-gray-400">You can add more details as needed.</div>
             </div>
           </TabsContent>
-          {/* Settings/Channels tabs placeholder */}
-          <TabsContent value="settings" className="pt-6">
-            <div className="p-4 text-gray-500">Settings for this inbox will appear here.</div>
+          <TabsContent value="team" className="">
+            <div className="p-6">
+              <div className="text-lg text-gray-700 mb-2">Team members:</div>
+              {inbox.team.length === 0 ? (
+                <div className="text-gray-400">No team members assigned.</div>
+              ) : (
+                <ul>
+                  {inbox.team.map((member, idx) => (
+                    <li key={idx} className="flex items-center gap-3 mb-2">
+                      <span
+                        className="inline-flex items-center justify-center rounded-full font-bold text-white"
+                        style={{
+                          width: 32,
+                          height: 32,
+                          background: member.color,
+                          fontSize: 15,
+                          fontFamily: "sans-serif",
+                          userSelect: "none",
+                        }}
+                      >
+                        {member.initials}
+                      </span>
+                      <span className="font-medium text-black">{member.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </TabsContent>
-          <TabsContent value="channels" className="pt-6">
-            <div className="p-4 text-gray-500">Channels for this inbox will appear here.</div>
+          <TabsContent value="settings" className="">
+            <div className="p-6">
+              <div className="text-lg text-gray-700 mb-2 flex items-center gap-2">
+                <SettingsIcon className="w-5 h-5" />
+                Inbox settings
+              </div>
+              <div className="text-gray-400">Settings for this inbox will appear here.</div>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

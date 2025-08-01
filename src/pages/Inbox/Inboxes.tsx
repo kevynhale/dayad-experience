@@ -25,6 +25,11 @@ const Inboxes = () => {
     setRightPanelOpen(true);
   }
 
+  // Handler for row click: navigate to detail view
+  function handleRowClick(inbox: any) {
+    navigate(`/inbox/inboxes/${inbox.id}`);
+  }
+
   // Handlers for ColumnSettingsPanel
   const tablePanelProps = {
     visible,
@@ -43,11 +48,6 @@ const Inboxes = () => {
     onColumnOrderChange: setColumnOrder,
     mode: "table",
   };
-
-  // Pass row click to navigate to detail
-  function handleRowClick(inbox: any) {
-    navigate(`/inbox/inboxes/${inbox.id}`);
-  }
 
   return (
     <div className="h-full w-full flex flex-col min-h-0 min-w-0 relative">

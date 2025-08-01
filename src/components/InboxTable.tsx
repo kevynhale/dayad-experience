@@ -49,40 +49,80 @@ type Inbox = {
   team: TeamMember[];
 };
 
+const CHANNEL_ICONS: Record<string, React.ReactNode> = {
+  facebook: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <circle cx="9" cy="9" r="9" fill="#1877F2"/>
+      <path d="M12.5 9.75H10.75V15H8.25V9.75H7V7.5H8.25V6.5C8.25 5.25736 9.25736 4.25 10.5 4.25H12.5V6.5H10.75V7.5H12.5V9.75Z" fill="white"/>
+    </svg>
+  ),
+  instagram: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#E1306C"/>
+      <circle cx="9" cy="9" r="3" stroke="white" strokeWidth="1.5"/>
+      <circle cx="13" cy="5" r="1" fill="white"/>
+    </svg>
+  ),
+  phone: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 6.5C5 10.09 7.91 13 11.5 13H13V11.5C13 11.22 12.78 11 12.5 11H11.5C10.12 11 9 9.88 9 8.5V7.5C9 7.22 8.78 7 8.5 7H7C6.72 7 6.5 6.78 6.5 6.5V5H5V6.5Z" fill="white"/>
+    </svg>
+  ),
+  queue: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 7h8v1H5V7zm0 3h8v1H5v-1z" fill="white"/>
+    </svg>
+  ),
+};
+
+// Use screenshot colors for first 3 avatars
+const TEAM_COLORS = [
+  "#6b6712", // olive
+  "#16597f", // blue
+  "#a44d0c", // orange
+  "#2d3436", // fallback dark
+  "#f39c12", // fallback yellow
+  "#27ae60", // fallback green
+  "#d35400", // fallback brown
+  "#34495e", // fallback navy
+];
+
 export const INBOXES: Inbox[] = [
   // ... unchanged ...
   {
     id: 1,
     name: "Location",
     channels: [{ type: "phone", label: "+1 385 300 2743" }],
-    team: [{ name: "Alice Martin", initials: "AM", color: "#6b6712" }],
+    team: [{ name: "Alice Martin", initials: "AM", color: TEAM_COLORS[0] }],
   },
   {
     id: 2,
     name: "Lorena test",
     channels: [],
-    team: [{ name: "Rosa Cruz", initials: "RC", color: "#16597f" }],
+    team: [{ name: "Rosa Cruz", initials: "RC", color: TEAM_COLORS[1] }],
   },
   {
     id: 3,
     name: "Martin Chat",
     channels: [],
-    team: [{ name: "Martin Miller", initials: "MM", color: "#a44d0c" }],
+    team: [{ name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] }],
   },
   {
     id: 4,
     name: "Martin testfest",
     channels: [],
     team: [
-      { name: "Martin Miller", initials: "MM", color: "#a44d0c" },
-      { name: "Sam Doe", initials: "SD", color: "#16597f" },
+      { name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] },
+      { name: "Sam Doe", initials: "SD", color: TEAM_COLORS[1] },
     ],
   },
   {
     id: 5,
     name: "Michel's",
     channels: [],
-    team: [{ name: "Michel P.", initials: "MP", color: "#2d3436" }],
+    team: [{ name: "Michel P.", initials: "MP", color: TEAM_COLORS[3] }],
   },
   {
     id: 6,
@@ -95,9 +135,9 @@ export const INBOXES: Inbox[] = [
     name: "nnn",
     channels: [{ type: "phone", label: "+1 385 243 0908" }],
     team: [
-      { name: "Alice N.", initials: "AN", color: "#a44d0c" },
-      { name: "Nina R.", initials: "NR", color: "#6b6712" },
-      { name: "Rosa S.", initials: "RS", color: "#f39c12" },
+      { name: "Alice N.", initials: "AN", color: TEAM_COLORS[2] },
+      { name: "Nina R.", initials: "NR", color: TEAM_COLORS[0] },
+      { name: "Rosa S.", initials: "RS", color: TEAM_COLORS[4] },
     ],
   },
   {
@@ -110,21 +150,21 @@ export const INBOXES: Inbox[] = [
       { type: "queue", label: "Call Queue Dial Plan 1 385 300 2678", extra: "+1 385 300 2678" },
     ],
     team: [
-      { name: "Paul G.", initials: "PG", color: "#6b6712" },
-      { name: "Phil W.", initials: "PW", color: "#16597f" },
-      { name: "Wendy B.", initials: "WB", color: "#a44d0c" },
-      { name: "Extra 1", initials: "E1", color: "#2d3436" },
-      { name: "Extra 2", initials: "E2", color: "#f39c12" },
-      { name: "Extra 3", initials: "E3", color: "#27ae60" },
-      { name: "Extra 4", initials: "E4", color: "#d35400" },
-      { name: "Extra 5", initials: "E5", color: "#34495e" },
+      { name: "Paul G.", initials: "PG", color: TEAM_COLORS[0] },
+      { name: "Phil W.", initials: "PW", color: TEAM_COLORS[1] },
+      { name: "Wendy B.", initials: "WB", color: TEAM_COLORS[2] },
+      { name: "Extra 1", initials: "E1", color: TEAM_COLORS[3] },
+      { name: "Extra 2", initials: "E2", color: TEAM_COLORS[4] },
+      { name: "Extra 3", initials: "E3", color: TEAM_COLORS[5] },
+      { name: "Extra 4", initials: "E4", color: TEAM_COLORS[6] },
+      { name: "Extra 5", initials: "E5", color: TEAM_COLORS[7] },
     ],
   },
   {
     id: 9,
     name: "patate",
     channels: [],
-    team: [{ name: "Rex E.", initials: "RE", color: "#f39c12" }],
+    team: [{ name: "Rex E.", initials: "RE", color: TEAM_COLORS[4] }],
   },
   {
     id: 10,
@@ -166,7 +206,73 @@ const MORE_MENU_ITEMS = [
   "Delete inbox",
 ];
 
-// ... OverlappingTeamAvatars unchanged ...
+// Overlapping team avatars, matching screenshot, bigger and +N on top
+function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
+  const maxVisible = 3;
+  const visibleMembers = team.slice(0, maxVisible);
+  const extraCount = team.length - maxVisible;
+
+  // Use screenshot colors for first 3, fallback to member.color or gray
+  const colorPalette = ["#6b6712", "#16597f", "#a44d0c"];
+  const size = 38;
+  const fontSize = 17;
+
+  return (
+    <div className="flex items-center" style={{ minWidth: 0 }}>
+      <div className="relative flex" style={{ minWidth: 0, height: size }}>
+        {visibleMembers.map((member, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: idx * (size * 0.5),
+              width: size,
+              height: size,
+              background: colorPalette[idx] || member.color || "#888",
+              zIndex: idx + 1,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
+            }}
+            title={member.name}
+          >
+            {member.initials}
+          </div>
+        ))}
+        {extraCount > 0 && (
+          <div
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: maxVisible * (size * 0.5),
+              width: size,
+              height: size,
+              background: "#000",
+              zIndex: 99,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
+            }}
+            title={`+${extraCount} more`}
+          >
+            +{extraCount}
+          </div>
+        )}
+        {/* Container width: enough for all circles */}
+        <div style={{ width: (Math.min(team.length, maxVisible) + (extraCount > 0 ? 1 : 0)) * (size * 0.5) + size * 0.5, height: size, pointerEvents: "none" }} />
+      </div>
+    </div>
+  );
+}
 
 export function InboxTable({
   inboxes,
@@ -180,194 +286,161 @@ export function InboxTable({
   rightPanelOpen = false,
   onRowClick,
 }: InboxTableProps) {
-  // ... state and logic unchanged ...
+  const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
+  const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [localColumnOrder, setLocalColumnOrder] = useState<string[]>([...DEFAULT_ORDER]);
+  const visible = visibleProp || localVisible;
+  const density = densityProp || localDensity;
+  const columnOrder = columnOrderProp || localColumnOrder;
 
-  // ... rest of the code unchanged ...
+  const [selected, setSelected] = useState<number[]>([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [filterBarOpen, setFilterBarOpen] = useState(false);
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
+  const [hoveredPopover, setHoveredPopover] = useState<number | null>(null);
 
-  return (
-    <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
-      <div
-        className="relative flex-1 min-w-0 h-full"
-        style={{
-          marginRight: rightPanelOpen ? PANEL_WIDTH : 0,
-          transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
-        }}
-      >
-        <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
-          <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold text-black dark:text-white">Inboxes</h1>
-              <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
-                <Plus className="w-5 h-5 mr-1" />
-                Create an inbox
-              </Button>
-            </div>
-            {/* ... topBar ... */}
-          </div>
-          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
-            <div
-              className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
-              style={{
-                transition: "max-width 0.3s cubic-bezier(.4,1,.4,1)",
-              }}
-            >
-              <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                <thead>
-                  <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
-                    {columnOrder.map((colKey) => {
-                      if (!visible[colKey]) return null;
-                      if (colKey === "name") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
-                            <div className="flex items-center gap-2">
-                              <SquareCheckbox
-                                checked={allSelected}
-                                indeterminate={someSelected}
-                                onCheckedChange={handleSelectAllCheckbox}
-                                aria-label="Select all"
-                                className="w-4 h-4"
-                                iconClassName="w-3 h-3"
-                              />
-                              <button
-                                type="button"
-                                onClick={handleNameSort}
-                                className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                                aria-label="Sort by name"
-                                tabIndex={0}
-                              >
-                                {nameSort === "asc" ? (
-                                  <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                ) : (
-                                  <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                )}
-                              </button>
-                              <span className="font-bold">Name</span>
-                            </div>
-                          </th>
-                        );
-                      }
-                      if (colKey === "channels") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
-                        );
-                      }
-                      if (colKey === "team") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Team</th>
-                        );
-                      }
-                      return null;
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {paged.map((inbox) => (
-                    <tr
-                      key={inbox.id}
-                      className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c] cursor-pointer"
-                      onClick={() => onRowClick && onRowClick(inbox)}
-                    >
-                      {columnOrder.map((colKey) => {
-                        if (!visible[colKey]) return null;
-                        if (colKey === "name") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-2">
-                                <SquareCheckbox
-                                  checked={selected.includes(inbox.id)}
-                                  onCheckedChange={() => toggleSelect(inbox.id)}
-                                  aria-label={`Select ${inbox.name}`}
-                                  className="w-4 h-4"
-                                  iconClassName="w-3 h-3"
-                                />
-                                <span className="font-medium text-black dark:text-white">{inbox.name}</span>
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "channels") {
-                          if (inbox.channels.length === 0) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-gray-700 dark:text-gray-300">—</span>
-                              </td>
-                            );
-                          }
-                          if (inbox.channels.length === 1) {
-                            return (
-                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                <span className="text-black dark:text-white">
-                                  {inbox.channels[0].label}
-                                </span>
-                              </td>
-                            );
-                          }
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div
-                                onMouseEnter={() => setHoveredPopover(inbox.id)}
-                                onMouseLeave={() => setHoveredPopover(null)}
-                                className="inline-block"
-                              >
-                                <Popover open={hoveredPopover === inbox.id}>
-                                  <PopoverTrigger asChild>
-                                    <button
-                                      className="text-black dark:text-white font-medium underline underline-offset-2 hover:text-[#316be8] focus:text-[#316be8] transition"
-                                      type="button"
-                                      tabIndex={0}
-                                    >
-                                      {inbox.channels.length} channels
-                                    </button>
-                                  </PopoverTrigger>
-                                  <PopoverContent align="start" className="w-80 p-0">
-                                    <div className="p-3">
-                                      {inbox.channels.map((ch, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 py-1">
-                                          <span>
-                                            {CHANNEL_ICONS[ch.type] || null}
-                                          </span>
-                                          <span className="font-medium text-black">{ch.label}</span>
-                                          {ch.extra && (
-                                            <span className="ml-2 text-gray-500 text-sm">{ch.extra}</span>
-                                          )}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "team") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              {inbox.team.length === 0 ? (
-                                <span className="text-gray-700 dark:text-gray-300">—</span>
-                              ) : (
-                                <OverlappingTeamAvatars team={inbox.team} />
-                              )}
-                            </td>
-                          );
-                        }
-                        return null;
-                      })}
-                    </tr>
-                  ))}
-                  {paged.length === 0 && (
-                    <tr>
-                      <td colSpan={columnOrder.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
-                        No inboxes found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {/* ... pagination ... */}
-          </div>
-        </div>
-      </div>
-    </div>
+  const filtered = inboxes.filter(
+    (i) => i.name.toLowerCase().includes(search.toLowerCase())
   );
-}
+  const sorted = [...filtered].sort((a, b) => {
+    if (a.name === b.name) return 0;
+    if (nameSort === "asc") return a.name.localeCompare(b.name);
+    return b.name.localeCompare(a.name);
+  });
+  const total = sorted.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  const allSelected = paged.length > 0 && paged.every((i) => selected.includes(i.id));
+  const someSelected = paged.some((i) => selected.includes(i.id)) && !allSelected;
+
+  function handleSelectAllCheckbox() {
+    if (allSelected || someSelected) {
+      setSelected([]);
+    } else {
+      setSelected([...selected, ...paged.filter((i) => !selected.includes(i.id)).map((i) => i.id)]);
+    }
+  }
+  function toggleSelect(id: number) {
+    setSelected(selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id]);
+  }
+  function handleRowsPerPage(e: React.ChangeEvent<HTMLSelectElement>) {
+    setRowsPerPage(Number(e.target.value));
+    setPage(1);
+  }
+  function handleClearSelection() {
+    setSelected([]);
+  }
+  function handleNameSort() {
+    setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
+  }
+  function handleToggleColumn(key: string) {
+    if (key === "name") return; // Name is always visible
+    if (setVisible) setVisible((v: any) => ({ ...v, [key]: !v[key] }));
+    else setLocalVisible((v) => ({ ...v, [key]: !v[key] }));
+  }
+  function handleResetColumns() {
+    if (setVisible) setVisible(DEFAULT_VISIBLE);
+    else setLocalVisible(DEFAULT_VISIBLE);
+    if (setDensity) setDensity("comfortable");
+    else setLocalDensity("comfortable");
+    if (setColumnOrder) setColumnOrder([...DEFAULT_ORDER]);
+    else setLocalColumnOrder([...DEFAULT_ORDER]);
+  }
+
+  const rowPad = density === "compact" ? "py-2" : "py-3";
+  const cellPad = density === "compact" ? "px-2" : "px-2";
+
+  // --- Top bar (search + actions), matches Users page ---
+  const topBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2">
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <button
+          className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
+          onClick={handleSelectAllCheckbox}
+        >
+          Select all {total}
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-0">
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Export"
+          >
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`p-0.5 w-8 h-8 ${filterBarOpen ? "bg-blue-50 dark:bg-[#23272c] text-blue-700 dark:text-blue-400" : "text-blue-700 dark:text-blue-400 hover:bg-transparent focus:bg-transparent"}`}
+            aria-label="Filter"
+            onClick={() => setFilterBarOpen((v) => !v)}
+          >
+            <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : ""}`} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Modify table"
+            onClick={() => {
+              if (onOpenTablePanel) {
+                onOpenTablePanel({
+                  visible,
+                  onToggle: handleToggleColumn,
+                  onReset: handleResetColumns,
+                  density,
+<dyad-write path="src/pages/Inbox.tsx" description="Add route for Inbox detail view at /inbox/inboxes/:id.">
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { InboxTertiaryMenu } from "@/components/InboxTertiaryMenu";
+import Inboxes from "./Inbox/Inboxes";
+import InboxDetail from "./Inbox/InboxDetail";
+import EngageSettings from "./Inbox/EngageSettings";
+import ChatAssistants from "./Inbox/ChatAssistants";
+
+const InboxLayout = () => (
+  <div className="flex h-full min-h-0">
+    <InboxTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white">
+      <Outlet />
+    </div>
+  </div>
+);
+
+const Inbox = () => (
+  <Routes>
+    <Route element={<InboxLayout />}>
+      <Route index element={<Navigate to="inboxes" replace />} />
+      <Route path="inboxes" element={<Inboxes />} />
+      <Route path="inboxes/:id" element={<InboxDetail />} />
+      <Route path="engage-settings" element={<EngageSettings />} />
+      <Route path="chat-assistants" element={<ChatAssistants />} />
+    </Route>
+  </Routes>
+);
+
+export default Inbox;
