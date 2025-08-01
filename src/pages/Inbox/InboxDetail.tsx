@@ -47,8 +47,8 @@ export default function InboxDetail() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Only show users with agent or supervisor role
-  let filteredUsers = INITIAL_USERS.filter(u => u.agent || u.supervisor);
+  // Show all users
+  let filteredUsers = INITIAL_USERS;
 
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
