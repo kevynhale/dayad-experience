@@ -29,7 +29,6 @@ import {
   Server,
   Network,
   ExternalLink,
-  Star,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
 
@@ -206,9 +205,9 @@ export function PhoneSystemTertiaryMenu() {
     location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
-    <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px] overflow-y-auto">
+    <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px] overflow-y-auto">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black">Phone system</h2>
+        <h2 className="text-2xl font-bold text-black dark:text-white">Phone system</h2>
       </div>
       {/* Top group */}
       <nav className="flex flex-col gap-0 mb-2">
@@ -218,11 +217,11 @@ export function PhoneSystemTertiaryMenu() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex items-center gap-3 px-6 py-2 border-l-4 rounded-none transition-colors
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
                 ${
                   active
                     ? "bg-[#316be8] border-[#316be8] text-white font-semibold"
-                    : "bg-transparent border-transparent text-gray-800 hover:bg-gray-100"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
                 }
               `}
               style={{ minHeight: 44 }}
@@ -231,7 +230,7 @@ export function PhoneSystemTertiaryMenu() {
             >
               <item.icon
                 className={`w-5 h-5 ${
-                  active ? "text-white" : "text-gray-500"
+                  active ? "text-white" : "text-gray-500 dark:text-gray-400"
                 }`}
               />
               <span>{item.label}</span>
@@ -242,98 +241,110 @@ export function PhoneSystemTertiaryMenu() {
           );
         })}
       </nav>
-      <div className="my-2 border-t border-gray-200" />
+      <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Call routes */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Call routes</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Call routes</div>
       <nav className="flex flex-col gap-0 mb-2">
-        {callRoutes.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className={`flex items-center gap-3 px-6 py-2 rounded-none transition-colors
-              ${
-                isActive(item.to)
-                  ? "bg-[#eaf1fe] text-[#316be8] font-semibold"
-                  : "bg-transparent text-gray-800 hover:bg-gray-100"
-              }
-            `}
-            style={{ minHeight: 40 }}
-          >
-            <item.icon className="w-5 h-5 text-gray-500" />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {callRoutes.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
+                ${
+                  active
+                    ? "bg-[#eaf1fe] border-[#316be8] text-[#316be8] font-semibold"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                }
+              `}
+              style={{ minHeight: 40 }}
+            >
+              <item.icon className={`w-5 h-5 ${active ? "text-[#316be8]" : "text-gray-500 dark:text-gray-400"}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
-      <div className="my-2 border-t border-gray-200" />
+      <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Utilities */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Utilities</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Utilities</div>
       <nav className="flex flex-col gap-0 mb-2">
-        {utilities.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className={`flex items-center gap-3 px-6 py-2 rounded-none transition-colors
-              ${
-                isActive(item.to)
-                  ? "bg-[#eaf1fe] text-[#316be8] font-semibold"
-                  : "bg-transparent text-gray-800 hover:bg-gray-100"
-              }
-            `}
-            style={{ minHeight: 40 }}
-          >
-            <item.icon className="w-5 h-5 text-gray-500" />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {utilities.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
+                ${
+                  active
+                    ? "bg-[#eaf1fe] border-[#316be8] text-[#316be8] font-semibold"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                }
+              `}
+              style={{ minHeight: 40 }}
+            >
+              <item.icon className={`w-5 h-5 ${active ? "text-[#316be8]" : "text-gray-500 dark:text-gray-400"}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
-      <div className="my-2 border-t border-gray-200" />
+      <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Contact center */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Contact center</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Contact center</div>
       <nav className="flex flex-col gap-0 mb-2">
-        {contactCenter.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className={`flex items-center gap-3 px-6 py-2 rounded-none transition-colors
-              ${
-                isActive(item.to)
-                  ? "bg-[#eaf1fe] text-[#316be8] font-semibold"
-                  : "bg-transparent text-gray-800 hover:bg-gray-100"
-              }
-            `}
-            style={{ minHeight: 40 }}
-          >
-            <item.icon className="w-5 h-5 text-gray-500" />
-            <span>{item.label}</span>
-            {item.badge && (
-              <span className="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-bold">
-                {item.badge}
-              </span>
-            )}
-          </Link>
-        ))}
+        {contactCenter.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
+                ${
+                  active
+                    ? "bg-[#eaf1fe] border-[#316be8] text-[#316be8] font-semibold"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                }
+              `}
+              style={{ minHeight: 40 }}
+            >
+              <item.icon className={`w-5 h-5 ${active ? "text-[#316be8]" : "text-gray-500 dark:text-gray-400"}`} />
+              <span>{item.label}</span>
+              {item.badge && (
+                <span className="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-bold">
+                  {item.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
-      <div className="my-2 border-t border-gray-200" />
+      <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Advanced */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700">Advanced</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Advanced</div>
       <nav className="flex flex-col gap-0 mb-2">
-        {advanced.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className={`flex items-center gap-3 px-6 py-2 rounded-none transition-colors
-              ${
-                isActive(item.to)
-                  ? "bg-[#eaf1fe] text-[#316be8] font-semibold"
-                  : "bg-transparent text-gray-800 hover:bg-gray-100"
-              }
-            `}
-            style={{ minHeight: 40 }}
-          >
-            <item.icon className="w-5 h-5 text-gray-500" />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {advanced.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={`flex items-center gap-3 px-6 py-2 rounded-none border-l-4 transition-colors
+                ${
+                  active
+                    ? "bg-[#eaf1fe] border-[#316be8] text-[#316be8] font-semibold"
+                    : "bg-transparent border-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                }
+              `}
+              style={{ minHeight: 40 }}
+            >
+              <item.icon className={`w-5 h-5 ${active ? "text-[#316be8]" : "text-gray-500 dark:text-gray-400"}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
       <div className="flex-1" />
     </aside>
