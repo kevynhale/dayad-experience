@@ -6,6 +6,14 @@ import { Info, User, Users, Folder, Laptop2, ChevronLeft } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "./Users";
 
+// Status badge color and style mapping (same as UserTable)
+const STATUS_STYLES: Record<string, { bg: string; color?: string }> = {
+  "Active": { bg: "#eaf4ef", color: "#222" },
+  "Inactive": { bg: "#f5f6f7", color: "#222" },
+  "Invite sent": { bg: "#fff9e3", color: "#222" },
+  "No products": { bg: "#fbeaec", color: "#222" },
+};
+
 // Helper to get initials
 function getInitials(name: string) {
   return name
@@ -39,6 +47,9 @@ export default function UserProfile() {
     );
   }
 
+  // Get status style
+  const statusStyle = STATUS_STYLES[user.status] || { bg: "#f5f6f7", color: "#222" };
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
       {/* Breadcrumb */}
@@ -64,33 +75,121 @@ export default function UserProfile() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-black">{user.name}</h1>
-            <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1">
+            <span
+              className="inline-block text-xs font-medium rounded px-2 py-0.5 ml-1"
+              style={{
+                background: statusStyle.bg,
+                color: statusStyle.color,
+                minWidth: 0,
+                border: "none",
+                letterSpacing: 0,
+                lineHeight: "20px",
+                whiteSpace: "nowrap",
+              }}
+            >
               {user.status}
             </span>
           </div>
           <div className="text-base text-gray-500">{user.email}</div>
         </div>
       </div>
-      {/* Tabs */}
-      <div className="px-8 border-b border-gray-200">
+      {/* Tabs - match Roles & Permissions page */}
+      <div className="px-8">
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="flex gap-6 bg-transparent p-0 border-0">
-            <TabsTrigger value="overview" className="text-base font-medium px-0 py-3 border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:text-black">
-              Overview
-            </TabsTrigger>
-            <TabsTrigger value="products" className="text-base font-medium px-0 py-3 border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:text-black">
-              Products
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="text-base font-medium px-0 py-3 border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:text-black">
-              Settings
-            </TabsTrigger>
-            <TabsTrigger value="history" className="text-base font-medium px-0 py-3 border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:text-black">
-              History &amp; Health
-            </TabsTrigger>
-            <TabsTrigger value="hidden" className="text-base font-medium px-0 py-3 border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:text-black">
-              Hidden
-            </TabsTrigger>
-          </TabsList>
+          <div className="flex items-end">
+            <TabsList
+              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
+              style={{
+                boxShadow: "none",
+                borderRadius: 0,
+                paddingLeft: 0,
+                justifyContent: "flex-start",
+                gap: 0,
+                minHeight: 0,
+              }}
+            >
+              <TabsTrigger
+                value="overview"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Overview
+              </TabsTrigger>
+              <TabsTrigger
+                value="products"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Products
+              </TabsTrigger>
+              <TabsTrigger
+                value="settings"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Settings
+              </TabsTrigger>
+              <TabsTrigger
+                value="history"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                History &amp; Health
+              </TabsTrigger>
+              <TabsTrigger
+                value="hidden"
+                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                style={{
+                  background: "transparent",
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  minWidth: 0,
+                  transition: "color 0.15s",
+                  zIndex: 10,
+                }}
+              >
+                Hidden
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          {/* Divider line under the tab row */}
+          <div
+            style={{
+              width: "100%",
+              height: 1,
+              background: "#e5e7eb",
+              marginTop: 0,
+              marginBottom: 0,
+            }}
+          />
           <TabsContent value="overview" className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Left column: Details & Custom fields */}
