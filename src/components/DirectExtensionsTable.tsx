@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Download,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Download, SlidersHorizontal, Users as UsersIcon } from "lucide-react";
 import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
+import { INITIAL_USERS } from "@/data/initialModel";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -13,6 +12,79 @@ const DIRECT_EXTENSIONS = ALL_EXTENSIONS_MODEL.filter(
   (ext) => ext.type === "Direct extension"
 );
 
+// Helper to get a user by name (for demo, fallback to first user)
+function getUserByName(name: string) {
+  return (
+    INITIAL_USERS.find(
+      (u) => u.name.toLowerCase() === name.toLowerCase()
+    ) || INITIAL_USERS[0]
+  );
+}
+
+// Demo assignments for screenshot
+const DEMO_ASSIGNMENTS = [
+  {
+    extension: "0001",
+    name: "Janelle Parkinson",
+    primary: "Janelle Parkinson",
+    secondary: ["Resource 1", "Resource 2"],
+    omit: true,
+    email: "jannomail@gmail.com",
+    avatar: "",
+  },
+  {
+    extension: "0002",
+    name: "Francesca Gutierrez",
+    primary: null,
+    secondary: [],
+    omit: false,
+    email: "",
+    avatar: "",
+  },
+  {
+    extension: "0003",
+    name: "Maximo Arias",
+    primary: "Maximo Arias",
+    secondary: [],
+    omit: false,
+    email: "maximo.arias@goto.com",
+    avatar: "",
+  },
+  {
+    extension: "0004",
+    name: "coco coco",
+    primary: "Cohan Carpentier",
+    secondary: [],
+    omit: false,
+    email: "cohan.carpentier@logmein.com",
+    avatar: "",
+  },
+];
+
+// For demo, use the first 4 assignments, then fill with real data
+const TABLE_ROWS = DIRECT_EXTENSIONS.slice(0, 4).map((ext, idx) => {
+  const demo = DEMO_ASSIGNMENTS[idx];
+  let user = demo && demo.primary
+    ? INITIAL_USERS.find(u => u.name === demo.primary)
+    : null;
+  if (!user && demo && demo.primary) {
+    user = {
+      name: demo.primary,
+      email: demo.email,
+      avatar: demo.avatar,
+    };
+  }
+  return {
+    extension: demo ? demo.extension : ext.extension,
+    name: demo ? demo.name : ext.name,
+    primary: user,
+    secondary: demo ? demo.secondary : [],
+    omit: demo ? demo.omit : ext.omitFromDirectory,
+    email: demo ? demo.email : (user ? user.email : ""),
+    avatar: user ? user.avatar : "",
+  };
+});
+
 export function DirectExtensionsTable() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -20,7 +92,7 @@ export function DirectExtensionsTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = DIRECT_EXTENSIONS.filter(
+  const filtered = TABLE_ROWS.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
@@ -33,7 +105,6 @@ export function DirectExtensionsTable() {
   const pageCount = Math.ceil(total / rowsPerPage);
   const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  // Table row/column padding
   const rowPad = "py-4";
   const cellPad = "px-2";
 
@@ -93,8 +164,7 @@ export function DirectExtensionsTable() {
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
                 <thead className="bg-white z-10">
                   <tr className="border-t border-b border-gray-200">
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
-                      style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
                       <button
                         type="button"
                         className="flex items-center gap-1 font-bold bg-transparent border-0 p-0 m-0"
@@ -102,15 +172,19 @@ export function DirectExtensionsTable() {
                         aria-label="Sort by extension"
                       >
                         <span className="font-bold">{sortAsc ? "↑" : "↓"}</span>
-                        Primary
+                        Extension
                       </button>
                     </th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}
-                      style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
-                      Secondary
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>
+                      Name
                     </th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}
-                      style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff" }}>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[220px] font-bold bg-white`}>
+                      Assigned as primary to
+                    </th>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[220px] font-bold bg-white`}>
+                      Assigned as secondary to
+                    </th>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>
                       Omit from directory
                     </th>
                   </tr>
@@ -118,7 +192,7 @@ export function DirectExtensionsTable() {
                 <tbody>
                   {paged.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="text-center py-8 text-gray-400 border-b border-gray-200">
+                      <td colSpan={5} className="text-center py-8 text-gray-400 border-b border-gray-200">
                         No direct extensions found.
                       </td>
                     </tr>
@@ -133,11 +207,45 @@ export function DirectExtensionsTable() {
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
                       <td className={`${cellPad} ${rowPad}`}>
-                        {row.omitFromDirectory ? (
-                          <span className="text-black font-medium">Yes</span>
+                        {row.primary ? (
+                          <div className="flex items-center gap-2">
+                            <Avatar className="w-7 h-7">
+                              {row.primary.avatar ? (
+                                <AvatarImage src={row.primary.avatar} alt={row.primary.name} />
+                              ) : (
+                                <AvatarFallback>
+                                  {row.primary.name
+                                    .split(" ")
+                                    .map((n: string) => n[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                    .toUpperCase()}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="font-medium text-black">{row.primary.name}</span>
+                              {row.primary.email && (
+                                <span className="text-xs text-gray-500 truncate max-w-[180px]">{row.primary.email}</span>
+                              )}
+                            </div>
+                          </div>
                         ) : (
-                          <span className="text-black">No</span>
+                          <span>-</span>
                         )}
+                      </td>
+                      <td className={`${cellPad} ${rowPad}`}>
+                        {row.secondary && row.secondary.length > 0 ? (
+                          <div className="flex items-center gap-2">
+                            <UsersIcon className="w-6 h-6 text-gray-400" />
+                            <span className="text-gray-700 text-sm">{row.secondary.length} resources</span>
+                          </div>
+                        ) : (
+                          <span>-</span>
+                        )}
+                      </td>
+                      <td className={`${cellPad} ${rowPad}`}>
+                        {row.omit ? "Yes" : "No"}
                       </td>
                     </tr>
                   ))}
@@ -177,7 +285,7 @@ export function DirectExtensionsTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
