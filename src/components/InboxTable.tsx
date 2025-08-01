@@ -77,17 +77,16 @@ const CHANNEL_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
+// Use screenshot colors for first 3 avatars
 const TEAM_COLORS = [
-  "bg-[#8e44ad]", // purple
-  "bg-[#2980b9]", // blue
-  "bg-[#16a085]", // teal
-  "bg-[#e67e22]", // orange
-  "bg-[#c0392b]", // red
-  "bg-[#2d3436]", // dark
-  "bg-[#f39c12]", // yellow
-  "bg-[#27ae60]", // green
-  "bg-[#d35400]", // brown
-  "bg-[#34495e]", // navy
+  "#6b6712", // olive
+  "#16597f", // blue
+  "#a44d0c", // orange
+  "#2d3436", // fallback dark
+  "#f39c12", // fallback yellow
+  "#27ae60", // fallback green
+  "#d35400", // fallback brown
+  "#34495e", // fallback navy
 ];
 
 export const INBOXES: Inbox[] = [
@@ -108,22 +107,22 @@ export const INBOXES: Inbox[] = [
     id: 3,
     name: "Martin Chat",
     channels: [],
-    team: [{ name: "Martin Miller", initials: "MM", color: TEAM_COLORS[3] }],
+    team: [{ name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] }],
   },
   {
     id: 4,
     name: "Martin testfest",
     channels: [],
     team: [
-      { name: "Martin Miller", initials: "MM", color: TEAM_COLORS[3] },
-      { name: "Sam Doe", initials: "SD", color: TEAM_COLORS[2] },
+      { name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] },
+      { name: "Sam Doe", initials: "SD", color: TEAM_COLORS[1] },
     ],
   },
   {
     id: 5,
     name: "Michel's",
     channels: [],
-    team: [{ name: "Michel P.", initials: "MP", color: TEAM_COLORS[4] }],
+    team: [{ name: "Michel P.", initials: "MP", color: TEAM_COLORS[3] }],
   },
   {
     id: 6,
@@ -151,39 +150,21 @@ export const INBOXES: Inbox[] = [
       { type: "queue", label: "Call Queue Dial Plan 1 385 300 2678", extra: "+1 385 300 2678" },
     ],
     team: [
-      { name: "Paul G.", initials: "PG", color: TEAM_COLORS[5] },
+      { name: "Paul G.", initials: "PG", color: TEAM_COLORS[0] },
       { name: "Phil W.", initials: "PW", color: TEAM_COLORS[1] },
-      { name: "Wendy B.", initials: "WB", color: TEAM_COLORS[6] },
-      { name: "Extra 1", initials: "E1", color: TEAM_COLORS[7] },
-      { name: "Extra 2", initials: "E2", color: TEAM_COLORS[8] },
-      { name: "Extra 3", initials: "E3", color: TEAM_COLORS[9] },
-      { name: "Extra 4", initials: "E4", color: TEAM_COLORS[0] },
-      { name: "Extra 5", initials: "E5", color: TEAM_COLORS[1] },
-      { name: "Extra 6", initials: "E6", color: TEAM_COLORS[2] },
-      { name: "Extra 7", initials: "E7", color: TEAM_COLORS[3] },
-      { name: "Extra 8", initials: "E8", color: TEAM_COLORS[4] },
-      { name: "Extra 9", initials: "E9", color: TEAM_COLORS[5] },
-      { name: "Extra 10", initials: "E10", color: TEAM_COLORS[6] },
-      { name: "Extra 11", initials: "E11", color: TEAM_COLORS[7] },
-      { name: "Extra 12", initials: "E12", color: TEAM_COLORS[8] },
-      { name: "Extra 13", initials: "E13", color: TEAM_COLORS[9] },
-      { name: "Extra 14", initials: "E14", color: TEAM_COLORS[0] },
-      { name: "Extra 15", initials: "E15", color: TEAM_COLORS[1] },
-      { name: "Extra 16", initials: "E16", color: TEAM_COLORS[2] },
-      { name: "Extra 17", initials: "E17", color: TEAM_COLORS[3] },
-      { name: "Extra 18", initials: "E18", color: TEAM_COLORS[4] },
-      { name: "Extra 19", initials: "E19", color: TEAM_COLORS[5] },
-      { name: "Extra 20", initials: "E20", color: TEAM_COLORS[6] },
-      { name: "Extra 21", initials: "E21", color: TEAM_COLORS[7] },
-      { name: "Extra 22", initials: "E22", color: TEAM_COLORS[8] },
-      { name: "Extra 23", initials: "E23", color: TEAM_COLORS[9] },
+      { name: "Wendy B.", initials: "WB", color: TEAM_COLORS[2] },
+      { name: "Extra 1", initials: "E1", color: TEAM_COLORS[3] },
+      { name: "Extra 2", initials: "E2", color: TEAM_COLORS[4] },
+      { name: "Extra 3", initials: "E3", color: TEAM_COLORS[5] },
+      { name: "Extra 4", initials: "E4", color: TEAM_COLORS[6] },
+      { name: "Extra 5", initials: "E5", color: TEAM_COLORS[7] },
     ],
   },
   {
     id: 9,
     name: "patate",
     channels: [],
-    team: [{ name: "Rex E.", initials: "RE", color: TEAM_COLORS[8] }],
+    team: [{ name: "Rex E.", initials: "RE", color: TEAM_COLORS[4] }],
   },
   {
     id: 10,
@@ -223,6 +204,58 @@ const MORE_MENU_ITEMS = [
   "Remove from inbox",
   "Delete inbox",
 ];
+
+// Overlapping team avatars, matching screenshot
+function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
+  const maxVisible = 3;
+  const visibleMembers = team.slice(0, maxVisible);
+  const extraCount = team.length - maxVisible;
+
+  // Use screenshot colors for first 3, fallback to member.color or gray
+  const colorPalette = ["#6b6712", "#16597f", "#a44d0c"];
+
+  return (
+    <div className="flex items-center" style={{ minWidth: 0 }}>
+      <div className="flex -space-x-3">
+        {visibleMembers.map((member, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-center rounded-full border-2 border-white"
+            style={{
+              width: 32,
+              height: 32,
+              background: colorPalette[idx] || member.color || "#888",
+              zIndex: 10 - idx,
+              fontWeight: 700,
+              fontSize: 15,
+              color: "#fff",
+              position: "relative",
+            }}
+          >
+            <span style={{ fontFamily: "sans-serif" }}>{member.initials}</span>
+          </div>
+        ))}
+        {extraCount > 0 && (
+          <div
+            className="flex items-center justify-center rounded-full border-2 border-white"
+            style={{
+              width: 32,
+              height: 32,
+              background: "#000",
+              zIndex: 0,
+              fontWeight: 700,
+              fontSize: 15,
+              color: "#fff",
+              position: "relative",
+            }}
+          >
+            +{extraCount}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function InboxTable({
   inboxes,
@@ -593,20 +626,7 @@ export function InboxTable({
                               {inbox.team.length === 0 ? (
                                 <span className="text-gray-700 dark:text-gray-300">—</span>
                               ) : (
-                                <div className="flex items-center gap-1">
-                                  {inbox.team.slice(0, 3).map((member, idx) => (
-                                    <Avatar key={idx} className={`w-8 h-8 ${member.color}`}>
-                                      <AvatarFallback className="text-white font-bold text-base" style={{ background: "transparent" }}>
-                                        {member.initials}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                  ))}
-                                  {inbox.team.length > 3 && (
-                                    <span className="ml-1 text-xs font-semibold bg-gray-900 text-white rounded-full px-2 py-1">
-                                      +{inbox.team.length - 3}
-                                    </span>
-                                  )}
-                                </div>
+                                <OverlappingTeamAvatars team={inbox.team} />
                               )}
                             </td>
                           );
