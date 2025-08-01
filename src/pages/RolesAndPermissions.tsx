@@ -126,7 +126,7 @@ export default function RolesAndPermissions({
     mode: "table" as const,
   };
 
-  // Add bottom padding to prevent last row from being hidden behind the sticky pagination
+  // Height for sticky pagination row
   const PAGINATION_HEIGHT = 64;
 
   return (
@@ -283,7 +283,6 @@ export default function RolesAndPermissions({
               {/* Main content area: table */}
               <div
                 className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6"
-                style={{ paddingBottom: PAGINATION_HEIGHT }}
               >
                 <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
                   <table className="w-full text-sm" style={{ minWidth: 700 }}>
@@ -361,12 +360,11 @@ export default function RolesAndPermissions({
                     </tbody>
                   </table>
                 </div>
-                {/* Sticky Pagination at the bottom of the content area */}
+                {/* Sticky Pagination at the very bottom, matching Users table */}
                 <div
-                  className="sticky bottom-0 w-full z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between flex-wrap gap-2 px-0 py-3"
+                  className="sticky bottom-0 w-full z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3"
                   style={{
                     minHeight: PAGINATION_HEIGHT - 16,
-                    boxShadow: "0 -2px 8px 0 rgba(0,0,0,0.03)",
                   }}
                 >
                   <div className="flex items-center gap-2 pl-2">
