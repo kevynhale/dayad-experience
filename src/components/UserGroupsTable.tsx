@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, ChevronDown, Users, Trash2, MoreVertical } from "lucide-react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
+import { AddUserGroupModal } from "./AddUserGroupModal";
 
 const GROUP_COLORS = [
   "#a3a3a3", "#60a5fa", "#fbbf24", "#34d399", "#f87171", "#f472b6", "#facc15", "#38bdf8", "#818cf8", "#fca5a5",
@@ -77,7 +78,7 @@ const DEFAULT_ORDER: ColumnKey[] = ["name", "members", "managers"];
 const PANEL_WIDTH = 340;
 
 export function UserGroupsTable() {
-  const [groups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
+  const [groups, setGroups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
@@ -88,6 +89,7 @@ export function UserGroupsTable() {
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [panelOpen, setPanelOpen] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
   function filterGroups(groups: UserGroup[]): UserGroup[] {
     if (!search.trim()) return groups;
@@ -185,7 +187,7 @@ export function UserGroupsTable() {
         transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
       };
 
-  // --- Selection Bar (matches Users table) ---
+  // --- Selection Bar (matches Users table, with icon group and divider) ---
   const selectionBar = (
     <div className="flex items-center w-full min-h-[40px]" style={shiftStyle}>
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -224,19 +226,31 @@ export function UserGroupsTable() {
         </button>
       </div>
       <div className="flex-1" />
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-          <Users className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-          <Download className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-          <Trash2 className="w-5 h-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
-          <MoreVertical className="w-5 h-5" />
-        </Button>
+      <div className="flex items-center gap-0">
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+            <Users className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+            <Trash2 className="w-5 h-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#23272c]" tabIndex={0}>
+            <MoreVertical className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Modify table"
+            onClick={() => setPanelOpen(true)}
+          >
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -293,24 +307,64 @@ export function UserGroupsTable() {
     </div>
   );
 
+  function handleAddUserGroup(name: string, parentId: number | null) {
+    const newId = Math.max(...flattenGroups(groups, {}, null, 0).map(g => g.group.id)) + 1;
+    const color = GROUP_COLORS[newId % GROUP_COLORS.length];
+    const newGroup: UserGroup = {
+      id: newId,
+      name,
+      members: 0,
+      managers: 0,
+      color,
+      parentId: parentId ?? null,
+    };
+    if (!parentId) {
+      setGroups(prev => [...prev, newGroup]);
+    } else {
+      function addToParent(list: UserGroup[]): UserGroup[] {
+        return list.map(g => {
+          if (g.id === parentId) {
+            return {
+              ...g,
+              children: g.children ? [...g.children, newGroup] : [newGroup],
+            };
+          }
+          if (g.children) {
+            return { ...g, children: addToParent(g.children) };
+          }
+          return g;
+        });
+      }
+      setGroups(prev => addToParent(prev));
+      setExpanded(exp => ({ ...exp, [parentId]: true }));
+    }
+  }
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative">
-      {/* Header */}
+      <AddUserGroupModal
+        open={addModalOpen}
+        onOpenChange={setAddModalOpen}
+        onSave={handleAddUserGroup}
+        groups={groups}
+      />
       <div
         className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
         style={{ maxWidth: "100vw", ...shiftStyle }}
       >
         <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
           <h1 className="text-3xl font-bold text-black dark:text-white">User groups</h1>
-          <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
+          <Button
+            className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded"
+            size="sm"
+            onClick={() => setAddModalOpen(true)}
+          >
             <Plus className="w-5 h-5 mr-1" />
             Add user group
           </Button>
         </div>
-        {/* Top bar: selection or default */}
         {selected.length > 0 ? selectionBar : defaultBar}
       </div>
-      {/* Table */}
       <div
         className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0 transition-all duration-300 ease-in-out"
         style={{
