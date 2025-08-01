@@ -141,11 +141,11 @@ export default function RolesAndPermissions({
           }}
         >
           {/* Page header and actions */}
-          <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
+          <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-white dark:bg-[#23272c] z-10" style={{ maxWidth: "100vw" }}>
             <div className="flex items-center justify-between mb-0 gap-4 flex-wrap max-w-full">
               <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
               <button
-                className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900 transition flex items-center gap-2"
+                className="bg-black dark:bg-white text-white dark:text-black rounded px-4 py-2 text-base font-medium hover:bg-gray-900 dark:hover:bg-gray-200 transition flex items-center gap-2"
                 type="button"
               >
                 <Plus className="w-5 h-5" />
@@ -181,7 +181,7 @@ export default function RolesAndPermissions({
                       className={`text-base font-medium px-0 py-3 mr-8 border-b-2 ${
                         tab === "roles"
                           ? "border-b-2 border-[#316be8] text-black dark:text-white"
-                          : "border-b-2 border-transparent text-gray-500"
+                          : "border-b-2 border-transparent text-gray-500 dark:text-gray-400"
                       }`}
                       style={{
                         background: "transparent",
@@ -199,7 +199,7 @@ export default function RolesAndPermissions({
                       className={`text-base font-medium px-0 py-3 border-b-2 ${
                         tab === "permissions"
                           ? "border-b-2 border-[#316be8] text-black dark:text-white"
-                          : "border-b-2 border-transparent text-gray-500"
+                          : "border-b-2 border-transparent text-gray-500 dark:text-gray-400"
                       }`}
                       style={{
                         background: "transparent",
@@ -217,7 +217,7 @@ export default function RolesAndPermissions({
                   <div className="flex-1" />
                   <a
                     href="#"
-                    className="text-blue-700 text-base font-medium hover:underline flex items-center gap-1 mb-2"
+                    className="text-blue-700 dark:text-blue-400 text-base font-medium hover:underline flex items-center gap-1 mb-2"
                     style={{ whiteSpace: "nowrap" }}
                   >
                     Learn more about roles &amp; permissions
@@ -233,7 +233,7 @@ export default function RolesAndPermissions({
                     style={{
                       bottom: 0,
                       height: 1,
-                      background: "#e5e7eb",
+                      background: "var(--tw-border-opacity,1) #e5e7eb",
                       zIndex: 0,
                     }}
                   />
@@ -254,13 +254,13 @@ export default function RolesAndPermissions({
               {/* Search bar and modify table icon */}
               <div className="flex items-center mb-4 relative px-6">
                 <div className="relative w-80">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
                     <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
                       <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
                     </svg>
                   </span>
                   <input
-                    className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                    className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
                     placeholder="Search..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
@@ -272,11 +272,11 @@ export default function RolesAndPermissions({
                 {sideNavExpanded && (
                   <button
                     type="button"
-                    className="p-2 rounded hover:bg-gray-100 transition"
+                    className="p-2 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
                     aria-label="Modify table"
                     onClick={() => setPanelOpen(true)}
                   >
-                    <SlidersHorizontal className="w-5 h-5 text-blue-700" />
+                    <SlidersHorizontal className="w-5 h-5 text-blue-700 dark:text-blue-400" />
                   </button>
                 )}
               </div>
@@ -288,14 +288,14 @@ export default function RolesAndPermissions({
                 <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
                   <table className="w-full text-sm" style={{ minWidth: 700 }}>
                     <thead>
-                      <tr className="border-b border-gray-200">
+                      <tr className="border-b border-gray-200 dark:border-[#23272c]">
                         {columnOrder.map((colKey) => {
                           if (!visible[colKey]) return null;
                           const col = columns.find(c => c.key === colKey)!;
                           return (
                             <th
                               key={colKey}
-                              className="text-left font-bold py-3 px-4 bg-white"
+                              className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white"
                             >
                               {col.label}
                             </th>
@@ -308,8 +308,8 @@ export default function RolesAndPermissions({
                         <tr
                           key={role.name}
                           className={
-                            "border-b last:border-b-0 border-gray-200 transition-colors " +
-                            "hover:bg-gray-100"
+                            "border-b last:border-b-0 border-gray-200 dark:border-[#23272c] transition-colors " +
+                            "hover:bg-gray-100 dark:hover:bg-[#23272c]"
                           }
                           style={{ height: 56 }}
                         >
@@ -319,9 +319,9 @@ export default function RolesAndPermissions({
                               return (
                                 <td key={colKey} className="py-3 px-4 min-w-[220px] align-middle">
                                   <div className="flex items-center gap-2 h-full">
-                                    <span className="font-medium text-black">{role.name}</span>
+                                    <span className="font-medium text-black dark:text-white">{role.name}</span>
                                     {role.system && (
-                                      <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
+                                      <span className="inline-block bg-gray-100 dark:bg-[#23272c] text-gray-700 dark:text-gray-300 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
                                         System
                                       </span>
                                     )}
@@ -333,7 +333,7 @@ export default function RolesAndPermissions({
                               return (
                                 <td key={colKey} className="py-3 px-4 min-w-[320px] align-middle">
                                   <div className="flex items-center h-full">
-                                    <span className="text-black">{role.description}</span>
+                                    <span className="text-black dark:text-white">{role.description}</span>
                                   </div>
                                 </td>
                               );
@@ -342,7 +342,7 @@ export default function RolesAndPermissions({
                               return (
                                 <td key={colKey} className="py-3 px-4 min-w-[80px] align-middle">
                                   <div className="flex items-center h-full">
-                                    <span className="text-black">{role.users}</span>
+                                    <span className="text-black dark:text-white">{role.users}</span>
                                   </div>
                                 </td>
                               );
@@ -353,7 +353,7 @@ export default function RolesAndPermissions({
                       ))}
                       {paged.length === 0 && (
                         <tr>
-                          <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
+                          <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400 dark:text-gray-500">
                             No roles found.
                           </td>
                         </tr>
@@ -364,7 +364,7 @@ export default function RolesAndPermissions({
               </div>
               {/* Fixed Pagination at the bottom of the page */}
               <div
-                className="fixed left-0 right-0 z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 flex items-center justify-between flex-wrap gap-2 px-6 py-3"
+                className="fixed left-0 right-0 z-40 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] flex items-center justify-between flex-wrap gap-2 px-6 py-3"
                 style={{
                   bottom: 0,
                   minHeight: PAGINATION_HEIGHT - 16,
@@ -393,7 +393,7 @@ export default function RolesAndPermissions({
                 </div>
                 <div className="flex items-center gap-1">
                   <button
-                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
                     disabled={page === 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     aria-label="Previous page"
@@ -403,7 +403,7 @@ export default function RolesAndPermissions({
                   </button>
                   <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
                   <button
-                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    className="rounded-full text-black dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#23272c] disabled:opacity-50"
                     disabled={page === pageCount || pageCount === 0}
                     onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                     aria-label="Next page"
@@ -415,7 +415,7 @@ export default function RolesAndPermissions({
               </div>
             </TabsContent>
             <TabsContent value="permissions" className="pt-4">
-              <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
+              <div className="p-8 text-gray-500 dark:text-gray-400 text-base">Permissions management coming soon.</div>
             </TabsContent>
           </Tabs>
         </div>
