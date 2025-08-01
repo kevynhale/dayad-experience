@@ -1,89 +1,67 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, SlidersHorizontal, Users as UsersIcon } from "lucide-react";
-import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-const PAGE_SIZE_OPTIONS = [25, 50, 100];
-
-// Only use the generated direct extensions
-const DIRECT_EXTENSIONS = ALL_EXTENSIONS_MODEL.filter(
-  (ext) => ext.type === "Direct extension"
-);
-
-// Helper to get a user by name (for demo, fallback to first user)
-function getUserByName(name: string) {
-  return (
-    INITIAL_USERS.find(
-      (u) => u.name.toLowerCase() === name.toLowerCase()
-    ) || INITIAL_USERS[0]
-  );
+// Helper to generate a unique 4-digit extension number
+function generateUniqueExtensions(count: number): string[] {
+  const used = new Set<string>();
+  const exts: string[] = [];
+  while (exts.length < count) {
+    const ext = (Math.floor(1000 + Math.random() * 9000)).toString();
+    if (!used.has(ext)) {
+      used.add(ext);
+      exts.push(ext);
+    }
+  }
+  return exts;
 }
 
-// Demo assignments for screenshot
-const DEMO_ASSIGNMENTS = [
-  {
-    extension: "0001",
-    name: "Janelle Parkinson",
-    primary: "Janelle Parkinson",
-    secondary: ["Resource 1", "Resource 2"],
-    omit: true,
-    email: "jannomail@gmail.com",
-    avatar: "",
-  },
-  {
-    extension: "0002",
-    name: "Francesca Gutierrez",
-    primary: null,
-    secondary: [],
-    omit: false,
-    email: "",
-    avatar: "",
-  },
-  {
-    extension: "0003",
-    name: "Maximo Arias",
-    primary: "Maximo Arias",
-    secondary: [],
-    omit: false,
-    email: "maximo.arias@goto.com",
-    avatar: "",
-  },
-  {
-    extension: "0004",
-    name: "coco coco",
-    primary: "Cohan Carpentier",
-    secondary: [],
-    omit: false,
-    email: "cohan.carpentier@logmein.com",
-    avatar: "",
-  },
-];
+// Helper to pick random users
+function pickRandomUsers(users: typeof INITIAL_USERS, n: number, excludeIds: number[] = []) {
+  const pool = users.filter(u => !excludeIds.includes(u.id));
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n);
+}
 
-// For demo, use the first 4 assignments, then fill with real data
-const TABLE_ROWS = DIRECT_EXTENSIONS.slice(0, 4).map((ext, idx) => {
-  const demo = DEMO_ASSIGNMENTS[idx];
-  let user = demo && demo.primary
-    ? INITIAL_USERS.find(u => u.name === demo.primary)
-    : null;
-  if (!user && demo && demo.primary) {
-    user = {
-      name: demo.primary,
-      email: demo.email,
-      avatar: demo.avatar,
+// Generate 20–40 direct extensions
+const EXT_COUNT = Math.floor(20 + Math.random() * 21);
+const EXT_NUMBERS = generateUniqueExtensions(EXT_COUNT);
+
+const usersPool = [...INITIAL_USERS];
+const userCount = usersPool.length;
+const assignedCount = Math.floor(EXT_COUNT * 0.8);
+
+const directExtensions = EXT_NUMBERS.map((ext, idx) => {
+  if (idx < assignedCount) {
+    // Assign to a real user
+    const user = usersPool[idx % userCount];
+    // 40% chance to have secondaries (1–3)
+    let secondaries: typeof INITIAL_USERS = [];
+    if (Math.random() < 0.4) {
+      secondaries = pickRandomUsers(usersPool, Math.floor(1 + Math.random() * 3), [user.id]);
+    }
+    return {
+      extension: ext,
+      name: user.name,
+      primary: user,
+      secondary: secondaries,
+      omit: Math.random() < 0.2,
+    };
+  } else {
+    // Unassigned
+    return {
+      extension: ext,
+      name: `Unassigned ext ${ext}`,
+      primary: null,
+      secondary: [],
+      omit: Math.random() < 0.2,
     };
   }
-  return {
-    extension: demo ? demo.extension : ext.extension,
-    name: demo ? demo.name : ext.name,
-    primary: user,
-    secondary: demo ? demo.secondary : [],
-    omit: demo ? demo.omit : ext.omitFromDirectory,
-    email: demo ? demo.email : (user ? user.email : ""),
-    avatar: user ? user.avatar : "",
-  };
 });
+
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 export function DirectExtensionsTable() {
   const [search, setSearch] = useState("");
@@ -92,7 +70,7 @@ export function DirectExtensionsTable() {
   const [sortAsc, setSortAsc] = useState(true);
 
   // Search and sort
-  const filtered = TABLE_ROWS.filter(
+  const filtered = directExtensions.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
@@ -237,8 +215,25 @@ export function DirectExtensionsTable() {
                       <td className={`${cellPad} ${rowPad}`}>
                         {row.secondary && row.secondary.length > 0 ? (
                           <div className="flex items-center gap-2">
-                            <UsersIcon className="w-6 h-6 text-gray-400" />
-                            <span className="text-gray-700 text-sm">{row.secondary.length} resources</span>
+                            {row.secondary.slice(0, 3).map((user: any) => (
+                              <Avatar key={user.id} className="w-7 h-7 -ml-2 first:ml-0 border-2 border-white">
+                                {user.avatar ? (
+                                  <AvatarImage src={user.avatar} alt={user.name} />
+                                ) : (
+                                  <AvatarFallback>
+                                    {user.name
+                                      .split(" ")
+                                      .map((n: string) => n[0])
+                                      .join("")
+                                      .slice(0, 2)
+                                      .toUpperCase()}
+                                  </AvatarFallback>
+                                )}
+                              </Avatar>
+                            ))}
+                            {row.secondary.length > 3 && (
+                              <span className="text-xs text-gray-500 ml-2">+{row.secondary.length - 3}</span>
+                            )}
                           </div>
                         ) : (
                           <span>-</span>
