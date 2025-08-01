@@ -3,6 +3,7 @@ import { InboxTertiaryMenu } from "@/components/InboxTertiaryMenu";
 import Inboxes from "./Inbox/Inboxes";
 import EngageSettings from "./Inbox/EngageSettings";
 import ChatAssistants from "./Inbox/ChatAssistants";
+import InboxDetail from "./Inbox/InboxDetail";
 
 const InboxLayout = () => (
   <div className="flex h-full min-h-0">
@@ -18,6 +19,7 @@ const Inbox = () => (
     <Route element={<InboxLayout />}>
       <Route index element={<Navigate to="inboxes" replace />} />
       <Route path="inboxes" element={<Inboxes />} />
+      <Route path="inboxes/:id" element={<InboxDetail />} />
       <Route path="engage-settings" element={<EngageSettings />} />
       <Route path="chat-assistants" element={<ChatAssistants />} />
     </Route>

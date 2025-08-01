@@ -299,7 +299,7 @@ export function PhoneNumbersTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white">
                   <tr className="border-t border-b border-gray-200">
                     {columnOrder.map((colKey) => {
                       if (!visible[colKey]) return null;
@@ -358,9 +358,9 @@ export function PhoneNumbersTable() {
                     <tr
                       key={row.id}
                       className="border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
-                      onClick={() => navigate(`/phone-system/phone-numbers/${row.id}`)}
                       tabIndex={0}
                       style={{ userSelect: "none" }}
+                      onClick={() => navigate(`/phone-system/phone-numbers/${row.id}`)}
                     >
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
@@ -371,8 +371,13 @@ export function PhoneNumbersTable() {
                                 <input
                                   type="checkbox"
                                   checked={selected.includes(row.id)}
-                                  onClick={e => e.stopPropagation()}
-                                  onChange={() => toggleSelect(row.id)}
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                  }}
+                                  onChange={e => {
+                                    e.stopPropagation();
+                                    toggleSelect(row.id);
+                                  }}
                                   aria-label={`Select ${row.number}`}
                                   className="w-4 h-4 accent-blue-600"
                                 />
