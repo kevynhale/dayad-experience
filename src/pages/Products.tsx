@@ -169,6 +169,63 @@ function AddonsBanner() {
   );
 }
 
+function MetricCard({ metric, onClick }: { metric: any; onClick: () => void }) {
+  const isUsers = metric.label === "users";
+  const clickable = !!metric.to;
+  const hasBreakdown = metric.label === "phone numbers" && metric.breakdown;
+
+  // Fixed height for all metric cards
+  const cardHeight = 110;
+
+  return (
+    <button
+      type="button"
+      tabIndex={0}
+      onClick={onClick}
+      className={`
+        flex-shrink-0 min-w-[180px] max-w-[220px] rounded-lg transition
+        px-4 py-3 text-left
+        group relative
+        ${clickable ? "cursor-pointer" : "cursor-default"}
+        bg-white dark:bg-[#23272c]
+        outline-none
+      `}
+      style={{
+        border: "none",
+        height: cardHeight,
+        minHeight: cardHeight,
+        maxHeight: cardHeight,
+        position: "relative",
+        overflow: "hidden",
+        boxSizing: "border-box",
+      }}
+    >
+      <div className="flex flex-col items-start justify-start h-full">
+        <div className="text-4xl font-bold leading-tight text-black dark:text-white group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
+          {metric.value}
+        </div>
+        <div className="text-base font-medium text-gray-600 dark:text-gray-300 group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
+          {metric.label}
+        </div>
+        {/* Empty space to push breakdown to bottom */}
+        <div className="flex-1" />
+        {hasBreakdown && (
+          <div
+            className="absolute left-4 right-4 bottom-3 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors"
+            style={{ pointerEvents: "none" }}
+          >
+            {metric.breakdown.map((b: any) => (
+              <div key={b.label}>
+                {b.value} {b.label}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </button>
+  );
+}
+
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const navigate = useNavigate();
@@ -200,49 +257,17 @@ export default function Products() {
           <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
           {/* Metrics */}
           <div className="flex flex-row flex-nowrap gap-x-6 mb-8 overflow-x-auto pb-2">
-            {METRICS.map((metric) => {
-              const isUsers = metric.label === "users";
-              const clickable = !!metric.to;
-              return (
-                <button
-                  key={metric.label}
-                  type="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    if (isUsers) {
-                      navigate(metric.to!);
-                    }
-                  }}
-                  className={`
-                    flex-shrink-0 min-w-[180px] max-w-[220px] rounded-lg transition
-                    px-4 py-3 text-left
-                    group
-                    ${clickable ? "cursor-pointer" : "cursor-default"}
-                    bg-white dark:bg-[#23272c]
-                    outline-none
-                  `}
-                  style={{
-                    border: "none",
-                  }}
-                >
-                  <div className="text-4xl font-bold leading-tight text-black dark:text-white group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
-                    {metric.value}
-                  </div>
-                  <div className="text-base font-medium text-gray-600 dark:text-gray-300 group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
-                    {metric.label}
-                  </div>
-                  {metric.label === "phone numbers" && metric.breakdown && (
-                    <div className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-normal leading-tight group-hover:text-[#316be8] group-focus:text-[#316be8] transition-colors">
-                      {metric.breakdown.map((b) => (
-                        <div key={b.label}>
-                          {b.value} {b.label}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+            {METRICS.map((metric) => (
+              <MetricCard
+                key={metric.label}
+                metric={metric}
+                onClick={() => {
+                  if (metric.label === "users" && metric.to) {
+                    navigate(metric.to);
+                  }
+                }}
+              />
+            ))}
           </div>
           {/* Product Table */}
           <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
