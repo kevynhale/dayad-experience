@@ -3,46 +3,16 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ExternalLink, Edit2 } from "lucide-react";
 import React from "react";
-
-// Mock data for demo
-const MOCK_NUMBERS = [
-  {
-    id: 1,
-    number: "+1 450 912 6630",
-    name: "+14509126630",
-    callerId: "-",
-    billingGroup: "Primary",
-    account: "Honest Don's Used Cars",
-    accountUrl: "#",
-    dialPlan: "0432: Renes testing",
-    dialPlanUrl: "#",
-  },
-  {
-    id: 2,
-    number: "+1 801 341 9935",
-    name: "+18013419935",
-    callerId: "Honest Don's",
-    billingGroup: "Primary",
-    account: "Honest Don's Used Cars",
-    accountUrl: "#",
-    dialPlan: "0409: Moses Test Queue",
-    dialPlanUrl: "#",
-  },
-  // ...add more as needed
-];
-
-function getNumberById(id: number) {
-  return MOCK_NUMBERS.find((n) => n.id === id);
-}
+import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 
 export default function PhoneNumberDetail() {
   const { id } = useParams<{ id: string }>();
   const numberId = Number(id);
-  const number = getNumberById(numberId);
+  const number = PHONE_NUMBERS.find((n) => n.id === numberId);
   const navigate = useNavigate();
 
   // For prev/next navigation
-  const sorted = MOCK_NUMBERS.sort((a, b) => a.id - b.id);
+  const sorted = [...PHONE_NUMBERS].sort((a, b) => a.id - b.id);
   const idx = sorted.findIndex((n) => n.id === numberId);
   const prev = idx > 0 ? sorted[idx - 1] : null;
   const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
@@ -202,7 +172,7 @@ export default function PhoneNumberDetail() {
                   <div className="mb-1"><span className="font-medium">Phone number</span><br />{number.number}</div>
                   <div className="mb-1"><span className="font-medium">Name</span><br />{number.name}</div>
                   <div className="mb-1"><span className="font-medium">Caller ID name</span><br />{number.callerId}</div>
-                  <div className="mb-1"><span className="font-medium">Billing group</span><br />{number.billingGroup}</div>
+                  <div className="mb-1"><span className="font-medium">Type</span><br />{number.type}</div>
                 </div>
               </div>
               {/* Associated resources card */}
@@ -220,21 +190,19 @@ export default function PhoneNumberDetail() {
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="py-2">Account</td>
+                      <td className="py-2">Route to</td>
                       <td className="py-2">
-                        <a href={number.accountUrl} className="text-blue-700 underline flex items-center gap-1" target="_blank" rel="noopener noreferrer">
-                          {number.account}
-                          <ExternalLink className="w-4 h-4 inline" />
-                        </a>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">Dial plan</td>
-                      <td className="py-2">
-                        <a href={number.dialPlanUrl} className="text-blue-700 underline flex items-center gap-1" target="_blank" rel="noopener noreferrer">
-                          {number.dialPlan}
-                          <ExternalLink className="w-4 h-4 inline" />
-                        </a>
+                        {number.routeTo ? (
+                          <span>
+                            <span className="font-semibold">{number.routeTo.type}</span>
+                            {": "}
+                            <span>{number.routeTo.extension}</span>
+                            {" – "}
+                            <span>{number.routeTo.name}</span>
+                          </span>
+                        ) : (
+                          <span className="text-[#316be8] font-medium">Unconfigured</span>
+                        )}
                       </td>
                     </tr>
                   </tbody>
