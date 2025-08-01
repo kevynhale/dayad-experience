@@ -14,84 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
-
-const INITIAL_ROLES = [
-  {
-    name: "Super admin",
-    system: true,
-    description: "All permissions, including managing other admins.",
-    users: 121,
-    permissions: [
-      "manage_phone_system",
-      "manage_licenses",
-      "manage_users",
-      "manage_user_product_settings",
-      "manage_user_groups",
-      "manage_device_groups",
-      "manage_settings_templates",
-      "access_user_history",
-      "access_call_recordings",
-      "access_invoices",
-      "pay_invoices",
-    ],
-  },
-  {
-    name: "Admin",
-    system: true,
-    description: "All permissions, except managing other admins and managing billing information.",
-    users: 1,
-    permissions: [],
-  },
-  {
-    name: "Member",
-    system: true,
-    description: "End user. Cannot access admin console.",
-    users: 90,
-    permissions: [],
-  },
-  {
-    name: "[Migrated] - Contact Center Access",
-    system: false,
-    description: "-",
-    users: 63,
-    permissions: [],
-  },
-  {
-    name: "[Migrated] Pay invoices, View invoices, Configure billing",
-    system: false,
-    description: "-",
-    users: 1,
-    permissions: [],
-  },
-  {
-    name: "[Migrated] - Supervisors",
-    system: false,
-    description: "-",
-    users: 5,
-    permissions: [],
-  },
-  {
-    name: "[Migrated] View reports",
-    system: false,
-    description: "-",
-    users: 2,
-    permissions: [],
-  },
-  {
-    name: "Customer Service",
-    system: false,
-    description: "-",
-    users: 0,
-    permissions: [],
-  },
-  {
-    name: "Testing manager role",
-    system: false,
-    description: "-",
-    users: 1,
-    permissions: [],
-  },
-];
+import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 
 type ColumnKey = "name" | "description" | "users";
 const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
@@ -412,7 +335,7 @@ export default function RolesAndPermissions({
   ] as { key: ColumnKey; label: string; locked?: boolean }[];
 
   // Roles state (now mutable)
-  const [roles, setRoles] = useState(INITIAL_ROLES);
+  const [roles, setRoles] = useState(INITIAL_ROLES_WITH_COUNTS);
 
   // Filter roles by search
   const filteredRoles = roles.filter((role) =>

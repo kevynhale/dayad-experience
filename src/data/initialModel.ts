@@ -60,13 +60,15 @@ function pickRandom<T>(arr: T[], min: number, max: number) {
 }
 
 // --- Generate Users ---
+// Assign roles from INITIAL_ROLES only
+const roleNames = INITIAL_ROLES.map(r => r.name);
 export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) => {
   const firstName = faker.person.firstName();
   const lastName = faker.person.lastName();
   const name = `${firstName} ${lastName}`;
   const email = faker.internet.email({ firstName, lastName }).toLowerCase();
   const status = faker.helpers.arrayElement(statuses);
-  const role = faker.helpers.arrayElement(INITIAL_ROLES).name;
+  const role = faker.helpers.arrayElement(roleNames);
   const extension = faker.number.int({ min: 1000, max: 9999 }).toString();
   const avatar = faker.datatype.boolean() ? faker.image.avatar() : "";
   const userGroups = pickRandom(GROUP_NAMES, 0, 2);
@@ -103,3 +105,9 @@ INITIAL_USERS.forEach((user) => {
     .filter((g) => g.members.includes(user.id))
     .map((g) => g.name);
 });
+
+// --- Add user counts to roles ---
+export const INITIAL_ROLES_WITH_COUNTS = INITIAL_ROLES.map(role => ({
+  ...role,
+  users: INITIAL_USERS.filter(u => u.role === role.name).length,
+}));
