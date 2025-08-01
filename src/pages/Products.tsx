@@ -199,7 +199,7 @@ export default function Products() {
           {/* GoTo Connect Summary */}
           <h2 className="text-xl font-semibold mb-4 mt-2 text-black dark:text-white">GoTo Connect Summary</h2>
           {/* Metrics */}
-          <div className="flex flex-row flex-nowrap gap-x-6 mb-8 overflow-x-auto pb-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
             {METRICS.map((metric) => {
               const isUsers = metric.label === "users";
               const clickable = !!metric.to;
@@ -214,7 +214,7 @@ export default function Products() {
                     }
                   }}
                   className={`
-                    flex-shrink-0 min-w-[180px] max-w-[220px] rounded-lg transition
+                    w-full rounded-lg transition
                     px-4 py-3 text-left
                     group
                     ${clickable ? "cursor-pointer" : "cursor-default"}
