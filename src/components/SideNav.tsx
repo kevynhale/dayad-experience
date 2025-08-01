@@ -114,28 +114,28 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex items-center my-1 mx-1.5 px-3 transition-colors ${
+              className={`relative flex items-center my-1 mx-1.5 px-2 transition-colors ${
                 active
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 rounded-2xl"
               }`}
-              style={{ minHeight: 56, height: 56 }}
+              style={{ minHeight: 48, height: 48 }}
             >
               <div
-                className="flex items-center justify-center mr-3 relative"
-                style={{ width: 40, height: 40, marginLeft: 0 }}
+                className="flex items-center justify-center mr-2 relative"
+                style={{ width: 32, height: 32, marginLeft: 0 }}
               >
                 <Icon
                   className={`${
                     active ? "text-blue-600" : "text-white"
-                  } w-6 h-6`}
+                  } w-5 h-5`}
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
                 />
                 {/* Show "New" label on icon in collapsed mode, absolutely positioned */}
                 {item.new && !expanded && (
                   <span
-                    className="absolute top-1 right-1 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
+                    className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
                     style={{
                       minWidth: 0,
                       minHeight: 0,
@@ -146,23 +146,23 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 )}
               </div>
               {expanded && (
-                <div className="flex items-center min-w-0 flex-1 relative" style={{height: 40}}>
+                <div className="flex items-center min-w-0 flex-1 relative" style={{height: 32}}>
                   <span
                     className={`${
                       active ? "text-blue-600" : "text-white"
-                    } text-sm font-normal tracking-tight pr-3 whitespace-nowrap overflow-hidden text-ellipsis`}
-                    style={{ letterSpacing: "-0.01em", maxWidth: 110, lineHeight: "1.2" }}
+                    } text-xs font-normal tracking-tight pr-2 whitespace-nowrap overflow-hidden text-ellipsis`}
+                    style={{ letterSpacing: "-0.01em", maxWidth: 90, lineHeight: "1.2" }}
                   >
                     {item.label}
                   </span>
                   {/* Absolutely position "New" label so it doesn't affect text alignment */}
                   {item.new && (
                     <span
-                      className="absolute right-0 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[10px] font-bold leading-none z-10 pointer-events-none"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-bold leading-none z-10 pointer-events-none"
                       style={{
                         minWidth: 0,
                         minHeight: 0,
-                        marginLeft: 4,
+                        marginLeft: 2,
                       }}
                     >
                       New
