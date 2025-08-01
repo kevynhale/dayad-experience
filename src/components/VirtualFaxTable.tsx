@@ -86,9 +86,7 @@ export function VirtualFaxTable() {
                       </button>
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Name</th>
-                    <th className={`${cell...continued...
-
-Pad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
+                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
                   </tr>
                 </thead>
                 <tbody>
