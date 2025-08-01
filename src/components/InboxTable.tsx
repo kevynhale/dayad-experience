@@ -205,7 +205,7 @@ const MORE_MENU_ITEMS = [
   "Delete inbox",
 ];
 
-// Overlapping team avatars, matching screenshot
+// Overlapping team avatars, matching screenshot, bigger and +N on top
 function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
   const maxVisible = 3;
   const visibleMembers = team.slice(0, maxVisible);
@@ -213,45 +213,61 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
 
   // Use screenshot colors for first 3, fallback to member.color or gray
   const colorPalette = ["#6b6712", "#16597f", "#a44d0c"];
+  const size = 38;
+  const fontSize = 17;
 
   return (
     <div className="flex items-center" style={{ minWidth: 0 }}>
-      <div className="flex -space-x-3">
+      <div className="relative flex" style={{ minWidth: 0, height: size }}>
         {visibleMembers.map((member, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-center rounded-full border-2 border-white"
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
             style={{
-              width: 32,
-              height: 32,
+              left: idx * (size * 0.5),
+              width: size,
+              height: size,
               background: colorPalette[idx] || member.color || "#888",
-              zIndex: 10 - idx,
+              zIndex: idx + 1,
               fontWeight: 700,
-              fontSize: 15,
+              fontSize,
               color: "#fff",
-              position: "relative",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
             }}
+            title={member.name}
           >
-            <span style={{ fontFamily: "sans-serif" }}>{member.initials}</span>
+            {member.initials}
           </div>
         ))}
         {extraCount > 0 && (
           <div
-            className="flex items-center justify-center rounded-full border-2 border-white"
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
             style={{
-              width: 32,
-              height: 32,
+              left: maxVisible * (size * 0.5),
+              width: size,
+              height: size,
               background: "#000",
-              zIndex: 0,
+              zIndex: 99,
               fontWeight: 700,
-              fontSize: 15,
+              fontSize,
               color: "#fff",
-              position: "relative",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
             }}
+            title={`+${extraCount} more`}
           >
             +{extraCount}
           </div>
         )}
+        {/* Container width: enough for all circles */}
+        <div style={{ width: (Math.min(team.length, maxVisible) + (extraCount > 0 ? 1 : 0)) * (size * 0.5) + size * 0.5, height: size, pointerEvents: "none" }} />
       </div>
     </div>
   );
