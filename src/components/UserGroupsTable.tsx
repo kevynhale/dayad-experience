@@ -2,8 +2,22 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, ChevronDown } from "lucide-react";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { RightPanel } from "@/components/RightPanel";
 
-// Example user group data with nesting
+// Flatter, muted group colors
+const GROUP_COLORS = [
+  "#a3a3a3", // gray
+  "#60a5fa", // blue-400
+  "#fbbf24", // yellow-400
+  "#34d399", // green-400
+  "#f87171", // red-400
+  "#f472b6", // pink-400
+  "#facc15", // yellow-300
+  "#38bdf8", // sky-400
+  "#818cf8", // indigo-400
+  "#fca5a5", // rose-400
+];
+
 export type UserGroup = {
   id: number;
   name: string;
@@ -13,19 +27,6 @@ export type UserGroup = {
   children?: UserGroup[];
   parentId?: number | null;
 };
-
-const GROUP_COLORS = [
-  "#a855f7", // purple
-  "#14b8a6", // teal
-  "#f59e42", // orange
-  "#22c55e", // green
-  "#6366f1", // indigo
-  "#f43f5e", // red
-  "#eab308", // yellow
-  "#0ea5e9", // blue
-  "#a16207", // brown
-  "#7c3aed", // violet
-];
 
 export const INITIAL_USER_GROUPS: UserGroup[] = [
   { id: 1, name: "Administrators", members: 28, managers: 0, color: GROUP_COLORS[0] },
@@ -62,7 +63,12 @@ export const INITIAL_USER_GROUPS: UserGroup[] = [
 ];
 
 // Helper to flatten groups for selection and rendering
-function flattenGroups(groups: UserGroup[], expanded: Record<number, boolean>, parentId: number | null = null, depth = 0): Array<{ group: UserGroup; depth: number }> {
+function flattenGroups(
+  groups: UserGroup[],
+  expanded: Record<number, boolean>,
+  parentId: number | null = null,
+  depth = 0
+): Array<{ group: UserGroup; depth: number }> {
   let result: Array<{ group: UserGroup; depth: number }> = [];
   for (const group of groups) {
     if (group.parentId === parentId || (!group.parentId && parentId === null)) {
@@ -87,6 +93,15 @@ function getInitials(name: string) {
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
+type ColumnKey = "name" | "members" | "managers";
+const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
+  name: true,
+  members: true,
+  managers: true,
+};
+const DEFAULT_ORDER: ColumnKey[] = ["name", "members", "managers"];
+const PANEL_WIDTH = 340;
+
 export function UserGroupsTable() {
   const [groups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
   const [search, setSearch] = useState("");
@@ -95,6 +110,11 @@ export function UserGroupsTable() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
+
+  // Column settings panel state
+  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // Flattened and filtered groups for rendering
   function filterGroups(groups: UserGroup[]): UserGroup[] {
@@ -173,8 +193,29 @@ export function UserGroupsTable() {
     setExpanded((exp) => ({ ...exp, [id]: !exp[id] }));
   }
 
+  // Table panel props for ColumnSettingsPanel
+  const tablePanelProps = {
+    visible,
+    onToggle: (key: ColumnKey) => {
+      if (key === "name") return; // name is locked
+      setVisible((v) => ({ ...v, [key]: !v[key] }));
+    },
+    onReset: () => {
+      setVisible(DEFAULT_VISIBLE);
+      setColumnOrder([...DEFAULT_ORDER]);
+    },
+    density: "comfortable",
+    onDensityChange: () => {},
+    columnOrder,
+    onColumnOrderChange: setColumnOrder,
+    mode: "table" as const,
+  };
+
+  // The columns to render, in the current order
+  const orderedColumns: ColumnKey[] = columnOrder;
+
   return (
-    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative">
       {/* Header */}
       <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
         <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
@@ -226,6 +267,7 @@ export function UserGroupsTable() {
                 size="icon"
                 className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
                 aria-label="Modify table"
+                onClick={() => setPanelOpen(true)}
               >
                 <SlidersHorizontal className="w-5 h-5" />
               </Button>
@@ -234,45 +276,66 @@ export function UserGroupsTable() {
         </div>
       </div>
       {/* Table */}
-      <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+      <div
+        className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0 transition-all duration-300 ease-in-out"
+        style={{
+          marginRight: panelOpen ? PANEL_WIDTH : 0,
+        }}
+      >
         <div className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]">
           <table className="w-full text-sm" style={{ minWidth: 700 }}>
             <thead>
               <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
-                <th className="px-2 py-3 text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]">
-                  <div className="flex items-center gap-2">
-                    <SquareCheckbox
-                      checked={allSelected}
-                      indeterminate={someSelected}
-                      onCheckedChange={handleSelectAllCheckbox}
-                      aria-label="Select all"
-                      className="w-4 h-4"
-                      iconClassName="w-3 h-3"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleNameSort}
-                      className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                      aria-label="Sort by name"
-                      tabIndex={0}
-                    >
-                      {nameSort === "asc" ? (
-                        <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                      ) : (
-                        <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                      )}
-                    </button>
-                    <span className="font-bold">Name</span>
-                  </div>
-                </th>
-                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Members</th>
-                <th className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Group managers</th>
+                {orderedColumns.map((colKey) => {
+                  if (!visible[colKey]) return null;
+                  if (colKey === "name") {
+                    return (
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]">
+                        <div className="flex items-center gap-2">
+                          <SquareCheckbox
+                            checked={allSelected}
+                            indeterminate={someSelected}
+                            onCheckedChange={handleSelectAllCheckbox}
+                            aria-label="Select all"
+                            className="w-4 h-4"
+                            iconClassName="w-3 h-3"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleNameSort}
+                            className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
+                            aria-label="Sort by name"
+                            tabIndex={0}
+                          >
+                            {nameSort === "asc" ? (
+                              <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                            ) : (
+                              <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                            )}
+                          </button>
+                          <span className="font-bold">Name</span>
+                        </div>
+                      </th>
+                    );
+                  }
+                  if (colKey === "members") {
+                    return (
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Members</th>
+                    );
+                  }
+                  if (colKey === "managers") {
+                    return (
+                      <th key={colKey} className="px-2 py-3 text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]">Group managers</th>
+                    );
+                  }
+                  return null;
+                })}
               </tr>
             </thead>
             <tbody>
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="text-center py-8 text-gray-400 dark:text-gray-500">
+                  <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
                     No user groups found.
                   </td>
                 </tr>
@@ -282,52 +345,73 @@ export function UserGroupsTable() {
                   key={group.id}
                   className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]"
                 >
-                  <td className="px-2 py-3">
-                    <div className="flex items-center" style={{ marginLeft: depth * 24 }}>
-                      {/* Expand/collapse arrow if has children */}
-                      {group.children && (
-                        <button
-                          type="button"
-                          className="mr-1 p-0.5 rounded hover:bg-gray-100"
-                          aria-label={expanded[group.id] ? "Collapse group" : "Expand group"}
-                          onClick={() => handleToggleExpand(group.id)}
-                          tabIndex={0}
-                        >
-                          {expanded[group.id] ? (
-                            <ChevronDown className="w-5 h-5 text-gray-700" />
-                          ) : (
-                            <ChevronRight className="w-5 h-5 text-gray-700" />
-                          )}
-                        </button>
-                      )}
-                      {/* Checkbox */}
-                      <SquareCheckbox
-                        checked={selected.includes(group.id)}
-                        onCheckedChange={() => toggleSelect(group.id)}
-                        aria-label={`Select ${group.name}`}
-                        className="w-4 h-4 mr-2"
-                        iconClassName="w-3 h-3"
-                      />
-                      {/* Avatar */}
-                      <span
-                        className="inline-flex items-center justify-center rounded-full font-bold text-white mr-2"
-                        style={{
-                          width: 32,
-                          height: 32,
-                          background: group.color,
-                          fontSize: 15,
-                          fontFamily: "sans-serif",
-                          userSelect: "none",
-                        }}
-                        title={group.name}
-                      >
-                        {getInitials(group.name)}
-                      </span>
-                      <span className="font-medium text-black dark:text-white">{group.name}</span>
-                    </div>
-                  </td>
-                  <td className="px-2 py-3 text-black dark:text-white">{group.members}</td>
-                  <td className="px-2 py-3 text-black dark:text-white">{group.managers}</td>
+                  {orderedColumns.map((colKey) => {
+                    if (!visible[colKey]) return null;
+                    if (colKey === "name") {
+                      return (
+                        <td key={colKey} className="px-2 py-3">
+                          <div
+                            className="flex items-center"
+                            style={{
+                              marginLeft: depth === 0 ? 0 : 32 + (depth - 1) * 24, // tab children more
+                            }}
+                          >
+                            {/* Expand/collapse arrow if has children */}
+                            {group.children && (
+                              <button
+                                type="button"
+                                className="mr-1 p-0.5 rounded hover:bg-gray-100"
+                                aria-label={expanded[group.id] ? "Collapse group" : "Expand group"}
+                                onClick={() => handleToggleExpand(group.id)}
+                                tabIndex={0}
+                              >
+                                {expanded[group.id] ? (
+                                  <ChevronDown className="w-5 h-5 text-gray-700" />
+                                ) : (
+                                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                                )}
+                              </button>
+                            )}
+                            {/* Checkbox */}
+                            <SquareCheckbox
+                              checked={selected.includes(group.id)}
+                              onCheckedChange={() => toggleSelect(group.id)}
+                              aria-label={`Select ${group.name}`}
+                              className="w-4 h-4 mr-2"
+                              iconClassName="w-3 h-3"
+                            />
+                            {/* Avatar */}
+                            <span
+                              className="inline-flex items-center justify-center rounded-full font-bold text-white mr-2"
+                              style={{
+                                width: 32,
+                                height: 32,
+                                background: group.color,
+                                fontSize: 15,
+                                fontFamily: "sans-serif",
+                                userSelect: "none",
+                              }}
+                              title={group.name}
+                            >
+                              {getInitials(group.name)}
+                            </span>
+                            <span className="font-medium text-black dark:text-white">{group.name}</span>
+                          </div>
+                        </td>
+                      );
+                    }
+                    if (colKey === "members") {
+                      return (
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.members}</td>
+                      );
+                    }
+                    if (colKey === "managers") {
+                      return (
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.managers}</td>
+                      );
+                    }
+                    return null;
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -374,6 +458,30 @@ export function UserGroupsTable() {
             </Button>
           </div>
         </div>
+      </div>
+      {/* RightPanel for modify table */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          height: "100%",
+          width: PANEL_WIDTH,
+          minWidth: PANEL_WIDTH,
+          maxWidth: PANEL_WIDTH,
+          zIndex: 30,
+          pointerEvents: panelOpen ? "auto" : "none",
+          transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+          transform: panelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+          display: "flex",
+        }}
+      >
+        <RightPanel
+          type={panelOpen ? "table" : null}
+          open={panelOpen}
+          onClose={() => setPanelOpen(false)}
+          tablePanelProps={tablePanelProps}
+        />
       </div>
     </div>
   );
