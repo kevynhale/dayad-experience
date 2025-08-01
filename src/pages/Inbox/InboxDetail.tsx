@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical } from "lucide-react";
 
@@ -46,9 +47,26 @@ export default function InboxDetail() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Only show users associated with this inbox (inbox.team)
-  let filteredUsers = inbox?.team ?? [];
+  // Build a lookup for agent/supervisor roles for each user in this inbox
+  const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
+  if (inbox && Array.isArray(inbox.team)) {
+    for (const member of inbox.team) {
+      teamMap[member.id] = {
+        agent: !!member.agent,
+        supervisor: !!member.supervisor,
+      };
+    }
+  }
 
+  // Show all users, with their agent/supervisor status for this inbox
+  let allUsers = INITIAL_USERS.map((user) => ({
+    ...user,
+    agent: teamMap[user.id]?.agent ?? false,
+    supervisor: teamMap[user.id]?.supervisor ?? false,
+  }));
+
+  // Filtering
+  let filteredUsers = allUsers;
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
       (user) =>
