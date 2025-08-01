@@ -335,7 +335,7 @@ function AddRoleModal({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogOverlay
         style={{
           background: "rgba(255,255,255,0.75)",
@@ -725,7 +725,7 @@ export default function RolesAndPermissions({
                   <div className="text-sm text-gray-600 dark:text-gray-300">
                     {total === 0
                       ? "0"
-                      : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                      : `${(page - 1) * rowsPerPage + 1}-${Math.min(pageCount, total)} of ${total}`}
                   </div>
                   <div className="flex items-center gap-1 pr-2">
                     <button
