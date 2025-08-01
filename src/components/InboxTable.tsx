@@ -83,3 +83,5 @@ export function InboxTable({
     </div>
   );
 }
+
+export { InboxTable };
