@@ -554,7 +554,8 @@ export default function RolesAndPermissions({
               </div>
             </TabsContent>
             <TabsContent value="permissions" className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6 pt-0">
-              {/* Permissions Table */}
+              {/* 20px space between tab row and permissions table */}
+              <div style={{ height: 20 }} />
               <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
                 <table className="w-full text-sm" style={{ minWidth: 700 }}>
                   <thead>
