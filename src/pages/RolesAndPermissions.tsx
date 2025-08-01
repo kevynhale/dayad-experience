@@ -206,15 +206,19 @@ export default function RolesAndPermissions({
               if (v === "roles") navigate("/people/roles");
               else navigate("/people/roles/permissions");
             }}
-            className="w-full"
+            className="w-full flex-1"
           >
-            {/* ...rest of the content remains unchanged... */}
-            {/* (No changes needed below this point) */}
-            <TabsContent value="roles" className="pt-4 flex-1 flex flex-col">
-              {/* ... */}
+            <TabsContent value="roles" className="pt-8 flex-1 flex flex-col">
+              <div className="flex flex-col items-center justify-center flex-1 h-full">
+                <h2 className="text-2xl font-semibold mb-2">User Roles</h2>
+                <p className="text-gray-600">This is a placeholder for the User Roles tab content.</p>
+              </div>
             </TabsContent>
-            <TabsContent value="permissions" className="min-h-0 min-w-0 px-6 pb-6 pt-0">
-              {/* ... */}
+            <TabsContent value="permissions" className="pt-8 flex-1 flex flex-col">
+              <div className="flex flex-col items-center justify-center flex-1 h-full">
+                <h2 className="text-2xl font-semibold mb-2">Permissions</h2>
+                <p className="text-gray-600">This is a placeholder for the Permissions tab content.</p>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
