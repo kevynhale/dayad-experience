@@ -33,11 +33,11 @@ import {
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 
 // Status badge color and style mapping
-const STATUS_STYLES: Record<string, { bg: string; text: string; border?: string }> = {
-  "Active": { bg: "#eaf4ef", text: "#2a473d" },
-  "Inactive": { bg: "#f5f6f7", text: "#222" },
-  "Invite sent": { bg: "#fff9e3", text: "#7a6a1b" },
-  "No products": { bg: "#fbeaec", text: "#a13a4a" },
+const STATUS_STYLES: Record<string, { bg: string }> = {
+  "Active": { bg: "#eaf4ef" },
+  "Inactive": { bg: "#f5f6f7" },
+  "Invite sent": { bg: "#fff9e3" },
+  "No products": { bg: "#fbeaec" },
 };
 
 const STATUS_LABELS = ["Active", "Inactive", "Invite sent", "No products"];
@@ -661,22 +661,23 @@ function UserTable({ users, sideNavExpanded = true, onOpenTablePanel }: UserTabl
                           return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.email}</td>;
                         }
                         if (colKey === "status") {
-                          // Custom badge style
-                          const style = STATUS_STYLES[user.status] || { bg: "#f5f6f7", text: "#222" };
+                          // All status text is dark gray, no line break for Invite sent
+                          const style = STATUS_STYLES[user.status] || { bg: "#f5f6f7" };
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 whitespace-nowrap">
                                 <span
                                   className="rounded-full font-medium text-xs"
                                   style={{
                                     background: style.bg,
-                                    color: style.text,
-                                    padding: "2px 14px",
+                                    color: "#222",
+                                    padding: "4px 16px",
                                     display: "inline-block",
                                     minWidth: 0,
                                     border: "none",
                                     letterSpacing: 0,
                                     lineHeight: "20px",
+                                    whiteSpace: "nowrap",
                                   }}
                                 >
                                   {user.status}
