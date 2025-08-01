@@ -138,32 +138,33 @@ export function ExtensionsOverviewTable() {
                   </tr>
                 </thead>
                 <tbody>
-                  {paged.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="text-center py-8 text-gray-400 border-b border-gray-200">
+                  {paged.length === 0 ? (
+                    <tr className="border-b border-gray-200">
+                      <td colSpan={4} className="text-center py-8 text-gray-400">
                         No extensions found.
                       </td>
                     </tr>
+                  ) : (
+                    paged.map((row, idx) => (
+                      <tr
+                        key={row.extension + row.name + row.type}
+                        className="border-b border-gray-200 hover:bg-gray-50 transition"
+                        tabIndex={0}
+                        style={{ userSelect: "none" }}
+                      >
+                        <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
+                        <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
+                        <td className={`${cellPad} ${rowPad} text-black`}>{row.type}</td>
+                        <td className={`${cellPad} ${rowPad}`}>
+                          {row.omitFromDirectory ? (
+                            <span className="text-black font-medium">Yes</span>
+                          ) : (
+                            <span className="text-black">No</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
                   )}
-                  {paged.map((row, idx) => (
-                    <tr
-                      key={row.extension + row.name + row.type}
-                      className="border-b border-gray-200 hover:bg-gray-50 transition"
-                      tabIndex={0}
-                      style={{ userSelect: "none" }}
-                    >
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
-                      <td className={`${cellPad} ${rowPad} text-black`}>{row.type}</td>
-                      <td className={`${cellPad} ${rowPad}`}>
-                        {row.omitFromDirectory ? (
-                          <span className="text-black font-medium">Yes</span>
-                        ) : (
-                          <span className="text-black">No</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
                 </tbody>
               </table>
             </div>
