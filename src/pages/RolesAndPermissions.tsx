@@ -138,6 +138,7 @@ const PERMISSIONS = [
   },
 ];
 
+// Permission row with border and hover only
 function PermissionRow({
   label,
   description,
@@ -153,20 +154,20 @@ function PermissionRow({
   highlight?: boolean;
   rowIndex: number;
 }) {
-  // Indent for sub-permissions
   const indent = depth * 28;
-  // Alternating row background
-  const bg =
-    highlight
-      ? "bg-gray-100 dark:bg-[#23272c]"
-      : rowIndex % 2 === 1
-      ? "bg-gray-50 dark:bg-[#181c20]"
-      : "bg-white dark:bg-[#23272c]";
   return (
-    <tr className={`${bg}`}>
+    <tr
+      className={`
+        border-b border-gray-200 dark:border-[#23272c]
+        transition-colors
+        hover:bg-gray-100 dark:hover:bg-[#23272c]
+        ${highlight ? "font-semibold" : ""}
+      `}
+      style={{ cursor: "default" }}
+    >
       <td className="py-3 px-4 align-top" style={{ paddingLeft: 16 + indent, minWidth: 320 }}>
         <div className="flex flex-col">
-          <span className={`text-base font-medium text-black dark:text-white ${depth > 0 ? "" : ""}`}>
+          <span className={`text-base font-medium text-black dark:text-white`}>
             {label}
           </span>
           {description && (
@@ -552,26 +553,24 @@ export default function RolesAndPermissions({
                 </div>
               </div>
             </TabsContent>
-            <TabsContent value="permissions" className="pt-4 flex-1 flex flex-col">
+            <TabsContent value="permissions" className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6 pt-0">
               {/* Permissions Table */}
-              <div className="flex-1 flex flex-col min-h-0 min-w-0 px-6 pb-6">
-                <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
-                  <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                    <thead>
-                      <tr className="border-b border-gray-200 dark:border-[#23272c]">
-                        <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
-                          Permission
-                        </th>
-                        <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
-                          Users with permission
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {renderPermissionRows(PERMISSIONS).rows}
-                    </tbody>
-                  </table>
-                </div>
+              <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
+                <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-[#23272c]">
+                      <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
+                        Permission
+                      </th>
+                      <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
+                        Users with permission
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {renderPermissionRows(PERMISSIONS).rows}
+                  </tbody>
+                </table>
               </div>
             </TabsContent>
           </Tabs>
