@@ -557,7 +557,7 @@ function UserTable({
               {selected.length > 0 ? selectionBar : defaultBar}
             </div>
           </div>
-          <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 pb-6 min-w-0">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white dark:bg-[#23272c]"
               style={{
