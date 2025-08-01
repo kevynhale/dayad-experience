@@ -138,6 +138,9 @@ type UserTableProps = {
     columnOrder: ColumnKey[];
     onColumnOrderChange: (order: ColumnKey[]) => void;
   }) => void;
+  roles?: { name: string }[];
+  setUsers?: (users: User[]) => void;
+  onRowClick?: (user: User) => void;
 };
 
 const FILTER_OPTIONS = [
@@ -147,7 +150,7 @@ const FILTER_OPTIONS = [
   { label: "User group", value: "userGroup" },
 ];
 
-function UserTable({ users, sideNavExpanded = true, onOpenTablePanel }: UserTableProps) {
+function UserTable({ users, sideNavExpanded = true, onOpenTablePanel, onRowClick }: UserTableProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -621,136 +624,151 @@ function UserTable({ users, sideNavExpanded = true, onOpenTablePanel }: UserTabl
                   </tr>
                 </thead>
                 <tbody>
-                  {paged.map((user) => (
-                    <tr key={user.id} className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]">
-                      {orderedColumns.map((colKey) => {
-                        if (!visible[colKey]) return null;
-                        if (colKey === "name") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-2">
-                                <SquareCheckbox
-                                  checked={selected.includes(user.id)}
-                                  onCheckedChange={() => toggleSelect(user.id)}
-                                  aria-label={`Select ${user.name}`}
-                                  className="w-4 h-4"
-                                  iconClassName="w-3 h-3"
-                                />
-                                <div className="flex items-center gap-3">
-                                  <Avatar className="w-8 h-8">
-                                    {user.avatar ? (
-                                      <AvatarImage src={user.avatar} alt={user.name} />
-                                    ) : (
-                                      <AvatarFallback>
-                                        {user.name
-                                          .split(" ")
-                                          .map((n) => n[0])
-                                          .join("")
-                                          .slice(0, 2)
-                                          .toUpperCase()}
-                                      </AvatarFallback>
-                                    )}
-                                  </Avatar>
-                                  <span className="font-medium text-black dark:text-white">{user.name}</span>
+                  {paged.map((user) => {
+                    // If onRowClick is provided, make the row clickable
+                    const clickable = typeof onRowClick === "function";
+                    return (
+                      <tr
+                        key={user.id}
+                        className={
+                          "border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]" +
+                          (clickable ? " cursor-pointer transition" : "")
+                        }
+                        onClick={clickable ? () => onRowClick(user) : undefined}
+                        tabIndex={clickable ? 0 : undefined}
+                        style={clickable ? { userSelect: "none" } : undefined}
+                      >
+                        {orderedColumns.map((colKey) => {
+                          if (!visible[colKey]) return null;
+                          if (colKey === "name") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                <div className="flex items-center gap-2">
+                                  <SquareCheckbox
+                                    checked={selected.includes(user.id)}
+                                    onCheckedChange={() => toggleSelect(user.id)}
+                                    aria-label={`Select ${user.name}`}
+                                    className="w-4 h-4"
+                                    iconClassName="w-3 h-3"
+                                    onClick={e => e.stopPropagation()}
+                                  />
+                                  <div className="flex items-center gap-3">
+                                    <Avatar className="w-8 h-8">
+                                      {user.avatar ? (
+                                        <AvatarImage src={user.avatar} alt={user.name} />
+                                      ) : (
+                                        <AvatarFallback>
+                                          {user.name
+                                            .split(" ")
+                                            .map((n) => n[0])
+                                            .join("")
+                                            .slice(0, 2)
+                                            .toUpperCase()}
+                                        </AvatarFallback>
+                                      )}
+                                    </Avatar>
+                                    <span className="font-medium text-black dark:text-white">{user.name}</span>
+                                  </div>
                                 </div>
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "email") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.email}</td>;
-                        }
-                        if (colKey === "status") {
-                          // All status text is dark gray, no line break for Invite sent
-                          const style = STATUS_STYLES[user.status] || { bg: "#f5f6f7" };
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-2 whitespace-nowrap">
-                                <span
-                                  className="rounded-full font-medium text-xs"
-                                  style={{
-                                    background: style.bg,
-                                    color: "#222",
-                                    padding: "4px 16px",
-                                    display: "inline-block",
-                                    minWidth: 0,
-                                    border: "none",
-                                    letterSpacing: 0,
-                                    lineHeight: "20px",
-                                    whiteSpace: "nowrap",
-                                  }}
-                                >
-                                  {user.status}
-                                </span>
-                                {user.status === "Invite sent" && (
-                                  <button
-                                    type="button"
-                                    className="ml-1 p-0.5"
-                                    aria-label="Resend invitation"
+                              </td>
+                            );
+                          }
+                          if (colKey === "email") {
+                            return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.email}</td>;
+                          }
+                          if (colKey === "status") {
+                            // All status text is dark gray, no line break for Invite sent
+                            const style = STATUS_STYLES[user.status] || { bg: "#f5f6f7" };
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                <div className="flex items-center gap-2 whitespace-nowrap">
+                                  <span
+                                    className="rounded-full font-medium text-xs"
                                     style={{
-                                      display: "inline-flex",
-                                      alignItems: "center",
-                                      background: "none",
+                                      background: style.bg,
+                                      color: "#222",
+                                      padding: "4px 16px",
+                                      display: "inline-block",
+                                      minWidth: 0,
                                       border: "none",
-                                      cursor: "pointer",
-                                      verticalAlign: "middle",
+                                      letterSpacing: 0,
+                                      lineHeight: "20px",
+                                      whiteSpace: "nowrap",
                                     }}
                                   >
-                                    <RefreshCw
-                                      className="w-4 h-4"
+                                    {user.status}
+                                  </span>
+                                  {user.status === "Invite sent" && (
+                                    <button
+                                      type="button"
+                                      className="ml-1 p-0.5"
+                                      aria-label="Resend invitation"
                                       style={{
-                                        color: "#316be8",
-                                        marginLeft: 0,
-                                        marginRight: 0,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        background: "none",
+                                        border: "none",
+                                        cursor: "pointer",
                                         verticalAlign: "middle",
                                       }}
-                                    />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "role") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.role}</td>;
-                        }
-                        if (colKey === "userGroups") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              {user.userGroups.length > 0 ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {user.userGroups.map((g) => (
-                                    <Badge key={g} variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-normal">
-                                      {g}
-                                    </Badge>
-                                  ))}
+                                      onClick={e => e.stopPropagation()}
+                                    >
+                                      <RefreshCw
+                                        className="w-4 h-4"
+                                        style={{
+                                          color: "#316be8",
+                                          marginLeft: 0,
+                                          marginRight: 0,
+                                          verticalAlign: "middle",
+                                        }}
+                                      />
+                                    </button>
+                                  )}
                                 </div>
-                              ) : (
-                                "-"
-                              )}
-                            </td>
-                          );
-                        }
-                        if (colKey === "capabilities") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex gap-2">
-                                {user.capabilities.length > 0
-                                  ? user.capabilities.map((c) => (
-                                      <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                                    ))
-                                  : "-"}
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "extension") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.extension || "-"}</td>;
-                        }
-                        return null;
-                      })}
-                    </tr>
-                  ))}
+                              </td>
+                            );
+                          }
+                          if (colKey === "role") {
+                            return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.role}</td>;
+                          }
+                          if (colKey === "userGroups") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                {user.userGroups.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1">
+                                    {user.userGroups.map((g) => (
+                                      <Badge key={g} variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-normal">
+                                        {g}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  "-"
+                                )}
+                              </td>
+                            );
+                          }
+                          if (colKey === "capabilities") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                <div className="flex gap-2">
+                                  {user.capabilities.length > 0
+                                    ? user.capabilities.map((c) => (
+                                        <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                                      ))
+                                    : "-"}
+                                </div>
+                              </td>
+                            );
+                          }
+                          if (colKey === "extension") {
+                            return <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>{user.extension || "-"}</td>;
+                          }
+                          return null;
+                        })}
+                      </tr>
+                    );
+                  })}
                   {paged.length === 0 && (
                     <tr>
                       <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
