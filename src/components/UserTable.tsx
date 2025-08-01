@@ -535,7 +535,7 @@ function UserTable({
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
         <div
-          className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative"
+          className={`flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out relative${!hideTitle ? " px-6" : ""}`}
         >
           <div
             ref={headerRef}
