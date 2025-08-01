@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { InboxTertiaryMenu } from "@/components/InboxTertiaryMenu";
 import Inboxes from "./Inbox/Inboxes";
+import InboxDetail from "./Inbox/InboxDetail";
 import EngageSettings from "./Inbox/EngageSettings";
 import ChatAssistants from "./Inbox/ChatAssistants";
 
@@ -18,6 +19,7 @@ const Inbox = () => (
     <Route element={<InboxLayout />}>
       <Route index element={<Navigate to="inboxes" replace />} />
       <Route path="inboxes" element={<Inboxes />} />
+      <Route path="inboxes/:id" element={<InboxDetail />} />
       <Route path="engage-settings" element={<EngageSettings />} />
       <Route path="chat-assistants" element={<ChatAssistants />} />
     </Route>
