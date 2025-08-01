@@ -4,27 +4,40 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Info, User, Users, Folder, Laptop2, ChevronLeft } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { INITIAL_USERS } from "./Users";
 
-// Mock user data (replace with real data as needed)
-const MOCK_USER = {
-  id: 1,
-  name: "Aaron Jones",
-  email: "aaron.jones@logmein.com",
-  status: "Inactive",
-  role: "[Migrated] - Contact Center Access",
-  preferredLanguage: "English (US)",
-  timeZone: "(GMT-06:00) Mountain Time (US and Canada)",
-  avatar: "",
-  customFields: {
-    Location: "-",
-    Title: "-",
-  },
-};
+// Helper to get initials
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export default function UserProfile() {
-  const { id } = useParams();
-  // In a real app, fetch user by id
-  const user = MOCK_USER;
+  const { id } = useParams<{ id: string }>();
+  const user = INITIAL_USERS.find((u) => u.id === Number(id));
+
+  if (!user) {
+    return (
+      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+        <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+          <Link to="/people" className="hover:underline text-gray-500">People</Link>
+          <span>/</span>
+          <Link to="/people/users" className="hover:underline text-gray-500">Users</Link>
+          <span>/</span>
+          <span className="text-black">User not found</span>
+        </div>
+        <div className="flex flex-col items-center justify-center h-full">
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">User not found</h1>
+          <p className="text-gray-500 mb-4">The user you are looking for does not exist.</p>
+          <Link to="/people/users" className="text-blue-600 underline">Back to Users</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
@@ -44,7 +57,7 @@ export default function UserProfile() {
             <AvatarImage src={user.avatar} alt={user.name} />
           ) : (
             <AvatarFallback>
-              <User className="w-8 h-8 text-gray-400" />
+              {getInitials(user.name)}
             </AvatarFallback>
           )}
         </Avatar>
@@ -94,8 +107,8 @@ export default function UserProfile() {
                     <div className="mb-1"><span className="font-medium">Name</span><br />{user.name}</div>
                     <div className="mb-1"><span className="font-medium">Email</span><br />{user.email}</div>
                     <div className="mb-1"><span className="font-medium">Role</span><br />{user.role}</div>
-                    <div className="mb-1"><span className="font-medium">Preferred language</span><br />{user.preferredLanguage}</div>
-                    <div className="mb-1"><span className="font-medium">Time zone</span><br />{user.timeZone}</div>
+                    <div className="mb-1"><span className="font-medium">Preferred language</span><br />-</div>
+                    <div className="mb-1"><span className="font-medium">Time zone</span><br />-</div>
                   </div>
                 </div>
                 {/* Custom fields */}
@@ -107,8 +120,8 @@ export default function UserProfile() {
                     </Button>
                   </div>
                   <div className="text-sm text-gray-900">
-                    <div className="mb-1"><span className="font-medium">Location</span><br />{user.customFields.Location}</div>
-                    <div className="mb-1"><span className="font-medium">Title</span><br />{user.customFields.Title}</div>
+                    <div className="mb-1"><span className="font-medium">Location</span><br />-</div>
+                    <div className="mb-1"><span className="font-medium">Title</span><br />-</div>
                   </div>
                 </div>
               </div>
