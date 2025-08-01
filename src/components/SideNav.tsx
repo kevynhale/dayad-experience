@@ -115,7 +115,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex items-center my-1 mx-1.5 px-2 transition-colors
+              className={`relative flex items-center my-0.5 mx-1.5 px-2 transition-colors
                 ${active
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 hover:rounded-lg"
