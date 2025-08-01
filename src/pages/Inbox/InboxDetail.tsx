@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -30,6 +30,13 @@ export default function InboxDetail() {
   const { id } = useParams<{ id: string }>();
   const inboxId = Number(id);
   const inbox = INBOXES.find((i) => i.id === inboxId);
+  const navigate = useNavigate();
+
+  // For prev/next navigation
+  const sorted = [...INBOXES].sort((a, b) => a.id - b.id);
+  const idx = sorted.findIndex((i) => i.id === inboxId);
+  const prev = idx > 0 ? sorted[idx - 1] : null;
+  const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
 
   // Phone numbers state (mock, static for now)
   const [phoneNumbers] = useState(MOCK_PHONE_NUMBERS);
@@ -82,6 +89,36 @@ export default function InboxDetail() {
           <Link to="/inbox/inboxes" className="hover:underline text-blue-600">Inboxes</Link>
           <span>/</span>
           <span className="text-black">{inbox.name}</span>
+          <span className="flex items-center gap-1 ml-2">
+            <button
+              className="p-1 rounded"
+              disabled={!prev}
+              aria-label="Previous inbox"
+              onClick={() => prev && navigate(`/inbox/inboxes/${prev.id}`)}
+              style={{
+                color: prev ? "#2563eb" : "#9ca3af",
+                opacity: prev ? 1 : 0.5,
+                cursor: prev ? "pointer" : "not-allowed",
+                background: "transparent",
+              }}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              className="p-1 rounded"
+              disabled={!next}
+              aria-label="Next inbox"
+              onClick={() => next && navigate(`/inbox/inboxes/${next.id}`)}
+              style={{
+                color: next ? "#2563eb" : "#9ca3af",
+                opacity: next ? 1 : 0.5,
+                cursor: next ? "pointer" : "not-allowed",
+                background: "transparent",
+              }}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </span>
         </div>
         <div className="flex items-center gap-4">
           <h1 className="text-4xl font-bold text-black flex items-center">
