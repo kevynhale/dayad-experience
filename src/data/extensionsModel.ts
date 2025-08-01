@@ -25,8 +25,7 @@ const directExtensions = INITIAL_USERS.map(user => {
 });
 
 // Helper to generate random extension objects
-function generateExtensions(type: string, min: number, max: number): any[] {
-  const count = faker.number.int({ min, max });
+function generateExtensions(type: string, count: number): any[] {
   const arr = [];
   for (let i = 0; i < count; i++) {
     arr.push({
@@ -39,16 +38,20 @@ function generateExtensions(type: string, min: number, max: number): any[] {
   return arr;
 }
 
-const dialPlans = generateExtensions("Dial plan", 10, 100);
-const ringGroups = generateExtensions("Ring group", 10, 100);
-const virtualFax = generateExtensions("Virtual fax", 10, 100);
-const sharedVoicemail = generateExtensions("Shared voicemail", 10, 100);
-const conferenceBridges = generateExtensions("Conference bridge", 10, 100);
+// Generate counts per your requirements
+const ringGroupsCount = faker.number.int({ min: 10, max: 20 });
+const virtualFaxCount = faker.number.int({ min: 5, max: 10 });
+const sharedVoicemailCount = faker.number.int({ min: 5, max: 10 });
+const conferenceBridgesCount = faker.number.int({ min: 1, max: 5 });
+
+const ringGroups = generateExtensions("Ring group", ringGroupsCount);
+const virtualFax = generateExtensions("Virtual fax", virtualFaxCount);
+const sharedVoicemail = generateExtensions("Shared voicemail", sharedVoicemailCount);
+const conferenceBridges = generateExtensions("Conference bridge", conferenceBridgesCount);
 
 // Combine all
 export const ALL_EXTENSIONS_MODEL = [
   ...directExtensions,
-  ...dialPlans,
   ...ringGroups,
   ...virtualFax,
   ...sharedVoicemail,
