@@ -48,15 +48,64 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
   );
 }
 
+// Helper to classify phone numbers
+function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
+  const tollFreeAreaCodes = [
+    "800", "833", "844", "855", "866", "877", "888"
+  ];
+  let standard = 0;
+  let tollFree = 0;
+  let international = 0;
+
+  for (const pn of phoneNumbers) {
+    // Remove spaces and dashes for easier parsing
+    const num = pn.number.replace(/[\s\-]/g, "");
+    if (num.startsWith("+1")) {
+      // US/Canada
+      // Extract area code: "+1XXX..." (e.g., "+12125551234" or "+1XXXYYYZZZZ")
+      // Or from "+1 XXX YYY ZZZZ"
+      // We'll try to extract the area code as the 3 digits after "+1"
+      let area = "";
+      const match = pn.number.match(/^\+1\s*(\d{3})/);
+      if (match) {
+        area = match[1];
+      } else {
+        // fallback: try to get from cleaned number
+        area = num.slice(2, 5);
+      }
+      if (tollFreeAreaCodes.includes(area)) {
+        tollFree++;
+      } else {
+        standard++;
+      }
+    } else {
+      // Not US/Canada
+      international++;
+    }
+  }
+  return { standard, tollFree, international };
+}
+
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const navigate = useNavigate();
+
+  // Classify phone numbers
+  const phoneNumberCounts = classifyPhoneNumbers(PHONE_NUMBERS);
 
   // Dynamic summary values
   const SUMMARY = [
     { label: "users", value: 12 },
     { label: "direct extensions", value: directExtensions.length },
-    { label: "phone numbers", value: PHONE_NUMBERS.length, sub: ["1 standard", "1 international", "1 toll-free"] },
+    {
+      label: "phone numbers",
+      value: PHONE_NUMBERS.length,
+      sub: [
+        `${phoneNumberCounts.standard} standard`,
+        `${phoneNumberCounts.international} international`,
+        `${phoneNumberCounts.tollFree} toll-free`
+      ]
+    },
     { label: "devices", value: 87 },
     { label: "dial plans", value: 12 },
     { label: "emergency locations", value: 8 },
