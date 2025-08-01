@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
 import { directExtensions } from "@/data/extensionUserLinkModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
+import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -107,7 +108,7 @@ export default function Products() {
       ]
     },
     { label: "devices", value: 87 },
-    { label: "dial plans", value: 12 },
+    { label: "dial plans", value: DIAL_PLANS_MODEL.length },
     { label: "emergency locations", value: 8 },
   ];
 
