@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Users from "./Users";
 import RolesAndPermissions from "./RolesAndPermissions";
-import UserProfile from "./UserProfile";
 
 type PeopleProps = {
   sideNavExpanded: boolean;
@@ -21,7 +20,6 @@ const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
           />
         }
       />
-      <Route path="users/:id" element={<UserProfile />} />
       <Route path="roles/*" element={<RolesAndPermissions />} />
       {/* Future: add groups, etc. */}
     </Routes>
