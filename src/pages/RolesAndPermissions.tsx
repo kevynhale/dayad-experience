@@ -306,7 +306,7 @@ export default function RolesAndPermissions({
                 }}
                 className="w-full"
               >
-                <div className="relative flex-1 flex items-end">
+                <div className="flex-1 flex items-end">
                   <TabsList
                     className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
                     style={{
@@ -369,19 +369,19 @@ export default function RolesAndPermissions({
                       <line x1="10" y1="14" x2="21" y2="3" stroke="#316be8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   </a>
-                  {/* Full-width gray line under tabs and link */}
-                  <div
-                    className="absolute left-0 right-0"
-                    style={{
-                      bottom: 0,
-                      height: 1,
-                      background: "var(--tw-border-opacity,1) #e5e7eb",
-                      zIndex: 0,
-                    }}
-                  />
                 </div>
               </Tabs>
             </div>
+            {/* Line under the tab row */}
+            <div
+              style={{
+                width: "100%",
+                height: 1,
+                background: "var(--tw-border-opacity,1) #e5e7eb",
+                marginTop: 0,
+                marginBottom: 0,
+              }}
+            />
           </div>
           {/* Tabs content */}
           <Tabs
