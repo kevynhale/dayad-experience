@@ -15,10 +15,12 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
@@ -225,36 +227,26 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
   );
 }
 
-// Popover for multiple phone numbers in channels column
-function PhoneNumbersPopover({ numbers }: { numbers: { number: string }[] }) {
-  const [open, setOpen] = useState(false);
+// Tooltip for multiple phone numbers in channels column
+function PhoneNumbersTooltip({ numbers, children }: { numbers: { number: string }[]; children: React.ReactNode }) {
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          className="w-full flex items-center justify-center text-base font-medium text-gray-900 bg-gray-100 rounded px-2 py-1 border border-gray-200 hover:bg-gray-200 transition cursor-pointer"
-          style={{ minHeight: 36, minWidth: 120 }}
-          type="button"
-        >
-          {numbers.length} phone numbers
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="center"
-        side="bottom"
-        className="p-0 border-none shadow-lg rounded-lg"
-        style={{ minWidth: 210, padding: 0, background: "white" }}
-      >
-        <div className="py-2 px-0">
-          {numbers.map((n, idx) => (
-            <div key={n.number} className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-              <Phone className="w-5 h-5 text-gray-900" />
-              <span className="font-mono text-base text-gray-900">{n.number}</span>
-            </div>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="cursor-pointer">{children}</span>
+        </TooltipTrigger>
+        <TooltipContent side="top" align="center" className="p-0 bg-white border border-gray-200 rounded shadow-lg min-w-[180px]">
+          <div className="py-2">
+            {numbers.map((n, idx) => (
+              <div key={n.number} className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
+                <Phone className="w-4 h-4 text-gray-900" />
+                <span className="font-mono text-base text-gray-900 select-text">{n.number}</span>
+              </div>
+            ))}
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
@@ -427,7 +419,7 @@ export function InboxTable({
                             );
                           }
                           if (colKey === "channels") {
-                            // Style: single number = show as text, multiple = popover, none = em dash
+                            // Style: single number = show as text, multiple = summary text with tooltip, none = em dash
                             if (phoneChannels.length === 0) {
                               return (
                                 <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
@@ -442,10 +434,12 @@ export function InboxTable({
                                 </td>
                               );
                             }
-                            // Multiple numbers: popover
+                            // Multiple numbers: plain text with tooltip on hover
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
-                                <PhoneNumbersPopover numbers={phoneChannels} />
+                                <PhoneNumbersTooltip numbers={phoneChannels}>
+                                  <span className="text-base text-gray-900">{phoneChannels.length} phone numbers</span>
+                                </PhoneNumbersTooltip>
                               </td>
                             );
                           }
