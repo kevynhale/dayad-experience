@@ -9,6 +9,20 @@ export const INITIAL_ROLES = [
   { name: "QA Tester", system: false, description: "Quality assurance and testing." },
 ];
 
+// --- Products ---
+export const PRODUCT_LIST = [
+  {
+    name: "GoTo Connect Standard Plus",
+    capabilities: ["phone", "video", "monitor", "call"],
+    total: 43, // for demo, can be changed
+  },
+  {
+    name: "GoTo Webinar Lite",
+    capabilities: ["video", "monitor"],
+    total: 5,
+  },
+];
+
 // --- User Groups ---
 const GROUP_COLORS = [
   "#60a5fa", "#fbbf24", "#34d399", "#f87171", "#f472b6", "#818cf8"
@@ -44,13 +58,13 @@ export type UserType = {
   status: string;
   role: string;
   userGroups: string[];
+  products: string[];
   capabilities: string[];
   extension: string;
   avatar: string;
 };
 
 const statuses = ["Active", "Inactive", "Invite sent", "No products"];
-const capabilitiesList = ["phone", "video", "monitor"];
 
 // Helper to pick random elements
 function pickRandom<T>(arr: T[], min: number, max: number) {
@@ -72,7 +86,31 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
   const extension = faker.number.int({ min: 1000, max: 9999 }).toString();
   const avatar = faker.datatype.boolean() ? faker.image.avatar() : "";
   const userGroups = pickRandom(GROUP_NAMES, 0, 2);
-  const capabilities = pickRandom(capabilitiesList, 0, 3);
+
+  // Assign products: most users get "GoTo Connect Standard Plus", a few get "GoTo Webinar Lite"
+  let products: string[] = [];
+  if (i < 43) {
+    products = ["GoTo Connect Standard Plus"];
+    // 20% of these also get Webinar Lite
+    if (i < 10) products.push("GoTo Webinar Lite");
+  } else if (i < 48) {
+    products = ["GoTo Webinar Lite"];
+  } // else, no product
+
+  // Capabilities: only if user has a product
+  let capabilities: string[] = [];
+  if (products.includes("GoTo Connect Standard Plus")) {
+    // Always phone, maybe others
+    capabilities = ["phone"];
+    // Randomly assign other capabilities
+    if (faker.datatype.boolean()) capabilities.push("video");
+    if (faker.datatype.boolean()) capabilities.push("monitor");
+    if (faker.datatype.boolean()) capabilities.push("call");
+  } else if (products.includes("GoTo Webinar Lite")) {
+    // Webinar Lite: video and monitor only
+    capabilities = ["video", "monitor"];
+  }
+
   return {
     id: i + 1,
     name,
@@ -80,6 +118,7 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
     status,
     role,
     userGroups,
+    products,
     capabilities,
     extension,
     avatar,
@@ -110,4 +149,10 @@ INITIAL_USERS.forEach((user) => {
 export const INITIAL_ROLES_WITH_COUNTS = INITIAL_ROLES.map(role => ({
   ...role,
   users: INITIAL_USERS.filter(u => u.role === role.name).length,
+}));
+
+// --- Add product license usage counts ---
+export const PRODUCT_LICENSE_COUNTS = PRODUCT_LIST.map(product => ({
+  ...product,
+  used: INITIAL_USERS.filter(u => u.products.includes(product.name)).length,
 }));

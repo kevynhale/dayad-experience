@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Info, Phone, Video, Monitor, Users, ChevronDown, ChevronRight, Plus, Check } from "lucide-react";
+import { Info, Phone, Video, Monitor, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
+import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
 
 const SUMMARY = [
   { label: "users", value: 12 },
@@ -11,21 +12,6 @@ const SUMMARY = [
   { label: "devices", value: 87 },
   { label: "dial plans", value: 12 },
   { label: "emergency locations", value: 8 },
-];
-
-const PRODUCTS = [
-  {
-    name: "GoTo Connect Standard Plus",
-    desc: "Voice software for phones with low usage.",
-    licenses: { used: 43, total: 43 },
-    capabilities: ["phone", "video", "monitor", "call"],
-  },
-  {
-    name: "GoTo Webinar Lite",
-    desc: "Easily host engaging events.",
-    licenses: { used: 1, total: 5 },
-    capabilities: ["video", "monitor"],
-  },
 ];
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
@@ -127,20 +113,24 @@ export default function Products() {
             </tr>
           </thead>
           <tbody>
-            {PRODUCTS.map((prod, idx) => (
+            {PRODUCT_LICENSE_COUNTS.map((prod, idx) => (
               <tr key={prod.name} className="border-b last:border-b-0 border-gray-100">
                 <td className="py-4 px-6 align-top min-w-[220px]">
                   <div className="flex flex-col">
                     <span className="font-semibold text-base text-black">{prod.name}</span>
-                    <span className="text-gray-500 text-sm">{prod.desc}</span>
+                    <span className="text-gray-500 text-sm">
+                      {prod.name === "GoTo Connect Standard Plus"
+                        ? "Voice software for phones with low usage."
+                        : "Easily host engaging events."}
+                    </span>
                   </div>
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
-                  <LicenseBar used={prod.licenses.used} total={prod.licenses.total} />
+                  <LicenseBar used={prod.used} total={prod.total} />
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
                   <div className="flex items-center gap-2">
-                    {prod.capabilities.map((c, i) => (
+                    {prod.capabilities.map((c: string, i: number) => (
                       <span key={c + i}>{CAPABILITY_ICONS[c]}</span>
                     ))}
                     {idx === 0 && (

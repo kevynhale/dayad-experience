@@ -43,7 +43,7 @@ const STATUS_STYLES: Record<string, { bg: string }> = {
 const STATUS_LABELS = ["Active", "Inactive", "Invite sent", "No products"];
 
 // Custom capability icon wrappers to match screenshot style
-function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" }) {
+function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" | "call" }) {
   let bg = "";
   let icon = null;
   if (type === "phone") {
@@ -55,6 +55,14 @@ function CapabilityIcon({ type }: { type: "phone" | "video" | "monitor" }) {
   } else if (type === "monitor") {
     bg = "bg-[#38649a]";
     icon = <Monitor className="w-5 h-5 text-white" />;
+  } else if (type === "call") {
+    bg = "bg-[#5b6bfa]";
+    icon = (
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+        <rect width="20" height="20" rx="4" fill="#5b6bfa"/>
+        <path d="M7 8.5C7 12.09 9.91 15 13.5 15H15V13.5C15 13.22 14.78 13 14.5 13H13.5C12.12 13 11 11.88 11 10.5V9.5C11 9.22 10.78 9 10.5 9H9C8.72 9 8.5 8.78 8.5 8.5V7H7V8.5Z" fill="white"/>
+      </svg>
+    );
   }
   return (
     <span
@@ -76,6 +84,7 @@ const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
   phone: <CapabilityIcon type="phone" />,
   video: <CapabilityIcon type="video" />,
   monitor: <CapabilityIcon type="monitor" />,
+  call: <CapabilityIcon type="call" />,
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -98,6 +107,7 @@ type User = {
   status: string;
   role: string;
   userGroups: string[];
+  products: string[];
   capabilities: string[];
   extension: string;
   avatar: string;
@@ -475,7 +485,7 @@ function UserTable({
       <div
         className={`overflow-hidden transition-all duration-300 ease-in-out`}
         style={{
-          maxHeight: filterBarOpen ? 52 : 0, // slightly increased for more top padding
+         maxHeight: filterBarOpen ? 52 : 0, // slightly increased for more top padding
           opacity: filterBarOpen ? 1 : 0,
         }}
       >
@@ -764,14 +774,20 @@ function UserTable({
                             );
                           }
                           if (colKey === "capabilities") {
+                            // Only show capabilities if user has a product assigned
+                            if (!user.products || user.products.length === 0 || !user.capabilities || user.capabilities.length === 0) {
+                              return (
+                                <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                  <span className="text-gray-400">-</span>
+                                </td>
+                              );
+                            }
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad}`}>
                                 <div className="flex gap-2">
-                                  {user.capabilities.length > 0
-                                    ? user.capabilities.map((c) => (
-                                        <span key={c}>{CAPABILITY_ICONS[c]}</span>
-                                      ))
-                                    : "-"}
+                                  {user.capabilities.map((c) => (
+                                    <span key={c}>{CAPABILITY_ICONS[c]}</span>
+                                  ))}
                                 </div>
                               </td>
                             );
