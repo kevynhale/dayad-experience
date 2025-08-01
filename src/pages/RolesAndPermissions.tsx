@@ -68,6 +68,7 @@ const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
   users: true,
 };
 const DEFAULT_ORDER: ColumnKey[] = ["name", "description", "users"];
+const PANEL_WIDTH = 340;
 
 export default function RolesAndPermissions({
   sideNavExpanded = true,
@@ -247,94 +248,111 @@ export default function RolesAndPermissions({
                   </button>
                 )}
               </div>
-              {/* Table */}
-              <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
-                <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      {columnOrder.map((colKey) => {
-                        if (!visible[colKey]) return null;
-                        const col = columns.find(c => c.key === colKey)!;
-                        return (
-                          <th
-                            key={colKey}
-                            className="text-left font-bold py-3 px-4 bg-white"
-                          >
-                            {col.label}
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredRoles.map((role, idx) => (
-                      <tr
-                        key={role.name}
-                        className={
-                          "border-b last:border-b-0 border-gray-200 transition-colors " +
-                          "hover:bg-gray-100"
-                        }
-                        style={{ height: 56 }}
-                      >
-                        {columnOrder.map((colKey) => {
-                          if (!visible[colKey]) return null;
-                          if (colKey === "name") {
-                            return (
-                              <td key={colKey} className="py-3 px-4 align-top min-w-[220px]">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium text-black">{role.name}</span>
-                                  {role.system && (
-                                    <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
-                                      System
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                            );
-                          }
-                          if (colKey === "description") {
-                            return (
-                              <td key={colKey} className="py-3 px-4 align-top min-w-[320px]">
-                                <span className="text-black">{role.description}</span>
-                              </td>
-                            );
-                          }
-                          if (colKey === "users") {
-                            return (
-                              <td key={colKey} className="py-3 px-4 align-top min-w-[80px]">
-                                <span className="text-black">{role.users}</span>
-                              </td>
-                            );
-                          }
-                          return null;
-                        })}
-                      </tr>
-                    ))}
-                    {filteredRoles.length === 0 && (
-                      <tr>
-                        <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
-                          No roles found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {/* Column settings panel as right overlay */}
-              {sideNavExpanded && panelOpen && (
+              {/* Table and panel container */}
+              <div className="relative flex flex-row h-full w-full items-stretch min-w-0">
                 <div
+                  className="relative flex-1 min-w-0 h-full"
                   style={{
-                    position: "fixed",
-                    top: 0,
-                    right: 0,
-                    height: "100vh",
-                    width: 340,
-                    zIndex: 50,
+                    marginRight: sideNavExpanded && panelOpen ? PANEL_WIDTH : 0,
+                    transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
                   }}
                 >
-                  <ColumnSettingsPanel {...tablePanelProps} />
+                  <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full" style={{ minWidth: 400 }}>
+                    <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                      <thead>
+                        <tr className="border-b border-gray-200">
+                          {columnOrder.map((colKey) => {
+                            if (!visible[colKey]) return null;
+                            const col = columns.find(c => c.key === colKey)!;
+                            return (
+                              <th
+                                key={colKey}
+                                className="text-left font-bold py-3 px-4 bg-white"
+                              >
+                                {col.label}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredRoles.map((role, idx) => (
+                          <tr
+                            key={role.name}
+                            className={
+                              "border-b last:border-b-0 border-gray-200 transition-colors " +
+                              "hover:bg-gray-100"
+                            }
+                            style={{ height: 56 }}
+                          >
+                            {columnOrder.map((colKey) => {
+                              if (!visible[colKey]) return null;
+                              if (colKey === "name") {
+                                return (
+                                  <td key={colKey} className="py-3 px-4 align-top min-w-[220px]">
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-medium text-black">{role.name}</span>
+                                      {role.system && (
+                                        <span className="inline-block bg-gray-100 text-gray-700 text-xs font-medium rounded px-2 py-0.5 ml-1" style={{letterSpacing: 0}}>
+                                          System
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+                                );
+                              }
+                              if (colKey === "description") {
+                                return (
+                                  <td key={colKey} className="py-3 px-4 align-top min-w-[320px]">
+                                    <span className="text-black">{role.description}</span>
+                                  </td>
+                                );
+                              }
+                              if (colKey === "users") {
+                                return (
+                                  <td key={colKey} className="py-3 px-4 align-top min-w-[80px]">
+                                    <span className="text-black">{role.users}</span>
+                                  </td>
+                                );
+                              }
+                              return null;
+                            })}
+                          </tr>
+                        ))}
+                        {filteredRoles.length === 0 && (
+                          <tr>
+                            <td colSpan={columnOrder.filter(k => visible[k]).length} className="text-center py-8 text-gray-400">
+                              No roles found.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              )}
+                {/* Column settings panel as side panel, pushes content left, matches Inbox */}
+                {sideNavExpanded && panelOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      height: "100%",
+                      width: PANEL_WIDTH,
+                      minWidth: PANEL_WIDTH,
+                      maxWidth: PANEL_WIDTH,
+                      zIndex: 30,
+                      borderLeft: "1px solid #e5e7eb",
+                      background: "#fff",
+                      boxShadow: "none",
+                      display: "flex",
+                    }}
+                    className="dark:bg-[#23272c] dark:border-[#23272c]"
+                  >
+                    <ColumnSettingsPanel {...tablePanelProps} />
+                  </div>
+                )}
+              </div>
             </TabsContent>
             <TabsContent value="permissions" className="pt-4">
               <div className="p-8 text-gray-500 text-base">Permissions management coming soon.</div>
