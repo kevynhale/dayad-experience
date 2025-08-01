@@ -151,8 +151,7 @@ export function AddUserGroupModal({ open, onOpenChange, onSave, groups }: AddUse
       <div
         className="fixed inset-0 z-50"
         style={{
-          background: "rgba(100, 112, 128, 0.32)",
-          backdropFilter: "blur(1.5px)",
+          background: "rgba(60, 60, 60, 0.32)",
         }}
         onClick={() => onOpenChange(false)}
       />
