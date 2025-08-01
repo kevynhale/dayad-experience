@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, ExternalLink } from "lucide-react";
 import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -41,6 +41,11 @@ export function DialPlansTable() {
 
   const rowPad = "py-4";
   const cellPad = "px-2";
+
+  // Helper: external editor URL (replace with your real URL as needed)
+  function getEditorUrl(extension: string) {
+    return `https://dialplan-editor.example.com/${extension}`;
+  }
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full">
@@ -113,12 +118,13 @@ export function DialPlansTable() {
                     <th className={`${cellPad} ${rowPad} text-left min-w-[220px] font-bold bg-white`}>Assigned phone numbers</th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Call volume</th>
+                    <th className={`${cellPad} ${rowPad} text-right min-w-[80px] font-bold bg-white`}></th>
                   </tr>
                 </thead>
                 <tbody>
                   {paged.length === 0 && (
                     <tr className="border-b border-gray-200">
-                      <td colSpan={5} className="text-center py-8 text-gray-400">
+                      <td colSpan={6} className="text-center py-8 text-gray-400">
                         No dial plans found.
                       </td>
                     </tr>
@@ -149,6 +155,18 @@ export function DialPlansTable() {
                         )}
                       </td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.callVolume ?? 0}</td>
+                      <td className={`${cellPad} ${rowPad} text-right`}>
+                        <a
+                          href={getEditorUrl(row.extension)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-gray-200 bg-white text-blue-700 font-medium text-sm hover:bg-blue-50 transition"
+                          title="Edit in Dial Plan Editor"
+                        >
+                          Edit
+                          <ExternalLink className="w-4 h-4 ml-1" />
+                        </a>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
