@@ -5,40 +5,7 @@ import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, Ch
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
 import { AddUserGroupModal } from "./AddUserGroupModal";
-
-const GROUP_COLORS = [
-  "#a3a3a3", "#60a5fa", "#fbbf24", "#34d399", "#f87171", "#f472b6", "#facc15", "#38bdf8", "#818cf8", "#fca5a5",
-];
-
-export type UserGroup = {
-  id: number;
-  name: string;
-  members: number;
-  managers: number;
-  color: string;
-  children?: UserGroup[];
-  parentId?: number | null;
-};
-
-export const INITIAL_USER_GROUPS: UserGroup[] = [
-  { id: 1, name: "Administrators", members: 28, managers: 0, color: GROUP_COLORS[0] },
-  { id: 2, name: "Contact Center Access", members: 23, managers: 1, color: GROUP_COLORS[1] },
-  { id: 3, name: "International Dialers", members: 2, managers: 0, color: GROUP_COLORS[2] },
-  { id: 4, name: "Phone Support", members: 5, managers: 0, color: GROUP_COLORS[3] },
-  { id: 5, name: "Supervisors", members: 13, managers: 0, color: GROUP_COLORS[4] },
-  {
-    id: 6,
-    name: "Support",
-    members: 10,
-    managers: 1,
-    color: GROUP_COLORS[5],
-    children: [
-      { id: 7, name: "Sales Support", members: 8, managers: 1, color: GROUP_COLORS[6], parentId: 6 },
-      { id: 8, name: "Admin Support", members: 7, managers: 0, color: GROUP_COLORS[7], parentId: 6 },
-    ],
-  },
-  { id: 9, name: "Test", members: 1, managers: 0, color: GROUP_COLORS[8] },
-];
+import { INITIAL_USER_GROUPS, INITIAL_USERS, UserGroup } from "@/data/initialModel";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -55,6 +22,8 @@ const PAGE_SIZE_OPTIONS = [25, 50, 100];
 const DEFAULT_VISIBLE = { name: true, members: true, managers: true };
 const DEFAULT_ORDER = ["name", "members", "managers"] as const;
 
+export { INITIAL_USER_GROUPS };
+
 export function UserGroupsTable() {
   const [groups, setGroups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
   const [selected, setSelected] = useState<number[]>([]);
@@ -69,16 +38,11 @@ export function UserGroupsTable() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
-  // Flatten group tree for table rendering
+  // Flatten group tree for table rendering (no nesting in this model)
   function flattenGroups(groups: UserGroup[], depth = 0, parentId: number | null = null) {
     let result: Array<{ group: UserGroup; depth: number }> = [];
     for (const group of groups) {
-      if (group.parentId === parentId || (!group.parentId && parentId === null)) {
-        result.push({ group, depth });
-        if (expanded[group.id] && group.children) {
-          result = result.concat(flattenGroups(group.children, depth + 1, group.id));
-        }
-      }
+      result.push({ group, depth });
     }
     return result;
   }
@@ -105,36 +69,6 @@ export function UserGroupsTable() {
       setSelected([]);
     } else {
       setSelected([...selected, ...paged.filter(({ group }) => !selected.includes(group.id)).map(({ group }) => group.id)]);
-    }
-  }
-
-  function handleToggleExpand(id: number) {
-    setExpanded((exp) => ({ ...exp, [id]: !exp[id] }));
-  }
-
-  function handleAddUserGroup(name: string, parentId: number | null) {
-    const color = GROUP_COLORS[(groups.length + 1) % GROUP_COLORS.length];
-    const newGroup: UserGroup = {
-      id: Math.max(...groups.map((g) => g.id)) + 1,
-      name,
-      members: 0,
-      managers: 0,
-      color,
-      parentId,
-    };
-    if (parentId) {
-      setGroups((prev) =>
-        prev.map((g) =>
-          g.id === parentId
-            ? {
-                ...g,
-                children: g.children ? [...g.children, newGroup] : [newGroup],
-              }
-            : g
-        )
-      );
-    } else {
-      setGroups((prev) => [...prev, newGroup]);
     }
   }
 
@@ -193,9 +127,6 @@ export function UserGroupsTable() {
     </div>
   );
 
-  // Selection bar (not implemented for brevity)
-  const selectionBar = defaultBar;
-
   // Table shift style for right panel
   const shiftStyle = {
     marginRight: panelOpen ? PANEL_WIDTH : 0,
@@ -207,7 +138,7 @@ export function UserGroupsTable() {
       <AddUserGroupModal
         open={addModalOpen}
         onOpenChange={setAddModalOpen}
-        onSave={handleAddUserGroup}
+        onSave={() => {}}
         groups={groups}
       />
       <div
@@ -225,7 +156,7 @@ export function UserGroupsTable() {
             Add user group
           </Button>
         </div>
-        {selected.length > 0 ? selectionBar : defaultBar}
+        {defaultBar}
       </div>
       <div
         className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0 transition-all duration-300 ease-in-out"
@@ -282,30 +213,7 @@ export function UserGroupsTable() {
                     if (colKey === "name") {
                       return (
                         <td key={colKey} className="px-2 py-3">
-                          <div
-                            className="flex items-center"
-                            style={{
-                              marginLeft: depth === 0 ? 0 : 32 + (depth - 1) * 24,
-                            }}
-                          >
-                            {group.children && (
-                              <button
-                                type="button"
-                                className="mr-1 p-0.5 rounded hover:bg-gray-100"
-                                aria-label={expanded[group.id] ? "Collapse group" : "Expand group"}
-                                onClick={e => {
-                                  e.stopPropagation();
-                                  handleToggleExpand(group.id);
-                                }}
-                                tabIndex={0}
-                              >
-                                {expanded[group.id] ? (
-                                  <ChevronDown className="w-5 h-5 text-gray-700" />
-                                ) : (
-                                  <ChevronRight className="w-5 h-5 text-gray-700" />
-                                )}
-                              </button>
-                            )}
+                          <div className="flex items-center">
                             <SquareCheckbox
                               checked={selected.includes(group.id)}
                               onCheckedChange={e => {
@@ -337,12 +245,16 @@ export function UserGroupsTable() {
                     }
                     if (colKey === "members") {
                       return (
-                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.members}</td>
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">
+                          {group.members.length}
+                        </td>
                       );
                     }
                     if (colKey === "managers") {
                       return (
-                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">{group.managers}</td>
+                        <td key={colKey} className="px-2 py-3 text-black dark:text-white">
+                          {group.managers.length}
+                        </td>
                       );
                     }
                     return null;
