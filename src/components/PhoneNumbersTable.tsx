@@ -20,7 +20,7 @@ type PhoneNumberRow = {
   name: string;
   callerId: string;
   type: string;
-  routeTo: string;
+  routeTo?: string; // optional: undefined means unassigned
 };
 
 const MOCK_DATA: PhoneNumberRow[] = [
@@ -86,7 +86,7 @@ const MOCK_DATA: PhoneNumberRow[] = [
     name: "+1 833 883 9091",
     callerId: "Honest",
     type: "2-way",
-    routeTo: "0403: Rene Salazar",
+    // routeTo intentionally omitted to show "Configure"
   },
   {
     id: 9,
@@ -126,13 +126,21 @@ export function PhoneNumbersTable() {
 
   const navigate = useNavigate();
 
-  // Filtering
-  const filtered = MOCK_DATA.filter(
+  // Filtering by tab
+  let filteredData = MOCK_DATA;
+  if (tab === "assigned") {
+    filteredData = MOCK_DATA.filter((row) => !!row.routeTo);
+  } else if (tab === "unassigned") {
+    filteredData = MOCK_DATA.filter((row) => !row.routeTo);
+  }
+
+  // Search filter
+  const filtered = filteredData.filter(
     (row) =>
       row.number.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase()) ||
       row.callerId.toLowerCase().includes(search.toLowerCase()) ||
-      row.routeTo.toLowerCase().includes(search.toLowerCase())
+      (row.routeTo || "").toLowerCase().includes(search.toLowerCase())
   );
   const total = filtered.length;
   const pageCount = Math.ceil(total / rowsPerPage);
@@ -154,7 +162,7 @@ export function PhoneNumbersTable() {
   }
 
   // Table row/column padding
-  const rowPad = "py-4"; // Increased to match users table
+  const rowPad = "py-4";
   const cellPad = "px-2";
 
   // --- Selection bar (when rows are selected) ---
@@ -466,7 +474,15 @@ export function PhoneNumbersTable() {
                           return <td key={colKey} className={`${cellPad} ${rowPad} text-black`}>{row.type}</td>;
                         }
                         if (colKey === "routeTo") {
-                          return <td key={colKey} className={`${cellPad} ${rowPad} text-black`}>{row.routeTo}</td>;
+                          return (
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              {row.routeTo ? (
+                                <span className="text-black">{row.routeTo}</span>
+                              ) : (
+                                <span className="text-[#316be8] font-medium cursor-pointer hover:underline">Configure</span>
+                              )}
+                            </td>
+                          );
                         }
                         return null;
                       })}
