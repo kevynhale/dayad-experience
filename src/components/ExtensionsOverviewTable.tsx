@@ -114,7 +114,7 @@ export function ExtensionsOverviewTable() {
             </div>
           </div>
           {/* Table */}
-          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0">
+          <div className="flex flex-col flex-1 min-h-0 pb-0 min-w-0 overflow-y-auto">
             <div
               className="flex-1 min-h-0 rounded overflow-x-auto w-full max-w-full min-w-0 bg-white"
               style={{
@@ -122,16 +122,10 @@ export function ExtensionsOverviewTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900, borderCollapse: "separate", borderSpacing: 0 }}>
-                <thead className="sticky top-0 z-10 bg-white dark:bg-[#23272c]">
+                <thead className="sticky top-0 z-20 bg-white">
                   <tr className="border-t border-b border-gray-200">
                     <th
                       className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
-                      style={{
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 2,
-                        background: "#fff",
-                      }}
                     >
                       <button
                         type="button"
@@ -145,34 +139,16 @@ export function ExtensionsOverviewTable() {
                     </th>
                     <th
                       className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}
-                      style={{
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 2,
-                        background: "#fff",
-                      }}
                     >
                       Name
                     </th>
                     <th
                       className={`${cellPad} ${rowPad} text-left min-w-[160px] font-bold bg-white`}
-                      style={{
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 2,
-                        background: "#fff",
-                      }}
                     >
                       Type
                     </th>
                     <th
                       className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}
-                      style={{
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 2,
-                        background: "#fff",
-                      }}
                     >
                       Omit from directory
                     </th>

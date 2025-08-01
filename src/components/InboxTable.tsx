@@ -49,40 +49,80 @@ type Inbox = {
   team: TeamMember[];
 };
 
+const CHANNEL_ICONS: Record<string, React.ReactNode> = {
+  facebook: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <circle cx="9" cy="9" r="9" fill="#1877F2"/>
+      <path d="M12.5 9.75H10.75V15H8.25V9.75H7V7.5H8.25V6.5C8.25 5.25736 9.25736 4.25 10.5 4.25H12.5V6.5H10.75V7.5H12.5V9.75Z" fill="white"/>
+    </svg>
+  ),
+  instagram: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#E1306C"/>
+      <circle cx="9" cy="9" r="3" stroke="white" strokeWidth="1.5"/>
+      <circle cx="13" cy="5" r="1" fill="white"/>
+    </svg>
+  ),
+  phone: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 6.5C5 10.09 7.91 13 11.5 13H13V11.5C13 11.22 12.78 11 12.5 11H11.5C10.12 11 9 9.88 9 8.5V7.5C9 7.22 8.78 7 8.5 7H7C6.72 7 6.5 6.78 6.5 6.5V5H5V6.5Z" fill="white"/>
+    </svg>
+  ),
+  queue: (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="inline mr-2" fill="none">
+      <rect width="18" height="18" rx="4" fill="#222"/>
+      <path d="M5 7h8v1H5V7zm0 3h8v1H5v-1z" fill="white"/>
+    </svg>
+  ),
+};
+
+// Use screenshot colors for first 3 avatars
+const TEAM_COLORS = [
+  "#6b6712", // olive
+  "#16597f", // blue
+  "#a44d0c", // orange
+  "#2d3436", // fallback dark
+  "#f39c12", // fallback yellow
+  "#27ae60", // fallback green
+  "#d35400", // fallback brown
+  "#34495e", // fallback navy
+];
+
 export const INBOXES: Inbox[] = [
   // ... unchanged ...
   {
     id: 1,
     name: "Location",
     channels: [{ type: "phone", label: "+1 385 300 2743" }],
-    team: [{ name: "Alice Martin", initials: "AM", color: "#6b6712" }],
+    team: [{ name: "Alice Martin", initials: "AM", color: TEAM_COLORS[0] }],
   },
   {
     id: 2,
     name: "Lorena test",
     channels: [],
-    team: [{ name: "Rosa Cruz", initials: "RC", color: "#16597f" }],
+    team: [{ name: "Rosa Cruz", initials: "RC", color: TEAM_COLORS[1] }],
   },
   {
     id: 3,
     name: "Martin Chat",
     channels: [],
-    team: [{ name: "Martin Miller", initials: "MM", color: "#a44d0c" }],
+    team: [{ name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] }],
   },
   {
     id: 4,
     name: "Martin testfest",
     channels: [],
     team: [
-      { name: "Martin Miller", initials: "MM", color: "#a44d0c" },
-      { name: "Sam Doe", initials: "SD", color: "#16597f" },
+      { name: "Martin Miller", initials: "MM", color: TEAM_COLORS[2] },
+      { name: "Sam Doe", initials: "SD", color: TEAM_COLORS[1] },
     ],
   },
   {
     id: 5,
     name: "Michel's",
     channels: [],
-    team: [{ name: "Michel P.", initials: "MP", color: "#2d3436" }],
+    team: [{ name: "Michel P.", initials: "MP", color: TEAM_COLORS[3] }],
   },
   {
     id: 6,
@@ -95,9 +135,9 @@ export const INBOXES: Inbox[] = [
     name: "nnn",
     channels: [{ type: "phone", label: "+1 385 243 0908" }],
     team: [
-      { name: "Alice N.", initials: "AN", color: "#a44d0c" },
-      { name: "Nina R.", initials: "NR", color: "#6b6712" },
-      { name: "Rosa S.", initials: "RS", color: "#f39c12" },
+      { name: "Alice N.", initials: "AN", color: TEAM_COLORS[2] },
+      { name: "Nina R.", initials: "NR", color: TEAM_COLORS[0] },
+      { name: "Rosa S.", initials: "RS", color: TEAM_COLORS[4] },
     ],
   },
   {
@@ -110,21 +150,21 @@ export const INBOXES: Inbox[] = [
       { type: "queue", label: "Call Queue Dial Plan 1 385 300 2678", extra: "+1 385 300 2678" },
     ],
     team: [
-      { name: "Paul G.", initials: "PG", color: "#6b6712" },
-      { name: "Phil W.", initials: "PW", color: "#16597f" },
-      { name: "Wendy B.", initials: "WB", color: "#a44d0c" },
-      { name: "Extra 1", initials: "E1", color: "#2d3436" },
-      { name: "Extra 2", initials: "E2", color: "#f39c12" },
-      { name: "Extra 3", initials: "E3", color: "#27ae60" },
-      { name: "Extra 4", initials: "E4", color: "#d35400" },
-      { name: "Extra 5", initials: "E5", color: "#34495e" },
+      { name: "Paul G.", initials: "PG", color: TEAM_COLORS[0] },
+      { name: "Phil W.", initials: "PW", color: TEAM_COLORS[1] },
+      { name: "Wendy B.", initials: "WB", color: TEAM_COLORS[2] },
+      { name: "Extra 1", initials: "E1", color: TEAM_COLORS[3] },
+      { name: "Extra 2", initials: "E2", color: TEAM_COLORS[4] },
+      { name: "Extra 3", initials: "E3", color: TEAM_COLORS[5] },
+      { name: "Extra 4", initials: "E4", color: TEAM_COLORS[6] },
+      { name: "Extra 5", initials: "E5", color: TEAM_COLORS[7] },
     ],
   },
   {
     id: 9,
     name: "patate",
     channels: [],
-    team: [{ name: "Rex E.", initials: "RE", color: "#f39c12" }],
+    team: [{ name: "Rex E.", initials: "RE", color: TEAM_COLORS[4] }],
   },
   {
     id: 10,
@@ -144,7 +184,6 @@ type InboxTableProps = {
   setDensity?: (d: any) => void;
   setColumnOrder?: (o: any) => void;
   rightPanelOpen?: boolean;
-  onRowClick?: (inbox: Inbox) => void;
 };
 
 const DEFAULT_VISIBLE = {
@@ -166,7 +205,73 @@ const MORE_MENU_ITEMS = [
   "Delete inbox",
 ];
 
-// ... OverlappingTeamAvatars unchanged ...
+// Overlapping team avatars, matching screenshot, bigger and +N on top
+function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
+  const maxVisible = 3;
+  const visibleMembers = team.slice(0, maxVisible);
+  const extraCount = team.length - maxVisible;
+
+  // Use screenshot colors for first 3, fallback to member.color or gray
+  const colorPalette = ["#6b6712", "#16597f", "#a44d0c"];
+  const size = 38;
+  const fontSize = 17;
+
+  return (
+    <div className="flex items-center" style={{ minWidth: 0 }}>
+      <div className="relative flex" style={{ minWidth: 0, height: size }}>
+        {visibleMembers.map((member, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: idx * (size * 0.5),
+              width: size,
+              height: size,
+              background: colorPalette[idx] || member.color || "#888",
+              zIndex: idx + 1,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
+            }}
+            title={member.name}
+          >
+            {member.initials}
+          </div>
+        ))}
+        {extraCount > 0 && (
+          <div
+            className="flex items-center justify-center rounded-full border-2 border-white absolute"
+            style={{
+              left: maxVisible * (size * 0.5),
+              width: size,
+              height: size,
+              background: "#000",
+              zIndex: 99,
+              fontWeight: 700,
+              fontSize,
+              color: "#fff",
+              fontFamily: "sans-serif",
+              boxSizing: "content-box",
+              transition: "box-shadow 0.2s",
+              boxShadow: "0 0 0 0px #fff",
+              userSelect: "none",
+            }}
+            title={`+${extraCount} more`}
+          >
+            +{extraCount}
+          </div>
+        )}
+        {/* Container width: enough for all circles */}
+        <div style={{ width: (Math.min(team.length, maxVisible) + (extraCount > 0 ? 1 : 0)) * (size * 0.5) + size * 0.5, height: size, pointerEvents: "none" }} />
+      </div>
+    </div>
+  );
+}
 
 export function InboxTable({
   inboxes,
@@ -178,11 +283,148 @@ export function InboxTable({
   setDensity,
   setColumnOrder,
   rightPanelOpen = false,
-  onRowClick,
 }: InboxTableProps) {
-  // ... state and logic unchanged ...
+  const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
+  const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [localColumnOrder, setLocalColumnOrder] = useState<string[]>([...DEFAULT_ORDER]);
+  const visible = visibleProp || localVisible;
+  const density = densityProp || localDensity;
+  const columnOrder = columnOrderProp || localColumnOrder;
 
-  // ... rest of the code unchanged ...
+  const [selected, setSelected] = useState<number[]>([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [filterBarOpen, setFilterBarOpen] = useState(false);
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
+  const [hoveredPopover, setHoveredPopover] = useState<number | null>(null);
+
+  const filtered = inboxes.filter(
+    (i) => i.name.toLowerCase().includes(search.toLowerCase())
+  );
+  const sorted = [...filtered].sort((a, b) => {
+    if (a.name === b.name) return 0;
+    if (nameSort === "asc") return a.name.localeCompare(b.name);
+    return b.name.localeCompare(a.name);
+  });
+  const total = sorted.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  const allSelected = paged.length > 0 && paged.every((i) => selected.includes(i.id));
+  const someSelected = paged.some((i) => selected.includes(i.id)) && !allSelected;
+
+  function handleSelectAllCheckbox() {
+    if (allSelected || someSelected) {
+      setSelected([]);
+    } else {
+      setSelected([...selected, ...paged.filter((i) => !selected.includes(i.id)).map((i) => i.id)]);
+    }
+  }
+  function toggleSelect(id: number) {
+    setSelected(selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id]);
+  }
+  function handleRowsPerPage(e: React.ChangeEvent<HTMLSelectElement>) {
+    setRowsPerPage(Number(e.target.value));
+    setPage(1);
+  }
+  function handleClearSelection() {
+    setSelected([]);
+  }
+  function handleNameSort() {
+    setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
+  }
+  function handleToggleColumn(key: string) {
+    if (key === "name") return; // Name is always visible
+    if (setVisible) setVisible((v: any) => ({ ...v, [key]: !v[key] }));
+    else setLocalVisible((v) => ({ ...v, [key]: !v[key] }));
+  }
+  function handleResetColumns() {
+    if (setVisible) setVisible(DEFAULT_VISIBLE);
+    else setLocalVisible(DEFAULT_VISIBLE);
+    if (setDensity) setDensity("comfortable");
+    else setLocalDensity("comfortable");
+    if (setColumnOrder) setColumnOrder([...DEFAULT_ORDER]);
+    else setLocalColumnOrder([...DEFAULT_ORDER]);
+  }
+
+  const rowPad = density === "compact" ? "py-2" : "py-3";
+  const cellPad = density === "compact" ? "px-2" : "px-2";
+
+  // --- Top bar (search + actions), matches Users page ---
+  const topBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2">
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <div className="relative w-56">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 dark:bg-[#181c20] text-gray-700 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:bg-gray-100 dark:focus:bg-[#181c20] border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <button
+          className="text-black dark:text-white font-medium px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-[#23272c] transition"
+          onClick={handleSelectAllCheckbox}
+        >
+          Select all {total}
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-0">
+        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Export"
+          >
+            <Download className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`p-0.5 w-8 h-8 ${filterBarOpen ? "bg-blue-50 dark:bg-[#23272c] text-blue-700 dark:text-blue-400" : "text-blue-700 dark:text-blue-400 hover:bg-transparent focus:bg-transparent"}`}
+            aria-label="Filter"
+            onClick={() => setFilterBarOpen((v) => !v)}
+          >
+            <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700 dark:text-blue-400" : ""}`} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-blue-700 dark:text-blue-400 p-0.5 w-8 h-8 hover:bg-transparent focus:bg-transparent"
+            aria-label="Modify table"
+            onClick={() => {
+              if (onOpenTablePanel) {
+                onOpenTablePanel({
+                  visible,
+                  onToggle: handleToggleColumn,
+                  onReset: handleResetColumns,
+                  density,
+                  onDensityChange: setDensity ? setDensity : setLocalDensity,
+                  columnOrder,
+                  onColumnOrderChange: setColumnOrder ? setColumnOrder : setLocalColumnOrder,
+                });
+              }
+            }}
+          >
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
@@ -202,7 +444,66 @@ export function InboxTable({
                 Create an inbox
               </Button>
             </div>
-            {/* ... topBar ... */}
+            {topBar}
+            {/* Filter bar (optional, as in Users page) */}
+            {filterBarOpen && (
+              <div className="pt-2">
+                <div className="border-t border-gray-200 dark:border-[#23272c]" />
+              </div>
+            )}
+            <div
+              className={`overflow-hidden transition-all duration-300 ease-in-out`}
+              style={{
+                maxHeight: filterBarOpen ? 52 : 0,
+                opacity: filterBarOpen ? 1 : 0,
+              }}
+            >
+              <div className="flex items-center px-0 pt-3 pb-1">
+                {filterPopoverOpen ? (
+                  <Popover open={filterPopoverOpen} onOpenChange={setFilterPopoverOpen}>
+                    <PopoverTrigger asChild>
+                      <button
+                        className="w-8 h-8 flex items-center justify-center rounded bg-black dark:bg-[#181c20]"
+                        aria-label="Remove filter"
+                        type="button"
+                        tabIndex={0}
+                        style={{ minWidth: 32, minHeight: 32 }}
+                      >
+                        <Minus className="w-6 h-6 text-white" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
+                      <div className="p-4">
+                        <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">Filter by</div>
+                        <div className="flex flex-col gap-2">
+                          {FILTER_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-[#181c20] text-base text-gray-900 dark:text-gray-100"
+                              tabIndex={0}
+                              type="button"
+                              onClick={() => setFilterPopoverOpen(false)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  <Button
+                    variant="default"
+                    className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] rounded px-4 py-2 text-base font-medium flex items-center gap-2"
+                    size="sm"
+                    onClick={() => setFilterPopoverOpen(true)}
+                  >
+                    <Plus className="w-5 h-5 mr-1" />
+                    Add filter
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
           <div className="flex flex-col flex-1 min-h-0 px-6 pb-6 min-w-0">
             <div
@@ -262,11 +563,7 @@ export function InboxTable({
                 </thead>
                 <tbody>
                   {paged.map((inbox) => (
-                    <tr
-                      key={inbox.id}
-                      className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c] cursor-pointer"
-                      onClick={() => onRowClick && onRowClick(inbox)}
-                    >
+                    <tr key={inbox.id} className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]">
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
                         if (colKey === "name") {
@@ -364,7 +661,46 @@ export function InboxTable({
                 </tbody>
               </table>
             </div>
-            {/* ... pagination ... */}
+            <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                <select
+                  className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
+                  value={rowsPerPage}
+                  onChange={handleRowsPerPage}
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">
+                {total === 0
+                  ? "0"
+                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-black dark:text-white"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+                <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-black dark:text-white"
+                  disabled={page === pageCount || pageCount === 0}
+                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                >
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
