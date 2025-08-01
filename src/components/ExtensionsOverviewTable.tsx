@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, Download } from "lucide-react";
-import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
+import { ALL_EXTENSIONS_MODEL, DIAL_PLANS_MODEL, RING_GROUPS_MODEL, VIRTUAL_FAX_MODEL, SHARED_VOICEMAIL_MODEL, CONFERENCE_BRIDGES_MODEL } from "@/data/extensionsModel";
+import { directExtensions } from "@/data/extensionUserLinkModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -11,8 +12,48 @@ export function ExtensionsOverviewTable() {
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [sortAsc, setSortAsc] = useState(true);
 
+  // Compose the full list: use directExtensions for "Direct extension" rows, then add the rest
+  const allRows = [
+    ...directExtensions.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Direct extension",
+      omitFromDirectory: row.omit,
+    })),
+    ...DIAL_PLANS_MODEL.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Dial plan",
+      omitFromDirectory: row.omitFromDirectory,
+    })),
+    ...RING_GROUPS_MODEL.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Ring group",
+      omitFromDirectory: row.omitFromDirectory,
+    })),
+    ...VIRTUAL_FAX_MODEL.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Virtual fax",
+      omitFromDirectory: row.omitFromDirectory,
+    })),
+    ...SHARED_VOICEMAIL_MODEL.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Shared voicemail",
+      omitFromDirectory: row.omitFromDirectory,
+    })),
+    ...CONFERENCE_BRIDGES_MODEL.map(row => ({
+      extension: row.extension,
+      name: row.name,
+      type: "Conference bridge",
+      omitFromDirectory: row.omitFromDirectory,
+    })),
+  ];
+
   // Search and sort
-  const filtered = ALL_EXTENSIONS_MODEL.filter(
+  const filtered = allRows.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -201,7 +242,7 @@ export function ExtensionsOverviewTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
