@@ -48,6 +48,7 @@ const navItems = [
     solidIcon: BotIcon,
     to: "/digital-workforce",
     new: true,
+    multiline: true,
   },
   {
     label: "Devices",
@@ -150,8 +151,17 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   <span
                     className={`${
                       active ? "text-blue-600" : "text-white"
-                    } text-xs font-normal tracking-tight pr-2 whitespace-nowrap overflow-hidden text-ellipsis`}
-                    style={{ letterSpacing: "-0.01em", maxWidth: 90, lineHeight: "1.2" }}
+                    } text-xs font-normal tracking-tight pr-2 ${
+                      item.multiline
+                        ? "whitespace-normal leading-tight"
+                        : "whitespace-nowrap overflow-hidden text-ellipsis"
+                    }`}
+                    style={{
+                      letterSpacing: "-0.01em",
+                      maxWidth: item.multiline ? 70 : 90,
+                      lineHeight: item.multiline ? "1.1" : "1.2",
+                      display: "block",
+                    }}
                   >
                     {item.label}
                   </span>
