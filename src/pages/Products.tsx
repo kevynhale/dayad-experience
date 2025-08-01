@@ -4,15 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
-
-const SUMMARY = [
-  { label: "users", value: 12 },
-  { label: "direct extensions", value: 120 },
-  { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
-  { label: "devices", value: 87 },
-  { label: "dial plans", value: 12 },
-  { label: "emergency locations", value: 8 },
-];
+import { directExtensions } from "@/data/extensionUserLinkModel";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -58,6 +50,16 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const navigate = useNavigate();
+
+  // Dynamic summary values
+  const SUMMARY = [
+    { label: "users", value: 12 },
+    { label: "direct extensions", value: directExtensions.length },
+    { label: "phone numbers", value: 3, sub: ["1 standard", "1 international", "1 toll-free"] },
+    { label: "devices", value: 87 },
+    { label: "dial plans", value: 12 },
+    { label: "emergency locations", value: 8 },
+  ];
 
   return (
     <div className="p-8 max-w-6xl mx-auto">
