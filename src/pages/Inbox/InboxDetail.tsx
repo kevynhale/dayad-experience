@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical } from "lucide-react";
 
@@ -47,8 +46,8 @@ export default function InboxDetail() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Show all users
-  let filteredUsers = INITIAL_USERS;
+  // Only show users associated with this inbox (inbox.team)
+  let filteredUsers = inbox?.team ?? [];
 
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
