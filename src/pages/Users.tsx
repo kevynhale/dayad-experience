@@ -1,25 +1,13 @@
-import React, { useState } from "react";
+import React from "react";
 import { UserTable } from "@/components/UserTable";
 
-export type UserType = {
-  id: number;
-  name: string;
-  email: string;
-  status: string;
-  role: string;
-  userGroups: string[];
-  capabilities: string[];
-  extension: string;
-  avatar: string;
-};
-
-export const INITIAL_USERS: UserType[] = [
+export const USERS = [
   {
     id: 1,
     name: "Aaron Jones",
     email: "aaron.jones@logmein.com",
     status: "Inactive",
-    role: "Super admin",
+    role: "[Migrated] - Contact Center Access",
     userGroups: [],
     capabilities: [],
     extension: "0397",
@@ -41,7 +29,7 @@ export const INITIAL_USERS: UserType[] = [
     name: "Adam Sisouphanh",
     email: "adam.sisouphanh@goto.com",
     status: "Inactive",
-    role: "Super admin",
+    role: "[Migrated] - Contact Center Access",
     userGroups: [],
     capabilities: [],
     extension: "",
@@ -148,18 +136,6 @@ export const INITIAL_USERS: UserType[] = [
   },
 ];
 
-const INITIAL_ROLES = [
-  { name: "Super admin" },
-  { name: "Admin" },
-  { name: "Member" },
-  { name: "[Migrated] - Contact Center Access" },
-  { name: "[Migrated] Pay invoices, View invoices, Configure billing" },
-  { name: "[Migrated] - Supervisors" },
-  { name: "[Migrated] View reports" },
-  { name: "Customer Service" },
-  { name: "Testing manager role" },
-];
-
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
@@ -167,16 +143,11 @@ export default function Users({
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
 }) {
-  const [users, setUsers] = useState<UserType[]>(INITIAL_USERS);
-  const [roles] = useState<{ name: string }[]>(INITIAL_ROLES);
-
   return (
     <UserTable
-      users={users}
+      users={USERS}
       sideNavExpanded={sideNavExpanded}
       onOpenTablePanel={onOpenTablePanel}
-      roles={roles}
-      setUsers={setUsers}
     />
   );
 }
