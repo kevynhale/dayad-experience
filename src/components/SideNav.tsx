@@ -115,7 +115,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex items-center my-0.5 mx-1.5 px-2 transition-colors
+              className={`relative flex ${expanded ? "items-center" : "items-center justify-center"} my-0.5 mx-1.5 px-2 transition-colors
                 ${active
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 hover:rounded-lg"
@@ -123,8 +123,12 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
               style={{ minHeight: 48, height: 48 }}
             >
               <div
-                className="flex items-center justify-center mr-2 relative"
-                style={{ width: 32, height: 32, marginLeft: 0 }}
+                className={`flex items-center justify-center relative ${expanded ? "mr-2" : ""}`}
+                style={{
+                  width: 32,
+                  height: 32,
+                  marginLeft: 0,
+                }}
               >
                 <Icon
                   className={`${
