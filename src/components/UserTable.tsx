@@ -197,9 +197,9 @@ function UserTable({
   const rowPad = density === "compact" ? "py-2" : "py-3";
   const cellPad = density === "compact" ? "px-2" : "px-2";
 
-  // Selection bar (shows above the search bar when any users are selected)
+  // Selection bar (shows when any users are selected)
   const selectionBar = (
-    <div className="flex items-center w-full min-h-[40px] mb-2 bg-blue-50 rounded px-3">
+    <div className="flex items-center w-full min-h-[40px] mb-2">
       <span className="text-base font-medium text-black dark:text-white mr-4">{selected.length} selected</span>
       <Button
         variant="ghost"
@@ -241,7 +241,7 @@ function UserTable({
     </div>
   );
 
-  // Default search/actions bar (always visible)
+  // Default search/actions bar (shows when nothing is selected)
   const defaultBar = (
     <div className="flex items-center w-full min-h-[40px] mb-2">
       <div className="relative w-56">
@@ -317,8 +317,7 @@ function UserTable({
                 </Button>
               )}
             </div>
-            {selected.length > 0 && selectionBar}
-            {defaultBar}
+            {selected.length > 0 ? selectionBar : defaultBar}
           </div>
           {/* Main content area: table and pagination */}
           <div className={`flex flex-col flex-1 min-h-0 ${noHorizontalPadding ? "" : "px-6"}`}>
