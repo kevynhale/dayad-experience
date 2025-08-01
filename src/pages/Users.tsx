@@ -1,13 +1,26 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { UserTable } from "@/components/UserTable";
 
-export const USERS = [
+export type UserType = {
+  id: number;
+  name: string;
+  email: string;
+  status: string;
+  role: string;
+  userGroups: string[];
+  capabilities: string[];
+  extension: string;
+  avatar: string;
+};
+
+export const INITIAL_USERS: UserType[] = [
   {
     id: 1,
     name: "Aaron Jones",
     email: "aaron.jones@logmein.com",
     status: "Inactive",
-    role: "[Migrated] - Contact Center Access",
+    role: "Super admin",
     userGroups: [],
     capabilities: [],
     extension: "0397",
@@ -29,7 +42,7 @@ export const USERS = [
     name: "Adam Sisouphanh",
     email: "adam.sisouphanh@goto.com",
     status: "Inactive",
-    role: "[Migrated] - Contact Center Access",
+    role: "Super admin",
     userGroups: [],
     capabilities: [],
     extension: "",
@@ -136,6 +149,18 @@ export const USERS = [
   },
 ];
 
+const INITIAL_ROLES = [
+  { name: "Super admin" },
+  { name: "Admin" },
+  { name: "Member" },
+  { name: "[Migrated] - Contact Center Access" },
+  { name: "[Migrated] Pay invoices, View invoices, Configure billing" },
+  { name: "[Migrated] - Supervisors" },
+  { name: "[Migrated] View reports" },
+  { name: "Customer Service" },
+  { name: "Testing manager role" },
+];
+
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
@@ -143,11 +168,23 @@ export default function Users({
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
 }) {
+  const [users, setUsers] = useState<UserType[]>(INITIAL_USERS);
+  const [roles] = useState<{ name: string }[]>(INITIAL_ROLES);
+  const navigate = useNavigate();
+
+  // Pass onRowClick to UserTable
+  const handleRowClick = (user: UserType) => {
+    navigate(`/people/users/${user.id}`);
+  };
+
   return (
     <UserTable
-      users={USERS}
+      users={users}
       sideNavExpanded={sideNavExpanded}
       onOpenTablePanel={onOpenTablePanel}
+      roles={roles}
+      setUsers={setUsers}
+      onRowClick={handleRowClick}
     />
   );
 }
