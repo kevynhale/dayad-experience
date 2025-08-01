@@ -120,7 +120,6 @@ export default function RolesAndPermissions({
     mode: "table" as const,
   };
 
-  // --- Main page content area (matches Users/Inbox) ---
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white dark:bg-[#23272c] relative">
       <div className="flex flex-col flex-1 min-h-0 min-w-0 h-full relative">
@@ -252,11 +251,10 @@ export default function RolesAndPermissions({
                 </div>
                 {/* Main content area: table and panel */}
                 <div className="relative flex-1 min-h-0 min-w-0 h-full">
-                  <div
-                    className="relative flex flex-row h-full w-full items-stretch min-h-0 min-w-0"
-                  >
+                  <div className="relative flex h-full min-h-0 min-w-0">
+                    {/* Table area */}
                     <div
-                      className="relative flex-1 min-w-0 h-full"
+                      className="flex-1 min-w-0 h-full"
                       style={{
                         marginRight: sideNavExpanded && panelOpen ? PANEL_WIDTH : 0,
                         transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
@@ -335,7 +333,7 @@ export default function RolesAndPermissions({
                         </table>
                       </div>
                     </div>
-                    {/* Column settings panel as side panel, full height of page content, flush right */}
+                    {/* Column settings panel as sibling, absolutely positioned, full height, flush right */}
                     {sideNavExpanded && panelOpen && (
                       <div
                         style={{
