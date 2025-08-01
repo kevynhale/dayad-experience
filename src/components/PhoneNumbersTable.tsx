@@ -299,7 +299,7 @@ export function PhoneNumbersTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white">
                   <tr className="border-t border-b border-gray-200">
                     {columnOrder.map((colKey) => {
                       if (!visible[colKey]) return null;
