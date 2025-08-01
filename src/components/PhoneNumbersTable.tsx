@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Download,
   SlidersHorizontal,
   Plus,
   Minus,
+  Users as UsersIcon,
+  Trash2,
+  MoreVertical,
+  Filter,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -153,11 +157,77 @@ export function PhoneNumbersTable() {
   const rowPad = "py-3"; // Match users table
   const cellPad = "px-2";
 
-  // Top bar (search, select all, icons)
-  const topBar = (
-    <div className="flex items-center w-full min-h-[40px] mb-2">
+  // --- Selection bar (when rows are selected) ---
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <button
+          className="text-base font-semibold text-black hover:underline"
+          onClick={() => setSelected(filtered.map(row => row.id))}
+          tabIndex={0}
+          type="button"
+        >
+          Select all {total}
+        </button>
+        <button
+          className="ml-2 text-base font-normal text-black hover:underline"
+          onClick={() => setSelected([])}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button variant="ghost" size="icon" className="text-blue-700 p-0.5 w-8 h-8 hover:bg-blue-50" tabIndex={0}>
+          <UsersIcon className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 p-0.5 w-8 h-8 hover:bg-blue-50" tabIndex={0}>
+          <Download className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 p-0.5 w-8 h-8 hover:bg-blue-50" tabIndex={0}>
+          <Trash2 className="w-5 h-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-blue-700 p-0.5 w-8 h-8 hover:bg-blue-50" tabIndex={0}>
+          <MoreVertical className="w-5 h-5" />
+        </Button>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className={`p-0.5 w-8 h-8 ${filterBarOpen ? "bg-blue-50 text-blue-700" : "text-blue-700 hover:bg-transparent focus:bg-transparent"}`}
+          aria-label="Filter"
+          onClick={() => setFilterBarOpen((v) => !v)}
+        >
+          <Filter className={`w-5 h-5 ${filterBarOpen ? "text-blue-700" : ""}`} />
+        </Button>
+      </div>
+    </div>
+  );
+
+  // --- Default bar (when no selection) ---
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-4 flex-shrink-0">
-        <div className="relative w-64">
+        <div className="relative w-56">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
@@ -249,40 +319,51 @@ export function PhoneNumbersTable() {
     </div>
   );
 
+  // --- Filter bubbles (tabs) with border and less padding ---
+  const filterTabs = (
+    <div className="flex items-center gap-2 pt-2 pb-3">
+      {TABS.map((t) => (
+        <button
+          key={t.value}
+          className={`border text-base font-medium rounded-full transition-colors
+            ${
+              tab === t.value
+                ? "border-[#316be8] bg-[#eaf0fe] text-[#316be8]"
+                : "border-gray-300 bg-white text-gray-800 hover:bg-gray-100"
+            }
+          `}
+          onClick={() => setTab(t.value)}
+          type="button"
+          style={{
+            fontWeight: tab === t.value ? 600 : 500,
+            fontSize: 15,
+            minWidth: 0,
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 5,
+            paddingBottom: 5,
+            borderWidth: 1,
+          }}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="flex flex-col h-full min-h-0 w-full">
-      {/* Tabs */}
-      <div className="flex items-center gap-2 pt-2 pb-3">
-        {TABS.map((t) => (
-          <button
-            key={t.value}
-            className={`px-4 py-1.5 rounded-full text-base font-medium transition-colors ${
-              tab === t.value
-                ? "bg-[#316be8] text-white"
-                : "bg-gray-100 text-gray-800 hover:bg-gray-200"
-            }`}
-            onClick={() => setTab(t.value)}
-            type="button"
-            style={{
-              fontWeight: tab === t.value ? 600 : 500,
-              fontSize: 16,
-              minWidth: 90,
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Filter bubbles */}
+      {filterTabs}
       {/* Divider under tabs */}
       <div className="border-b border-gray-200 mb-4" />
       {/* Table area */}
       <div className="flex-1 min-h-0 flex flex-col">
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
-          {/* Search bar */}
+          {/* Search/selection bar */}
           <div className="flex flex-col gap-0 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            {topBar}
-            {/* Divider under search */}
-            <div className="border-b border-gray-200 mb-2" />
+            {selected.length > 0 ? selectionBar : defaultBar}
+            {/* (No extra divider here) */}
             {filterBarOpen && filterBar}
             {animatedFilterBar}
           </div>
