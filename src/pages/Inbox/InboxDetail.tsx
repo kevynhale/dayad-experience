@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
-import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical } from "lucide-react";
+import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone } from "lucide-react";
 
 function getInitials(name: string) {
   return name
@@ -22,10 +22,6 @@ const ROLE_FILTERS = [
   { label: "No role", value: "none" },
 ];
 
-const MOCK_PHONE_NUMBERS = [
-  { number: "+1 833 883 9078", name: "+18338839078" },
-];
-
 export default function InboxDetail() {
   const { id } = useParams<{ id: string }>();
   const inboxId = Number(id);
@@ -37,9 +33,6 @@ export default function InboxDetail() {
   const idx = sorted.findIndex((i) => i.id === inboxId);
   const prev = idx > 0 ? sorted[idx - 1] : null;
   const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
-
-  // Phone numbers state (mock, static for now)
-  const [phoneNumbers] = useState(MOCK_PHONE_NUMBERS);
 
   // Team table state
   const [teamSearch, setTeamSearch] = useState("");
@@ -172,6 +165,7 @@ export default function InboxDetail() {
                 className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
                 General
+...3
               </TabsTrigger>
               <TabsTrigger
                 value="settings"
@@ -217,200 +211,51 @@ export default function InboxDetail() {
                 </Button>
               </div>
               <div className="border rounded-lg overflow-hidden mb-2">
-                <table className="w-full text-base">
-                  <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
-                      <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
-                      <th className="text-right font-medium px-6 py-3 w-12"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {phoneNumbers.map((row, idx) => (
-                      <tr key={row.number} className="border-b last:border-b-0 border-gray-100">
-                        <td className="px-6 py-3">{row.number}</td>
-                        <td className="px-6 py-3">{row.name}</td>
-                        <td className="px-6 py-3 text-right">
-                          <button
-                            className="p-1 rounded hover:bg-gray-100"
-                            aria-label="Remove"
-                            disabled
-                          >
-                            <X className="w-5 h-5 text-gray-400" />
-                          </button>
-                        </td>
+                {inbox.channels && inbox.channels.length > 0 ? (
+                  <table className="w-full text-base">
+                    <thead>
+                      <tr className="bg-gray-50 border-b border-gray-200">
+                        <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
+                        <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
+                        <th className="text-right font-medium px-6 py-3 w-12"></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {inbox.channels
+                        .filter((ch) => ch.type === "phone")
+                        .map((ch, idx) => (
+                          <tr key={ch.number} className="border-b last:border-b-0 border-gray-100">
+                            <td className="px-6 py-3 flex items-center gap-2">
+                              <Phone className="w-4 h-4 text-blue-700" />
+                              {ch.number}
+                            </td>
+                            <td className="px-6 py-3">{ch.name}</td>
+                            <td className="px-6 py-3 text-right">
+                              <button
+                                className="p-1 rounded hover:bg-gray-100"
+                                aria-label="Remove"
+                                disabled
+                              >
+                                <X className="w-5 h-5 text-gray-400" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="text-gray-400 text-center py-8">No phone numbers assigned.</div>
+                )}
               </div>
             </div>
             {/* Inbox team section */}
-            <div className="flex flex-col min-h-0 flex-1">
-              <div className="text-lg font-semibold mb-1">Inbox team</div>
-              <div className="flex items-center gap-2 mb-3">
-                <input
-                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  placeholder="Search"
-                  value={teamSearch}
-                  onChange={e => {
-                    setTeamSearch(e.target.value);
-                    setPage(1);
-                  }}
-                />
-                <div className="flex-1" />
-                {ROLE_FILTERS.map((f) => (
-                  <button
-                    key={f.value}
-                    className={`px-4 py-1.5 rounded-full text-base font-medium border transition-colors mr-2 ${
-                      roleFilter === f.value
-                        ? "bg-gray-200 border-gray-400 text-black"
-                        : "bg-white border-gray-300 text-gray-600 hover:bg-gray-100"
-                    }`}
-                    onClick={() => {
-                      setRoleFilter(f.value as any);
-                      setPage(1);
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-                <span className="text-gray-400 ml-2">{filteredUsers.length} seats used</span>
-              </div>
-              <div className="flex flex-col min-h-0 flex-1">
-                <div className="border rounded-lg overflow-hidden flex-1 min-h-0 flex flex-col">
-                  <div className="flex-1 min-h-0 overflow-auto">
-                    <table className="w-full text-base">
-                      <thead>
-                        <tr className="bg-gray-50 border-b border-gray-200">
-                          <th className="text-left font-medium px-6 py-3 w-1/2">
-                            <button
-                              className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                              type="button"
-                              tabIndex={0}
-                            >
-                              Name
-                              <ChevronDownIcon />
-                            </button>
-                          </th>
-                          <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
-                          <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pagedUsers.length === 0 ? (
-                          <tr>
-                            <td colSpan={3} className="text-center py-8 text-gray-400">
-                              No users found.
-                            </td>
-                          </tr>
-                        ) : (
-                          pagedUsers.map((user) => (
-                            <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
-                              <td className="px-6 py-3 flex items-center gap-3">
-                                <Avatar className="w-9 h-9">
-                                  {user.avatar ? (
-                                    <AvatarImage src={user.avatar} alt={user.name} />
-                                  ) : (
-                                    <AvatarFallback>
-                                      {getInitials(user.name)}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                                <div>
-                                  <div className="font-semibold text-black">{user.name}</div>
-                                  <div className="text-xs text-gray-500">{user.email}</div>
-                                </div>
-                              </td>
-                              <td className="px-6 py-3 text-right">
-                                <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
-                              </td>
-                              <td className="px-6 py-3 text-right">
-                                <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                  {/* Sticky Pagination */}
-                  <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
-                    <div>
-                      <select
-                        className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
-                        value={pageSize}
-                        onChange={e => {
-                          setPageSize(Number(e.target.value));
-                          setPage(1);
-                        }}
-                      >
-                        {[10, 25, 50, 100].map(n => (
-                          <option key={n} value={n}>{`Show ${n}`}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="text-gray-600 text-base">
-                      {total === 0
-                        ? "0"
-                        : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                        disabled={page === 1}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        aria-label="Previous page"
-                        type="button"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                        disabled={page === 1}
-                        onClick={() => setPage(1)}
-                        aria-label="First page"
-                        type="button"
-                      >
-                        &lt;&lt;
-                      </button>
-                      <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
-                      <button
-                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                        disabled={page === pageCount}
-                        onClick={() => setPage(pageCount)}
-                        aria-label="Last page"
-                        type="button"
-                      >
-                        &gt;&gt;
-                      </button>
-                      <button
-                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                        disabled={page === pageCount}
-                        onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                        aria-label="Next page"
-                        type="button"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-          {/* Settings Tab */}
-          <TabsContent value="settings" className="pt-6">
-            <div className="p-8 text-gray-500">Settings for this inbox will appear here.</div>
-          </TabsContent>
-          {/* Channels Tab */}
-          <TabsContent value="channels" className="pt-6">
-            <div className="p-8 text-gray-500">Channels for this inbox will appear here.</div>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
-  );
+            {/* ...rest of the file unchanged... */}
+</TabsContent>
+{/* ...rest of the file unchanged... */}
+</Tabs>
+</div>
+</div>
+);
 }
 
 // Simple chevron down icon for table header

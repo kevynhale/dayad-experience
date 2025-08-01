@@ -11,6 +11,7 @@ import {
   ArrowUp,
   ArrowDown,
   Minus,
+  Phone,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -26,16 +27,9 @@ import {
 } from "@/components/ui/popover";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { INITIAL_USERS } from "@/data/initialModel";
+import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
+// --- Randomly assign phone numbers to inboxes at module load ---
 function getRandomInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -70,11 +64,25 @@ const INBOX_NAMES = [
   "Account Management",
 ];
 
+// Helper to get initials
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 // Generate a random list of inboxes with real users as team
-function generateRandomInboxes() {
+function generateRandomInboxesWithChannels() {
   const inboxCount = getRandomInt(5, 15);
   const usedNames = new Set();
   const inboxes = [];
+  // Copy phone numbers and shuffle for assignment
+  const phoneNumbersPool = [...PHONE_NUMBERS].sort(() => Math.random() - 0.5);
+  let phoneIdx = 0;
+
   for (let i = 0; i < inboxCount; i++) {
     // Pick a unique random name
     let name = "";
@@ -101,22 +109,36 @@ function generateRandomInboxes() {
         supervisor,
       };
     });
+
+    // Randomly assign 0–2 phone numbers as channels
+    const numChannels = Math.random() < 0.5 ? 0 : getRandomInt(1, 2);
+    const channels = [];
+    for (let c = 0; c < numChannels && phoneIdx < phoneNumbersPool.length; c++) {
+      const pn = phoneNumbersPool[phoneIdx++];
+      channels.push({
+        type: "phone",
+        number: pn.number,
+        name: pn.name,
+      });
+    }
+
     inboxes.push({
       id: i + 1,
       name,
-      channels: [],
+      channels,
       team,
     });
   }
   return inboxes;
 }
 
-export const INBOXES = generateRandomInboxes();
+export const INBOXES = generateRandomInboxesWithChannels();
 
 type ChannelType = {
   type: "facebook" | "instagram" | "phone" | "queue";
-  label: string;
-  value?: string;
+  label?: string;
+  number?: string;
+  name?: string;
   extra?: string;
 };
 
@@ -541,7 +563,24 @@ export function InboxTable({
                         if (colKey === "channels") {
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <span className="text-gray-700 dark:text-gray-300">—</span>
+                              {inbox.channels && inbox.channels.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                  {inbox.channels.map((ch, idx) =>
+                                    ch.type === "phone" ? (
+                                      <span key={ch.number} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-50 text-blue-700 text-xs font-medium border border-blue-200">
+                                        <Phone className="w-4 h-4 mr-1" />
+                                        {ch.number}
+                                      </span>
+                                    ) : (
+                                      <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-medium border border-gray-200">
+                                        {ch.label || ch.type}
+                                      </span>
+                                    )
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-gray-400">—</span>
+                              )}
                             </td>
                           );
                         }
