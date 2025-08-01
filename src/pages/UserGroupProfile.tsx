@@ -192,7 +192,7 @@ export default function UserGroupProfile() {
                 </div>
               </div>
               {/* Parent user groups */}
-              <div className="border rounded-lg bg-white p-5 col-span-3 flex flex-col mt-6">
+              <div className="border rounded-lg bg-white p-5 col-span-2 flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-semibold text-lg">Parent user groups</span>
                   <span />
