@@ -336,14 +336,13 @@ function AddRoleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogOverlay
+      {/* Custom overlay: darker, no blur */}
+      <div
+        className="fixed inset-0 z-50"
         style={{
-          background: "rgba(255,255,255,0.75)",
-          backdropFilter: "blur(2px)",
-          position: "fixed",
-          inset: 0,
-          zIndex: 50,
+          background: "rgba(60, 60, 60, 0.32)",
         }}
+        onClick={() => onOpenChange(false)}
       />
       <DialogContent className="max-w-lg w-full">
         <DialogHeader>
