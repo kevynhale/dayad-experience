@@ -40,7 +40,7 @@ const Inboxes = () => {
   };
 
   return (
-    <div className="p-8 h-full w-full flex flex-col" style={{ position: "relative" }}>
+    <div className="h-full w-full flex flex-col min-h-0 min-w-0 relative">
       <InboxTable
         inboxes={INBOXES}
         onOpenTablePanel={handleOpenTablePanel}
