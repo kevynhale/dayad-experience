@@ -1,7 +1,9 @@
+import { InboxTable, INBOXES } from "@/components/InboxTable";
+
 const Inboxes = () => (
-  <div className="p-8">
-    <h1 className="text-3xl font-bold mb-4">Inboxes</h1>
-    <p className="text-lg text-gray-600">This is the Inboxes page.</p>
+  <div className="p-8 h-full w-full flex flex-col">
+    <InboxTable inboxes={INBOXES} />
   </div>
 );
+
 export default Inboxes;
