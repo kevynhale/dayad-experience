@@ -8,7 +8,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
-import { USERS } from "./Users"; // Import USERS array
+import { INITIAL_USERS } from "./Users"; // Import INITIAL_USERS array
 
 // Custom Attendant Console Icon: phone with menu overlay
 function AttendantConsoleIcon() {
@@ -112,7 +112,7 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
 
 // Metrics data (users count is dynamic)
 const METRICS = [
-  { label: "users", value: USERS.length, to: "/people/users" },
+  { label: "users", value: INITIAL_USERS.length, to: "/people/users" },
   { label: "direct extensions", value: 120 },
   {
     label: "phone numbers",
@@ -353,6 +353,3 @@ export default function Products() {
     </TooltipProvider>
   );
 }
-
-// Export USERS for use in Products page
-export { USERS } from "./Users";
