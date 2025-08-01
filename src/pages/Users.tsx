@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserTable } from "@/components/UserTable";
-import { INITIAL_USERS, INITIAL_ROLES } from "@/data/initialModel";
+import { useAccount } from "@/context/AccountContext";
 
-export type UserType = typeof INITIAL_USERS[number];
+export type UserType = ReturnType<typeof useAccount>["data"]["users"][number];
 
 export default function Users({
   sideNavExpanded,
@@ -12,14 +12,20 @@ export default function Users({
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
 }) {
-  const [users, setUsers] = useState<UserType[]>(INITIAL_USERS);
-  const [roles] = useState<{ name: string }[]>(INITIAL_ROLES);
+  const { data } = useAccount();
+  const [users, setUsers] = useState<UserType[]>(data.users);
+  const roles = data.roles;
   const navigate = useNavigate();
 
   // Pass onRowClick to UserTable
   const handleRowClick = (user: UserType) => {
     navigate(`/people/users/${user.id}`);
   };
+
+  // If account changes, update users state
+  React.useEffect(() => {
+    setUsers(data.users);
+  }, [data.users]);
 
   return (
     <UserTable

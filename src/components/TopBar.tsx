@@ -19,20 +19,16 @@ import {
   Check,
   Sun,
   Laptop2,
+  Search,
 } from "lucide-react";
 import React, { useState } from "react";
+import { useAccount } from "@/context/AccountContext";
 
 const pbxOptions = [
   "Search PBXs",
   "PBX 1",
   "PBX 2",
   "PBX 3",
-];
-
-const accountOptions = [
-  "Honest Don's Used Cars",
-  "Acme Corp",
-  "Globex Inc",
 ];
 
 const THEME_OPTIONS = [
@@ -76,11 +72,14 @@ type TopBarProps = {
 
 export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPanel }: TopBarProps) {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
-  const [selectedAccount, setSelectedAccount] = useState(accountOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
+  const [accountSearch, setAccountSearch] = useState("");
+
+  // Account context
+  const { accounts, currentAccount, setCurrentAccount } = useAccount();
 
   // Track which right panel is open for icon state
   const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help" | "gopilot">(setupOpen ? "setup" : null);
@@ -149,6 +148,11 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const isHelpSelected = activePanel === "help";
   const isGoPilotSelected = activePanel === "gopilot";
 
+  // Filtered accounts for search
+  const filteredAccounts = accounts.filter(a =>
+    a.toLowerCase().includes(accountSearch.toLowerCase())
+  );
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
@@ -177,26 +181,46 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
                 aria-label="Select account"
               >
-                <span>{selectedAccount}</span>
+                <span className="truncate max-w-[180px]">{currentAccount}</span>
                 <ChevronDown className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-56 p-0 dark:bg-[#23272c]">
-              <div className="py-2">
-                {accountOptions.map((account) => (
-                  <button
-                    key={account}
-                    className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
-                      selectedAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
-                    }`}
-                    onClick={() => {
-                      setSelectedAccount(account);
-                      setAccountOpen(false);
-                    }}
-                  >
-                    {account}
-                  </button>
-                ))}
+            <PopoverContent align="start" className="w-80 p-0 dark:bg-[#23272c]">
+              <div className="p-2 border-b border-gray-200 dark:border-[#23272c]">
+                <div className="relative">
+                  <input
+                    className="w-full border border-gray-300 dark:border-[#23272c] rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 bg-white dark:bg-[#23272c] text-black dark:text-white"
+                    placeholder="Search..."
+                    value={accountSearch}
+                    onChange={e => setAccountSearch(e.target.value)}
+                    autoFocus
+                  />
+                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                </div>
+              </div>
+              <div className="py-2 max-h-80 overflow-y-auto">
+                <div className="px-4 pb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  My Accounts
+                </div>
+                {filteredAccounts.length === 0 ? (
+                  <div className="px-4 py-2 text-gray-400">No accounts found.</div>
+                ) : (
+                  filteredAccounts.map((account) => (
+                    <button
+                      key={account}
+                      className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
+                        currentAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
+                      }`}
+                      onClick={() => {
+                        setCurrentAccount(account);
+                        setAccountOpen(false);
+                        setAccountSearch("");
+                      }}
+                    >
+                      {account}
+                    </button>
+                  ))
+                )}
               </div>
             </PopoverContent>
           </Popover>
