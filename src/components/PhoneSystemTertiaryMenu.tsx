@@ -206,7 +206,7 @@ export function PhoneSystemTertiaryMenu() {
     location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
-    <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px]">
+    <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px] overflow-y-auto">
       <div className="px-6 mb-6 pt-6">
         <h2 className="text-2xl font-bold text-black">Phone system</h2>
       </div>
