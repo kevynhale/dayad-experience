@@ -147,7 +147,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                   <span
                     className={`${
                       active ? "text-blue-600" : "text-white"
-                    } text-[15px] font-normal tracking-tight pr-3`}
+                    } text-sm font-normal tracking-tight pr-3`}
                     style={{ letterSpacing: "-0.01em" }}
                   >
                     {item.label}
