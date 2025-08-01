@@ -98,7 +98,7 @@ export default function UserProfile() {
         <Tabs defaultValue="overview" className="w-full">
           <div className="flex items-end">
             <TabsList
-              className="flex items-end bg-transparent px-0 border-0 rounded-none"
+              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
               style={{
                 boxShadow: "none",
                 borderRadius: 0,
@@ -106,7 +106,6 @@ export default function UserProfile() {
                 justifyContent: "flex-start",
                 gap: 0,
                 minHeight: 0,
-                marginBottom: 0,
               }}
             >
               <TabsTrigger
@@ -181,14 +180,14 @@ export default function UserProfile() {
               </TabsTrigger>
             </TabsList>
           </div>
-          {/* Divider line under the tab row, flush with tab underline */}
+          {/* Divider line under the tab row */}
           <div
             style={{
               width: "100%",
               height: 1,
               background: "#e5e7eb",
-              margin: 0,
-              padding: 0,
+              marginTop: 0,
+              marginBottom: 0,
             }}
           />
           <TabsContent value="overview" className="pt-6">
