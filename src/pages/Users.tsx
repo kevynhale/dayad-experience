@@ -1,13 +1,25 @@
-import React from "react";
+import React, { useState } from "react";
 import { UserTable } from "@/components/UserTable";
 
-export const USERS = [
+export type UserType = {
+  id: number;
+  name: string;
+  email: string;
+  status: string;
+  role: string;
+  userGroups: string[];
+  capabilities: string[];
+  extension: string;
+  avatar: string;
+};
+
+export const INITIAL_USERS: UserType[] = [
   {
     id: 1,
     name: "Aaron Jones",
     email: "aaron.jones@logmein.com",
     status: "Inactive",
-    role: "[Migrated] - Contact Center Access",
+    role: "Super admin",
     userGroups: [],
     capabilities: [],
     extension: "0397",
@@ -29,7 +41,7 @@ export const USERS = [
     name: "Adam Sisouphanh",
     email: "adam.sisouphanh@goto.com",
     status: "Inactive",
-    role: "[Migrated] - Contact Center Access",
+    role: "Super admin",
     userGroups: [],
     capabilities: [],
     extension: "",
@@ -139,15 +151,23 @@ export const USERS = [
 export default function Users({
   sideNavExpanded,
   onOpenTablePanel,
+  roles,
+  setUsers,
+  users,
 }: {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
+  roles: { name: string }[];
+  setUsers: React.Dispatch<React.SetStateAction<UserType[]>>;
+  users: UserType[];
 }) {
   return (
     <UserTable
-      users={USERS}
+      users={users}
       sideNavExpanded={sideNavExpanded}
       onOpenTablePanel={onOpenTablePanel}
+      roles={roles}
+      setUsers={setUsers}
     />
   );
 }
