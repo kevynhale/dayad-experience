@@ -343,14 +343,233 @@ export default function InboxDetail() {
               </TabsTrigger>
             </TabsList>
           </div>
-          {/* Tab content */}
+        </Tabs>
+      </div>
+      {/* Tab content */}
+      <div className="px-8 pt-6 flex-1 min-h-0">
+        <Tabs defaultValue="general" className="w-full h-full flex flex-col min-h-0">
+          {/* General Tab */}
           <TabsContent value="general" className="w-full flex flex-col min-h-0 h-full">
-            {/* ...General tab content (unchanged)... */}
-            {/* (Omitted for brevity) */}
+            {/* ...existing General tab content... */}
+            {/* Phone numbers section */}
+            <div className="mb-8">
+              <div className="text-lg font-semibold mb-1">Phone numbers</div>
+              <div className="text-sm text-gray-500 mb-3">
+                Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
+              </div>
+              <div className="flex items-center gap-2 mb-3">
+                <input
+                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  placeholder="Search"
+                  disabled
+                />
+                <div className="flex-1" />
+                <Button
+                  variant="outline"
+                  className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded"
+                  type="button"
+                  disabled
+                >
+                  Add number
+                </Button>
+              </div>
+              <div className="border rounded-lg overflow-hidden mb-2">
+                {inbox.channels && inbox.channels.length > 0 ? (
+                  <table className="w-full text-base">
+                    <thead>
+                      <tr className="bg-gray-50 border-b border-gray-200">
+                        <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
+                        <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
+                        <th className="text-right font-medium px-6 py-3 w-12"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {inbox.channels
+                        .filter((ch) => ch.type === "phone")
+                        .map((ch, idx) => (
+                          <tr key={ch.number} className="border-b last:border-b-0 border-gray-100">
+                            <td className="px-6 py-3 flex items-center gap-2">
+                              <Phone className="w-4 h-4 text-blue-700" />
+                              {ch.number}
+                            </td>
+                            <td className="px-6 py-3">{ch.name}</td>
+                            <td className="px-6 py-3 text-right">
+                              <button
+                                className="p-1 rounded hover:bg-gray-100"
+                                aria-label="Remove"
+                                disabled
+                              >
+                                <X className="w-5 h-5 text-gray-400" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="text-gray-400 text-center py-8">No phone numbers assigned.</div>
+                )}
+              </div>
+            </div>
+            {/* Inbox team section */}
+            <div className="flex flex-col min-h-0 flex-1">
+              <div className="text-lg font-semibold mb-1">Inbox team</div>
+              <div className="flex items-center gap-2 mb-3">
+                <input
+                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  placeholder="Search"
+                  value={teamSearch}
+                  onChange={e => {
+                    setTeamSearch(e.target.value);
+                    setPage(1);
+                  }}
+                />
+                <div className="flex-1" />
+                {ROLE_FILTERS.map((f) => (
+                  <button
+                    key={f.value}
+                    className={`px-4 py-1.5 rounded-full text-base font-medium border transition-colors mr-2 ${
+                      roleFilter === f.value
+                        ? "bg-gray-200 border-gray-400 text-black"
+                        : "bg-white border-gray-300 text-gray-600 hover:bg-gray-100"
+                    }`}
+                    onClick={() => {
+                      setRoleFilter(f.value as any);
+                      setPage(1);
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+                <span className="text-gray-400 ml-2">{filteredUsers.length} seats used</span>
+              </div>
+              <div className="flex flex-col min-h-0 flex-1">
+                <div className="border rounded-lg overflow-hidden flex-1 min-h-0 flex flex-col">
+                  <div className="flex-1 min-h-0 overflow-auto">
+                    <table className="w-full text-base">
+                      <thead>
+                        <tr className="bg-gray-50 border-b border-gray-200">
+                          <th className="text-left font-medium px-6 py-3 w-1/2">
+                            <button
+                              className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
+                              type="button"
+                              tabIndex={0}
+                            >
+                              Name
+                              <ChevronDownIcon />
+                            </button>
+                          </th>
+                          <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
+                          <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedUsers.length === 0 ? (
+                          <tr>
+                            <td colSpan={3} className="text-center py-8 text-gray-400">
+                              No users found.
+                            </td>
+                          </tr>
+                        ) : (
+                          pagedUsers.map((user) => (
+                            <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
+                              <td className="px-6 py-3 flex items-center gap-3">
+                                <Avatar className="w-9 h-9">
+                                  {user.avatar ? (
+                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                  ) : (
+                                    <AvatarFallback>
+                                      {getInitials(user.name)}
+                                    </AvatarFallback>
+                                  )}
+                                </Avatar>
+                                <div>
+                                  <div className="font-semibold text-black">{user.name}</div>
+                                  <div className="text-xs text-gray-500">{user.email}</div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-3 text-right">
+                                <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                              </td>
+                              <td className="px-6 py-3 text-right">
+                                <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* Sticky Pagination */}
+                  <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
+                    <div>
+                      <select
+                        className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
+                        value={pageSize}
+                        onChange={e => {
+                          setPageSize(Number(e.target.value));
+                          setPage(1);
+                        }}
+                      >
+                        {[10, 25, 50, 100].map(n => (
+                          <option key={n} value={n}>{`Show ${n}`}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="text-gray-600 text-base">
+                      {total === 0
+                        ? "0"
+                        : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        aria-label="Previous page"
+                        type="button"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === 1}
+                        onClick={() => setPage(1)}
+                        aria-label="First page"
+                        type="button"
+                      >
+                        &lt;&lt;
+                      </button>
+                      <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === pageCount}
+                        onClick={() => setPage(pageCount)}
+                        aria-label="Last page"
+                        type="button"
+                      >
+                        &gt;&gt;
+                      </button>
+                      <button
+                        className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                        disabled={page === pageCount}
+                        onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                        aria-label="Next page"
+                        type="button"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </TabsContent>
+          {/* Settings Tab */}
           <TabsContent value="settings" className="pt-6">
             <div className="p-8 text-gray-500">Settings for this inbox will appear here.</div>
           </TabsContent>
+          {/* Channels Tab */}
           <TabsContent value="channels" className="pt-0">
             <div className="flex w-full h-full min-h-[400px]">
               {/* Sidebar */}
@@ -388,5 +607,14 @@ export default function InboxDetail() {
         </Tabs>
       </div>
     </div>
+  );
+}
+
+// Simple chevron down icon for table header
+function ChevronDownIcon() {
+  return (
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
   );
 }
