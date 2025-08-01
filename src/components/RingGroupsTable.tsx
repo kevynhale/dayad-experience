@@ -80,7 +80,7 @@ export function RingGroupsTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#23272c]">
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
                       <button
@@ -159,7 +159,7 @@ export function RingGroupsTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button

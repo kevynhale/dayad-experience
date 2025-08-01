@@ -72,7 +72,7 @@ export function VirtualFaxTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#23272c]">
                   <tr className="border-t border-b border-gray-200">
                     <th className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}>
                       <button
@@ -86,7 +86,9 @@ export function VirtualFaxTable() {
                       </button>
                     </th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white`}>Name</th>
-                    <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
+                    <th className={`${cell...continued...
+
+Pad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
                   </tr>
                 </thead>
                 <tbody>

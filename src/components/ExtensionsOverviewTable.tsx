@@ -122,7 +122,7 @@ export function ExtensionsOverviewTable() {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900, borderCollapse: "separate", borderSpacing: 0 }}>
-                <thead className="bg-white z-10">
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#23272c]">
                   <tr className="border-t border-b border-gray-200">
                     <th
                       className={`${cellPad} ${rowPad} text-left min-w-[100px] font-bold bg-white`}
