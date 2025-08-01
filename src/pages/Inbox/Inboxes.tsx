@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { InboxTable, INBOXES } from "@/components/InboxTable";
 import { RightPanel } from "@/components/RightPanel";
-import { useNavigate } from "react-router-dom";
 
 const DEFAULT_VISIBLE = {
   name: true,
@@ -18,16 +17,10 @@ const Inboxes = () => {
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
-  const navigate = useNavigate();
 
   // Handler for opening the right panel with correct props
   function handleOpenTablePanel(props: any) {
     setRightPanelOpen(true);
-  }
-
-  // Handler for row click: go to detail view
-  function handleRowClick(inbox: typeof INBOXES[number]) {
-    navigate(`/inbox/inboxes/${inbox.id}`);
   }
 
   // Handlers for ColumnSettingsPanel
@@ -61,7 +54,6 @@ const Inboxes = () => {
         setDensity={setDensity}
         setColumnOrder={setColumnOrder}
         rightPanelOpen={rightPanelOpen}
-        onRowClick={handleRowClick}
       />
       <div
         style={{
