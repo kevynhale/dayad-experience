@@ -357,8 +357,7 @@ export function PhoneNumbersTable() {
                   {paged.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
-                      onClick={() => navigate(`/phone-system/phone-numbers/${row.id}`)}
+                      className="border-b border-gray-100 hover:bg-gray-50 transition"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
                     >
@@ -376,7 +375,17 @@ export function PhoneNumbersTable() {
                                   aria-label={`Select ${row.number}`}
                                   className="w-4 h-4 accent-blue-600"
                                 />
-                                <span className="font-medium text-black">{row.number}</span>
+                                <button
+                                  type="button"
+                                  className="font-medium text-black underline hover:text-blue-700 focus:text-blue-700 transition"
+                                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                    navigate(`/phone-system/phone-numbers/${row.id}`);
+                                  }}
+                                >
+                                  {row.number}
+                                </button>
                               </div>
                             </td>
                           );
