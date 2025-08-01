@@ -39,24 +39,23 @@ function UserProfile() {
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Breadcrumb with arrows on the right */}
-      <div className="flex items-center justify-between text-sm text-gray-500 px-8 pt-8 pb-2">
-        <div className="flex items-center gap-2">
-          <Link to="/people" className="hover:underline text-gray-500">People</Link>
-          <span>/</span>
-          <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
-          <span>/</span>
-          <span className="text-black">{user.name}</span>
-        </div>
-        <div className="flex items-center gap-1 ml-4">
+      {/* Breadcrumb with arrows directly after */}
+      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+        <Link to="/people" className="hover:underline text-gray-500">People</Link>
+        <span>/</span>
+        <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
+        <span>/</span>
+        <span className="text-black">{user.name}</span>
+        {/* Arrows directly after breadcrumb */}
+        <span className="flex items-center gap-1 ml-2">
           <button
             className="p-1 rounded"
             disabled={!prevUser}
             aria-label="Previous user"
             onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
             style={{
-              opacity: prevUser ? 1 : 0.3,
               color: prevUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              opacity: prevUser ? 1 : 0.5,
               cursor: prevUser ? "pointer" : "not-allowed",
               background: "transparent",
             }}
@@ -69,15 +68,15 @@ function UserProfile() {
             aria-label="Next user"
             onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
             style={{
-              opacity: nextUser ? 1 : 0.3,
               color: nextUser ? "#2563eb" : "#9ca3af", // blue-600 or gray-400
+              opacity: nextUser ? 1 : 0.5,
               cursor: nextUser ? "pointer" : "not-allowed",
               background: "transparent",
             }}
           >
             <ArrowRight className="w-5 h-5" />
           </button>
-        </div>
+        </span>
       </div>
       {/* Header */}
       <div className="flex items-center gap-6 px-8 pt-2 pb-4">
