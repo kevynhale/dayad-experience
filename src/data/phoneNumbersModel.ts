@@ -3,13 +3,12 @@ import { DIAL_PLANS_MODEL, RING_GROUPS_MODEL, VIRTUAL_FAX_MODEL, SHARED_VOICEMAI
 
 // Helper to generate a random North American phone number
 function randomNANPNumber() {
-  // Area codes: use a sample of real ones
   const areaCodes = [
     212, 213, 305, 312, 323, 347, 408, 415, 416, 425, 480, 512, 602, 617, 650, 702, 703, 704, 718, 786, 801, 818, 832, 858, 905, 917, 929, 972, 980
   ];
   const area = areaCodes[Math.floor(Math.random() * areaCodes.length)];
-  const central = Math.floor(200 + Math.random() * 800); // 200-999
-  const line = Math.floor(1000 + Math.random() * 9000); // 1000-9999
+  const central = Math.floor(200 + Math.random() * 800);
+  const line = Math.floor(1000 + Math.random() * 9000);
   return `+1 ${area} ${central} ${line}`;
 }
 
@@ -35,6 +34,15 @@ for (const { type, list } of EXTENSION_TYPES) {
   }
 }
 
+// --- DIAL PLAN LINKAGE LOGIC ---
+// We'll mutate DIAL_PLANS_MODEL to add assigned phone numbers
+// (Each dial plan gets an assignedPhoneNumbers: string[] property)
+for (const plan of DIAL_PLANS_MODEL) {
+  if (!Array.isArray(plan.assignedPhoneNumbers)) {
+    plan.assignedPhoneNumbers = [];
+  }
+}
+
 // Generate 10–20 phone numbers
 const count = Math.floor(10 + Math.random() * 11);
 const phoneNumbers = Array.from({ length: count }).map((_, i) => {
@@ -47,6 +55,13 @@ const phoneNumbers = Array.from({ length: count }).map((_, i) => {
     // Pick a random extension
     const ext = allExtensions[Math.floor(Math.random() * allExtensions.length)];
     routeTo = ext;
+    // If it's a dial plan, add this number to its assignedPhoneNumbers
+    if (ext.type === "Dial plan") {
+      const plan = DIAL_PLANS_MODEL.find(p => p.extension === ext.extension);
+      if (plan && Array.isArray(plan.assignedPhoneNumbers)) {
+        plan.assignedPhoneNumbers.push(number);
+      }
+    }
   }
   return {
     id: i + 1,

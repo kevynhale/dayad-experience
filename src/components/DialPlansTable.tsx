@@ -19,10 +19,9 @@ export function DialPlansTable() {
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Use the generated dial plans, add mock callVolume and assignedPhoneNumbers for demo
+  // Use the generated dial plans, add mock callVolume for demo
   const allRows: DialPlanRow[] = DIAL_PLANS_MODEL.map((plan) => ({
     ...plan,
-    assignedPhoneNumbers: [],
     callVolume: Math.floor(Math.random() * 100),
   }));
 
@@ -134,12 +133,12 @@ export function DialPlansTable() {
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
                       <td className={`${cellPad} ${rowPad}`}>
-                        {row.assignedPhoneNumbers && row.assignedPhoneNumbers.length === 0 ? (
-                          <span className="text-[#316be8] font-medium cursor-pointer hover:underline">None</span>
-                        ) : (
-                          row.assignedPhoneNumbers?.map((num, i) => (
+                        {row.assignedPhoneNumbers && row.assignedPhoneNumbers.length > 0 ? (
+                          row.assignedPhoneNumbers.map((num, i) => (
                             <span key={num} className="text-black">{num}{i < (row.assignedPhoneNumbers?.length ?? 0) - 1 ? ", " : ""}</span>
                           ))
+                        ) : (
+                          <span className="text-[#316be8] font-medium cursor-pointer hover:underline">None</span>
                         )}
                       </td>
                       <td className={`${cellPad} ${rowPad}`}>
@@ -188,7 +187,7 @@ export function DialPlansTable() {
             disabled={page === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Button>
           <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
           <Button
