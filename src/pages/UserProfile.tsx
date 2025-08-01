@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
+import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
 
 const STATUS_STYLES: Record<string, { bg: string }> = {
   "Active": { bg: "#eaf4ef" },
@@ -50,13 +51,25 @@ function ScreenshotMenu({ open, anchorEl, onClose }: { open: boolean; anchorEl: 
   );
 }
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 function OverviewTab({ user }: { user: any }) {
-  // Collapsible state for containers with chevrons
   const [devicesOpen, setDevicesOpen] = useState(true);
   const [networkOpen, setNetworkOpen] = useState(true);
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [billedOpen, setBilledOpen] = useState(true);
   const [groupTab, setGroupTab] = useState<"member" | "manager">("member");
+
+  // Find groups where user is a member or manager
+  const memberGroups = INITIAL_USER_GROUPS.filter(g => Array.isArray(g.members) && g.members.includes(user.id));
+  const managerGroups = INITIAL_USER_GROUPS.filter(g => Array.isArray(g.managers) && g.managers.includes(user.id));
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 items-start">
@@ -215,9 +228,50 @@ function OverviewTab({ user }: { user: any }) {
                   Group manager
                 </button>
               </div>
-              <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                <Users className="w-10 h-10 mb-2" />
-                <span className="text-base text-gray-500">Associated user groups will appear here.</span>
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left font-medium py-2 px-0 bg-white text-black">Name</th>
+                      <th className="text-left font-medium py-2 px-0 bg-white text-black">Members</th>
+                      <th className="text-left font-medium py-2 px-0 bg-white text-black">Group managers</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(groupTab === "member" ? memberGroups : managerGroups).length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="text-center py-8 text-gray-400">
+                          No user groups found.
+                        </td>
+                      </tr>
+                    ) : (
+                      (groupTab === "member" ? memberGroups : managerGroups).map(group => (
+                        <tr key={group.id} className="border-b border-gray-100 hover:bg-gray-50">
+                          <td className="py-2 px-0">
+                            <span
+                              className="inline-flex items-center justify-center rounded-full font-bold text-white mr-2"
+                              style={{
+                                width: 32,
+                                height: 32,
+                                background: group.color,
+                                fontSize: 15,
+                                fontFamily: "sans-serif",
+                                userSelect: "none",
+                                verticalAlign: "middle",
+                              }}
+                            >
+                              {getInitials(group.name)}
+                            </span>
+                            <span className="font-medium text-black">{group.name}</span>
+                          </td>
+                          <td className="py-2 px-0 text-black">{Array.isArray(group.members) ? group.members.length : 0}</td>
+                          <td className="py-2 px-0 text-black">{Array.isArray(group.managers) ? group.managers.length : 0}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
