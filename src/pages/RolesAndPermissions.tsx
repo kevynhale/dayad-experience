@@ -139,9 +139,8 @@ export default function RolesAndPermissions({
         >
           {/* Page header and actions */}
           <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
-            <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
-            {/* Create role button below title */}
-            <div className="flex items-center gap-4 mt-6">
+            <div className="flex items-center justify-between mb-0 gap-4 flex-wrap max-w-full">
+              <h1 className="text-3xl font-bold text-black dark:text-white">Roles &amp; permissions</h1>
               <button
                 className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900 transition flex items-center gap-2"
                 type="button"
