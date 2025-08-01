@@ -304,7 +304,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 </Avatar>
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c] z-50">
+            <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c] z-[120]">
               <div className="flex flex-col">
                 {/* User info */}
                 <div className="flex items-center gap-3 px-5 pt-5 pb-4">
