@@ -184,6 +184,7 @@ type InboxTableProps = {
   setDensity?: (d: any) => void;
   setColumnOrder?: (o: any) => void;
   rightPanelOpen?: boolean;
+  onRowClick?: (inbox: Inbox) => void;
 };
 
 const DEFAULT_VISIBLE = {
@@ -283,6 +284,7 @@ export function InboxTable({
   setDensity,
   setColumnOrder,
   rightPanelOpen = false,
+  onRowClick,
 }: InboxTableProps) {
   const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
   const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
@@ -381,7 +383,7 @@ export function InboxTable({
       </div>
       <div className="flex-1" />
       <div className="flex items-center gap-0">
-        <div className="h-6 w-px bg-gray-200 dark:bg-[#23272c] mr-2" />
+        <div className="h-6 w-px bg-gray-200 dark:border-[#23272c] mr-2" />
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -563,7 +565,13 @@ export function InboxTable({
                 </thead>
                 <tbody>
                   {paged.map((inbox) => (
-                    <tr key={inbox.id} className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c]">
+                    <tr
+                      key={inbox.id}
+                      className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c] cursor-pointer transition"
+                      onClick={() => onRowClick && onRowClick(inbox)}
+                      tabIndex={0}
+                      style={{ userSelect: "none" }}
+                    >
                       {columnOrder.map((colKey) => {
                         if (!visible[colKey]) return null;
                         if (colKey === "name") {
@@ -576,6 +584,7 @@ export function InboxTable({
                                   aria-label={`Select ${inbox.name}`}
                                   className="w-4 h-4"
                                   iconClassName="w-3 h-3"
+                                  onClick={e => e.stopPropagation()}
                                 />
                                 <span className="font-medium text-black dark:text-white">{inbox.name}</span>
                               </div>
