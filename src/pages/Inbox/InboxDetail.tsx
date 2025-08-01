@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Pencil, ExternalLink, MoreVertical } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { INBOXES } from "@/components/InboxTable";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { INITIAL_USERS } from "@/data/initialModel";
+import { INBOXES } from "@/components/InboxTable";
+import { Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
 
 function getInitials(name: string) {
   return name
@@ -21,34 +22,40 @@ const ROLE_FILTERS = [
   { label: "No role", value: "none" },
 ];
 
+const MOCK_PHONE_NUMBERS = [
+  { number: "+1 833 883 9078", name: "+18338839078" },
+];
+
 export default function InboxDetail() {
   const { id } = useParams<{ id: string }>();
   const inboxId = Number(id);
   const inbox = INBOXES.find((i) => i.id === inboxId);
-  const navigate = useNavigate();
 
+  // Phone numbers state (mock, static for now)
+  const [phoneNumbers, setPhoneNumbers] = useState(MOCK_PHONE_NUMBERS);
+
+  // Team table state
   const [teamSearch, setTeamSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"agent" | "supervisor" | "none" | "all">("all");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
-  // Filtered team
-  let filteredTeam = inbox?.team ?? [];
+  // All users for the team table
+  let filteredUsers = INITIAL_USERS;
   if (teamSearch) {
-    filteredTeam = filteredTeam.filter(
-      (member) =>
-        member.name.toLowerCase().includes(teamSearch.toLowerCase()) ||
-        member.email.toLowerCase().includes(teamSearch.toLowerCase())
+    filteredUsers = filteredUsers.filter(
+      (user) =>
+        user.name.toLowerCase().includes(teamSearch.toLowerCase()) ||
+        user.email.toLowerCase().includes(teamSearch.toLowerCase())
     );
   }
-  if (roleFilter === "agent") filteredTeam = filteredTeam.filter((m) => m.agent);
-  if (roleFilter === "supervisor") filteredTeam = filteredTeam.filter((m) => m.supervisor);
-  if (roleFilter === "none") filteredTeam = filteredTeam.filter((m) => !m.agent && !m.supervisor);
+  if (roleFilter === "agent") filteredUsers = filteredUsers.filter((u) => u.agent);
+  if (roleFilter === "supervisor") filteredUsers = filteredUsers.filter((u) => u.supervisor);
+  if (roleFilter === "none") filteredUsers = filteredUsers.filter((u) => !u.agent && !u.supervisor);
 
-  // Pagination
-  const total = filteredTeam.length;
+  const total = filteredUsers.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const pagedTeam = filteredTeam.slice((page - 1) * pageSize, page * pageSize);
+  const pagedUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize);
 
   if (!inbox) {
     return (
@@ -69,68 +76,92 @@ export default function InboxDetail() {
 
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Breadcrumb */}
-      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/inbox/inboxes" className="hover:underline text-blue-600">Inboxes</Link>
-        <span>/</span>
-        <span className="text-black">{inbox.name}</span>
-      </div>
-      {/* Header */}
-      <div className="flex items-center gap-4 px-8 pt-2 pb-4">
-        <h1 className="text-3xl font-bold text-black flex items-center">
-          {inbox.name}
-          <button className="ml-2 p-1 rounded hover:bg-gray-100" aria-label="Edit name">
-            <Pencil className="w-5 h-5 text-gray-500" />
-          </button>
-        </h1>
-        <div className="flex-1" />
-        <Button
-          variant="outline"
-          className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
-        >
-          <ExternalLink className="w-4 h-4" />
-          Go to inbox
-        </Button>
-        <Button
-          variant="ghost"
-          className="ml-2 px-2 py-2 text-black"
-        >
-          <MoreVertical className="w-6 h-6" />
-        </Button>
-      </div>
       {/* Tabs */}
-      <div className="px-8">
+      <div className="px-0 border-b border-gray-200">
         <Tabs defaultValue="general" className="w-full">
           <div className="flex items-end">
-            <TabsList className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none">
+            <TabsList className="flex items-end bg-transparent px-8 mb-0 border-0 rounded-none">
               <TabsTrigger
                 value="general"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
                 General
               </TabsTrigger>
               <TabsTrigger
-                value="team"
-                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                value="settings"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
-                Team
+                Settings
+              </TabsTrigger>
+              <TabsTrigger
+                value="channels"
+                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+              >
+                Channels
               </TabsTrigger>
             </TabsList>
           </div>
-          <div className="w-full h-px bg-gray-200" />
+        </Tabs>
+      </div>
+      {/* Tab content */}
+      <div className="px-8 pt-6 flex-1 min-h-0">
+        <Tabs defaultValue="general" className="w-full">
           {/* General Tab */}
-          <TabsContent value="general" className="pt-6">
+          <TabsContent value="general" className="w-full">
+            {/* Phone numbers section */}
             <div className="mb-8">
-              <div className="text-lg font-semibold mb-2">Inbox details</div>
-              <div className="text-sm text-gray-500 mb-4">
-                This is the <span className="font-semibold">{inbox.name}</span> inbox.
+              <div className="text-lg font-semibold mb-1">Phone numbers</div>
+              <div className="text-sm text-gray-500 mb-3">
+                Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
+              </div>
+              <div className="flex items-center gap-2 mb-3">
+                <input
+                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  placeholder="Search"
+                  disabled
+                />
+                <div className="flex-1" />
+                <Button
+                  variant="outline"
+                  className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded"
+                  type="button"
+                  disabled
+                >
+                  Add number
+                </Button>
+              </div>
+              <div className="border rounded-lg overflow-hidden mb-2">
+                <table className="w-full text-base">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-200">
+                      <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
+                      <th className="text-right font-medium px-6 py-3 w-12"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {phoneNumbers.map((row, idx) => (
+                      <tr key={row.number} className="border-b last:border-b-0 border-gray-100">
+                        <td className="px-6 py-3">{row.number}</td>
+                        <td className="px-6 py-3">{row.name}</td>
+                        <td className="px-6 py-3 text-right">
+                          <button
+                            className="p-1 rounded hover:bg-gray-100"
+                            aria-label="Remove"
+                            disabled
+                          >
+                            <X className="w-5 h-5 text-gray-400" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-          </TabsContent>
-          {/* Team Tab */}
-          <TabsContent value="team" className="pt-6">
+            {/* Inbox team section */}
             <div>
-              <div className="text-lg font-semibold mb-2">Inbox team</div>
+              <div className="text-lg font-semibold mb-1">Inbox team</div>
               <div className="flex items-center gap-2 mb-3">
                 <input
                   className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
@@ -158,52 +189,59 @@ export default function InboxDetail() {
                     {f.label}
                   </button>
                 ))}
-                <span className="text-gray-400 ml-2">{total} members</span>
+                <span className="text-gray-400 ml-2">{INITIAL_USERS.length} seats used</span>
               </div>
               <div className="border rounded-lg overflow-hidden">
                 <table className="w-full text-base">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200">
                       <th className="text-left font-medium px-6 py-3 w-1/3">
-                        Name
+                        <button
+                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
+                          type="button"
+                          tabIndex={0}
+                        >
+                          Name
+                          <ChevronDownIcon />
+                        </button>
                       </th>
                       <th className="text-left font-medium px-6 py-3 w-1/3">Email</th>
-                      <th className="text-left font-medium px-6 py-3 w-1/6">Agent</th>
-                      <th className="text-left font-medium px-6 py-3 w-1/6">Supervisor</th>
+                      <th className="text-center font-medium px-6 py-3 w-1/6">Agent</th>
+                      <th className="text-center font-medium px-6 py-3 w-1/6">Supervisor</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {pagedTeam.length === 0 ? (
+                    {pagedUsers.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="text-center py-8 text-gray-400">
-                          No team members found.
+                          No users found.
                         </td>
                       </tr>
                     ) : (
-                      pagedTeam.map((member, idx) => (
-                        <tr key={member.email} className="border-b last:border-b-0 border-gray-100">
+                      pagedUsers.map((user) => (
+                        <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
                           <td className="px-6 py-3 flex items-center gap-3">
                             <Avatar className="w-9 h-9">
-                              {member.avatar ? (
-                                <AvatarImage src={member.avatar} alt={member.name} />
+                              {user.avatar ? (
+                                <AvatarImage src={user.avatar} alt={user.name} />
                               ) : (
                                 <AvatarFallback>
-                                  {getInitials(member.name)}
+                                  {getInitials(user.name)}
                                 </AvatarFallback>
                               )}
                             </Avatar>
                             <div>
-                              <div className="font-semibold text-black">{member.name}</div>
+                              <div className="font-semibold text-black">{user.name}</div>
                             </div>
                           </td>
                           <td className="px-6 py-3">
-                            <span className="text-black">{...member.email}</span>
+                            <span className="text-black">{user.email}</span>
                           </td>
-                          <td className="px-6 py-3">
-                            <input type="checkbox" checked={!!member.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                          <td className="px-6 py-3 text-center">
+                            <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
                           </td>
-                          <td className="px-6 py-3">
-                            <input type="checkbox" checked={!!member.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
+                          <td className="px-6 py-3 text-center">
+                            <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
                           </td>
                         </tr>
                       ))
@@ -217,9 +255,14 @@ export default function InboxDetail() {
                   <select
                     className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
                     value={pageSize}
-                    disabled
+                    onChange={e => {
+                      setPageSize(Number(e.target.value));
+                      setPage(1);
+                    }}
                   >
-                    <option>Show 10</option>
+                    {[10, 25, 50, 100].map(n => (
+                      <option key={n} value={n}>{`Show ${n}`}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="text-gray-600 text-base">
@@ -235,7 +278,7 @@ export default function InboxDetail() {
                     aria-label="Previous page"
                     type="button"
                   >
-                    &lt;
+                    <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
@@ -263,14 +306,31 @@ export default function InboxDetail() {
                     aria-label="Next page"
                     type="button"
                   >
-                    &gt;
+                    <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             </div>
           </TabsContent>
+          {/* Settings Tab */}
+          <TabsContent value="settings" className="pt-6">
+            <div className="p-8 text-gray-500">Settings for this inbox will appear here.</div>
+          </TabsContent>
+          {/* Channels Tab */}
+          <TabsContent value="channels" className="pt-6">
+            <div className="p-8 text-gray-500">Channels for this inbox will appear here.</div>
+          </TabsContent>
         </Tabs>
       </div>
     </div>
+  );
+}
+
+// Simple chevron down icon for table header
+function ChevronDownIcon() {
+  return (
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
   );
 }
