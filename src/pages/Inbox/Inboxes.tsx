@@ -26,7 +26,10 @@ const Inboxes = () => {
   // Handlers for ColumnSettingsPanel
   const tablePanelProps = {
     visible,
-    onToggle: (key: ColumnKey) => setVisible((v) => ({ ...v, [key]: !v[key] })),
+    onToggle: (key: ColumnKey) => {
+      if (key === "name") return; // Name is always visible
+      setVisible((v) => ({ ...v, [key]: !v[key] }));
+    },
     onReset: () => {
       setVisible(DEFAULT_VISIBLE);
       setDensity("comfortable");
@@ -50,6 +53,7 @@ const Inboxes = () => {
         setVisible={setVisible}
         setDensity={setDensity}
         setColumnOrder={setColumnOrder}
+        rightPanelOpen={rightPanelOpen}
       />
       <div
         style={{

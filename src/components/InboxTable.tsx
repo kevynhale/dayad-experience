@@ -27,6 +27,7 @@ import {
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
+const PANEL_WIDTH = 340;
 
 type ChannelType = {
   type: "facebook" | "instagram" | "phone" | "queue";
@@ -90,6 +91,7 @@ const TEAM_COLORS = [
 ];
 
 export const INBOXES: Inbox[] = [
+  // ... unchanged ...
   {
     id: 1,
     name: "Location",
@@ -200,6 +202,7 @@ type InboxTableProps = {
   setVisible?: (v: any) => void;
   setDensity?: (d: any) => void;
   setColumnOrder?: (o: any) => void;
+  rightPanelOpen?: boolean;
 };
 
 const DEFAULT_VISIBLE = {
@@ -230,6 +233,7 @@ export function InboxTable({
   setVisible,
   setDensity,
   setColumnOrder,
+  rightPanelOpen = false,
 }: InboxTableProps) {
   const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
   const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
@@ -284,6 +288,7 @@ export function InboxTable({
     setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
   }
   function handleToggleColumn(key: string) {
+    if (key === "name") return; // Name is always visible
     if (setVisible) setVisible((v: any) => ({ ...v, [key]: !v[key] }));
     else setLocalVisible((v) => ({ ...v, [key]: !v[key] }));
   }
@@ -374,7 +379,13 @@ export function InboxTable({
 
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
-      <div className="relative flex-1 min-w-0 h-full">
+      <div
+        className="relative flex-1 min-w-0 h-full"
+        style={{
+          marginRight: rightPanelOpen ? PANEL_WIDTH : 0,
+          transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+        }}
+      >
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
           <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
