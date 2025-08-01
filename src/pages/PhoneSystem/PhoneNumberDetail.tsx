@@ -193,13 +193,18 @@ export default function PhoneNumberDetail() {
                       <td className="py-2">Route to</td>
                       <td className="py-2">
                         {number.routeTo ? (
-                          <span>
+                          <Link
+                            to={`/phone-system/extensions-overview?ext=${encodeURIComponent(number.routeTo.extension)}`}
+                            className="text-blue-700 underline hover:text-blue-900"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             <span className="font-semibold">{number.routeTo.type}</span>
                             {": "}
                             <span>{number.routeTo.extension}</span>
                             {" – "}
                             <span>{number.routeTo.name}</span>
-                          </span>
+                          </Link>
                         ) : (
                           <span className="text-[#316be8] font-medium">Unconfigured</span>
                         )}
