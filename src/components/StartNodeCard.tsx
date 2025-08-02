@@ -19,8 +19,12 @@ export function StartNodeCard({
 
   // Border color: green if selected, black if hover, gray otherwise
   let borderColor = "#e5e7eb";
-  if (selected) borderColor = "#22c55e";
+  if (selected) borderColor = "#22c55e"; // Tailwind green-500
   else if (hover) borderColor = "#222";
+
+  // Output circle color: green if selected, blue if not
+  let outputBg = selected ? "#22c55e" : "#3b82f6";
+  let outputBorder = selected ? "#22c55e" : "#3b82f6";
 
   return (
     <div
@@ -72,20 +76,8 @@ export function StartNodeCard({
             style={{
               width: 12,
               height: 12,
-              background: number
-                ? selected
-                  ? "#22c55e"
-                  : "#3b82f6"
-                : selected
-                ? "#22c55e"
-                : "#22c55e",
-              borderColor: number
-                ? selected
-                  ? "#22c55e"
-                  : "#3b82f6"
-                : selected
-                ? "#22c55e"
-                : "#22c55e",
+              background: outputBg,
+              borderColor: outputBorder,
             }}
           />
         </div>
