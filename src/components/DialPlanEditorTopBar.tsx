@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { X, CornerUpLeft, CornerUpRight, BarChart2, ChevronDown } from "lucide-react";
-import { GoToLogo } from "@/components/GoToLogo";
+import { GoToGLogo } from "@/components/GoToGLogo";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -22,7 +22,7 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
     <header className="sticky top-0 z-50 w-full bg-[#23272c] flex items-center h-12 border-b border-gray-700 select-none" style={{ minHeight: 44 }}>
       {/* Left: Logo and menu */}
       <div className="flex items-center h-full pl-2 pr-1 gap-1 min-w-0">
-        <GoToLogo />
+        <GoToGLogo size={32} />
         <span className="ml-1 text-white text-sm font-semibold tracking-tight whitespace-nowrap">Dial Plan</span>
         <nav className="flex items-center gap-3 ml-2">
           {/* File menu with dropdown */}
