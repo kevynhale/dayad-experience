@@ -174,7 +174,6 @@ function CanvasNode({
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {/* Removed permanent input arrowhead SVG */}
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
         <div
@@ -391,6 +390,12 @@ export default function DialPlanEditor() {
   let startEdgeTo = startEdge ? startEdge.to : null;
   let startEdgeToNode = startEdgeTo ? config.nodes.find(n => n.id === startEdgeTo) : null;
 
+  // SVG dot grid pattern as a data URL
+  const gridDot = encodeURIComponent(
+    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1.5" fill="#e5e7eb"/></svg>`
+  );
+  const gridBg = `url("data:image/svg+xml,${gridDot}")`;
+
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -429,7 +434,14 @@ export default function DialPlanEditor() {
           <div
             ref={canvasRef}
             className="relative w-full h-full"
-            style={{ minHeight: 600, cursor: "grab" }}
+            style={{
+              minHeight: 600,
+              cursor: "grab",
+              // Add grid background
+              backgroundImage: gridBg,
+              backgroundSize: "24px 24px",
+              backgroundPosition: "0 0",
+            }}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
             onClick={() => deselectAll()}
