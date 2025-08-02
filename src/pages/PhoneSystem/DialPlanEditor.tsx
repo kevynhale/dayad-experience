@@ -143,7 +143,7 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   );
 }
 
-// Only trim whitespace, do not strip leading zeros
+// Normalize: trim, to string, remove whitespace
 function normalizeExt(ext: string | number | undefined | null) {
   return String(ext || "").replace(/\s+/g, "");
 }
@@ -155,10 +155,19 @@ export default function DialPlanEditor() {
   // Normalize extension param
   const extStr = normalizeExt(extension);
 
-  // Find the dial plan by normalized extension (do not strip leading zeros)
-  const dialPlan = DIAL_PLANS_MODEL.find(
+  // Try to find the dial plan by normalized extension, fallback to loose match
+  let dialPlan = DIAL_PLANS_MODEL.find(
     (p) => normalizeExt(p.extension) === extStr
   );
+  // If not found, try matching with leading zeros removed
+  if (!dialPlan) {
+    const extNoLeadingZeros = extStr.replace(/^0+/, "");
+    dialPlan = DIAL_PLANS_MODEL.find(
+      (p) =>
+        normalizeExt(p.extension) === extNoLeadingZeros ||
+        normalizeExt(p.extension).replace(/^0+/, "") === extNoLeadingZeros
+    );
+  }
 
   // Fallbacks if not found
   const planName = dialPlan ? dialPlan.name : "";
@@ -211,6 +220,22 @@ export default function DialPlanEditor() {
   return (
     <div className="flex flex-col h-screen w-screen bg-gray-100">
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
+      {!dialPlan && (
+        <div className="p-6 text-red-600 bg-red-50 border-b border-red-200">
+          <div>
+            <strong>Dial plan not found.</strong>
+          </div>
+          <div>
+            Searched for extension: <code>{String(extension)}</code> (normalized: <code>{extStr}</code>)
+          </div>
+          <div>
+            Available extensions:{" "}
+            <code>
+              {DIAL_PLANS_MODEL.map((p) => p.extension).join(", ")}
+            </code>
+          </div>
+        </div>
+      )}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
