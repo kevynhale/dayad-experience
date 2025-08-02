@@ -134,7 +134,7 @@ export function DialPlanNodeLibrarySidebar({
                   key={node.label}
                   draggable={!node.locked}
                   onDragStart={handleDragStart(node.label)}
-                  className="flex items-center justify-center font-semibold rounded-lg text-white text-xs text-center shadow-sm"
+                  className="flex items-center justify-center font-semibold rounded text-white text-[11px] text-center shadow-sm"
                   style={{
                     background: node.color,
                     minHeight: 44,
