@@ -127,7 +127,7 @@ export function DialPlanNodeLibrarySidebar({
       <div className="flex-1 overflow-y-auto px-2 pb-2">
         {NODE_GROUPS.map((group) => (
           <div key={group.label} className="mb-5">
-            <div className="text-base font-bold text-black mb-2">{group.label}</div>
+            <div className="text-xs font-normal text-black mb-2">{group.label}</div>
             <div className="grid grid-cols-3 gap-2">
               {group.nodes.map((node) => (
                 <button
