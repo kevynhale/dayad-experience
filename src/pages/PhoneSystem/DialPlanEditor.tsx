@@ -147,14 +147,17 @@ export default function DialPlanEditor() {
   const { extension } = useParams<{ extension: string }>();
   const navigate = useNavigate();
 
-  // Find the dial plan by extension
-  const dialPlan = DIAL_PLANS_MODEL.find((p) => p.extension === extension);
+  // Always compare as string
+  const extStr = extension ? String(extension) : "";
+
+  // Find the dial plan by extension (robust string comparison)
+  const dialPlan = DIAL_PLANS_MODEL.find((p) => String(p.extension) === extStr);
 
   // Fallbacks if not found
-  const planName = dialPlan?.name || "Unknown";
-  const planExt = dialPlan?.extension || extension || "";
+  const planName = dialPlan ? dialPlan.name : "(Dial plan not found)";
+  const planExt = dialPlan ? dialPlan.extension : extStr;
 
-  const [config, setConfig] = useState(() => getMockConfig(extension || ""));
+  const [config, setConfig] = useState(() => getMockConfig(extStr));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
