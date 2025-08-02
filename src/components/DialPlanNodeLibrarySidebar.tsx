@@ -113,7 +113,7 @@ export function DialPlanNodeLibrarySidebar({
         zIndex: 10,
       }}
     >
-      <div className="flex items-center justify-between px-4 pt-3 pb-1">
+      <div className="flex items-center justify-between px-2 pt-3 pb-1">
         <span className="text-lg font-bold text-black">Node Library</span>
         <button
           className="p-1 rounded hover:bg-gray-100"
@@ -124,13 +124,11 @@ export function DialPlanNodeLibrarySidebar({
           <ChevronsLeft className="w-5 h-5 text-black" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex-1 overflow-y-auto px-2 pb-2">
         {NODE_GROUPS.map((group) => (
-          <div key={group.label} className="mb-6">
-            <div className={group.label === "Standard nodes" ? "text-base font-bold text-black mb-3" : "text-xs font-semibold text-black mb-1"}>
-              {group.label}
-            </div>
-            <div className="grid grid-cols-3 gap-3">
+          <div key={group.label} className="mb-5">
+            <div className="text-base font-bold text-black mb-2">{group.label}</div>
+            <div className="grid grid-cols-3 gap-2">
               {group.nodes.map((node) => (
                 <button
                   key={node.label}
@@ -139,9 +137,9 @@ export function DialPlanNodeLibrarySidebar({
                   className="flex items-center justify-center font-semibold rounded-lg text-white text-xs text-center shadow-sm"
                   style={{
                     background: node.color,
-                    minHeight: 48,
+                    minHeight: 44,
                     minWidth: 0,
-                    padding: "0 0.25rem",
+                    padding: "0 0.18rem",
                     cursor: node.locked ? "not-allowed" : "grab",
                     userSelect: "none",
                     boxShadow: "0 1px 4px 0 rgba(60,60,60,0.08)",
