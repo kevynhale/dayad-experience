@@ -143,19 +143,27 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   );
 }
 
+function normalizeExt(ext: string | number | undefined | null) {
+  return String(ext || "")
+    .replace(/\s+/g, "")
+    .replace(/^0+/, ""); // remove whitespace and leading zeros
+}
+
 export default function DialPlanEditor() {
   const { extension } = useParams<{ extension: string }>();
   const navigate = useNavigate();
 
-  // Always compare as string
-  const extStr = extension ? String(extension) : "";
+  // Normalize extension param
+  const extStr = normalizeExt(extension);
 
-  // Find the dial plan by extension (robust string comparison)
-  const dialPlan = DIAL_PLANS_MODEL.find((p) => String(p.extension) === extStr);
+  // Find the dial plan by normalized extension
+  const dialPlan = DIAL_PLANS_MODEL.find(
+    (p) => normalizeExt(p.extension) === extStr
+  );
 
   // Fallbacks if not found
-  const planName = dialPlan ? dialPlan.name : "(Dial plan not found)";
-  const planExt = dialPlan ? dialPlan.extension : extStr;
+  const planName = dialPlan ? dialPlan.name : "";
+  const planExt = dialPlan ? dialPlan.extension : extension || "";
 
   const [config, setConfig] = useState(() => getMockConfig(extStr));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
@@ -203,7 +211,7 @@ export default function DialPlanEditor() {
 
   return (
     <div className="flex flex-col h-screen w-screen bg-gray-100">
-      <DialPlanEditorTopBar name={planName} extension={planExt} onClose={handleClose} />
+      <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
