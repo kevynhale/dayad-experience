@@ -174,7 +174,32 @@ function CanvasNode({
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {/* Removed permanent input arrowhead SVG */}
+        {/* Input dot at center left */}
+        <div
+          className="absolute"
+          style={{
+            left: -ARROW_OFFSET - 9, // 9px is half the dot size (18px)
+            top: `calc(${NODE_VERTICAL_OFFSET}px - 9px)`,
+            zIndex: 21,
+            width: 18,
+            height: 18,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <span
+            className="block rounded-full border-2"
+            style={{
+              width: 18,
+              height: 18,
+              background: "#fff",
+              borderColor: "#888",
+              boxShadow: "0 0 0 0 #3b82f6",
+            }}
+          />
+        </div>
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
         <div
