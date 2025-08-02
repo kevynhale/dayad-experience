@@ -1,7 +1,9 @@
 import React, { useState, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Plus, Save, ArrowLeft, Trash2, Move, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DialPlanEditorTopBar } from "@/components/DialPlanEditorTopBar";
+import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 // Mock node types
 const NODE_TYPES = [
@@ -143,6 +145,15 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
 
 export default function DialPlanEditor() {
   const { extension } = useParams<{ extension: string }>();
+  const navigate = useNavigate();
+
+  // Find the dial plan by extension
+  const dialPlan = DIAL_PLANS_MODEL.find((p) => p.extension === extension);
+
+  // Fallbacks if not found
+  const planName = dialPlan?.name || "Unknown";
+  const planExt = dialPlan?.extension || extension || "";
+
   const [config, setConfig] = useState(() => getMockConfig(extension || ""));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -182,69 +193,81 @@ export default function DialPlanEditor() {
   // Find selected node
   const node = config.nodes.find(n => n.id === selectedNode);
 
+  // Handle close (navigate back)
+  function handleClose() {
+    navigate("/phone-system/dial-plans");
+  }
+
   return (
-    <div className="flex h-screen w-screen bg-gray-100">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-200">
-          <Link to="/phone-system/dial-plans" className="text-blue-700 hover:underline flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" />
-            Back
-          </Link>
-        </div>
-        <NodePalette onDragStart={() => {}} />
-        <div className="flex-1" />
-        <div className="p-4 border-t border-gray-200">
-          <Button className="w-full bg-black text-white hover:bg-gray-900">
-            <Save className="w-4 h-4 mr-2" />
-            Save
-          </Button>
-        </div>
-      </aside>
-      {/* Main canvas area */}
-      <main className="flex-1 relative overflow-auto" style={{ minWidth: 0 }}>
-        <div
-          ref={canvasRef}
-          className="relative w-full h-full"
-          style={{ minHeight: 600, cursor: "grab" }}
-          onDrop={handleDrop}
-          onDragOver={e => e.preventDefault()}
-          onClick={() => setSelectedNode(null)}
-        >
-          {/* Edges */}
-          {config.edges.map((edge, i) => (
-            <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} />
-          ))}
-          {/* Nodes */}
-          {config.nodes.map(n => (
-            <CanvasNode
-              key={n.id}
-              node={n}
-              selected={selectedNode === n.id}
-              onSelect={() => setSelectedNode(n.id)}
-              onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
-            />
-          ))}
-        </div>
-        {/* Node details panel */}
-        {node && (
-          <div className="absolute top-8 right-8 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-50">
-            <div className="flex items-center justify-between mb-2">
-              <div className="font-bold text-lg">{node.type} Node</div>
-              <button
-                className="p-1 rounded hover:bg-gray-100"
-                onClick={() => handleDeleteNode(node.id)}
-                title="Delete node"
-              >
-                <Trash2 className="w-5 h-5 text-red-500" />
-              </button>
-            </div>
-            <div className="text-sm text-gray-700 mb-2">Node ID: {node.id}</div>
-            <div className="text-sm text-gray-700 mb-2">Position: ({Math.round(node.x)}, {Math.round(node.y)})</div>
-            <div className="text-sm text-gray-700">[Node config fields here]</div>
+    <div className="flex flex-col h-screen w-screen bg-gray-100">
+      <DialPlanEditorTopBar name={planName} extension={planExt} onClose={handleClose} />
+      <div className="flex flex-1 min-h-0">
+        {/* Sidebar */}
+        <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+          <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-200">
+            <button
+              onClick={() => navigate("/phone-system/dial-plans")}
+              className="text-blue-700 hover:underline flex items-center gap-1"
+              type="button"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
           </div>
-        )}
-      </main>
+          <NodePalette onDragStart={() => {}} />
+          <div className="flex-1" />
+          <div className="p-4 border-t border-gray-200">
+            <Button className="w-full bg-black text-white hover:bg-gray-900">
+              <Save className="w-4 h-4 mr-2" />
+              Save
+            </Button>
+          </div>
+        </aside>
+        {/* Main canvas area */}
+        <main className="flex-1 relative overflow-auto" style={{ minWidth: 0 }}>
+          <div
+            ref={canvasRef}
+            className="relative w-full h-full"
+            style={{ minHeight: 600, cursor: "grab" }}
+            onDrop={handleDrop}
+            onDragOver={e => e.preventDefault()}
+            onClick={() => setSelectedNode(null)}
+          >
+            {/* Edges */}
+            {config.edges.map((edge, i) => (
+              <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} />
+            ))}
+            {/* Nodes */}
+            {config.nodes.map(n => (
+              <CanvasNode
+                key={n.id}
+                node={n}
+                selected={selectedNode === n.id}
+                onSelect={() => setSelectedNode(n.id)}
+                onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
+              />
+            ))}
+          </div>
+          {/* Node details panel */}
+          {node && (
+            <div className="absolute top-8 right-8 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-50">
+              <div className="flex items-center justify-between mb-2">
+                <div className="font-bold text-lg">{node.type} Node</div>
+                <button
+                  className="p-1 rounded hover:bg-gray-100"
+                  onClick={() => handleDeleteNode(node.id)}
+                  title="Delete node"
+                >
+                  <Trash2 className="w-5 h-5 text-red-500" />
+                </button>
+              </div>
+              <div className="text-sm text-gray-700 mb-2">Node ID: {node.id}</div>
+              <div className="text-sm text-gray-700 mb-2">Position: ({Math.round(node.x)}, {Math.round(node.y)})</div>
+              <div className="text-sm text-gray-700">[Node config fields here]</div>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
