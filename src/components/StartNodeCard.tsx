@@ -13,11 +13,8 @@ type StartNodeCardProps = {
 
 const NODE_WIDTH = 180;
 const NODE_HEIGHT = 70;
-const CIRCLE_RADIUS = 12; // smaller circle
-const CIRCLE_BORDER = 3;
-
-// Position: 1/3 from the top
-const CIRCLE_CENTER_Y = NODE_HEIGHT / 3;
+const CIRCLE_RADIUS = 16;
+const CIRCLE_BORDER = 4;
 
 export function StartNodeCard({
   extension,
@@ -41,11 +38,10 @@ export function StartNodeCard({
   let outputBorder = "#23272c";
 
   // The line should start at the center of the circle and end at the right edge of the card
-  // The circle is half outside the card, so its center is at x = 0 (left edge)
-  const lineStartX = 0;
-  const lineStartY = CIRCLE_CENTER_Y;
-  const lineEndX = NODE_WIDTH;
-  const lineEndY = CIRCLE_CENTER_Y;
+  const lineStartX = CIRCLE_RADIUS;
+  const lineStartY = NODE_HEIGHT / 2;
+  const lineEndX = NODE_WIDTH + CIRCLE_RADIUS;
+  const lineEndY = NODE_HEIGHT / 2;
 
   return (
     <div
@@ -55,7 +51,7 @@ export function StartNodeCard({
         top: "50%",
         transform: "translateY(-50%)",
         zIndex: 10,
-        width: NODE_WIDTH,
+        width: NODE_WIDTH + CIRCLE_RADIUS,
         height: NODE_HEIGHT,
         pointerEvents: "auto",
       }}
@@ -76,7 +72,7 @@ export function StartNodeCard({
           position: "absolute",
           left: 0,
           top: 0,
-          width: NODE_WIDTH,
+          width: NODE_WIDTH + CIRCLE_RADIUS,
           height: NODE_HEIGHT,
           zIndex: 1,
           pointerEvents: "none",
@@ -88,15 +84,15 @@ export function StartNodeCard({
           x2={lineEndX}
           y2={lineEndY}
           stroke="#444e56"
-          strokeWidth={3}
+          strokeWidth={4}
         />
       </svg>
-      {/* Overlay circle on top of the line, half-overlapping the card edge */}
+      {/* Overlay circle on top of the line, flush with card edge */}
       <svg
         style={{
           position: "absolute",
-          left: -CIRCLE_RADIUS,
-          top: CIRCLE_CENTER_Y - CIRCLE_RADIUS,
+          left: 0,
+          top: lineStartY - CIRCLE_RADIUS,
           width: CIRCLE_RADIUS * 2,
           height: CIRCLE_RADIUS * 2,
           zIndex: 2,
@@ -112,7 +108,7 @@ export function StartNodeCard({
           strokeWidth={CIRCLE_BORDER}
         />
       </svg>
-      {/* Card content, flush with left edge */}
+      {/* Card content, shifted right so the circle overlays the card edge */}
       <div
         className="relative bg-white rounded-lg shadow-md px-3 py-3"
         style={{
@@ -124,7 +120,7 @@ export function StartNodeCard({
           transition: "border-color 0.15s",
           cursor: "pointer",
           position: "absolute",
-          left: 0,
+          left: CIRCLE_RADIUS,
           top: 0,
         }}
       >
