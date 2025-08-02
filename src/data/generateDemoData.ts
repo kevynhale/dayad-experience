@@ -7,6 +7,7 @@ export type DemoData = {
   phoneNumbers: any[];
   extensions: any[];
   roles: any[];
+  dialPlans: any[];
   // Add more as needed
 };
 
@@ -64,6 +65,15 @@ export function generateDemoData(accountName: string): DemoData {
     omitFromDirectory: faker.datatype.boolean(),
   }));
 
+  // Dial plans (subset of extensions)
+  const dialPlans = extensions
+    .filter((ext) => ext.type === "Dial plan")
+    .map((ext) => ({
+      ...ext,
+      assignedPhoneNumbers: [],
+      callVolume: faker.number.int({ min: 0, max: 100 }),
+    }));
+
   // Roles
   const roles = [
     { name: "Super admin", system: true, description: "All permissions" },
@@ -90,5 +100,6 @@ export function generateDemoData(accountName: string): DemoData {
     phoneNumbers,
     extensions,
     roles,
+    dialPlans,
   };
 }

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Plus, Save, ArrowLeft, Trash2, Move, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialPlanEditorTopBar } from "@/components/DialPlanEditorTopBar";
-import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
+import { useAccount } from "@/context/AccountContext";
 
 // Mock node types
 const NODE_TYPES = [
@@ -151,18 +151,19 @@ function normalizeExt(ext: string | number | undefined | null) {
 export default function DialPlanEditor() {
   const { extension } = useParams<{ extension: string }>();
   const navigate = useNavigate();
+  const { data } = useAccount();
 
   // Normalize extension param
   const extStr = normalizeExt(extension);
 
   // Try to find the dial plan by normalized extension, fallback to loose match
-  let dialPlan = DIAL_PLANS_MODEL.find(
+  let dialPlan = data.dialPlans.find(
     (p) => normalizeExt(p.extension) === extStr
   );
   // If not found, try matching with leading zeros removed
   if (!dialPlan) {
     const extNoLeadingZeros = extStr.replace(/^0+/, "");
-    dialPlan = DIAL_PLANS_MODEL.find(
+    dialPlan = data.dialPlans.find(
       (p) =>
         normalizeExt(p.extension) === extNoLeadingZeros ||
         normalizeExt(p.extension).replace(/^0+/, "") === extNoLeadingZeros
@@ -231,7 +232,7 @@ export default function DialPlanEditor() {
           <div>
             Available extensions:{" "}
             <code>
-              {DIAL_PLANS_MODEL.map((p) => p.extension).join(", ")}
+              {data.dialPlans.map((p) => p.extension).join(", ")}
             </code>
           </div>
         </div>
