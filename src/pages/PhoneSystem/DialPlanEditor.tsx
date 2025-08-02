@@ -27,16 +27,41 @@ function getMockConfig(extension: string) {
   };
 }
 
+function getNodeOutputPosition(node: any) {
+  // For Simple dial: output dot is at right: -18, top: 60% of node height (minHeight: 120)
+  // For default: right edge, vertical center
+  if (node.type === "Simple dial") {
+    const x = node.x + 280 + 0; // minWidth: 280, output dot is at right: -18, but for SVG, use right edge
+    const y = node.y + 0.6 * 120; // minHeight: 120
+    return { x, y };
+  }
+  // Default node: width 100, height 44
+  return { x: node.x + 100, y: node.y + 22 };
+}
+
+function getNodeInputPosition(node: any) {
+  // For Simple dial: left edge, vertical center
+  if (node.type === "Simple dial") {
+    return { x: node.x, y: node.y + 0.6 * 120 };
+  }
+  // Default node: left edge, vertical center
+  return { x: node.x, y: node.y + 22 };
+}
+
 function CanvasNode({
   node,
   selected,
   onSelect,
   onDrag,
+  onStartConnect,
+  isConnectingFrom,
 }: {
   node: any;
   selected: boolean;
   onSelect: () => void;
   onDrag: (dx: number, dy: number) => void;
+  onStartConnect: (nodeId: string, outputPos: { x: number; y: number }) => void;
+  isConnectingFrom: boolean;
 }) {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
@@ -62,7 +87,10 @@ function CanvasNode({
     window.removeEventListener("mouseup", handleMouseUp);
   }
 
-  // Render SimpleDialNodeCard for "Simple dial" node, otherwise fallback to default
+  // Output dot logic
+  const outputPos = getNodeOutputPosition(node);
+
+  // For Simple dial node
   if (node.type === "Simple dial") {
     return (
       <div
@@ -72,6 +100,8 @@ function CanvasNode({
           top: node.y,
           zIndex: selected ? 10 : 1,
           cursor: "pointer",
+          minWidth: 280,
+          minHeight: 120,
         }}
         onMouseDown={handleMouseDown}
         onClick={e => {
@@ -80,10 +110,43 @@ function CanvasNode({
         }}
       >
         <SimpleDialNodeCard selected={selected} />
+        {/* Output dot */}
+        <div
+          className="absolute"
+          style={{
+            right: -18,
+            top: "60%",
+            transform: "translateY(-50%)",
+            zIndex: 20,
+          }}
+        >
+          <span
+            className="block rounded-full border-2"
+            style={{
+              width: 18,
+              height: 18,
+              background: isConnectingFrom ? "#3b82f6" : "#fff",
+              borderColor: isConnectingFrom ? "#3b82f6" : "#888",
+              cursor: "crosshair",
+              boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
+              transition: "background 0.1s, border-color 0.1s",
+            }}
+            onMouseDown={e => {
+              e.stopPropagation();
+              const rect = (e.target as HTMLElement).getBoundingClientRect();
+              // Use outputPos for SVG
+              onStartConnect(node.id, {
+                x: node.x + 280,
+                y: node.y + 0.6 * 120,
+              });
+            }}
+          />
+        </div>
       </div>
     );
   }
 
+  // Default node
   const nodeType = NODE_TYPES.find(n => n.type === node.type);
   return (
     <div
@@ -113,38 +176,58 @@ function CanvasNode({
         />
         <span className="font-semibold text-sm">{node.type}</span>
         <Move className="w-4 h-4 ml-auto text-gray-400" />
+        {/* Output dot */}
+        <span
+          className="block rounded-full border-2 ml-2"
+          style={{
+            width: 18,
+            height: 18,
+            background: isConnectingFrom ? "#3b82f6" : "#fff",
+            borderColor: isConnectingFrom ? "#3b82f6" : "#888",
+            cursor: "crosshair",
+            boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
+            transition: "background 0.1s, border-color 0.1s",
+          }}
+          onMouseDown={e => {
+            e.stopPropagation();
+            onStartConnect(node.id, {
+              x: node.x + 100,
+              y: node.y + 22,
+            });
+          }}
+        />
       </div>
     </div>
   );
 }
 
 // Draws a 90-degree elbow connector between nodes
-function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[] }) {
+function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: string; nodes: any[]; color?: string }) {
   const n1 = nodes.find(n => n.id === from);
   const n2 = nodes.find(n => n.id === to);
   if (!n1 || !n2) return null;
-  // Node center points
-  const x1 = n1.x + 50, y1 = n1.y + 22;
-  const x2 = n2.x + 50, y2 = n2.y + 22;
+  // Output of n1 to input of n2
+  const out = getNodeOutputPosition(n1);
+  const inp = getNodeInputPosition(n2);
 
-  // Elbow: horizontal from source to x2, then vertical to target
-  const elbowX = x2;
-  const elbowY = y1;
+  // Elbow: horizontal from source to inp.x, then vertical to inp.y
+  const elbowX = inp.x;
+  const elbowY = out.y;
 
-  const pathData = `M ${x1} ${y1} L ${elbowX} ${elbowY} L ${x2} ${y2}`;
+  const pathData = `M ${out.x} ${out.y} L ${elbowX} ${elbowY} L ${inp.x} ${inp.y}`;
 
   return (
     <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 0 }}>
       <path
         d={pathData}
-        stroke="#888"
+        stroke={color}
         strokeWidth={2}
         fill="none"
         markerEnd="url(#arrowhead)"
       />
       <defs>
         <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
-          <polygon points="0 0, 8 4, 0 8" fill="#888" />
+          <polygon points="0 0, 8 4, 0 8" fill={color} />
         </marker>
       </defs>
     </svg>
@@ -199,6 +282,16 @@ export default function DialPlanEditor() {
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [inspectorExpanded, setInspectorExpanded] = useState(true);
 
+  // --- Connection state ---
+  const [connecting, setConnecting] = useState<{
+    fromNodeId: string | null;
+    fromPos: { x: number; y: number } | null;
+    mouse: { x: number; y: number } | null;
+  }>({ fromNodeId: null, fromPos: null, mouse: null });
+
+  // Track which node is being hovered for connection
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
     if (!type) return;
@@ -230,8 +323,6 @@ export default function DialPlanEditor() {
     setSelectedNode(null);
   }
 
-  // const node = config.nodes.find(n => n.id === selectedNode);
-
   function handleClose() {
     navigate("/phone-system/dial-plans");
   }
@@ -251,6 +342,50 @@ export default function DialPlanEditor() {
     setStartSelected(false);
   }
 
+  // --- Connection logic ---
+  function handleStartConnect(nodeId: string, fromPos: { x: number; y: number }) {
+    setConnecting({ fromNodeId: nodeId, fromPos, mouse: null });
+    // Listen for mousemove/up on window
+    function onMove(e: MouseEvent) {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      setConnecting(c => ({
+        ...c,
+        mouse: rect
+          ? { x: e.clientX - rect.left, y: e.clientY - rect.top }
+          : { x: e.clientX, y: e.clientY },
+      }));
+    }
+    function onUp(e: MouseEvent) {
+      // Check if mouse is over a node
+      if (hoveredNodeId && hoveredNodeId !== nodeId) {
+        // Only allow one outgoing edge per node for now
+        setConfig(cfg => {
+          // Remove any existing edge from this node
+          const filtered = cfg.edges.filter(e => e.from !== nodeId);
+          return {
+            ...cfg,
+            edges: [...filtered, { from: nodeId, to: hoveredNodeId }],
+          };
+        });
+      }
+      setConnecting({ fromNodeId: null, fromPos: null, mouse: null });
+      setHoveredNodeId(null);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
+  // For node hover detection during connect
+  function handleNodeMouseEnter(nodeId: string) {
+    if (connecting.fromNodeId) setHoveredNodeId(nodeId);
+  }
+  function handleNodeMouseLeave(nodeId: string) {
+    if (connecting.fromNodeId && hoveredNodeId === nodeId) setHoveredNodeId(null);
+  }
+
+  // --- Render ---
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -292,23 +427,68 @@ export default function DialPlanEditor() {
             onDragOver={e => e.preventDefault()}
             onClick={() => deselectAll()}
           >
+            {/* Render edges (black) */}
             {config.edges.map((edge, i) => (
-              <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} />
+              <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} color="#222" />
             ))}
+            {/* Render blue line if connecting */}
+            {connecting.fromNodeId && connecting.fromPos && connecting.mouse && (
+              <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 50 }}>
+                <path
+                  d={`M ${connecting.fromPos.x} ${connecting.fromPos.y} L ${connecting.mouse.x} ${connecting.mouse.y}`}
+                  stroke="#3b82f6"
+                  strokeWidth={2}
+                  fill="none"
+                  markerEnd="url(#arrowhead-blue)"
+                />
+                <defs>
+                  <marker id="arrowhead-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+                    <polygon points="0 0, 8 4, 0 8" fill="#3b82f6" />
+                  </marker>
+                </defs>
+              </svg>
+            )}
+            {/* Render nodes */}
             {config.nodes.map(n => (
-              <CanvasNode
+              <div
                 key={n.id}
-                node={n}
-                selected={selectedNode === n.id}
-                onSelect={() => {
-                  setSelectedNode(n.id);
-                  setStartSelected(false);
-                }}
-                onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
-              />
+                onMouseEnter={() => handleNodeMouseEnter(n.id)}
+                onMouseLeave={() => handleNodeMouseLeave(n.id)}
+                style={{ position: "absolute", left: n.x, top: n.y, zIndex: 10 }}
+              >
+                <CanvasNode
+                  node={n}
+                  selected={selectedNode === n.id}
+                  onSelect={() => {
+                    setSelectedNode(n.id);
+                    setStartSelected(false);
+                  }}
+                  onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
+                  onStartConnect={handleStartConnect}
+                  isConnectingFrom={connecting.fromNodeId === n.id}
+                />
+                {/* Highlight input area if hovered during connect */}
+                {connecting.fromNodeId &&
+                  hoveredNodeId === n.id &&
+                  connecting.fromNodeId !== n.id && (
+                    <div
+                      className="absolute"
+                      style={{
+                        left: 0,
+                        top: 0,
+                        width: n.type === "Simple dial" ? 280 : 100,
+                        height: n.type === "Simple dial" ? 120 : 44,
+                        border: "2px solid #3b82f6",
+                        borderRadius: 12,
+                        pointerEvents: "none",
+                        boxSizing: "border-box",
+                        zIndex: 99,
+                      }}
+                    />
+                  )}
+              </div>
             ))}
           </div>
-          {/* Removed the floating pop-out inspector */}
         </main>
         <DialPlanInspectorPanel expanded={inspectorExpanded} setExpanded={setInspectorExpanded} />
       </div>
