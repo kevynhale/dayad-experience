@@ -11,6 +11,16 @@ export type DemoData = {
   // Add more as needed
 };
 
+function randomNANPNumber() {
+  const areaCodes = [
+    212, 213, 305, 312, 323, 347, 408, 415, 416, 425, 480, 512, 602, 617, 650, 702, 703, 704, 718, 786, 801, 818, 832, 858, 905, 917, 929, 972, 980
+  ];
+  const area = areaCodes[Math.floor(Math.random() * areaCodes.length)];
+  const central = Math.floor(200 + Math.random() * 800);
+  const line = Math.floor(1000 + Math.random() * 9000);
+  return `+1 ${area} ${central} ${line}`;
+}
+
 export function generateDemoData(accountName: string): DemoData {
   // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
@@ -47,16 +57,6 @@ export function generateDemoData(accountName: string): DemoData {
     team: faker.helpers.shuffle(users).slice(0, faker.number.int({ min: 2, max: 8 })),
   }));
 
-  // Phone numbers
-  const phoneNumbers = Array.from({ length: faker.number.int({ min: 10, max: 20 }) }).map((_, i) => ({
-    id: i + 1,
-    number: `+1 ${faker.number.int({ min: 200, max: 999 })} ${faker.number.int({ min: 200, max: 999 })} ${faker.number.int({ min: 1000, max: 9999 })}`,
-    name: faker.company.name(),
-    callerId: faker.company.name(),
-    type: "2-way",
-    routeTo: null,
-  }));
-
   // Extensions
   const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
     extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
@@ -91,6 +91,51 @@ export function generateDemoData(accountName: string): DemoData {
   // Assign managers to groups
   userGroups.forEach(group => {
     group.managers = faker.helpers.shuffle(group.members).slice(0, faker.number.int({ min: 1, max: 3 }));
+  });
+
+  // --- Phone numbers: generate and assign to dial plans/extensions ---
+  // Compose all extension options (for routing)
+  const allExtensions: { type: string; extension: string; name: string }[] = [
+    ...dialPlans.map((p) => ({
+      type: "Dial plan",
+      extension: p.extension,
+      name: p.name,
+    })),
+    ...extensions.map((e) => ({
+      type: e.type || "Extension",
+      extension: e.extension,
+      name: e.name,
+    })),
+  ];
+
+  // Generate 10–20 phone numbers, linking to random dial plans/extensions
+  const count = Math.floor(10 + Math.random() * 11);
+  const phoneNumbers = Array.from({ length: count }).map((_, i) => {
+    const number = randomNANPNumber();
+    const name = number;
+    // 20% chance to be unconfigured
+    const unconfigured = Math.random() < 0.2;
+    let routeTo: { type: string; extension: string; name: string } | null = null;
+    if (!unconfigured && allExtensions.length > 0) {
+      // Pick a random extension
+      const ext = allExtensions[Math.floor(Math.random() * allExtensions.length)];
+      routeTo = ext;
+      // If it's a dial plan, add this number to its assignedPhoneNumbers (if present)
+      if (ext.type === "Dial plan") {
+        const plan = dialPlans.find((p) => p.extension === ext.extension);
+        if (plan && Array.isArray(plan.assignedPhoneNumbers)) {
+          plan.assignedPhoneNumbers.push(number);
+        }
+      }
+    }
+    return {
+      id: i + 1,
+      number,
+      name,
+      callerId: Math.random() < 0.5 ? "-" : ["Honest Don's", "CCO", "Rene B", "Main Office"][Math.floor(Math.random() * 4)],
+      type: "2-way",
+      routeTo, // null if unconfigured
+    };
   });
 
   return {
