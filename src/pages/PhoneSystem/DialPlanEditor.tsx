@@ -188,8 +188,17 @@ export default function DialPlanEditor() {
     navigate("/phone-system/dial-plans");
   }
 
+  // Graph dot background: light gray with subtle dots
+  const graphBg = {
+    backgroundColor: "#e6ebec",
+    backgroundImage:
+      "radial-gradient(circle, #cfd8db 1.5px, transparent 1.5px), radial-gradient(circle, #cfd8db 1.5px, transparent 1.5px)",
+    backgroundSize: "32px 32px",
+    backgroundPosition: "0 0, 16px 16px",
+  };
+
   return (
-    <div className="flex flex-col h-screen w-screen bg-gray-100">
+    <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
       {!dialPlan && (
         <div className="p-4 text-red-600 bg-red-50 border-b border-red-200 text-sm">
@@ -209,7 +218,7 @@ export default function DialPlanEditor() {
       )}
       <div className="flex flex-1 min-h-0">
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
-        <main className="flex-1 relative overflow-auto" style={{ minWidth: 0 }}>
+        <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, ...graphBg }}>
           <div
             ref={canvasRef}
             className="relative w-full h-full"
