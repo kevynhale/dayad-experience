@@ -188,11 +188,11 @@ export default function DialPlanEditor() {
     navigate("/phone-system/dial-plans");
   }
 
-  // Graph dot background: smaller, denser, square grid
+  // SVG dot: 1px circle at 0,0 in a 16x16 grid, color #cfd8db
   const graphBg = {
     backgroundColor: "#e6ebec",
     backgroundImage:
-      "repeating-radial-gradient(circle, #cfd8db 1px, transparent 1px 16px)",
+      "url('data:image/svg+xml;utf8,<svg width=\"16\" height=\"16\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"1\" cy=\"1\" r=\"1\" fill=\"%23cfd8db\"/></svg>')",
     backgroundSize: "16px 16px",
     backgroundPosition: "0 0",
   };
