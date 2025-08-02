@@ -10,28 +10,28 @@ export function StartNodeCard({ extension, number }: StartNodeCardProps) {
     <div
       className="absolute"
       style={{
-        left: 8, // Reduced from 32 to 8 for less padding to node library
+        left: 32,
         top: "50%",
         transform: "translateY(-50%)",
         zIndex: 10,
       }}
     >
       <div
-        className="relative bg-white rounded-lg shadow-md border border-gray-200 px-3 py-3"
+        className="relative bg-white rounded-lg shadow-md border border-gray-200 px-6 py-5"
         style={{
-          minWidth: 180,
-          maxWidth: 220,
-          minHeight: 70,
+          minWidth: 320,
+          maxWidth: 360,
+          minHeight: 140,
           boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
         }}
       >
         {/* Output circle */}
         <div
-          className="absolute top-1/2 right-0 -mr-3"
+          className="absolute top-1/2 right-0 -mr-4"
           style={{
             transform: "translateY(-50%)",
-            width: 18,
-            height: 18,
+            width: 24,
+            height: 24,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -41,30 +41,30 @@ export function StartNodeCard({ extension, number }: StartNodeCardProps) {
           <span
             className="block rounded-full border-2"
             style={{
-              width: 12,
-              height: 12,
+              width: 16,
+              height: 16,
               background: number ? "#3b82f6" : "#22c55e",
               borderColor: number ? "#3b82f6" : "#22c55e",
             }}
           />
         </div>
         <div>
-          <div className="font-bold text-xs mb-1">Start here</div>
-          <div className="text-gray-700 text-xs mb-2 leading-snug">
-            Your dial plan starts here.
+          <div className="font-bold text-lg mb-2">Start here</div>
+          <div className="text-gray-700 text-sm mb-4">
+            Your dial plan starts here. Select the circle and drag the arrow to your next node to get started.
           </div>
           {number ? (
-            <div className="text-xs text-gray-900">
+            <div className="text-sm text-gray-900">
               <span className="font-bold">#{extension}</span>
               {" - "}
               <span className="text-gray-700">({number})</span>
             </div>
           ) : (
-            <div className="text-xs text-gray-900">
+            <div className="text-sm text-gray-900">
               <span className="font-bold">#{extension}</span>
               {" - "}
               <span className="text-gray-700">
-                No number assigned.
+                No phone number assigned to this extension. Assign a phone number or route to it from another dial plan.
               </span>
             </div>
           )}
