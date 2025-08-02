@@ -267,6 +267,8 @@ export default function DialPlanEditor() {
   }>({ fromNodeId: null, fromPos: null, mouse: null });
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const hoveredNodeIdRef = useRef<string | null>(null);
+  hoveredNodeIdRef.current = hoveredNodeId;
 
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
@@ -320,12 +322,17 @@ export default function DialPlanEditor() {
       }));
     }
     function onUp(e: MouseEvent) {
-      if (hoveredNodeId && hoveredNodeId !== nodeId && hoveredNodeId !== "start") {
+      const hovered = hoveredNodeIdRef.current;
+      if (
+        hovered &&
+        hovered !== nodeId &&
+        hovered !== "start"
+      ) {
         setConfig(cfg => {
           const filtered = cfg.edges.filter(e => e.from !== nodeId);
           return {
             ...cfg,
-            edges: [...filtered, { from: nodeId, to: hoveredNodeId }],
+            edges: [...filtered, { from: nodeId, to: hovered }],
           };
         });
       }
@@ -363,12 +370,16 @@ export default function DialPlanEditor() {
       }));
     }
     function onUp(e: MouseEvent) {
-      if (hoveredNodeId && hoveredNodeId !== "start") {
+      const hovered = hoveredNodeIdRef.current;
+      if (
+        hovered &&
+        hovered !== "start"
+      ) {
         setConfig(cfg => {
           const filtered = cfg.edges.filter(e => e.from !== "start");
           return {
             ...cfg,
-            edges: [...filtered, { from: "start", to: hoveredNodeId }],
+            edges: [...filtered, { from: "start", to: hovered }],
           };
         });
       }
