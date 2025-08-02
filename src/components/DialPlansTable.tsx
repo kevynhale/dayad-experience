@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, ExternalLink } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -45,6 +45,10 @@ export function DialPlansTable() {
   // Helper: in-app editor URL
   function getEditorUrl(extension: string) {
     return `/phone-system/dial-plans/${extension}/edit`;
+  }
+
+  function handleRowClick(extension: string) {
+    window.open(getEditorUrl(extension), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -118,13 +122,12 @@ export function DialPlansTable() {
                     <th className={`${cellPad} ${rowPad} text-left min-w-[220px] font-bold bg-white`}>Assigned phone numbers</th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Omit from directory</th>
                     <th className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white`}>Call volume</th>
-                    <th className={`${cellPad} ${rowPad} text-right min-w-[80px] font-bold bg-white`}></th>
                   </tr>
                 </thead>
                 <tbody>
                   {paged.length === 0 && (
                     <tr className="border-b border-gray-200">
-                      <td colSpan={6} className="text-center py-8 text-gray-400">
+                      <td colSpan={5} className="text-center py-8 text-gray-400">
                         No dial plans found.
                       </td>
                     </tr>
@@ -132,9 +135,13 @@ export function DialPlansTable() {
                   {paged.map((row, idx) => (
                     <tr
                       key={row.extension + row.name}
-                      className="border-b border-gray-200 hover:bg-gray-50 transition"
+                      className="border-b border-gray-200 hover:bg-blue-50 transition cursor-pointer"
                       tabIndex={0}
                       style={{ userSelect: "none" }}
+                      onClick={() => handleRowClick(row.extension)}
+                      onKeyDown={e => {
+                        if (e.key === "Enter" || e.key === " ") handleRowClick(row.extension);
+                      }}
                     >
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.extension}</td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.name}</td>
@@ -155,18 +162,6 @@ export function DialPlansTable() {
                         )}
                       </td>
                       <td className={`${cellPad} ${rowPad} text-black`}>{row.callVolume ?? 0}</td>
-                      <td className={`${cellPad} ${rowPad} text-right`}>
-                        <a
-                          href={getEditorUrl(row.extension)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-gray-200 bg-white text-blue-700 font-medium text-sm hover:bg-blue-50 transition"
-                          title="Edit in Dial Plan Editor"
-                        >
-                          Edit
-                          <ExternalLink className="w-4 h-4 ml-1" />
-                        </a>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
