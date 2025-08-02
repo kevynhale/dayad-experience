@@ -13,11 +13,8 @@ type StartNodeCardProps = {
 
 const NODE_WIDTH = 180;
 const NODE_HEIGHT = 70;
-const CIRCLE_RADIUS = 12; // smaller circle
-const CIRCLE_BORDER = 3;
-
-// Position: 1/3 from top
-const CIRCLE_CENTER_Y = NODE_HEIGHT / 3;
+const CIRCLE_RADIUS = 16;
+const CIRCLE_BORDER = 4;
 
 export function StartNodeCard({
   extension,
@@ -33,20 +30,18 @@ export function StartNodeCard({
 
   // Border color: green if selected, black if hover, gray otherwise
   let borderColor = "#e5e7eb";
-  if (selected) borderColor = "#22c55e";
+  if (selected) borderColor = "#22c55e"; // Tailwind green-500
   else if (hover) borderColor = "#222";
 
-  // Circle color
+  // Output circle color: always blue
   let outputBg = "#4b5a66";
   let outputBorder = "#23272c";
 
   // The line should start at the center of the circle and end at the right edge of the card
-  // The circle is half off the node, so its center is at x = 0 (left edge of card)
-  // The card content is shifted right by CIRCLE_RADIUS, so the circle overlays the edge
   const lineStartX = CIRCLE_RADIUS;
-  const lineStartY = CIRCLE_CENTER_Y;
+  const lineStartY = NODE_HEIGHT / 2;
   const lineEndX = NODE_WIDTH + CIRCLE_RADIUS;
-  const lineEndY = CIRCLE_CENTER_Y;
+  const lineEndY = NODE_HEIGHT / 2;
 
   return (
     <div
@@ -89,15 +84,15 @@ export function StartNodeCard({
           x2={lineEndX}
           y2={lineEndY}
           stroke="#444e56"
-          strokeWidth={3}
+          strokeWidth={4}
         />
       </svg>
-      {/* Overlay circle on top of the line, half off the card */}
+      {/* Overlay circle on top of the line, flush with card edge */}
       <svg
         style={{
           position: "absolute",
-          left: 0 - CIRCLE_RADIUS,
-          top: CIRCLE_CENTER_Y - CIRCLE_RADIUS,
+          left: 0,
+          top: lineStartY - CIRCLE_RADIUS,
           width: CIRCLE_RADIUS * 2,
           height: CIRCLE_RADIUS * 2,
           zIndex: 2,
