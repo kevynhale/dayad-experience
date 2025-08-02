@@ -17,18 +17,11 @@ const NODE_TYPES = [
   { type: "Transfer", color: "#818cf8" },
 ];
 
-// Mock dial plan config (in a real app, fetch from backend)
+// Empty config by default
 function getMockConfig(extension: string) {
   return {
-    nodes: [
-      { id: "1", type: "Start", x: 120, y: 120 },
-      { id: "2", type: "Menu", x: 320, y: 120 },
-      { id: "3", type: "PlayMessage", x: 320, y: 260 },
-    ],
-    edges: [
-      { from: "1", to: "2" },
-      { from: "2", to: "3" },
-    ],
+    nodes: [],
+    edges: [],
   };
 }
 
@@ -111,8 +104,6 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   const x2 = n2.x + 50, y2 = n2.y + 22;
 
   // Elbow: horizontal from source to x2, then vertical to target
-  // If you want the elbow to go halfway, you can use: const mx = (x1 + x2) / 2;
-  // But for a classic L shape, go to x2 horizontally, then down/up to y2.
   const elbowX = x2;
   const elbowY = y1;
 
