@@ -11,6 +11,11 @@ type StartNodeCardProps = {
   getOutputPosition?: () => { x: number; y: number };
 };
 
+const NODE_WIDTH = 180;
+const NODE_HEIGHT = 70;
+const CIRCLE_RADIUS = 16;
+const CIRCLE_BORDER = 4;
+
 export function StartNodeCard({
   extension,
   number,
@@ -32,19 +37,10 @@ export function StartNodeCard({
   let outputBg = "#3b82f6";
   let outputBorder = "#3b82f6";
 
-  // Output dot position (right edge, vertical center)
-  const outputDotStyle: React.CSSProperties = {
-    position: "absolute",
-    top: "50%",
-    right: -18,
-    transform: "translateY(-50%)",
-    width: 18,
-    height: 18,
-    zIndex: 20,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    cursor: "crosshair",
+  // Output dot position (left edge, vertical center)
+  const circleCenter = {
+    x: 0,
+    y: NODE_HEIGHT / 2,
   };
 
   return (
@@ -55,6 +51,8 @@ export function StartNodeCard({
         top: "50%",
         transform: "translateY(-50%)",
         zIndex: 10,
+        width: NODE_WIDTH,
+        height: NODE_HEIGHT,
       }}
       tabIndex={0}
       onClick={e => {
@@ -67,40 +65,62 @@ export function StartNodeCard({
       role="button"
       aria-pressed={selected}
     >
+      {/* Line under the circle */}
+      <svg
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: NODE_WIDTH,
+          height: NODE_HEIGHT,
+          zIndex: 1,
+          pointerEvents: "none",
+        }}
+      >
+        <line
+          x1={0}
+          y1={NODE_HEIGHT / 2}
+          x2={NODE_WIDTH}
+          y2={NODE_HEIGHT / 2}
+          stroke="#444e56"
+          strokeWidth={4}
+        />
+      </svg>
+      {/* Overlay circle on top of the line */}
+      <svg
+        style={{
+          position: "absolute",
+          left: circleCenter.x - CIRCLE_RADIUS,
+          top: circleCenter.y - CIRCLE_RADIUS,
+          width: CIRCLE_RADIUS * 2,
+          height: CIRCLE_RADIUS * 2,
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      >
+        <circle
+          cx={CIRCLE_RADIUS}
+          cy={CIRCLE_RADIUS}
+          r={CIRCLE_RADIUS - CIRCLE_BORDER / 2}
+          fill="#4b5a66"
+          stroke="#23272c"
+          strokeWidth={CIRCLE_BORDER}
+        />
+      </svg>
+      {/* Card content */}
       <div
         className="relative bg-white rounded-lg shadow-md px-3 py-3"
         style={{
-          minWidth: 180,
-          maxWidth: 220,
-          minHeight: 70,
+          minWidth: NODE_WIDTH,
+          maxWidth: NODE_WIDTH,
+          minHeight: NODE_HEIGHT,
           boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
           border: `2px solid ${borderColor}`,
           transition: "border-color 0.15s",
           cursor: "pointer",
+          marginLeft: CIRCLE_RADIUS, // so text doesn't overlap the circle
         }}
       >
-        {/* Output dot */}
-        {onStartConnect && (
-          <div style={outputDotStyle}>
-            <span
-              className="block rounded-full border-2"
-              style={{
-                width: 18,
-                height: 18,
-                background: outputBg,
-                borderColor: outputBorder,
-                boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
-                transition: "background 0.1s, border-color 0.1s",
-              }}
-              onMouseDown={e => {
-                e.stopPropagation();
-                if (onStartConnect && getOutputPosition) {
-                  onStartConnect(getOutputPosition());
-                }
-              }}
-            />
-          </div>
-        )}
         <div>
           <div className="font-bold" style={{ fontSize: 14, marginBottom: 4 }}>
             Start here
