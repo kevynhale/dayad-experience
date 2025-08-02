@@ -15,6 +15,7 @@ const OUTPUT_DOT_OFFSET = 9; // center of 18px dot at right:-18
 const INPUT_DOT_OFFSET = 0; // left edge
 const NODE_HEIGHT = 120;
 const NODE_VERTICAL_OFFSET = 0.6 * NODE_HEIGHT;
+const ARROW_OFFSET = 8; // px: how far left of the node the arrow tip sits
 
 const NODE_TYPES = [
   { type: "Simple dial", color: "#a05a2c" },
@@ -44,9 +45,9 @@ function getNodeOutputPosition(node: any) {
 }
 
 function getNodeInputPosition(node: any) {
-  // Input is at left edge, vertically centered
+  // Input is at ARROW_OFFSET left of the node, vertically centered
   return {
-    x: node.x + INPUT_DOT_OFFSET,
+    x: node.x - ARROW_OFFSET,
     y: node.y + NODE_VERTICAL_OFFSET,
   };
 }
@@ -77,11 +78,12 @@ function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from
         markerEnd={markerEnd}
       />
       <defs>
-        <marker id="arrowhead-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
-          <polygon points="0 0, 8 4, 0 8" fill="#3b82f6" />
+        {/* Small, short, fat arrowhead, tip at (8,6), base at (0,3)-(0,9) */}
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+          <polygon points="0,3 0,9 8,6" fill="#222" />
         </marker>
-        <marker id="arrowhead-black" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
-          <polygon points="0 0, 8 4, 0 8" fill="#222" />
+        <marker id="arrowhead-blue" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+          <polygon points="0,3 0,9 8,6" fill="#3b82f6" />
         </marker>
       </defs>
     </svg>
@@ -172,6 +174,20 @@ function CanvasNode({
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
+        {/* Input arrowhead (SVG) at center left, slightly outside node */}
+        <svg
+          style={{
+            position: "absolute",
+            left: -ARROW_OFFSET - 8, // 8px arrow marker width
+            top: NODE_VERTICAL_OFFSET - 6, // center vertically, markerHeight/2
+            pointerEvents: "none",
+            zIndex: 20,
+          }}
+          width={8}
+          height={12}
+        >
+          <polygon points="0,3 0,9 8,6" fill="#222" />
+        </svg>
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
         <div
