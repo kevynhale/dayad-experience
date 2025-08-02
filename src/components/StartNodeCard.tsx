@@ -80,10 +80,7 @@ export function StartNodeCard({
       <div
         className="relative bg-white rounded-lg shadow-md px-3 py-3"
         style={{
-          minWidth: NODE_WIDTH,
-          maxWidth: NODE_WIDTH,
-          minHeight: NODE_HEIGHT,
-          maxHeight: NODE_HEIGHT,
+          width: NODE_WIDTH,
           boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
           border: `2px solid ${selected ? "#22c55e" : hover ? "#222" : "#e5e7eb"}`,
           transition: "border-color 0.15s",
