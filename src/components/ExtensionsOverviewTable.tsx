@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, Download } from "lucide-react";
-import { useAccount } from "@/context/AccountContext";
-import { RING_GROUPS_MODEL, VIRTUAL_FAX_MODEL, SHARED_VOICEMAIL_MODEL, CONFERENCE_BRIDGES_MODEL } from "@/data/extensionsModel";
+import { ALL_EXTENSIONS_MODEL, DIAL_PLANS_MODEL, RING_GROUPS_MODEL, VIRTUAL_FAX_MODEL, SHARED_VOICEMAIL_MODEL, CONFERENCE_BRIDGES_MODEL } from "@/data/extensionsModel";
 import { directExtensions } from "@/data/extensionUserLinkModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
 export function ExtensionsOverviewTable() {
-  const { data } = useAccount();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
@@ -22,7 +20,7 @@ export function ExtensionsOverviewTable() {
       type: "Direct extension",
       omitFromDirectory: row.omit,
     })),
-    ...data.dialPlans.map(row => ({
+    ...DIAL_PLANS_MODEL.map(row => ({
       extension: row.extension,
       name: row.name,
       type: "Dial plan",
