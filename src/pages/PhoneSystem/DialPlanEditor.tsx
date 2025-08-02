@@ -6,6 +6,7 @@ import { DialPlanEditorTopBar } from "@/components/DialPlanEditorTopBar";
 import { useAccount } from "@/context/AccountContext";
 import { DialPlanNodeLibrarySidebar } from "@/components/DialPlanNodeLibrarySidebar";
 import { DialPlanInspectorPanel } from "@/components/DialPlanInspectorPanel";
+import { StartNodeCard } from "@/components/StartNodeCard";
 
 // Mock node types
 const NODE_TYPES = [
@@ -161,6 +162,11 @@ export default function DialPlanEditor() {
   const planName = dialPlan ? dialPlan.name : "";
   const planExt = dialPlan ? dialPlan.extension : extension || "";
 
+  // Find linked number (simulate: look for a "number" or "phoneNumber" property)
+  // In a real app, this would be a real field or a lookup.
+  const linkedNumber =
+    dialPlan && (dialPlan.number || dialPlan.phoneNumber || dialPlan.linkedNumber);
+
   const [config, setConfig] = useState(() => getMockConfig(extStr));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -236,6 +242,8 @@ export default function DialPlanEditor() {
       <div className="flex flex-1 min-h-0">
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, ...graphBg }}>
+          {/* Static Start Node Card */}
+          <StartNodeCard extension={planExt} number={linkedNumber} />
           <div
             ref={canvasRef}
             className="relative w-full h-full"
