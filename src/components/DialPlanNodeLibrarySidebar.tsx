@@ -125,63 +125,39 @@ export function DialPlanNodeLibrarySidebar({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">
-        {/* Standard nodes as grid blocks */}
-        <div className="mb-6">
-          <div className="text-base font-bold text-black mb-3">Standard nodes</div>
-          <div className="grid grid-cols-3 gap-3">
-            {NODE_GROUPS[0].nodes.map((node) => (
-              <button
-                key={node.label}
-                draggable
-                onDragStart={handleDragStart(node.label)}
-                className="flex items-center justify-center font-semibold rounded-lg text-white text-base text-center shadow-sm"
-                style={{
-                  background: node.color,
-                  minHeight: 60,
-                  minWidth: 0,
-                  padding: "0 0.5rem",
-                  cursor: "grab",
-                  userSelect: "none",
-                  boxShadow: "0 1px 4px 0 rgba(60,60,60,0.08)",
-                  letterSpacing: 0,
-                  lineHeight: 1.2,
-                  border: "none",
-                }}
-                tabIndex={0}
-                aria-label={node.label}
-              >
-                <span style={{ whiteSpace: "pre-line" }}>{node.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        {/* Other node groups (unchanged) */}
-        {NODE_GROUPS.slice(1).map((group) => (
-          <div key={group.label} className="mb-4">
-            <div className="text-xs font-semibold text-black mb-1">{group.label}</div>
-            <div className="flex flex-wrap gap-2">
+        {NODE_GROUPS.map((group) => (
+          <div key={group.label} className="mb-6">
+            <div className={group.label === "Standard nodes" ? "text-base font-bold text-black mb-3" : "text-xs font-semibold text-black mb-1"}>
+              {group.label}
+            </div>
+            <div className="grid grid-cols-3 gap-3">
               {group.nodes.map((node) => (
                 <button
                   key={node.label}
                   draggable={!node.locked}
                   onDragStart={handleDragStart(node.label)}
-                  className="flex items-center justify-center font-medium rounded-lg px-3 py-2 text-xs shadow-sm"
+                  className="flex items-center justify-center font-semibold rounded-lg text-white text-xs text-center shadow-sm"
                   style={{
                     background: node.color,
-                    color: "#fff",
-                    opacity: node.locked ? 0.7 : 1,
-                    cursor: node.locked ? "not-allowed" : "grab",
+                    minHeight: 48,
                     minWidth: 0,
-                    minHeight: 0,
+                    padding: "0 0.25rem",
+                    cursor: node.locked ? "not-allowed" : "grab",
+                    userSelect: "none",
+                    boxShadow: "0 1px 4px 0 rgba(60,60,60,0.08)",
+                    letterSpacing: 0,
+                    lineHeight: 1.2,
+                    border: "none",
+                    opacity: node.locked ? 0.7 : 1,
                     position: "relative",
                   }}
                   disabled={!!node.locked}
                   tabIndex={node.locked ? -1 : 0}
                   aria-label={node.label}
                 >
-                  {node.label}
+                  <span style={{ whiteSpace: "pre-line" }}>{node.label}</span>
                   {node.locked && (
-                    <Lock className="w-3 h-3 ml-1 text-white" />
+                    <Lock className="w-3 h-3 ml-1 text-white absolute right-1 top-1" />
                   )}
                 </button>
               ))}
