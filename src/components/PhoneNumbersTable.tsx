@@ -11,7 +11,6 @@ import {
   Filter,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { PHONE_NUMBERS, PhoneNumberRow } from "@/data/phoneNumbersModel";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -30,7 +29,16 @@ const DEFAULT_VISIBLE = {
 };
 const DEFAULT_ORDER = ["number", "name", "callerId", "type", "routeTo"] as const;
 
-export function PhoneNumbersTable() {
+type PhoneNumberRow = {
+  id: number;
+  number: string;
+  name: string;
+  callerId: string;
+  type: string;
+  routeTo: { type: string; extension: string; name: string } | null;
+};
+
+export function PhoneNumbersTable({ phoneNumbers }: { phoneNumbers: PhoneNumberRow[] }) {
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -44,11 +52,11 @@ export function PhoneNumbersTable() {
   const navigate = useNavigate();
 
   // Filtering by tab
-  let filteredData = PHONE_NUMBERS;
+  let filteredData = phoneNumbers;
   if (tab === "assigned") {
-    filteredData = PHONE_NUMBERS.filter((row) => !!row.routeTo);
+    filteredData = phoneNumbers.filter((row) => !!row.routeTo);
   } else if (tab === "unassigned") {
-    filteredData = PHONE_NUMBERS.filter((row) => !row.routeTo);
+    filteredData = phoneNumbers.filter((row) => !row.routeTo);
   }
 
   // Search filter
@@ -287,7 +295,6 @@ export function PhoneNumbersTable() {
           {/* Search/selection bar */}
           <div className="flex flex-col gap-0 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
             {selected.length > 0 ? selectionBar : defaultBar}
-            {/* (No extra divider here) */}
             {filterBarOpen && filterBar}
             {animatedFilterBar}
           </div>
