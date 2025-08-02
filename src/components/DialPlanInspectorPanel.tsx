@@ -7,14 +7,13 @@ type Props = {
 };
 
 export function DialPlanInspectorPanel({ expanded, setExpanded }: Props) {
-  // Collapsed state: vertical label, chevrons, rounded bottom-right
   if (!expanded) {
     return (
       <div
         className="h-full bg-white border-l border-gray-200 flex flex-col items-center justify-between"
         style={{
-          width: 56,
-          minWidth: 56,
+          width: 44,
+          minWidth: 44,
           borderTopRightRadius: 0,
           borderBottomRightRadius: 18,
           borderTopLeftRadius: 0,
@@ -22,17 +21,18 @@ export function DialPlanInspectorPanel({ expanded, setExpanded }: Props) {
         }}
       >
         <button
-          className="mt-4 mb-2"
+          className="mt-2 mb-1"
           style={{ outline: "none", border: "none", background: "none", cursor: "pointer" }}
           aria-label="Expand inspector"
           onClick={() => setExpanded(true)}
         >
-          <ChevronsLeft className="w-7 h-7 text-black" />
+          <ChevronsLeft className="w-5 h-5 text-black" />
         </button>
         <div className="flex-1 flex items-center justify-center">
           <span
-            className="font-bold text-black text-2xl"
+            className="font-bold text-black"
             style={{
+              fontSize: 15,
               writingMode: "vertical-rl",
               transform: "rotate(180deg)",
               letterSpacing: "0.01em",
@@ -42,18 +42,17 @@ export function DialPlanInspectorPanel({ expanded, setExpanded }: Props) {
             Inspector
           </span>
         </div>
-        <div style={{ height: 24 }} />
+        <div style={{ height: 16 }} />
       </div>
     );
   }
 
-  // Expanded state: header, chevron, message
   return (
     <div
       className="h-full bg-white border-l border-gray-200 flex flex-col"
       style={{
-        width: 340,
-        minWidth: 340,
+        width: 260,
+        minWidth: 260,
         borderTopRightRadius: 0,
         borderBottomRightRadius: 18,
         borderTopLeftRadius: 0,
@@ -62,19 +61,19 @@ export function DialPlanInspectorPanel({ expanded, setExpanded }: Props) {
         zIndex: 10,
       }}
     >
-      <div className="flex items-center justify-between px-5 pt-5 pb-2">
-        <span className="text-2xl font-bold text-black">Inspector</span>
+      <div className="flex items-center justify-between px-4 pt-3 pb-1">
+        <span className="text-lg font-bold text-black">Inspector</span>
         <button
           className="p-1 rounded hover:bg-gray-100"
           aria-label="Collapse inspector"
           onClick={() => setExpanded(false)}
           style={{ outline: "none", border: "none", background: "none", cursor: "pointer" }}
         >
-          <ChevronsRight className="w-6 h-6 text-black" />
+          <ChevronsRight className="w-5 h-5 text-black" />
         </button>
       </div>
-      <div className="flex-1 flex flex-col items-center justify-center px-8">
-        <span className="text-xl text-black text-center font-normal" style={{ lineHeight: 1.4 }}>
+      <div className="flex-1 flex flex-col items-center justify-center px-6">
+        <span className="text-base text-black text-center font-normal" style={{ lineHeight: 1.4 }}>
           Select one node to show a description.
         </span>
       </div>

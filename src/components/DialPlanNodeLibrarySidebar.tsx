@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { ChevronsLeft, ChevronsRight, Lock } from "lucide-react";
 
 const NODE_GROUPS = [
@@ -52,7 +52,6 @@ export function DialPlanNodeLibrarySidebar({
   expanded: boolean;
   setExpanded: (v: boolean) => void;
 }) {
-  // Drag-and-drop: set node type on drag start
   function handleDragStart(label: string) {
     return (e: React.DragEvent) => {
       e.dataTransfer.setData("application/node-type", label);
@@ -65,8 +64,8 @@ export function DialPlanNodeLibrarySidebar({
       <div
         className="h-full bg-white border-r border-gray-200 flex flex-col items-center justify-between"
         style={{
-          width: 56,
-          minWidth: 56,
+          width: 44,
+          minWidth: 44,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
           borderTopRightRadius: 0,
@@ -74,17 +73,18 @@ export function DialPlanNodeLibrarySidebar({
         }}
       >
         <button
-          className="mt-4 mb-2"
+          className="mt-2 mb-1"
           style={{ outline: "none", border: "none", background: "none", cursor: "pointer" }}
           aria-label="Expand node library"
           onClick={() => setExpanded(true)}
         >
-          <ChevronsRight className="w-7 h-7 text-black" />
+          <ChevronsRight className="w-5 h-5 text-black" />
         </button>
         <div className="flex-1 flex items-center justify-center">
           <span
-            className="font-bold text-black text-2xl"
+            className="font-bold text-black"
             style={{
+              fontSize: 15,
               writingMode: "vertical-rl",
               transform: "rotate(180deg)",
               letterSpacing: "0.01em",
@@ -94,7 +94,7 @@ export function DialPlanNodeLibrarySidebar({
             Node Library
           </span>
         </div>
-        <div style={{ height: 24 }} />
+        <div style={{ height: 16 }} />
       </div>
     );
   }
@@ -104,8 +104,8 @@ export function DialPlanNodeLibrarySidebar({
     <div
       className="h-full bg-white border-r border-gray-200 flex flex-col"
       style={{
-        width: 340,
-        minWidth: 340,
+        width: 260,
+        minWidth: 260,
         borderTopLeftRadius: 0,
         borderBottomLeftRadius: 0,
         borderTopRightRadius: 0,
@@ -114,28 +114,28 @@ export function DialPlanNodeLibrarySidebar({
         zIndex: 10,
       }}
     >
-      <div className="flex items-center justify-between px-5 pt-5 pb-2">
-        <span className="text-2xl font-bold text-black">Node Library</span>
+      <div className="flex items-center justify-between px-4 pt-3 pb-1">
+        <span className="text-lg font-bold text-black">Node Library</span>
         <button
           className="p-1 rounded hover:bg-gray-100"
           aria-label="Collapse node library"
           onClick={() => setExpanded(false)}
           style={{ outline: "none", border: "none", background: "none", cursor: "pointer" }}
         >
-          <ChevronsLeft className="w-6 h-6 text-black" />
+          <ChevronsLeft className="w-5 h-5 text-black" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-5 pb-6">
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
         {NODE_GROUPS.map((group) => (
-          <div key={group.label} className="mb-6">
-            <div className="text-base font-semibold text-black mb-2">{group.label}</div>
-            <div className="flex flex-wrap gap-3">
+          <div key={group.label} className="mb-4">
+            <div className="text-xs font-semibold text-black mb-1">{group.label}</div>
+            <div className="flex flex-wrap gap-2">
               {group.nodes.map((node) => (
                 <button
                   key={node.label}
                   draggable={!node.locked}
                   onDragStart={handleDragStart(node.label)}
-                  className="flex items-center justify-center font-medium rounded-lg px-4 py-3 text-base shadow-sm"
+                  className="flex items-center justify-center font-medium rounded-lg px-3 py-2 text-xs shadow-sm"
                   style={{
                     background: node.color,
                     color: "#fff",
@@ -151,7 +151,7 @@ export function DialPlanNodeLibrarySidebar({
                 >
                   {node.label}
                   {node.locked && (
-                    <Lock className="w-4 h-4 ml-2 text-white" />
+                    <Lock className="w-3 h-3 ml-1 text-white" />
                   )}
                 </button>
               ))}

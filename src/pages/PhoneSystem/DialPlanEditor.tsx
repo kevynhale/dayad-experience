@@ -73,13 +73,14 @@ function CanvasNode({
       style={{
         left: node.x,
         top: node.y,
-        minWidth: 120,
-        minHeight: 56,
+        minWidth: 100,
+        minHeight: 44,
         zIndex: selected ? 10 : 1,
         background: "#fff",
-        borderRadius: 12,
+        borderRadius: 10,
         boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
         userSelect: "none",
+        fontSize: 13,
       }}
       onMouseDown={handleMouseDown}
       onClick={e => {
@@ -87,12 +88,12 @@ function CanvasNode({
         onSelect();
       }}
     >
-      <div className="flex items-center gap-2 px-4 py-3 w-full">
+      <div className="flex items-center gap-2 px-3 py-2 w-full">
         <span
-          className="w-3 h-3 rounded-full"
+          className="w-2.5 h-2.5 rounded-full"
           style={{ background: nodeType?.color || "#ddd" }}
         />
-        <span className="font-semibold text-base">{node.type}</span>
+        <span className="font-semibold text-sm">{node.type}</span>
         <Move className="w-4 h-4 ml-auto text-gray-400" />
       </div>
     </div>
@@ -100,13 +101,11 @@ function CanvasNode({
 }
 
 function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[] }) {
-  // Find node centers
   const n1 = nodes.find(n => n.id === from);
   const n2 = nodes.find(n => n.id === to);
   if (!n1 || !n2) return null;
-  const x1 = n1.x + 60, y1 = n1.y + 28;
-  const x2 = n2.x + 60, y2 = n2.y + 28;
-  // Draw a simple straight line with an arrow
+  const x1 = n1.x + 50, y1 = n1.y + 22;
+  const x2 = n2.x + 50, y2 = n2.y + 22;
   return (
     <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 0 }}>
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#888" strokeWidth={2} markerEnd="url(#arrowhead)" />
@@ -119,7 +118,6 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   );
 }
 
-// Normalize: trim, to string, remove whitespace
 function normalizeExt(ext: string | number | undefined | null) {
   return String(ext || "").replace(/\s+/g, "");
 }
@@ -129,14 +127,11 @@ export default function DialPlanEditor() {
   const navigate = useNavigate();
   const { data } = useAccount();
 
-  // Normalize extension param
   const extStr = normalizeExt(extension);
 
-  // Try to find the dial plan by normalized extension, fallback to loose match
   let dialPlan = data.dialPlans.find(
     (p) => normalizeExt(p.extension) === extStr
   );
-  // If not found, try matching with leading zeros removed
   if (!dialPlan) {
     const extNoLeadingZeros = extStr.replace(/^0+/, "");
     dialPlan = data.dialPlans.find(
@@ -146,7 +141,6 @@ export default function DialPlanEditor() {
     );
   }
 
-  // Fallbacks if not found
   const planName = dialPlan ? dialPlan.name : "";
   const planExt = dialPlan ? dialPlan.extension : extension || "";
 
@@ -154,18 +148,15 @@ export default function DialPlanEditor() {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  // Sidebar expand/collapse state
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  // Inspector panel expand/collapse state
   const [inspectorExpanded, setInspectorExpanded] = useState(true);
 
-  // Drag-and-drop for new nodes
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
     if (!type) return;
     const rect = canvasRef.current?.getBoundingClientRect();
-    const x = e.clientX - (rect?.left || 0) - 60;
-    const y = e.clientY - (rect?.top || 0) - 28;
+    const x = e.clientX - (rect?.left || 0) - 50;
+    const y = e.clientY - (rect?.top || 0) - 22;
     const id = (Math.random() * 1000000).toFixed(0);
     setConfig(cfg => ({
       ...cfg,
@@ -191,10 +182,8 @@ export default function DialPlanEditor() {
     setSelectedNode(null);
   }
 
-  // Find selected node
   const node = config.nodes.find(n => n.id === selectedNode);
 
-  // Handle close (navigate back)
   function handleClose() {
     navigate("/phone-system/dial-plans");
   }
@@ -203,7 +192,7 @@ export default function DialPlanEditor() {
     <div className="flex flex-col h-screen w-screen bg-gray-100">
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
       {!dialPlan && (
-        <div className="p-6 text-red-600 bg-red-50 border-b border-red-200">
+        <div className="p-4 text-red-600 bg-red-50 border-b border-red-200 text-sm">
           <div>
             <strong>Dial plan not found.</strong>
           </div>
@@ -219,9 +208,7 @@ export default function DialPlanEditor() {
         </div>
       )}
       <div className="flex flex-1 min-h-0">
-        {/* Sidebar: Node Library */}
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
-        {/* Main canvas area */}
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0 }}>
           <div
             ref={canvasRef}
@@ -231,11 +218,9 @@ export default function DialPlanEditor() {
             onDragOver={e => e.preventDefault()}
             onClick={() => setSelectedNode(null)}
           >
-            {/* Edges */}
             {config.edges.map((edge, i) => (
               <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} />
             ))}
-            {/* Nodes */}
             {config.nodes.map(n => (
               <CanvasNode
                 key={n.id}
@@ -246,11 +231,10 @@ export default function DialPlanEditor() {
               />
             ))}
           </div>
-          {/* Node details panel (floating overlay, not the inspector) */}
           {node && (
-            <div className="absolute top-8 right-8 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-50">
+            <div className="absolute top-8 right-8 w-72 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 text-sm">
               <div className="flex items-center justify-between mb-2">
-                <div className="font-bold text-lg">{node.type} Node</div>
+                <div className="font-bold text-base">{node.type} Node</div>
                 <button
                   className="p-1 rounded hover:bg-gray-100"
                   onClick={() => handleDeleteNode(node.id)}
@@ -259,13 +243,12 @@ export default function DialPlanEditor() {
                   <Trash2 className="w-5 h-5 text-red-500" />
                 </button>
               </div>
-              <div className="text-sm text-gray-700 mb-2">Node ID: {node.id}</div>
-              <div className="text-sm text-gray-700 mb-2">Position: ({Math.round(node.x)}, {Math.round(node.y)})</div>
-              <div className="text-sm text-gray-700">[Node config fields here]</div>
+              <div className="text-xs text-gray-700 mb-2">Node ID: {node.id}</div>
+              <div className="text-xs text-gray-700 mb-2">Position: ({Math.round(node.x)}, {Math.round(node.y)})</div>
+              <div className="text-xs text-gray-700">[Node config fields here]</div>
             </div>
           )}
         </main>
-        {/* Inspector panel on the right */}
         <DialPlanInspectorPanel expanded={inspectorExpanded} setExpanded={setInspectorExpanded} />
       </div>
     </div>
