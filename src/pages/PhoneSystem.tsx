@@ -43,6 +43,8 @@ const PhoneSystemLayout = () => (
 
 const PhoneSystem = () => (
   <Routes>
+    {/* The editor route is OUTSIDE the layout so it renders full screen */}
+    <Route path="dial-plans/:extension/edit" element={<DialPlanEditor />} />
     <Route element={<PhoneSystemLayout />}>
       <Route index element={<Navigate to="phone-numbers" replace />} />
       <Route path="phone-numbers" element={<PhoneNumbers />} />
@@ -51,7 +53,6 @@ const PhoneSystem = () => (
       <Route path="call-reports" element={<CallReports />} />
       <Route path="direct-extensions" element={<DirectExtensions />} />
       <Route path="dial-plans" element={<DialPlans />} />
-      <Route path="dial-plans/:extension/edit" element={<DialPlanEditor />} />
       <Route path="ring-groups" element={<RingGroups />} />
       <Route path="virtual-fax" element={<VirtualFax />} />
       <Route path="shared-voicemail" element={<SharedVoicemail />} />
