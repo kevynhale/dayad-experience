@@ -170,8 +170,8 @@ function CanvasNode({
           top: node.y,
           zIndex: selected ? 10 : 1,
           cursor: "pointer",
-          minWidth: NODE_WIDTH,
-          minHeight: NODE_HEIGHT,
+          minWidth: 240,
+          minHeight: 100,
           border: highlight ? "2px solid #3b82f6" : undefined,
           borderRadius: highlight ? 12 : undefined,
           boxSizing: "border-box",
@@ -184,37 +184,8 @@ function CanvasNode({
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
+        {/* Only render the node card, which now includes the output circle */}
         <SimpleDialNodeCard selected={selected} />
-        {/* Output dot */}
-        <div
-          className="absolute"
-          style={{
-            right: -18,
-            top: "60%",
-            transform: "translateY(-50%)",
-            zIndex: 20,
-          }}
-        >
-          <span
-            className="block rounded-full border-2"
-            style={{
-              width: 18,
-              height: 18,
-              background: isConnectingFrom ? "#3b82f6" : "#fff",
-              borderColor: selected ? "#22c55e" : isConnectingFrom ? "#3b82f6" : "#888",
-              cursor: "crosshair",
-              boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
-              transition: "background 0.1s, border-color 0.1s",
-            }}
-            onMouseDown={e => {
-              e.stopPropagation();
-              onStartConnect(node.id, {
-                x: node.x + NODE_WIDTH + OUTPUT_DOT_OFFSET,
-                y: node.y + NODE_VERTICAL_OFFSET,
-              });
-            }}
-          />
-        </div>
       </div>
     );
   }
