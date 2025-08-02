@@ -53,14 +53,19 @@ function getNodeInputPosition(node: any) {
   };
 }
 
-function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
-  if (!canvasRef.current) return { x: 0, y: 0 };
-  const canvasRect = canvasRef.current.getBoundingClientRect();
-  const nodeLeft = 10;
-  const nodeTop = canvasRect.height / 2 - START_NODE_HEIGHT / 2;
+// Start node position (fixed, but should pan/zoom with canvas)
+function getStartNodeCanvasPosition() {
+  // Place at x:10, y: center of canvas (before pan/zoom)
+  return { x: 10, y: 300 };
+}
+function getStartNodeOutputPositionFromPanZoom(canvasRect: DOMRect | null, pan: { x: number; y: number }, zoom: number) {
+  // Used for edge drawing: get the output dot position in canvas coordinates
+  // The output dot is at right: -CIRCLE_SIZE/2, top: 1/3 from top - CIRCLE_SIZE/2
+  const nodeLeft = 10 + pan.x;
+  const nodeTop = 300 + pan.y;
   const outputX = nodeLeft + START_NODE_WIDTH - (START_CIRCLE_SIZE / 2) + (START_CIRCLE_SIZE / 2);
   const outputY = nodeTop + (START_NODE_HEIGHT / 3) + 1;
-  return { x: outputX, y: outputY };
+  return { x: outputX * zoom, y: outputY * zoom };
 }
 
 function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from: { x: number; y: number }, to: { x: number; y: number }, color?: string, width?: number, markerEnd?: string }) {
@@ -90,16 +95,28 @@ function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from
   );
 }
 
-function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: string; nodes: any[]; color?: string }) {
+function CanvasEdge({ from, to, nodes, color = "#222", pan, zoom, canvasRect }: { from: string; to: string; nodes: any[]; color?: string; pan: { x: number; y: number }; zoom: number; canvasRect: DOMRect | null }) {
   let out, inp;
   if (from === "start") {
-    return null;
+    out = getStartNodeOutputPositionFromPanZoom(canvasRect, pan, zoom);
+    const n2 = nodes.find(n => n.id === to);
+    if (!n2) return null;
+    inp = {
+      x: (n2.x + pan.x - ARROW_OFFSET) * zoom,
+      y: (n2.y + pan.y + NODE_VERTICAL_OFFSET) * zoom,
+    };
   } else {
     const n1 = nodes.find(n => n.id === from);
     const n2 = nodes.find(n => n.id === to);
     if (!n1 || !n2) return null;
-    out = getNodeOutputPosition(n1);
-    inp = getNodeInputPosition(n2);
+    out = {
+      x: (n1.x + pan.x + NODE_WIDTH + OUTPUT_DOT_OFFSET) * zoom,
+      y: (n1.y + pan.y + NODE_VERTICAL_OFFSET) * zoom,
+    };
+    inp = {
+      x: (n2.x + pan.x - ARROW_OFFSET) * zoom,
+      y: (n2.y + pan.y + NODE_VERTICAL_OFFSET) * zoom,
+    };
   }
   return (
     <ElbowLine from={out} to={inp} color={color} width={2} markerEnd={color === "#22c55e" ? "url(#arrowhead-green)" : "url(#arrowhead-black)"} />
@@ -116,6 +133,8 @@ function CanvasNode({
   onMouseEnter,
   onMouseLeave,
   highlight,
+  pan,
+  zoom,
 }: {
   node: any;
   selected: boolean;
@@ -126,6 +145,8 @@ function CanvasNode({
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
   highlight?: boolean;
+  pan: { x: number; y: number };
+  zoom: number;
 }) {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
@@ -139,8 +160,8 @@ function CanvasNode({
   }
   function handleMouseMove(e: MouseEvent) {
     if (!dragStart.current) return;
-    const dx = e.clientX - dragStart.current.x;
-    const dy = e.clientY - dragStart.current.y;
+    const dx = (e.clientX - dragStart.current.x) / zoom;
+    const dy = (e.clientY - dragStart.current.y) / zoom;
     onDrag(dx, dy);
     dragStart.current = { x: e.clientX, y: e.clientY };
   }
@@ -156,15 +177,17 @@ function CanvasNode({
       <div
         className="absolute"
         style={{
-          left: node.x,
-          top: node.y,
+          left: (node.x + pan.x) * zoom,
+          top: (node.y + pan.y) * zoom,
           zIndex: selected ? 10 : 1,
           cursor: "pointer",
-          minWidth: 240,
-          minHeight: 100,
+          minWidth: 240 * zoom,
+          minHeight: 100 * zoom,
           border: highlight ? "2px solid #3b82f6" : undefined,
           borderRadius: highlight ? 12 : undefined,
           boxSizing: "border-box",
+          transform: `scale(${zoom})`,
+          transformOrigin: "top left",
         }}
         onMouseDown={handleMouseDown}
         onClick={e => {
@@ -195,11 +218,12 @@ function ZoomControl({ zoom, setZoom }: { zoom: number; setZoom: (z: number) => 
 
   return (
     <div
-      className="fixed"
+      className="absolute"
       style={{
         right: 36,
         bottom: 36,
         zIndex: 100,
+        pointerEvents: "auto",
       }}
     >
       <div className="flex items-center bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden" style={{ minWidth: 140 }}>
@@ -280,15 +304,54 @@ export default function DialPlanEditor() {
   const hoveredNodeIdRef = useRef<string | null>(null);
   hoveredNodeIdRef.current = hoveredNodeId;
 
-  // --- Zoom state ---
+  // --- Zoom and pan state ---
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [panning, setPanning] = useState(false);
+  const panStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+
+  // For edge drawing, get canvas rect
+  const [canvasRect, setCanvasRect] = useState<DOMRect | null>(null);
+
+  // --- Panning logic ---
+  function handleCanvasMouseDown(e: React.MouseEvent) {
+    // Only start panning if not clicking on a node (target is the canvas itself)
+    if (e.target !== canvasRef.current) return;
+    setPanning(true);
+    panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+    window.addEventListener("mousemove", handleCanvasMouseMove);
+    window.addEventListener("mouseup", handleCanvasMouseUp);
+  }
+  function handleCanvasMouseMove(e: MouseEvent) {
+    if (!panStart.current) return;
+    const dx = (e.clientX - panStart.current.x) / zoom;
+    const dy = (e.clientY - panStart.current.y) / zoom;
+    setPan({
+      x: panStart.current.panX + dx,
+      y: panStart.current.panY + dy,
+    });
+  }
+  function handleCanvasMouseUp() {
+    setPanning(false);
+    panStart.current = null;
+    window.removeEventListener("mousemove", handleCanvasMouseMove);
+    window.removeEventListener("mouseup", handleCanvasMouseUp);
+  }
+
+  // Update canvasRect for edge drawing
+  React.useLayoutEffect(() => {
+    if (canvasRef.current) {
+      setCanvasRect(canvasRef.current.getBoundingClientRect());
+    }
+  }, [zoom, pan]);
 
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
     if (!type) return;
     const rect = canvasRef.current?.getBoundingClientRect();
-    const x = e.clientX - (rect?.left || 0) - 50;
-    const y = e.clientY - (rect?.top || 0) - 22;
+    // Adjust for pan/zoom
+    const x = (e.clientX - (rect?.left || 0)) / zoom - pan.x - 50;
+    const y = (e.clientY - (rect?.top || 0)) / zoom - pan.y - 22;
     const id = (Math.random() * 1000000).toFixed(0);
     setConfig(cfg => ({
       ...cfg,
@@ -330,8 +393,8 @@ export default function DialPlanEditor() {
       setConnecting(c => ({
         ...c,
         mouse: rect
-          ? { x: e.clientX - rect.left, y: e.clientY - rect.top }
-          : { x: e.clientX, y: e.clientY },
+          ? { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom }
+          : { x: e.clientX / zoom, y: e.clientY / zoom },
       }));
     }
     function onUp(e: MouseEvent) {
@@ -366,9 +429,10 @@ export default function DialPlanEditor() {
   }
 
   function handleStartNodeConnect(fromPos?: { x: number; y: number }) {
+    // Use the output position of the start node in canvas coordinates
     let pos = fromPos;
     if (!pos && canvasRef.current) {
-      pos = getStartNodeOutputPosition(canvasRef);
+      pos = getStartNodeOutputPositionFromPanZoom(canvasRect, pan, zoom);
     }
     if (!pos) return;
     setConnecting({ fromNodeId: "start", fromPos: pos, mouse: null });
@@ -378,8 +442,8 @@ export default function DialPlanEditor() {
       setConnecting(c => ({
         ...c,
         mouse: rect
-          ? { x: e.clientX - rect.left, y: e.clientY - rect.top }
-          : { x: e.clientX, y: e.clientY },
+          ? { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom }
+          : { x: e.clientX / zoom, y: e.clientY / zoom },
       }));
     }
     function onUp(e: MouseEvent) {
@@ -420,6 +484,9 @@ export default function DialPlanEditor() {
     return false;
   }
 
+  // Start node position (canvas coordinates)
+  const startNodePos = getStartNodeCanvasPosition();
+
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -439,42 +506,30 @@ export default function DialPlanEditor() {
           </div>
         </div>
       )}
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 relative">
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setSidebarExpanded={setSidebarExpanded} />
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, background: "#e6ebec" }}>
-          <StartNodeCard
-            extension={planExt}
-            number={linkedNumber}
-            selected={startSelected}
-            onSelect={() => {
-              setStartSelected(true);
-              setSelectedNode(null);
-            }}
-            onDeselect={() => setStartSelected(false)}
-            onStartConnect={handleStartNodeConnect}
-            isConnectingFrom={connecting.fromNodeId === "start"}
-            getOutputPosition={() => getStartNodeOutputPosition(canvasRef)}
-          />
           <div
             ref={canvasRef}
             className="relative w-full h-full"
             style={{
               minHeight: 600,
-              cursor: "grab",
+              cursor: panning ? "grabbing" : "grab",
               backgroundImage: gridBg,
               backgroundRepeat: "repeat",
               backgroundPosition: "0 0",
-              // The canvas content will be scaled, but the container stays at 100%
               overflow: "visible",
+              userSelect: panning ? "none" : undefined,
             }}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
             onClick={() => deselectAll()}
+            onMouseDown={handleCanvasMouseDown}
           >
-            {/* Scaled content */}
+            {/* Scaled and panned content */}
             <div
               style={{
-                transform: `scale(${zoom})`,
+                transform: `translate(${pan.x * zoom}px, ${pan.y * zoom}px) scale(${zoom})`,
                 transformOrigin: "top left",
                 width: "100%",
                 height: "100%",
@@ -482,39 +537,64 @@ export default function DialPlanEditor() {
                 zIndex: 1,
               }}
             >
+              {/* Start node */}
+              <div
+                className="absolute"
+                style={{
+                  left: startNodePos.x,
+                  top: startNodePos.y,
+                  zIndex: 10,
+                }}
+                tabIndex={0}
+              >
+                <StartNodeCard
+                  extension={planExt}
+                  number={linkedNumber}
+                  selected={startSelected}
+                  onSelect={() => {
+                    setStartSelected(true);
+                    setSelectedNode(null);
+                  }}
+                  onDeselect={() => setStartSelected(false)}
+                  onStartConnect={handleStartNodeConnect}
+                  isConnectingFrom={connecting.fromNodeId === "start"}
+                  getOutputPosition={() => getStartNodeOutputPositionFromPanZoom(canvasRect, pan, zoom)}
+                />
+              </div>
+              {/* Edges */}
               {config.edges.map((edge, i) =>
-                edge.from === "start" && startEdgeToNode ? (
-                  <ElbowLine
-                    key={"start-" + edge.to}
-                    from={getStartNodeOutputPosition(canvasRef)}
-                    to={getNodeInputPosition(startEdgeToNode)}
-                    color={startSelected ? "#22c55e" : "#222"}
-                    width={2}
-                    markerEnd={startSelected ? "url(#arrowhead-green)" : "url(#arrowhead-black)"}
-                  />
-                ) : (
-                  <CanvasEdge
-                    key={edge.from + "-" + edge.to + "-" + i}
-                    from={edge.from}
-                    to={edge.to}
-                    nodes={config.nodes}
-                    color={
-                      selectedNode && (edge.from === selectedNode || edge.to === selectedNode)
-                        ? "#22c55e"
-                        : "#222"
-                    }
-                  />
-                )
+                <CanvasEdge
+                  key={edge.from + "-" + edge.to + "-" + i}
+                  from={edge.from}
+                  to={edge.to}
+                  nodes={config.nodes}
+                  color={
+                    isEdgeSelected(edge)
+                      ? "#22c55e"
+                      : "#222"
+                  }
+                  pan={pan}
+                  zoom={zoom}
+                  canvasRect={canvasRect}
+                />
               )}
+              {/* Dragging edge */}
               {connecting.fromNodeId && connecting.fromPos && connecting.mouse && (
                 <ElbowLine
-                  from={connecting.fromPos}
-                  to={connecting.mouse}
+                  from={{
+                    x: connecting.fromPos.x * zoom,
+                    y: connecting.fromPos.y * zoom,
+                  }}
+                  to={{
+                    x: connecting.mouse.x * zoom,
+                    y: connecting.mouse.y * zoom,
+                  }}
                   color="#3b82f6"
                   width={2}
                   markerEnd="url(#arrowhead-blue)"
                 />
               )}
+              {/* Nodes */}
               {config.nodes.map(n => (
                 <CanvasNode
                   key={n.id}
@@ -530,10 +610,12 @@ export default function DialPlanEditor() {
                   onMouseEnter={() => handleNodeMouseEnter(n.id)}
                   onMouseLeave={() => handleNodeMouseLeave(n.id)}
                   highlight={connecting.fromNodeId && hoveredNodeId === n.id && connecting.fromNodeId !== n.id}
+                  pan={pan}
+                  zoom={zoom}
                 />
               ))}
             </div>
-            {/* Zoom control */}
+            {/* Zoom control, absolutely positioned in bottom right of editor viewport */}
             <ZoomControl zoom={zoom} setZoom={setZoom} />
           </div>
         </main>
