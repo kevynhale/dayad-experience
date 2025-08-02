@@ -1,11 +1,11 @@
 import React from "react";
 
 export function GoToGLogo({ size = 26 }: { size?: number }) {
-  // Centered, lighter, smaller G with yellow underline
+  // Centered, lighter, smaller G with yellow underline, underline moved down 6px
   return (
     <div
       className="relative flex flex-col items-center justify-center"
-      style={{ width: size, height: size + 8, minWidth: size }}
+      style={{ width: size, height: size + 14, minWidth: size }}
       aria-label="GoTo G logo"
     >
       <span
@@ -28,7 +28,7 @@ export function GoToGLogo({ size = 26 }: { size?: number }) {
         style={{
           position: "absolute",
           left: "50%",
-          top: size * 0.74,
+          top: size * 0.74 + 6,
           width: size * 0.85,
           height: size * 0.18,
           background: "#fff25c",
