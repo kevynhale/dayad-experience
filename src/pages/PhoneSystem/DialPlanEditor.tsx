@@ -153,10 +153,19 @@ export default function DialPlanEditor() {
   const planName = dialPlan ? dialPlan.name : "";
   const planExt = dialPlan ? dialPlan.extension : extension || "";
 
-  // Find linked number (simulate: look for a "number" or "phoneNumber" property)
-  // In a real app, this would be a real field or a lookup.
-  const linkedNumber =
-    dialPlan && (dialPlan.number || dialPlan.phoneNumber || dialPlan.linkedNumber);
+  // Find the phone number routed to this dial plan (if any)
+  let linkedNumber: string | null = null;
+  if (dialPlan && Array.isArray(data.phoneNumbers)) {
+    const found = data.phoneNumbers.find(
+      (pn) =>
+        pn.routeTo &&
+        pn.routeTo.type === "Dial plan" &&
+        normalizeExt(pn.routeTo.extension) === normalizeExt(dialPlan.extension)
+    );
+    if (found) {
+      linkedNumber = found.number;
+    }
+  }
 
   const [config, setConfig] = useState(() => getMockConfig(extStr));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
