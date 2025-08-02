@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DialPlanEditorTopBar } from "@/components/DialPlanEditorTopBar";
 import { useAccount } from "@/context/AccountContext";
 import { DialPlanNodeLibrarySidebar } from "@/components/DialPlanNodeLibrarySidebar";
+import { DialPlanInspectorPanel } from "@/components/DialPlanInspectorPanel";
 
 // Mock node types
 const NODE_TYPES = [
@@ -155,6 +156,8 @@ export default function DialPlanEditor() {
 
   // Sidebar expand/collapse state
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  // Inspector panel expand/collapse state
+  const [inspectorExpanded, setInspectorExpanded] = useState(true);
 
   // Drag-and-drop for new nodes
   function handleDrop(e: React.DragEvent) {
@@ -243,7 +246,7 @@ export default function DialPlanEditor() {
               />
             ))}
           </div>
-          {/* Node details panel */}
+          {/* Node details panel (floating overlay, not the inspector) */}
           {node && (
             <div className="absolute top-8 right-8 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-50">
               <div className="flex items-center justify-between mb-2">
@@ -262,6 +265,8 @@ export default function DialPlanEditor() {
             </div>
           )}
         </main>
+        {/* Inspector panel on the right */}
+        <DialPlanInspectorPanel expanded={inspectorExpanded} setExpanded={setInspectorExpanded} />
       </div>
     </div>
   );
