@@ -1,23 +1,25 @@
 import React from "react";
 
-export function GoToGLogo({ size = 32 }: { size?: number }) {
-  // The logo is a white "G" with a yellow underline, slanted.
-  // The underline is a rectangle, rotated -8deg, width just under the G.
+export function GoToGLogo({ size = 26 }: { size?: number }) {
+  // Centered, lighter, smaller G with yellow underline
   return (
     <div
-      className="relative flex flex-col items-start"
-      style={{ width: size, height: size + 10, minWidth: size }}
+      className="relative flex flex-col items-center justify-center"
+      style={{ width: size, height: size + 8, minWidth: size }}
       aria-label="GoTo G logo"
     >
       <span
-        className="font-bold select-none"
+        className="select-none"
         style={{
           color: "#fff",
           fontSize: size,
           fontFamily: "Inter, Arial, sans-serif",
+          fontWeight: 600,
           lineHeight: 1,
           zIndex: 1,
           letterSpacing: "-0.04em",
+          display: "block",
+          textAlign: "center",
         }}
       >
         G
@@ -25,13 +27,13 @@ export function GoToGLogo({ size = 32 }: { size?: number }) {
       <div
         style={{
           position: "absolute",
-          left: 0,
-          top: size * 0.72,
-          width: size * 0.95,
-          height: size * 0.22,
+          left: "50%",
+          top: size * 0.74,
+          width: size * 0.85,
+          height: size * 0.18,
           background: "#fff25c",
           borderRadius: 2,
-          transform: "rotate(-8deg)",
+          transform: "translateX(-50%) rotate(-8deg)",
           zIndex: 0,
         }}
       />
