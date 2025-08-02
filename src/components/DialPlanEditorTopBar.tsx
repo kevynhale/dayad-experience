@@ -19,18 +19,18 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
   const [fileOpen, setFileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#23272c] flex items-center h-12 border-b border-gray-700 select-none" style={{ minHeight: 48 }}>
+    <header className="sticky top-0 z-50 w-full bg-[#23272c] flex items-center h-12 border-b border-gray-700 select-none" style={{ minHeight: 44 }}>
       {/* Left: Logo and menu */}
-      <div className="flex items-center h-full pl-4 pr-2 gap-2">
+      <div className="flex items-center h-full pl-2 pr-1 gap-1 min-w-0">
         <GoToLogo />
-        <span className="ml-2 text-white text-lg font-semibold tracking-tight">Dial Plan</span>
-        <nav className="flex items-center gap-6 ml-6">
+        <span className="ml-1 text-white text-sm font-semibold tracking-tight whitespace-nowrap">Dial Plan</span>
+        <nav className="flex items-center gap-3 ml-2">
           {/* File menu with dropdown */}
           <DropdownMenu open={fileOpen} onOpenChange={setFileOpen}>
             <DropdownMenuTrigger asChild>
               <button
-                className="text-white text-base font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none relative"
-                style={{ minWidth: 36 }}
+                className="text-white text-sm font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none relative"
+                style={{ minWidth: 28 }}
                 type="button"
                 tabIndex={0}
               >
@@ -40,48 +40,48 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
             <DropdownMenuContent
               align="start"
               sideOffset={6}
-              className="min-w-[270px] rounded-2xl shadow-xl border border-gray-200 bg-white py-2 px-0"
+              className="min-w-[220px] rounded-2xl shadow-xl border border-gray-200 bg-white py-2 px-0"
               style={{ padding: 0 }}
             >
-              <DropdownMenuItem className="flex items-center justify-between px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuItem className="flex items-center justify-between px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 <span>Next dial plan</span>
-                <span className="text-gray-400 text-sm ml-4">⌘→</span>
+                <span className="text-gray-400 text-xs ml-4">⌘→</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="flex items-center justify-between px-5 py-2 text-base text-gray-400 font-normal cursor-not-allowed"
+                className="flex items-center justify-between px-4 py-2 text-sm text-gray-400 font-normal cursor-not-allowed"
                 disabled
               >
                 <span>Previous dial plan</span>
-                <span className="text-gray-300 text-sm ml-4">⌘←</span>
+                <span className="text-gray-300 text-xs ml-4">⌘←</span>
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="flex items-center px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuSeparator className="my-1" />
+              <DropdownMenuItem className="flex items-center px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 Add note
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="flex items-center px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuSeparator className="my-1" />
+              <DropdownMenuItem className="flex items-center px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 Export
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="flex items-center px-5 py-2 text-base text-gray-400 font-normal cursor-not-allowed"
+                className="flex items-center px-4 py-2 text-sm text-gray-400 font-normal cursor-not-allowed"
                 disabled
               >
                 Revert
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="flex items-center justify-between px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuSeparator className="my-1" />
+              <DropdownMenuItem className="flex items-center justify-between px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 <span>Save</span>
-                <span className="text-gray-400 text-sm ml-4">⌘S</span>
+                <span className="text-gray-400 text-xs ml-4">⌘S</span>
               </DropdownMenuItem>
-              <DropdownMenuItem className="flex items-center px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuItem className="flex items-center px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 Save &amp; close
               </DropdownMenuItem>
-              <DropdownMenuItem className="flex items-center px-5 py-2 text-base text-black font-normal cursor-pointer hover:bg-gray-50">
+              <DropdownMenuItem className="flex items-center px-4 py-2 text-sm text-black font-normal cursor-pointer hover:bg-gray-50">
                 Close unsaved
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-2" />
+              <DropdownMenuSeparator className="my-1" />
               <DropdownMenuItem
-                className="flex items-center px-5 py-2 text-base font-normal text-red-500 cursor-pointer hover:bg-red-50"
+                className="flex items-center px-4 py-2 text-sm font-normal text-red-500 cursor-pointer hover:bg-red-50"
                 onSelect={e => {
                   e.preventDefault();
                   // TODO: handle delete
@@ -92,48 +92,48 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
             </DropdownMenuContent>
           </DropdownMenu>
           {/* Other menu items */}
-          <span className="text-white text-base font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 36 }}>Edit</span>
-          <span className="text-white text-base font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 36 }}>View</span>
-          <span className="text-white text-base font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 36 }}>Help</span>
+          <span className="text-white text-sm font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 28 }}>Edit</span>
+          <span className="text-white text-sm font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 28 }}>View</span>
+          <span className="text-white text-sm font-medium cursor-pointer hover:text-gray-300 px-1 py-0.5 rounded focus:outline-none" style={{ minWidth: 28 }}>Help</span>
         </nav>
       </div>
       {/* Center: Name and extension */}
-      <div className="flex-1 flex items-center justify-center min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="text-white text-base font-semibold truncate max-w-[220px]">{name}</span>
-          <span className="text-gray-400 text-base font-mono tracking-wide">{extension}</span>
-          <ChevronDown className="w-4 h-4 text-gray-400" />
+      <div className="flex-1 flex items-center justify-center min-w-0 px-2">
+        <div className="flex items-center gap-1 min-w-0 max-w-full">
+          <span className="text-white text-sm font-semibold truncate max-w-[120px] sm:max-w-[180px] md:max-w-[220px]">{name}</span>
+          <span className="text-gray-400 text-xs font-mono tracking-wide truncate max-w-[60px] sm:max-w-[80px]">{extension}</span>
+          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </div>
         <button
-          className="ml-4 px-4 py-1.5 rounded-full bg-[#353a42] text-gray-400 text-base font-semibold cursor-not-allowed"
+          className="ml-2 px-3 py-1 rounded-full bg-[#353a42] text-gray-400 text-xs font-semibold cursor-not-allowed"
           disabled
-          style={{ minWidth: 64 }}
+          style={{ minWidth: 44 }}
         >
           Save
         </button>
       </div>
       {/* Right: Undo/redo, chart, time, close */}
-      <div className="flex items-center gap-2 pr-4">
+      <div className="flex items-center gap-1 pr-2">
         <button className="p-1 rounded hover:bg-[#353a42]">
-          <CornerUpLeft className="w-5 h-5 text-gray-400" />
+          <CornerUpLeft className="w-4 h-4 text-gray-400" />
         </button>
         <button className="p-1 rounded hover:bg-[#353a42]">
-          <CornerUpRight className="w-5 h-5 text-gray-400" />
+          <CornerUpRight className="w-4 h-4 text-gray-400" />
         </button>
-        <div className="mx-2 border-l border-gray-700 h-6" />
+        <div className="mx-1 border-l border-gray-700 h-5" />
         <button className="p-1 rounded hover:bg-[#353a42]">
-          <BarChart2 className="w-5 h-5 text-gray-400" />
+          <BarChart2 className="w-4 h-4 text-gray-400" />
         </button>
-        <button className="flex items-center gap-1 px-2 py-1 rounded hover:bg-[#353a42] ml-2">
-          <span className="text-white text-base font-medium">last 24 hours</span>
-          <ChevronDown className="w-4 h-4 text-gray-400" />
+        <button className="flex items-center gap-1 px-2 py-1 rounded hover:bg-[#353a42] ml-1">
+          <span className="text-white text-xs font-medium">last 24 hours</span>
+          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>
         <button
-          className="ml-2 p-1 rounded hover:bg-[#353a42]"
+          className="ml-1 p-1 rounded hover:bg-[#353a42]"
           aria-label="Close"
           onClick={onClose}
         >
-          <X className="w-6 h-6 text-white" />
+          <X className="w-5 h-5 text-white" />
         </button>
       </div>
     </header>
