@@ -117,6 +117,9 @@ function CanvasNode({
   onDrag,
   onStartConnect,
   isConnectingFrom,
+  onMouseEnter,
+  onMouseLeave,
+  highlight,
 }: {
   node: any;
   selected: boolean;
@@ -124,6 +127,9 @@ function CanvasNode({
   onDrag: (dx: number, dy: number) => void;
   onStartConnect: (nodeId: string, outputPos: { x: number; y: number }) => void;
   isConnectingFrom: boolean;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+  highlight?: boolean;
 }) {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
@@ -162,12 +168,17 @@ function CanvasNode({
           cursor: "pointer",
           minWidth: 280,
           minHeight: 120,
+          border: highlight ? "2px solid #3b82f6" : undefined,
+          borderRadius: highlight ? 12 : undefined,
+          boxSizing: "border-box",
         }}
         onMouseDown={handleMouseDown}
         onClick={e => {
           e.stopPropagation();
           onSelect();
         }}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
       >
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
@@ -441,42 +452,21 @@ export default function DialPlanEditor() {
               />
             )}
             {config.nodes.map(n => (
-              <div
+              <CanvasNode
                 key={n.id}
+                node={n}
+                selected={selectedNode === n.id}
+                onSelect={() => {
+                  setSelectedNode(n.id);
+                  setStartSelected(false);
+                }}
+                onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
+                onStartConnect={handleStartConnect}
+                isConnectingFrom={connecting.fromNodeId === n.id}
                 onMouseEnter={() => handleNodeMouseEnter(n.id)}
                 onMouseLeave={() => handleNodeMouseLeave(n.id)}
-                style={{ position: "absolute", left: n.x, top: n.y, zIndex: 10 }}
-              >
-                <CanvasNode
-                  node={n}
-                  selected={selectedNode === n.id}
-                  onSelect={() => {
-                    setSelectedNode(n.id);
-                    setStartSelected(false);
-                  }}
-                  onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
-                  onStartConnect={handleStartConnect}
-                  isConnectingFrom={connecting.fromNodeId === n.id}
-                />
-                {connecting.fromNodeId &&
-                  hoveredNodeId === n.id &&
-                  connecting.fromNodeId !== n.id && (
-                    <div
-                      className="absolute"
-                      style={{
-                        left: 0,
-                        top: 0,
-                        width: n.type === "Simple dial" ? 280 : 100,
-                        height: n.type === "Simple dial" ? 120 : 44,
-                        border: "2px solid #3b82f6",
-                        borderRadius: 12,
-                        pointerEvents: "none",
-                        boxSizing: "border-box",
-                        zIndex: 99,
-                      }}
-                    />
-                  )}
-              </div>
+                highlight={connecting.fromNodeId && hoveredNodeId === n.id && connecting.fromNodeId !== n.id}
+              />
             ))}
           </div>
         </main>
