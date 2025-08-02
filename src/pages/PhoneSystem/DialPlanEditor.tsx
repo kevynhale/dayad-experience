@@ -100,15 +100,32 @@ function CanvasNode({
   );
 }
 
+// Draws a 90-degree elbow connector between nodes
 function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[] }) {
   const n1 = nodes.find(n => n.id === from);
   const n2 = nodes.find(n => n.id === to);
   if (!n1 || !n2) return null;
+  // Node center points
   const x1 = n1.x + 50, y1 = n1.y + 22;
   const x2 = n2.x + 50, y2 = n2.y + 22;
+
+  // Elbow: horizontal from source to x2, then vertical to target
+  // If you want the elbow to go halfway, you can use: const mx = (x1 + x2) / 2;
+  // But for a classic L shape, go to x2 horizontally, then down/up to y2.
+  const elbowX = x2;
+  const elbowY = y1;
+
+  const pathData = `M ${x1} ${y1} L ${elbowX} ${elbowY} L ${x2} ${y2}`;
+
   return (
     <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 0 }}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#888" strokeWidth={2} markerEnd="url(#arrowhead)" />
+      <path
+        d={pathData}
+        stroke="#888"
+        strokeWidth={2}
+        fill="none"
+        markerEnd="url(#arrowhead)"
+      />
       <defs>
         <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
           <polygon points="0 0, 8 4, 0 8" fill="#888" />
