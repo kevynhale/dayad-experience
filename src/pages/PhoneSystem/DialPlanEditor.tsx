@@ -92,6 +92,9 @@ function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from
         <marker id="arrowhead-blue" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
           <polygon points="0,3 0,9 8,6" fill="#3b82f6" />
         </marker>
+        <marker id="arrowhead-green" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+          <polygon points="0,3 0,9 8,6" fill="#22c55e" />
+        </marker>
       </defs>
     </svg>
   );
@@ -109,7 +112,7 @@ function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: str
     inp = getNodeInputPosition(n2);
   }
   return (
-    <ElbowLine from={out} to={inp} color={color} width={2} markerEnd="url(#arrowhead-black)" />
+    <ElbowLine from={out} to={inp} color={color} width={2} markerEnd={color === "#22c55e" ? "url(#arrowhead-green)" : "url(#arrowhead-black)"} />
   );
 }
 
@@ -198,7 +201,7 @@ function CanvasNode({
               width: 18,
               height: 18,
               background: isConnectingFrom ? "#3b82f6" : "#fff",
-              borderColor: isConnectingFrom ? "#3b82f6" : "#888",
+              borderColor: selected ? "#22c55e" : isConnectingFrom ? "#3b82f6" : "#888",
               cursor: "crosshair",
               boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
               transition: "background 0.1s, border-color 0.1s",
@@ -403,6 +406,13 @@ export default function DialPlanEditor() {
   );
   const gridBg = `url("data:image/svg+xml,${gridDot}")`;
 
+  // Helper: determine if an edge is connected to the selected node or start node
+  function isEdgeSelected(edge: { from: string; to: string }) {
+    if (startSelected && edge.from === "start") return true;
+    if (selectedNode && (edge.from === selectedNode || edge.to === selectedNode)) return true;
+    return false;
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -458,12 +468,22 @@ export default function DialPlanEditor() {
                   key={"start-" + edge.to}
                   from={getStartNodeOutputPosition(canvasRef)}
                   to={getNodeInputPosition(startEdgeToNode)}
-                  color="#222"
+                  color={startSelected ? "#22c55e" : "#222"}
                   width={2}
-                  markerEnd="url(#arrowhead-black)"
+                  markerEnd={startSelected ? "url(#arrowhead-green)" : "url(#arrowhead-black)"}
                 />
               ) : (
-                <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} color="#222" />
+                <CanvasEdge
+                  key={edge.from + "-" + edge.to + "-" + i}
+                  from={edge.from}
+                  to={edge.to}
+                  nodes={config.nodes}
+                  color={
+                    selectedNode && (edge.from === selectedNode || edge.to === selectedNode)
+                      ? "#22c55e"
+                      : "#222"
+                  }
+                />
               )
             )}
             {connecting.fromNodeId && connecting.fromPos && connecting.mouse && (

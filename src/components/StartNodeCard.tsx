@@ -48,10 +48,15 @@ export function StartNodeCard({
   let borderColor = "#222";
   let borderWidth = CIRCLE_BORDER;
   let bgColor = "#fff";
-  if (isConnectingFrom) {
+  let circleBorderColor = "#888";
+  if (selected) {
+    borderColor = "#22c55e";
+    circleBorderColor = "#22c55e";
+  } else if (isConnectingFrom) {
     borderColor = "#3b82f6";
     borderWidth = 3;
     bgColor = "#3b82f6";
+    circleBorderColor = "#3b82f6";
   }
 
   return (
@@ -96,7 +101,7 @@ export function StartNodeCard({
                 width: CIRCLE_SIZE,
                 height: CIRCLE_SIZE,
                 background: bgColor,
-                border: `${borderWidth}px solid ${borderColor}`,
+                border: `${borderWidth}px solid ${circleBorderColor}`,
                 boxSizing: "border-box",
                 transition: "background 0.1s, border-color 0.1s",
                 cursor: "crosshair",
