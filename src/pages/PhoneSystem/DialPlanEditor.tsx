@@ -9,7 +9,39 @@ import { DialPlanInspectorPanel } from "@/components/DialPlanInspectorPanel";
 import { StartNodeCard } from "@/components/StartNodeCard";
 import { SimpleDialNodeCard } from "@/components/SimpleDialNodeCard";
 
-// ... (NODE_TYPES, getMockConfig, getNodeOutputPosition, getNodeInputPosition, ElbowLine, CanvasEdge, etc. unchanged)
+// --- Node types and helpers ---
+const NODE_TYPES = [
+  { type: "Simple dial", color: "#a05a2c" },
+];
+
+function getMockConfig(extension: string) {
+  // Always return a default node for demo
+  return {
+    nodes: [
+      {
+        id: "n1",
+        type: "Simple dial",
+        x: 350,
+        y: 200,
+      },
+    ],
+    edges: [],
+  };
+}
+
+function getNodeOutputPosition(node: any) {
+  if (node.type === "Simple dial") {
+    return { x: node.x + 280, y: node.y + 0.6 * 120 };
+  }
+  return { x: node.x + 100, y: node.y + 22 };
+}
+
+function getNodeInputPosition(node: any) {
+  if (node.type === "Simple dial") {
+    return { x: node.x, y: node.y + 0.6 * 120 };
+  }
+  return { x: node.x, y: node.y + 22 };
+}
 
 function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
   if (!canvasRef.current) return { x: 0, y: 0 };
@@ -19,6 +51,159 @@ function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) 
   const outputX = nodeLeft + 180;
   const outputY = nodeTop + 35;
   return { x: outputX, y: outputY };
+}
+
+function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from: { x: number; y: number }, to: { x: number; y: number }, color?: string, width?: number, markerEnd?: string }) {
+  const elbowX = to.x;
+  const elbowY = from.y;
+  const pathData = `M ${from.x} ${from.y} L ${elbowX} ${elbowY} L ${to.x} ${to.y}`;
+  return (
+    <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 50 }}>
+      <path
+        d={pathData}
+        stroke={color}
+        strokeWidth={width}
+        fill="none"
+        markerEnd={markerEnd}
+      />
+      <defs>
+        <marker id="arrowhead-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0 0, 8 4, 0 8" fill="#3b82f6" />
+        </marker>
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0 0, 8 4, 0 8" fill="#222" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: string; nodes: any[]; color?: string }) {
+  let out, inp;
+  if (from === "start") {
+    return null;
+  } else {
+    const n1 = nodes.find(n => n.id === from);
+    const n2 = nodes.find(n => n.id === to);
+    if (!n1 || !n2) return null;
+    out = getNodeOutputPosition(n1);
+    inp = getNodeInputPosition(n2);
+  }
+  const elbowX = inp.x;
+  const elbowY = out.y;
+  const pathData = `M ${out.x} ${out.y} L ${elbowX} ${elbowY} L ${inp.x} ${inp.y}`;
+  return (
+    <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 0 }}>
+      <path
+        d={pathData}
+        stroke={color}
+        strokeWidth={2}
+        fill="none"
+        markerEnd="url(#arrowhead-black)"
+      />
+      <defs>
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0 0, 8 4, 0 8" fill={color} />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+function CanvasNode({
+  node,
+  selected,
+  onSelect,
+  onDrag,
+  onStartConnect,
+  isConnectingFrom,
+}: {
+  node: any;
+  selected: boolean;
+  onSelect: () => void;
+  onDrag: (dx: number, dy: number) => void;
+  onStartConnect: (nodeId: string, outputPos: { x: number; y: number }) => void;
+  isConnectingFrom: boolean;
+}) {
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+
+  function handleMouseDown(e: React.MouseEvent) {
+    setDragging(true);
+    dragStart.current = { x: e.clientX, y: e.clientY };
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    e.stopPropagation();
+  }
+  function handleMouseMove(e: MouseEvent) {
+    if (!dragStart.current) return;
+    const dx = e.clientX - dragStart.current.x;
+    const dy = e.clientY - dragStart.current.y;
+    onDrag(dx, dy);
+    dragStart.current = { x: e.clientX, y: e.clientY };
+  }
+  function handleMouseUp() {
+    setDragging(false);
+    dragStart.current = null;
+    window.removeEventListener("mousemove", handleMouseMove);
+    window.removeEventListener("mouseup", handleMouseUp);
+  }
+
+  const outputPos = getNodeOutputPosition(node);
+
+  if (node.type === "Simple dial") {
+    return (
+      <div
+        className="absolute"
+        style={{
+          left: node.x,
+          top: node.y,
+          zIndex: selected ? 10 : 1,
+          cursor: "pointer",
+          minWidth: 280,
+          minHeight: 120,
+        }}
+        onMouseDown={handleMouseDown}
+        onClick={e => {
+          e.stopPropagation();
+          onSelect();
+        }}
+      >
+        <SimpleDialNodeCard selected={selected} />
+        {/* Output dot */}
+        <div
+          className="absolute"
+          style={{
+            right: -18,
+            top: "60%",
+            transform: "translateY(-50%)",
+            zIndex: 20,
+          }}
+        >
+          <span
+            className="block rounded-full border-2"
+            style={{
+              width: 18,
+              height: 18,
+              background: isConnectingFrom ? "#3b82f6" : "#fff",
+              borderColor: isConnectingFrom ? "#3b82f6" : "#888",
+              cursor: "crosshair",
+              boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
+              transition: "background 0.1s, border-color 0.1s",
+            }}
+            onMouseDown={e => {
+              e.stopPropagation();
+              onStartConnect(node.id, {
+                x: node.x + 280,
+                y: node.y + 0.6 * 120,
+              });
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+  return null;
 }
 
 export default function DialPlanEditor() {
