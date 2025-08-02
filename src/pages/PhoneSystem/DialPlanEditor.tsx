@@ -188,13 +188,13 @@ export default function DialPlanEditor() {
     navigate("/phone-system/dial-plans");
   }
 
-  // Graph dot background: light gray with subtle dots
+  // Graph dot background: smaller, denser, square grid
   const graphBg = {
     backgroundColor: "#e6ebec",
     backgroundImage:
-      "radial-gradient(circle, #cfd8db 1.5px, transparent 1.5px), radial-gradient(circle, #cfd8db 1.5px, transparent 1.5px)",
-    backgroundSize: "32px 32px",
-    backgroundPosition: "0 0, 16px 16px",
+      "repeating-radial-gradient(circle, #cfd8db 1px, transparent 1px 16px)",
+    backgroundSize: "16px 16px",
+    backgroundPosition: "0 0",
   };
 
   return (
