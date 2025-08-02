@@ -6,8 +6,6 @@ type StartNodeCardProps = {
   selected: boolean;
   onSelect: () => void;
   onDeselect: () => void;
-  onStartConnect?: (outputPos: { x: number; y: number }) => void;
-  isConnectingFrom?: boolean;
 };
 
 export function StartNodeCard({
@@ -16,8 +14,6 @@ export function StartNodeCard({
   selected,
   onSelect,
   onDeselect,
-  onStartConnect,
-  isConnectingFrom,
 }: StartNodeCardProps) {
   const [hover, setHover] = React.useState(false);
 
@@ -26,14 +22,9 @@ export function StartNodeCard({
   if (selected) borderColor = "#22c55e"; // Tailwind green-500
   else if (hover) borderColor = "#222";
 
-  // Output circle color: green if selected, blue if connecting, blue if hover, gray otherwise
-  let outputBg = isConnectingFrom ? "#3b82f6" : "#fff";
-  let outputBorder = isConnectingFrom ? "#3b82f6" : "#888";
-
-  // Output dot position (right edge, vertical center)
-  // Card: minWidth: 180, maxWidth: 220, minHeight: 70, output dot at right: -18, top: 50%
-  // For SVG, output dot is at x = left + width, y = top + height/2
-  // We'll use minWidth: 180, minHeight: 70 for calculations
+  // Output circle color: green if selected, blue if not
+  let outputBg = selected ? "#22c55e" : "#3b82f6";
+  let outputBorder = selected ? "#22c55e" : "#3b82f6";
 
   return (
     <div
@@ -69,10 +60,8 @@ export function StartNodeCard({
       >
         {/* Output circle */}
         <div
-          className="absolute"
+          className="absolute top-1/2 right-0 -mr-3"
           style={{
-            right: -18,
-            top: "50%",
             transform: "translateY(-50%)",
             width: 18,
             height: 18,
@@ -89,22 +78,6 @@ export function StartNodeCard({
               height: 12,
               background: outputBg,
               borderColor: outputBorder,
-              cursor: "crosshair",
-              boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
-              transition: "background 0.1s, border-color 0.1s",
-              display: "block",
-            }}
-            onMouseDown={e => {
-              e.stopPropagation();
-              if (onStartConnect) {
-                // For SVG, output dot is at left + minWidth, top + minHeight/2
-                // Card is at left: 10, top: 50% (handled by parent), so relative to parent
-                // We'll use minWidth: 180, minHeight: 70
-                onStartConnect({
-                  x: 10 + 180,
-                  y: window.innerHeight / 2, // since top: 50% + translateY(-50%)
-                });
-              }
             }}
           />
         </div>
