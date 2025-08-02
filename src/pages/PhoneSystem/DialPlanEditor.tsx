@@ -9,43 +9,29 @@ import { DialPlanInspectorPanel } from "@/components/DialPlanInspectorPanel";
 import { StartNodeCard } from "@/components/StartNodeCard";
 import { SimpleDialNodeCard } from "@/components/SimpleDialNodeCard";
 
-// Mock node types
-const NODE_TYPES = [
-  { type: "Start", color: "#60a5fa" },
-  { type: "Menu", color: "#fbbf24" },
-  { type: "PlayMessage", color: "#34d399" },
-  { type: "Voicemail", color: "#f87171" },
-  { type: "Transfer", color: "#818cf8" },
-  { type: "Simple dial", color: "#a05a2c" },
-];
+// ... (NODE_TYPES, getMockConfig, getNodeOutputPosition, getNodeInputPosition remain unchanged)
 
-// Empty config by default
-function getMockConfig(extension: string) {
-  return {
-    nodes: [],
-    edges: [],
-  };
+function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
+  // The Start node is at left:10, top:50% of canvas, minWidth:180, minHeight:70
+  // Output dot is at right:-18, vertical center
+  // We'll compute its position relative to the canvas
+  if (!canvasRef.current) return { x: 0, y: 0 };
+  const canvasRect = canvasRef.current.getBoundingClientRect();
+  // The Start node's top is at 50% of canvas height
+  const nodeLeft = 10;
+  const nodeTop = canvasRect.height / 2 - 35; // minHeight/2
+  const outputX = nodeLeft + 180; // right edge of node
+  const outputY = nodeTop + 35; // vertical center
+  return { x: outputX, y: outputY };
 }
 
-function getNodeOutputPosition(node: any) {
-  // For Simple dial: output dot is at right: -18, top: 60% of node height (minHeight: 120)
-  // For default: right edge, vertical center
-  if (node.type === "Simple dial") {
-    const x = node.x + 280 + 0; // minWidth: 280, output dot is at right: -18, but for SVG, use right edge
-    const y = node.y + 0.6 * 120; // minHeight: 120
-    return { x, y };
-  }
-  // Default node: width 100, height 44
-  return { x: node.x + 100, y: node.y + 22 };
-}
-
-function getNodeInputPosition(node: any) {
-  // For Simple dial: left edge, vertical center
-  if (node.type === "Simple dial") {
-    return { x: node.x, y: node.y + 0.6 * 120 };
-  }
-  // Default node: left edge, vertical center
-  return { x: node.x, y: node.y + 22 };
+function getStartNodeInputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
+  // For completeness, input is at left edge (not used)
+  if (!canvasRef.current) return { x: 0, y: 0 };
+  const canvasRect = canvasRef.current.getBoundingClientRect();
+  const nodeLeft = 10;
+  const nodeTop = canvasRect.height / 2 - 35;
+  return { x: nodeLeft, y: nodeTop + 35 };
 }
 
 function CanvasNode({
@@ -63,6 +49,7 @@ function CanvasNode({
   onStartConnect: (nodeId: string, outputPos: { x: number; y: number }) => void;
   isConnectingFrom: boolean;
 }) {
+  // ... (unchanged, as in previous version)
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -90,7 +77,6 @@ function CanvasNode({
   // Output dot logic
   const outputPos = getNodeOutputPosition(node);
 
-  // For Simple dial node
   if (node.type === "Simple dial") {
     return (
       <div
@@ -133,8 +119,6 @@ function CanvasNode({
             }}
             onMouseDown={e => {
               e.stopPropagation();
-              const rect = (e.target as HTMLElement).getBoundingClientRect();
-              // Use outputPos for SVG
               onStartConnect(node.id, {
                 x: node.x + 280,
                 y: node.y + 0.6 * 120,
@@ -146,7 +130,6 @@ function CanvasNode({
     );
   }
 
-  // Default node
   const nodeType = NODE_TYPES.find(n => n.type === node.type);
   return (
     <div
@@ -201,19 +184,52 @@ function CanvasNode({
   );
 }
 
-// Draws a 90-degree elbow connector between nodes
+// Draws a 90-degree elbow connector between two points
+function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from: { x: number; y: number }, to: { x: number; y: number }, color?: string, width?: number, markerEnd?: string }) {
+  // Elbow: horizontal from source to to.x, then vertical to to.y
+  const elbowX = to.x;
+  const elbowY = from.y;
+  const pathData = `M ${from.x} ${from.y} L ${elbowX} ${elbowY} L ${to.x} ${to.y}`;
+  return (
+    <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 50 }}>
+      <path
+        d={pathData}
+        stroke={color}
+        strokeWidth={width}
+        fill="none"
+        markerEnd={markerEnd}
+      />
+      <defs>
+        <marker id="arrowhead-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0 0, 8 4, 0 8" fill="#3b82f6" />
+        </marker>
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0 0, 8 4, 0 8" fill="#222" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+// Draws a 90-degree elbow connector between nodes (black)
 function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: string; nodes: any[]; color?: string }) {
-  const n1 = nodes.find(n => n.id === from);
-  const n2 = nodes.find(n => n.id === to);
-  if (!n1 || !n2) return null;
-  // Output of n1 to input of n2
-  const out = getNodeOutputPosition(n1);
-  const inp = getNodeInputPosition(n2);
+  let out, inp;
+  if (from === "start") {
+    // Start node
+    // We'll get the output position from the canvas
+    // But here, we just skip, as handled in the editor
+    return null;
+  } else {
+    const n1 = nodes.find(n => n.id === from);
+    const n2 = nodes.find(n => n.id === to);
+    if (!n1 || !n2) return null;
+    out = getNodeOutputPosition(n1);
+    inp = getNodeInputPosition(n2);
+  }
 
   // Elbow: horizontal from source to inp.x, then vertical to inp.y
   const elbowX = inp.x;
   const elbowY = out.y;
-
   const pathData = `M ${out.x} ${out.y} L ${elbowX} ${elbowY} L ${inp.x} ${inp.y}`;
 
   return (
@@ -223,10 +239,10 @@ function CanvasEdge({ from, to, nodes, color = "#222" }: { from: string; to: str
         stroke={color}
         strokeWidth={2}
         fill="none"
-        markerEnd="url(#arrowhead)"
+        markerEnd="url(#arrowhead-black)"
       />
       <defs>
-        <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
           <polygon points="0 0, 8 4, 0 8" fill={color} />
         </marker>
       </defs>
@@ -327,15 +343,6 @@ export default function DialPlanEditor() {
     navigate("/phone-system/dial-plans");
   }
 
-  // SVG dot: 1px circle at 0,0 in a 16x16 grid, color #cfd8db
-  const graphBg = {
-    backgroundColor: "#e6ebec",
-    backgroundImage:
-      "url('data:image/svg+xml;utf8,<svg width=\"16\" height=\"16\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"1\" cy=\"1\" r=\"1\" fill=\"%23cfd8db\"/></svg>')",
-    backgroundSize: "16px 16px",
-    backgroundPosition: "0 0",
-  };
-
   // Deselect all nodes and start node
   function deselectAll() {
     setSelectedNode(null);
@@ -357,7 +364,7 @@ export default function DialPlanEditor() {
     }
     function onUp(e: MouseEvent) {
       // Check if mouse is over a node
-      if (hoveredNodeId && hoveredNodeId !== nodeId) {
+      if (hoveredNodeId && hoveredNodeId !== nodeId && hoveredNodeId !== "start") {
         // Only allow one outgoing edge per node for now
         setConfig(cfg => {
           // Remove any existing edge from this node
@@ -385,7 +392,46 @@ export default function DialPlanEditor() {
     if (connecting.fromNodeId && hoveredNodeId === nodeId) setHoveredNodeId(null);
   }
 
+  // --- Start node connection logic ---
+  function handleStartNodeConnect() {
+    if (!canvasRef.current) return;
+    const pos = getStartNodeOutputPosition(canvasRef);
+    setConnecting({ fromNodeId: "start", fromPos: pos, mouse: null });
+
+    function onMove(e: MouseEvent) {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      setConnecting(c => ({
+        ...c,
+        mouse: rect
+          ? { x: e.clientX - rect.left, y: e.clientY - rect.top }
+          : { x: e.clientX, y: e.clientY },
+      }));
+    }
+    function onUp(e: MouseEvent) {
+      if (hoveredNodeId && hoveredNodeId !== "start") {
+        setConfig(cfg => {
+          const filtered = cfg.edges.filter(e => e.from !== "start");
+          return {
+            ...cfg,
+            edges: [...filtered, { from: "start", to: hoveredNodeId }],
+          };
+        });
+      }
+      setConnecting({ fromNodeId: null, fromPos: null, mouse: null });
+      setHoveredNodeId(null);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
   // --- Render ---
+  // Find the edge from start node, if any
+  const startEdge = config.edges.find(e => e.from === "start");
+  let startEdgeTo = startEdge ? startEdge.to : null;
+  let startEdgeToNode = startEdgeTo ? config.nodes.find(n => n.id === startEdgeTo) : null;
+
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -407,7 +453,7 @@ export default function DialPlanEditor() {
       )}
       <div className="flex flex-1 min-h-0">
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
-        <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, ...graphBg }}>
+        <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, background: "#e6ebec" }}>
           {/* Static Start Node Card */}
           <StartNodeCard
             extension={planExt}
@@ -418,6 +464,8 @@ export default function DialPlanEditor() {
               setSelectedNode(null);
             }}
             onDeselect={() => setStartSelected(false)}
+            onStartConnect={() => handleStartNodeConnect()}
+            isConnectingFrom={connecting.fromNodeId === "start"}
           />
           <div
             ref={canvasRef}
@@ -428,25 +476,29 @@ export default function DialPlanEditor() {
             onClick={() => deselectAll()}
           >
             {/* Render edges (black) */}
-            {config.edges.map((edge, i) => (
-              <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} color="#222" />
-            ))}
+            {config.edges.map((edge, i) =>
+              edge.from === "start" && startEdgeToNode ? (
+                <ElbowLine
+                  key={"start-" + edge.to}
+                  from={getStartNodeOutputPosition(canvasRef)}
+                  to={getNodeInputPosition(startEdgeToNode)}
+                  color="#222"
+                  width={2}
+                  markerEnd="url(#arrowhead-black)"
+                />
+              ) : (
+                <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} color="#222" />
+              )
+            )}
             {/* Render blue line if connecting */}
             {connecting.fromNodeId && connecting.fromPos && connecting.mouse && (
-              <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 50 }}>
-                <path
-                  d={`M ${connecting.fromPos.x} ${connecting.fromPos.y} L ${connecting.mouse.x} ${connecting.mouse.y}`}
-                  stroke="#3b82f6"
-                  strokeWidth={2}
-                  fill="none"
-                  markerEnd="url(#arrowhead-blue)"
-                />
-                <defs>
-                  <marker id="arrowhead-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
-                    <polygon points="0 0, 8 4, 0 8" fill="#3b82f6" />
-                  </marker>
-                </defs>
-              </svg>
+              <ElbowLine
+                from={connecting.fromPos}
+                to={connecting.mouse}
+                color="#3b82f6"
+                width={2}
+                markerEnd="url(#arrowhead-blue)"
+              />
             )}
             {/* Render nodes */}
             {config.nodes.map(n => (

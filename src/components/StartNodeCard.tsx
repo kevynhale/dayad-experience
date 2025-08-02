@@ -6,6 +6,8 @@ type StartNodeCardProps = {
   selected: boolean;
   onSelect: () => void;
   onDeselect: () => void;
+  onStartConnect?: (fromPos: { x: number; y: number }) => void;
+  isConnectingFrom?: boolean;
 };
 
 export function StartNodeCard({
@@ -14,6 +16,8 @@ export function StartNodeCard({
   selected,
   onSelect,
   onDeselect,
+  onStartConnect,
+  isConnectingFrom,
 }: StartNodeCardProps) {
   const [hover, setHover] = React.useState(false);
 
@@ -22,9 +26,24 @@ export function StartNodeCard({
   if (selected) borderColor = "#22c55e"; // Tailwind green-500
   else if (hover) borderColor = "#222";
 
-  // Output circle color: green if selected, blue if not
-  let outputBg = selected ? "#22c55e" : "#3b82f6";
-  let outputBorder = selected ? "#22c55e" : "#3b82f6";
+  // Output circle color: green if selected, blue if connecting, else blue
+  let outputBg = isConnectingFrom ? "#3b82f6" : "#3b82f6";
+  let outputBorder = isConnectingFrom ? "#3b82f6" : "#3b82f6";
+
+  // Output dot position (right edge, vertical center)
+  const outputDotStyle: React.CSSProperties = {
+    position: "absolute",
+    top: "50%",
+    right: -18,
+    transform: "translateY(-50%)",
+    width: 18,
+    height: 18,
+    zIndex: 20,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "crosshair",
+  };
 
   return (
     <div
@@ -58,29 +77,33 @@ export function StartNodeCard({
           cursor: "pointer",
         }}
       >
-        {/* Output circle */}
-        <div
-          className="absolute top-1/2 right-0 -mr-3"
-          style={{
-            transform: "translateY(-50%)",
-            width: 18,
-            height: 18,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 20,
-          }}
-        >
-          <span
-            className="block rounded-full border-2"
-            style={{
-              width: 12,
-              height: 12,
-              background: outputBg,
-              borderColor: outputBorder,
-            }}
-          />
-        </div>
+        {/* Output dot */}
+        {onStartConnect && (
+          <div style={outputDotStyle}>
+            <span
+              className="block rounded-full border-2"
+              style={{
+                width: 18,
+                height: 18,
+                background: outputBg,
+                borderColor: outputBorder,
+                boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
+                transition: "background 0.1s, border-color 0.1s",
+              }}
+              onMouseDown={e => {
+                e.stopPropagation();
+                const rect = (e.target as HTMLElement).getBoundingClientRect();
+                // The output dot is at right edge, vertical center
+                // Parent is at (left:10, top:50%), so add those offsets
+                // We'll let the parent (editor) compute the absolute position
+                if (onStartConnect) {
+                  // We'll let the editor compute the position, so just call the handler
+                  onStartConnect(undefined as any); // will be replaced in editor
+                }
+              }}
+            />
+          </div>
+        )}
         <div>
           <div className="font-bold" style={{ fontSize: 14, marginBottom: 4 }}>
             Start here
