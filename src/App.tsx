@@ -28,6 +28,7 @@ import { HomeTertiaryMenu } from "@/components/HomeTertiaryMenu";
 import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
+import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -129,6 +130,13 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
       </div>
     </div>
   );
+}
+
+// Helper to detect if the current route is the dial plan editor
+function useIsDialPlanEditor() {
+  const location = useLocation();
+  // Match /phone-system/dial-plans/:extension/edit exactly
+  return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
 }
 
 function Layout() {
@@ -318,16 +326,28 @@ function Layout() {
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Layout />
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+function AppInner() {
+  const isDialPlanEditor = useIsDialPlanEditor();
 
-export default App;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          {isDialPlanEditor ? (
+            // Only render the dial plan editor, no navs
+            <Routes>
+              <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          ) : (
+            <Layout />
+          )}
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default AppInner;
