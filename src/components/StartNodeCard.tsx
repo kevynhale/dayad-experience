@@ -8,6 +8,7 @@ type StartNodeCardProps = {
   onDeselect: () => void;
   onStartConnect?: (fromPos: { x: number; y: number }) => void;
   isConnectingFrom?: boolean;
+  getOutputPosition?: () => { x: number; y: number };
 };
 
 export function StartNodeCard({
@@ -18,6 +19,7 @@ export function StartNodeCard({
   onDeselect,
   onStartConnect,
   isConnectingFrom,
+  getOutputPosition,
 }: StartNodeCardProps) {
   const [hover, setHover] = React.useState(false);
 
@@ -26,9 +28,9 @@ export function StartNodeCard({
   if (selected) borderColor = "#22c55e"; // Tailwind green-500
   else if (hover) borderColor = "#222";
 
-  // Output circle color: green if selected, blue if connecting, else blue
-  let outputBg = isConnectingFrom ? "#3b82f6" : "#3b82f6";
-  let outputBorder = isConnectingFrom ? "#3b82f6" : "#3b82f6";
+  // Output circle color: always blue
+  let outputBg = "#3b82f6";
+  let outputBorder = "#3b82f6";
 
   // Output dot position (right edge, vertical center)
   const outputDotStyle: React.CSSProperties = {
@@ -92,13 +94,8 @@ export function StartNodeCard({
               }}
               onMouseDown={e => {
                 e.stopPropagation();
-                const rect = (e.target as HTMLElement).getBoundingClientRect();
-                // The output dot is at right edge, vertical center
-                // Parent is at (left:10, top:50%), so add those offsets
-                // We'll let the parent (editor) compute the absolute position
-                if (onStartConnect) {
-                  // We'll let the editor compute the position, so just call the handler
-                  onStartConnect(undefined as any); // will be replaced in editor
+                if (onStartConnect && getOutputPosition) {
+                  onStartConnect(getOutputPosition());
                 }
               }}
             />
