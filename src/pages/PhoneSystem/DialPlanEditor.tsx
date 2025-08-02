@@ -160,6 +160,7 @@ export default function DialPlanEditor() {
 
   const [config, setConfig] = useState(() => getMockConfig(extStr));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
+  const [startSelected, setStartSelected] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
@@ -211,6 +212,12 @@ export default function DialPlanEditor() {
     backgroundPosition: "0 0",
   };
 
+  // Deselect all nodes and start node
+  function deselectAll() {
+    setSelectedNode(null);
+    setStartSelected(false);
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
       <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
@@ -234,14 +241,23 @@ export default function DialPlanEditor() {
         <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, ...graphBg }}>
           {/* Static Start Node Card */}
-          <StartNodeCard extension={planExt} number={linkedNumber} />
+          <StartNodeCard
+            extension={planExt}
+            number={linkedNumber}
+            selected={startSelected}
+            onSelect={() => {
+              setStartSelected(true);
+              setSelectedNode(null);
+            }}
+            onDeselect={() => setStartSelected(false)}
+          />
           <div
             ref={canvasRef}
             className="relative w-full h-full"
             style={{ minHeight: 600, cursor: "grab" }}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
-            onClick={() => setSelectedNode(null)}
+            onClick={() => deselectAll()}
           >
             {config.edges.map((edge, i) => (
               <CanvasEdge key={edge.from + "-" + edge.to + "-" + i} from={edge.from} to={edge.to} nodes={config.nodes} />
@@ -251,7 +267,10 @@ export default function DialPlanEditor() {
                 key={n.id}
                 node={n}
                 selected={selectedNode === n.id}
-                onSelect={() => setSelectedNode(n.id)}
+                onSelect={() => {
+                  setSelectedNode(n.id);
+                  setStartSelected(false);
+                }}
                 onDrag={(dx, dy) => handleNodeDrag(n.id, dx, dy)}
               />
             ))}
