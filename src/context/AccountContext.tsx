@@ -27,18 +27,21 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     return map;
   });
 
-  // When switching account, generate new data if not already present
+  // Only generate data for a new account if it doesn't exist yet
   const data = useMemo(() => {
     if (!dataMap[currentAccount]) {
+      // Only update dataMap if the account is truly new
+      const newData = generateDemoData(currentAccount);
       setDataMap((prev) => ({
         ...prev,
-        [currentAccount]: generateDemoData(currentAccount),
+        [currentAccount]: newData,
       }));
-      return generateDemoData(currentAccount);
+      return newData;
     }
     return dataMap[currentAccount];
+    // Only depend on currentAccount and dataMap[currentAccount]
     // eslint-disable-next-line
-  }, [currentAccount, dataMap]);
+  }, [currentAccount, dataMap[currentAccount]]);
 
   return (
     <AccountContext.Provider
