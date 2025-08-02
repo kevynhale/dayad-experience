@@ -7,6 +7,7 @@ import { useAccount } from "@/context/AccountContext";
 import { DialPlanNodeLibrarySidebar } from "@/components/DialPlanNodeLibrarySidebar";
 import { DialPlanInspectorPanel } from "@/components/DialPlanInspectorPanel";
 import { StartNodeCard } from "@/components/StartNodeCard";
+import { SimpleDialNodeCard } from "@/components/SimpleDialNodeCard";
 
 // Mock node types
 const NODE_TYPES = [
@@ -15,6 +16,7 @@ const NODE_TYPES = [
   { type: "PlayMessage", color: "#34d399" },
   { type: "Voicemail", color: "#f87171" },
   { type: "Transfer", color: "#818cf8" },
+  { type: "Simple dial", color: "#a05a2c" },
 ];
 
 // Empty config by default
@@ -58,6 +60,28 @@ function CanvasNode({
     dragStart.current = null;
     window.removeEventListener("mousemove", handleMouseMove);
     window.removeEventListener("mouseup", handleMouseUp);
+  }
+
+  // Render SimpleDialNodeCard for "Simple dial" node, otherwise fallback to default
+  if (node.type === "Simple dial") {
+    return (
+      <div
+        className="absolute"
+        style={{
+          left: node.x,
+          top: node.y,
+          zIndex: selected ? 10 : 1,
+          cursor: "pointer",
+        }}
+        onMouseDown={handleMouseDown}
+        onClick={e => {
+          e.stopPropagation();
+          onSelect();
+        }}
+      >
+        <SimpleDialNodeCard selected={selected} />
+      </div>
+    );
   }
 
   const nodeType = NODE_TYPES.find(n => n.type === node.type);
