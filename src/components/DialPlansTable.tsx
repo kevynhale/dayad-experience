@@ -42,9 +42,9 @@ export function DialPlansTable() {
   const rowPad = "py-4";
   const cellPad = "px-2";
 
-  // Helper: external editor URL (replace with your real URL as needed)
+  // Helper: in-app editor URL
   function getEditorUrl(extension: string) {
-    return `https://dialplan-editor.example.com/${extension}`;
+    return `/phone-system/dial-plans/${extension}/edit`;
   }
 
   return (

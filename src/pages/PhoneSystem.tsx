@@ -30,6 +30,7 @@ import NetworkAccess from "./PhoneSystem/NetworkAccess";
 import OutboundProxies from "./PhoneSystem/OutboundProxies";
 import RegistrationProxies from "./PhoneSystem/RegistrationProxies";
 import SIPTrunks from "./PhoneSystem/SIPTrunks";
+import DialPlanEditor from "./PhoneSystem/DialPlanEditor";
 
 const PhoneSystemLayout = () => (
   <div className="flex h-full min-h-0">
@@ -50,6 +51,7 @@ const PhoneSystem = () => (
       <Route path="call-reports" element={<CallReports />} />
       <Route path="direct-extensions" element={<DirectExtensions />} />
       <Route path="dial-plans" element={<DialPlans />} />
+      <Route path="dial-plans/:extension/edit" element={<DialPlanEditor />} />
       <Route path="ring-groups" element={<RingGroups />} />
       <Route path="virtual-fax" element={<VirtualFax />} />
       <Route path="shared-voicemail" element={<SharedVoicemail />} />
