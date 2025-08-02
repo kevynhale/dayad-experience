@@ -4,6 +4,7 @@ import { Plus, Save, ArrowLeft, Trash2, Move, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialPlanEditorTopBar } from "@/components/DialPlanEditorTopBar";
 import { useAccount } from "@/context/AccountContext";
+import { DialPlanNodeLibrarySidebar } from "@/components/DialPlanNodeLibrarySidebar";
 
 // Mock node types
 const NODE_TYPES = [
@@ -27,32 +28,6 @@ function getMockConfig(extension: string) {
       { from: "2", to: "3" },
     ],
   };
-}
-
-function NodePalette({ onDragStart }: { onDragStart: (type: string) => void }) {
-  return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="font-bold text-lg mb-2">Nodes</div>
-      {NODE_TYPES.map((node) => (
-        <div
-          key={node.type}
-          draggable
-          onDragStart={e => {
-            e.dataTransfer.setData("application/node-type", node.type);
-            onDragStart(node.type);
-          }}
-          className="flex items-center gap-2 px-3 py-2 rounded cursor-grab bg-white border border-gray-200 shadow-sm hover:bg-gray-50"
-          style={{ borderLeft: `6px solid ${node.color}` }}
-        >
-          <span
-            className="w-3 h-3 rounded-full"
-            style={{ background: node.color }}
-          />
-          <span className="font-medium">{node.type}</span>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 function CanvasNode({
@@ -178,6 +153,9 @@ export default function DialPlanEditor() {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
+  // Sidebar expand/collapse state
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+
   // Drag-and-drop for new nodes
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
@@ -238,27 +216,8 @@ export default function DialPlanEditor() {
         </div>
       )}
       <div className="flex flex-1 min-h-0">
-        {/* Sidebar */}
-        <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-          <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-200">
-            <button
-              onClick={() => navigate("/phone-system/dial-plans")}
-              className="text-blue-700 hover:underline flex items-center gap-1"
-              type="button"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </button>
-          </div>
-          <NodePalette onDragStart={() => {}} />
-          <div className="flex-1" />
-          <div className="p-4 border-t border-gray-200">
-            <Button className="w-full bg-black text-white hover:bg-gray-900">
-              <Save className="w-4 h-4 mr-2" />
-              Save
-            </Button>
-          </div>
-        </aside>
+        {/* Sidebar: Node Library */}
+        <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
         {/* Main canvas area */}
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0 }}>
           <div
