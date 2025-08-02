@@ -57,7 +57,7 @@ function getNodeInputPosition(node: any) {
   };
 }
 
-// Updated: returns the center of the output circle on the start node
+// Updated: returns the center of the output circle on the start node, but moved down 1px
 function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
   if (!canvasRef.current) return { x: 0, y: 0 };
   const canvasRect = canvasRef.current.getBoundingClientRect();
@@ -66,7 +66,7 @@ function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) 
   const nodeTop = canvasRect.height / 2 - START_NODE_HEIGHT / 2;
   // Output circle is at right: -CIRCLE_SIZE/2, top: 1/3 from top - CIRCLE_SIZE/2
   const outputX = nodeLeft + START_NODE_WIDTH - (START_CIRCLE_SIZE / 2) + (START_CIRCLE_SIZE / 2);
-  const outputY = nodeTop + (START_NODE_HEIGHT / 3);
+  const outputY = nodeTop + (START_NODE_HEIGHT / 3) + 1; // move down 1px
   return { x: outputX, y: outputY };
 }
 
