@@ -15,8 +15,7 @@ const OUTPUT_DOT_OFFSET = 9; // center of 18px dot at right:-18
 const INPUT_DOT_OFFSET = 0; // left edge
 const NODE_HEIGHT = 120;
 const NODE_VERTICAL_OFFSET = 0.6 * NODE_HEIGHT;
-const ARROW_OFFSET = 6; // px: how far left of the node the arrow tip sits
-const WRAP_MARGIN = 40; // px: how far to wrap around the node if needed
+const ARROW_OFFSET = 8; // px: how far left of the node the arrow tip sits
 
 const NODE_TYPES = [
   { type: "Simple dial", color: "#a05a2c" },
@@ -64,34 +63,11 @@ function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) 
   return { x: outputX, y: outputY };
 }
 
-// Improved elbow routing: always enters node from left, wraps if needed
+// Always draw two bends: horizontal to midX, vertical to to.y, horizontal to to.x
 function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from: { x: number; y: number }, to: { x: number; y: number }, color?: string, width?: number, markerEnd?: string }) {
-  let points: { x: number; y: number }[] = [];
-  // If from.x is to the right of to.x, classic elbow
-  if (from.x >= to.x) {
-    const midX = from.x + (to.x - from.x) * 0.5;
-    points = [
-      { x: from.x, y: from.y },
-      { x: midX, y: from.y },
-      { x: midX, y: to.y },
-      { x: to.x, y: to.y },
-    ];
-  } else {
-    // from.x < to.x: wrap around left
-    // Go left to wrapX, then vertical to to.y, then right to to.x
-    const wrapX = Math.min(from.x, to.x) - WRAP_MARGIN;
-    points = [
-      { x: from.x, y: from.y },
-      { x: wrapX, y: from.y },
-      { x: wrapX, y: to.y },
-      { x: to.x, y: to.y },
-    ];
-  }
-  // Build SVG path
-  const pathData = points.reduce(
-    (acc, pt, i) => acc + (i === 0 ? `M ${pt.x} ${pt.y}` : ` L ${pt.x} ${pt.y}`),
-    ""
-  );
+  // Midpoint x between from.x and to.x, but offset so the line always enters perpendicularly
+  const midX = from.x + (to.x - from.x) * 0.5;
+  const pathData = `M ${from.x} ${from.y} L ${midX} ${from.y} L ${midX} ${to.y} L ${to.x} ${to.y}`;
   return (
     <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, width: "100%", height: "100%", zIndex: 50 }}>
       <path
@@ -102,12 +78,12 @@ function ElbowLine({ from, to, color = "#3b82f6", width = 2, markerEnd }: { from
         markerEnd={markerEnd}
       />
       <defs>
-        {/* Larger, fatter arrowhead, tip at (12,8), base at (0,3)-(0,13) */}
-        <marker id="arrowhead-black" markerWidth="12" markerHeight="16" refX="12" refY="8" orient="auto" markerUnits="userSpaceOnUse">
-          <polygon points="0,3 0,13 12,8" fill="#222" />
+        {/* Small, short, fat arrowhead, tip at (8,6), base at (0,3)-(0,9) */}
+        <marker id="arrowhead-black" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+          <polygon points="0,3 0,9 8,6" fill="#222" />
         </marker>
-        <marker id="arrowhead-blue" markerWidth="12" markerHeight="16" refX="12" refY="8" orient="auto" markerUnits="userSpaceOnUse">
-          <polygon points="0,3 0,13 12,8" fill="#3b82f6" />
+        <marker id="arrowhead-blue" markerWidth="8" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+          <polygon points="0,3 0,9 8,6" fill="#3b82f6" />
         </marker>
       </defs>
     </svg>
@@ -202,15 +178,15 @@ function CanvasNode({
         <svg
           style={{
             position: "absolute",
-            left: -ARROW_OFFSET - 12, // 12px arrow marker width
-            top: NODE_VERTICAL_OFFSET - 8, // center vertically, markerHeight/2
+            left: -ARROW_OFFSET - 8, // 8px arrow marker width
+            top: NODE_VERTICAL_OFFSET - 6, // center vertically, markerHeight/2
             pointerEvents: "none",
             zIndex: 20,
           }}
-          width={12}
-          height={16}
+          width={8}
+          height={12}
         >
-          <polygon points="0,3 0,13 12,8" fill="#222" />
+          <polygon points="0,3 0,9 8,6" fill="#222" />
         </svg>
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
