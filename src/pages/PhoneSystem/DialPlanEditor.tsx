@@ -143,10 +143,9 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   );
 }
 
+// Only trim whitespace, do not strip leading zeros
 function normalizeExt(ext: string | number | undefined | null) {
-  return String(ext || "")
-    .replace(/\s+/g, "")
-    .replace(/^0+/, ""); // remove whitespace and leading zeros
+  return String(ext || "").replace(/\s+/g, "");
 }
 
 export default function DialPlanEditor() {
@@ -156,7 +155,7 @@ export default function DialPlanEditor() {
   // Normalize extension param
   const extStr = normalizeExt(extension);
 
-  // Find the dial plan by normalized extension
+  // Find the dial plan by normalized extension (do not strip leading zeros)
   const dialPlan = DIAL_PLANS_MODEL.find(
     (p) => normalizeExt(p.extension) === extStr
   );
