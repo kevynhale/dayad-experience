@@ -174,20 +174,7 @@ function CanvasNode({
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {/* Input arrowhead (SVG) at center left, slightly outside node */}
-        <svg
-          style={{
-            position: "absolute",
-            left: -ARROW_OFFSET - 8, // 8px arrow marker width
-            top: NODE_VERTICAL_OFFSET - 6, // center vertically, markerHeight/2
-            pointerEvents: "none",
-            zIndex: 20,
-          }}
-          width={8}
-          height={12}
-        >
-          <polygon points="0,3 0,9 8,6" fill="#222" />
-        </svg>
+        {/* Removed permanent input arrowhead SVG */}
         <SimpleDialNodeCard selected={selected} />
         {/* Output dot */}
         <div
