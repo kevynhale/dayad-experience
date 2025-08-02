@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Plus, Save, ArrowLeft, Trash2, Move, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -110,8 +110,6 @@ function CanvasEdge({ from, to, nodes }: { from: string; to: string; nodes: any[
   const x2 = n2.x + 50, y2 = n2.y + 22;
 
   // Elbow: horizontal from source to x2, then vertical to target
-  // If you want the elbow to go halfway, you can use: const mx = (x1 + x2) / 2;
-  // But for a classic L shape, go to x2 horizontally, then down/up to y2.
   const elbowX = x2;
   const elbowY = y1;
 
@@ -139,6 +137,11 @@ function normalizeExt(ext: string | number | undefined | null) {
   return String(ext || "").replace(/\s+/g, "");
 }
 
+// Deep compare for config (nodes/edges)
+function isConfigEqual(a: any, b: any) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 export default function DialPlanEditor() {
   const { extension } = useParams<{ extension: string }>();
   const navigate = useNavigate();
@@ -161,12 +164,18 @@ export default function DialPlanEditor() {
   const planName = dialPlan ? dialPlan.name : "";
   const planExt = dialPlan ? dialPlan.extension : extension || "";
 
+  // Track config and last saved config
   const [config, setConfig] = useState(() => getMockConfig(extStr));
+  const [lastSavedConfig, setLastSavedConfig] = useState(() => getMockConfig(extStr));
+  const [saving, setSaving] = useState(false);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [inspectorExpanded, setInspectorExpanded] = useState(true);
+
+  // Mark as dirty if config !== lastSavedConfig
+  const isDirty = !isConfigEqual(config, lastSavedConfig);
 
   function handleDrop(e: React.DragEvent) {
     const type = e.dataTransfer.getData("application/node-type");
@@ -205,6 +214,15 @@ export default function DialPlanEditor() {
     navigate("/phone-system/dial-plans");
   }
 
+  // Save handler: simulate save, then mark as not dirty
+  const handleSave = useCallback(() => {
+    setSaving(true);
+    setTimeout(() => {
+      setLastSavedConfig(config);
+      setSaving(false);
+    }, 600); // Simulate save delay
+  }, [config]);
+
   // SVG dot: 1px circle at 0,0 in a 16x16 grid, color #cfd8db
   const graphBg = {
     backgroundColor: "#e6ebec",
@@ -216,7 +234,14 @@ export default function DialPlanEditor() {
 
   return (
     <div className="flex flex-col h-screen w-screen" style={{ background: "#e6ebec" }}>
-      <DialPlanEditorTopBar name={planName || "(Dial plan not found)"} extension={planExt} onClose={handleClose} />
+      <DialPlanEditorTopBar
+        name={planName || "(Dial plan not found)"}
+        extension={planExt}
+        onClose={handleClose}
+        canSave={isDirty}
+        onSave={handleSave}
+        saving={saving}
+      />
       {!dialPlan && (
         <div className="p-4 text-red-600 bg-red-50 border-b border-red-200 text-sm">
           <div>

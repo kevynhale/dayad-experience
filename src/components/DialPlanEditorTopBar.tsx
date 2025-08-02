@@ -13,9 +13,12 @@ type Props = {
   name: string;
   extension: string;
   onClose?: () => void;
+  canSave?: boolean;
+  onSave?: () => void;
+  saving?: boolean;
 };
 
-export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
+export function DialPlanEditorTopBar({ name, extension, onClose, canSave = false, onSave, saving = false }: Props) {
   const [fileOpen, setFileOpen] = useState(false);
 
   return (
@@ -105,11 +108,22 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
           <ChevronDown className="w-3 h-3 text-gray-400" />
         </div>
         <button
-          className="ml-2 px-2 py-0.5 rounded-full bg-[#353a42] text-gray-400 text-[10px] font-semibold cursor-not-allowed"
-          disabled
-          style={{ minWidth: 32 }}
+          className={`ml-2 px-6 py-1.5 rounded-full font-semibold text-base transition-colors
+            ${canSave && !saving
+              ? "bg-[#3973e7] hover:bg-[#2456b3] text-white shadow"
+              : "bg-[#3973e7] text-white opacity-60 cursor-not-allowed"
+            }`}
+          style={{
+            minWidth: 64,
+            fontSize: 17,
+            letterSpacing: 0,
+            boxShadow: canSave && !saving ? "0 2px 8px 0 rgba(60,60,60,0.10)" : undefined,
+          }}
+          disabled={!canSave || saving}
+          onClick={onSave}
+          type="button"
         >
-          Save
+          {saving ? "Saving..." : "Save"}
         </button>
       </div>
       {/* Right: Undo/redo, chart, time, close */}
@@ -133,7 +147,7 @@ export function DialPlanEditorTopBar({ name, extension, onClose }: Props) {
           aria-label="Close"
           onClick={onClose}
         >
-          <X className="w-4 h-4 text-white" />
+          <X className="w-5 h-5 text-white" />
         </button>
       </div>
     </header>
