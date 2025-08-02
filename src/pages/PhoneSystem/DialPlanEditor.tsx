@@ -30,8 +30,9 @@ function getMockConfig(extension: string) {
 }
 
 function getNodeOutputPosition(node: any) {
+  // Output dot is at right: -18, width: 18px, so center is node.x + 280 + 9
   if (node.type === "Simple dial") {
-    return { x: node.x + 280, y: node.y + 0.6 * 120 };
+    return { x: node.x + 280 + 9, y: node.y + 0.6 * 120 };
   }
   return { x: node.x + 100, y: node.y + 22 };
 }
@@ -48,7 +49,8 @@ function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) 
   const canvasRect = canvasRef.current.getBoundingClientRect();
   const nodeLeft = 10;
   const nodeTop = canvasRect.height / 2 - 35;
-  const outputX = nodeLeft + 180;
+  // Output dot is at nodeLeft + 180 + 9
+  const outputX = nodeLeft + 180 + 9;
   const outputY = nodeTop + 35;
   return { x: outputX, y: outputY };
 }
@@ -205,7 +207,7 @@ function CanvasNode({
             onMouseDown={e => {
               e.stopPropagation();
               onStartConnect(node.id, {
-                x: node.x + 280,
+                x: node.x + 280 + 9,
                 y: node.y + 0.6 * 120,
               });
             }}
