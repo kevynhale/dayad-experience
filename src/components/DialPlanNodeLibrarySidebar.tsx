@@ -99,7 +99,6 @@ export function DialPlanNodeLibrarySidebar({
     );
   }
 
-  // Expanded sidebar
   return (
     <div
       className="h-full bg-white border-r border-gray-200 flex flex-col"
@@ -126,7 +125,38 @@ export function DialPlanNodeLibrarySidebar({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">
-        {NODE_GROUPS.map((group) => (
+        {/* Standard nodes as grid blocks */}
+        <div className="mb-6">
+          <div className="text-base font-bold text-black mb-3">Standard nodes</div>
+          <div className="grid grid-cols-3 gap-3">
+            {NODE_GROUPS[0].nodes.map((node) => (
+              <button
+                key={node.label}
+                draggable
+                onDragStart={handleDragStart(node.label)}
+                className="flex items-center justify-center font-semibold rounded-lg text-white text-base text-center shadow-sm"
+                style={{
+                  background: node.color,
+                  minHeight: 60,
+                  minWidth: 0,
+                  padding: "0 0.5rem",
+                  cursor: "grab",
+                  userSelect: "none",
+                  boxShadow: "0 1px 4px 0 rgba(60,60,60,0.08)",
+                  letterSpacing: 0,
+                  lineHeight: 1.2,
+                  border: "none",
+                }}
+                tabIndex={0}
+                aria-label={node.label}
+              >
+                <span style={{ whiteSpace: "pre-line" }}>{node.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Other node groups (unchanged) */}
+        {NODE_GROUPS.slice(1).map((group) => (
           <div key={group.label} className="mb-4">
             <div className="text-xs font-semibold text-black mb-1">{group.label}</div>
             <div className="flex flex-wrap gap-2">
