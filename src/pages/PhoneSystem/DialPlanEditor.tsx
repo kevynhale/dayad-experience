@@ -21,6 +21,11 @@ const NODE_TYPES = [
   { type: "Simple dial", color: "#a05a2c" },
 ];
 
+// --- Start node output circle constants (should match StartNodeCard) ---
+const START_NODE_WIDTH = 180;
+const START_NODE_HEIGHT = 70;
+const START_CIRCLE_SIZE = 14;
+
 function getMockConfig(extension: string) {
   // Always return a default node for demo
   return {
@@ -52,14 +57,16 @@ function getNodeInputPosition(node: any) {
   };
 }
 
+// Updated: returns the center of the output circle on the start node
 function getStartNodeOutputPosition(canvasRef: React.RefObject<HTMLDivElement>) {
   if (!canvasRef.current) return { x: 0, y: 0 };
   const canvasRect = canvasRef.current.getBoundingClientRect();
   const nodeLeft = 10;
-  const nodeTop = canvasRect.height / 2 - 35;
-  // Output dot is at nodeLeft + 180 + 9
-  const outputX = nodeLeft + 180 + 9;
-  const outputY = nodeTop + 35;
+  // The top of the node
+  const nodeTop = canvasRect.height / 2 - START_NODE_HEIGHT / 2;
+  // Output circle is at right: -CIRCLE_SIZE/2, top: 1/3 from top - CIRCLE_SIZE/2
+  const outputX = nodeLeft + START_NODE_WIDTH - (START_CIRCLE_SIZE / 2) + (START_CIRCLE_SIZE / 2);
+  const outputY = nodeTop + (START_NODE_HEIGHT / 3);
   return { x: outputX, y: outputY };
 }
 
@@ -416,7 +423,7 @@ export default function DialPlanEditor() {
         </div>
       )}
       <div className="flex flex-1 min-h-0">
-        <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
+        <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setSidebarExpanded={setSidebarExpanded} />
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, background: "#e6ebec" }}>
           <StartNodeCard
             extension={planExt}
