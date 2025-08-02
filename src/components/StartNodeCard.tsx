@@ -23,29 +23,36 @@ export function StartNodeCard({
 }: StartNodeCardProps) {
   const [hover, setHover] = React.useState(false);
 
-  // Border color: green if selected, black if hover, gray otherwise
-  let borderColor = "#e5e7eb";
-  if (selected) borderColor = "#22c55e"; // Tailwind green-500
-  else if (hover) borderColor = "#222";
+  // Node dimensions (should match the dial plan editor)
+  const NODE_WIDTH = 180;
+  const NODE_HEIGHT = 70;
 
-  // Output circle color: always blue
-  let outputBg = "#3b82f6";
-  let outputBorder = "#3b82f6";
-
-  // Output dot position (right edge, vertical center)
+  // Output circle: 14x14px, half on/half off, at 1/3 from top
+  const CIRCLE_SIZE = 14;
+  const CIRCLE_BORDER = 3;
   const outputDotStyle: React.CSSProperties = {
     position: "absolute",
-    top: "50%",
-    right: -18,
-    transform: "translateY(-50%)",
-    width: 18,
-    height: 18,
+    top: NODE_HEIGHT / 3 - CIRCLE_SIZE / 2,
+    right: -CIRCLE_SIZE / 2,
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
     zIndex: 20,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    cursor: "crosshair",
+    cursor: onStartConnect ? "crosshair" : "default",
+    background: "transparent",
   };
+
+  // Border color/thickness logic
+  let borderColor = "#222";
+  let borderWidth = CIRCLE_BORDER;
+  let bgColor = "#fff";
+  if (isConnectingFrom) {
+    borderColor = "#3b82f6";
+    borderWidth = 3;
+    bgColor = "#3b82f6";
+  }
 
   return (
     <div
@@ -55,6 +62,9 @@ export function StartNodeCard({
         top: "50%",
         transform: "translateY(-50%)",
         zIndex: 10,
+        width: NODE_WIDTH,
+        minWidth: NODE_WIDTH,
+        height: NODE_HEIGHT,
       }}
       tabIndex={0}
       onClick={e => {
@@ -70,11 +80,12 @@ export function StartNodeCard({
       <div
         className="relative bg-white rounded-lg shadow-md px-3 py-3"
         style={{
-          minWidth: 180,
-          maxWidth: 220,
-          minHeight: 70,
+          minWidth: NODE_WIDTH,
+          maxWidth: NODE_WIDTH,
+          minHeight: NODE_HEIGHT,
+          maxHeight: NODE_HEIGHT,
           boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
-          border: `2px solid ${borderColor}`,
+          border: `2px solid ${selected ? "#22c55e" : hover ? "#222" : "#e5e7eb"}`,
           transition: "border-color 0.15s",
           cursor: "pointer",
         }}
@@ -83,14 +94,15 @@ export function StartNodeCard({
         {onStartConnect && (
           <div style={outputDotStyle}>
             <span
-              className="block rounded-full border-2"
+              className="block rounded-full"
               style={{
-                width: 18,
-                height: 18,
-                background: outputBg,
-                borderColor: outputBorder,
-                boxShadow: isConnectingFrom ? "0 0 0 2px #3b82f6" : undefined,
+                width: CIRCLE_SIZE,
+                height: CIRCLE_SIZE,
+                background: bgColor,
+                border: `${borderWidth}px solid ${borderColor}`,
+                boxSizing: "border-box",
                 transition: "background 0.1s, border-color 0.1s",
+                cursor: "crosshair",
               }}
               onMouseDown={e => {
                 e.stopPropagation();
