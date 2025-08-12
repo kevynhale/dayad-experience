@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, SlidersHorizontal, Users as UsersIcon } from "lucide-react";
 import { directExtensions } from "@/data/extensionUserLinkModel";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useAccount } from "@/context/AccountContext";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -12,8 +13,47 @@ export function DirectExtensionsTable() {
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [sortAsc, setSortAsc] = useState(true);
 
+  const { data } = useAccount();
+  const users = data.users;
+
+  // Helper to get user by ID from current account users
+  function getUserById(id: number | null) {
+    if (!id) return null;
+    return users.find(u => u.id === id) || null;
+  }
+
+  // Helper to get multiple users by array of IDs
+  function getUsersByIds(ids: any[]) {
+    if (!Array.isArray(ids)) return [];
+    return ids
+      .map((u: any) => typeof u === "object" && u.id ? getUserById(u.id) : getUserById(u))
+      .filter(Boolean);
+  }
+
+  // Map directExtensions to use current account users for primary/secondary
+  const tableRows = directExtensions.map(row => {
+    const primary = getUserById(row.primaryUserId);
+    // row.secondary may be array of user objects or IDs
+    let secondary: any[] = [];
+    if (Array.isArray(row.secondary) && row.secondary.length > 0) {
+      // If objects with id, use id; else assume IDs
+      if (typeof row.secondary[0] === "object" && row.secondary[0] !== null && "id" in row.secondary[0]) {
+        secondary = row.secondary
+          .map((u: any) => getUserById(u.id))
+          .filter(Boolean);
+      } else {
+        secondary = getUsersByIds(row.secondary);
+      }
+    }
+    return {
+      ...row,
+      primary,
+      secondary,
+    };
+  });
+
   // Search and sort
-  const filtered = directExtensions.filter(
+  const filtered = tableRows.filter(
     (row) =>
       row.extension.toLowerCase().includes(search.toLowerCase()) ||
       row.name.toLowerCase().includes(search.toLowerCase())
