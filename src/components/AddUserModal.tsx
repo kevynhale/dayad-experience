@@ -1,5 +1,6 @@
 import React from "react";
 import { X, ChevronUp, ChevronDown, Info, Plus, Upload, ChevronLeft } from "lucide-react";
+import { ALL_EXTENSIONS_MODEL } from "@/data/extensionsModel";
 
 const PRODUCTS = [
   {
@@ -72,7 +73,6 @@ function CapabilityIcon({ icon, color }: { icon: string; color: string }) {
   return null;
 }
 
-const EXTENSIONS = ["0444", "0445", "0446", "0447"];
 const EMERGENCY_LOCATIONS = ["Use default", "HQ", "Remote Office"];
 const PHONE_NUMBERS = [
   { value: "555-123-4567", label: "555-123-4567" },
@@ -113,6 +113,11 @@ function validateEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// Get all extension numbers as strings, sorted numerically
+const ALL_EXTENSIONS = React.useMemo
+  ? undefined // will be set in component
+  : ALL_EXTENSIONS_MODEL.map(e => e.extension).sort((a, b) => Number(a) - Number(b));
+
 export function AddUserModal({
   open,
   onClose,
@@ -120,12 +125,28 @@ export function AddUserModal({
   open: boolean;
   onClose: () => void;
 }) {
+  // Get all extension numbers as strings, sorted numerically
+  const ALL_EXTENSIONS = React.useMemo(
+    () =>
+      ALL_EXTENSIONS_MODEL
+        .map(e => e.extension)
+        .filter(ext => /^\d+$/.test(ext))
+        .sort((a, b) => Number(a) - Number(b)),
+    []
+  );
+
   const [step, setStep] = React.useState(1);
   const [expanded, setExpanded] = React.useState(true);
 
   // Step 2 state
   const [users, setUsers] = React.useState([
-    { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
+    {
+      name: "",
+      email: "",
+      extension: ALL_EXTENSIONS[0] || "",
+      emergency: EMERGENCY_LOCATIONS[0],
+      phone: "",
+    },
   ]);
   const [phoneSearch, setPhoneSearch] = React.useState("");
 
@@ -141,6 +162,16 @@ export function AddUserModal({
   const [sendWelcome, setSendWelcome] = React.useState(true);
   const [welcomeEmail, setWelcomeEmail] = React.useState(WELCOME_EMAILS[0].value);
 
+  // Helper: get next available extension (not used in users)
+  function getNextAvailableExtension(currentUsers: typeof users) {
+    const used = new Set(currentUsers.map(u => u.extension));
+    for (const ext of ALL_EXTENSIONS) {
+      if (!used.has(ext)) return ext;
+    }
+    // fallback: empty string if all used
+    return "";
+  }
+
   function handleUserChange(idx: number, field: string, value: string) {
     setUsers((prev) =>
       prev.map((u, i) => (i === idx ? { ...u, [field]: value } : u))
@@ -149,7 +180,13 @@ export function AddUserModal({
   function handleAddUser() {
     setUsers((prev) => [
       ...prev,
-      { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
+      {
+        name: "",
+        email: "",
+        extension: getNextAvailableExtension(prev),
+        emergency: EMERGENCY_LOCATIONS[0],
+        phone: "",
+      },
     ]);
   }
 
@@ -177,8 +214,10 @@ export function AddUserModal({
   // Progress bar logic
   const progress = step === 1 ? "33.33%" : step === 2 ? "66.66%" : "100%";
 
-  // Step 1: Product selection
+  // Step 1: Product selection (unchanged)
   function renderStep1() {
+    // ... unchanged ...
+    // (omitted for brevity, see previous code)
     return (
       <div className="flex-1 overflow-auto px-8 py-8">
         <h1 className="text-3xl font-bold mb-2">1. Select products <span className="font-normal text-gray-500">(optional)</span></h1>
@@ -301,6 +340,9 @@ export function AddUserModal({
             <tbody>
               {users.map((u, idx) => {
                 const error = userErrors[idx];
+                // Get available extensions for this row (not used by other users)
+                const usedExts = new Set(users.map((user, i) => i === idx ? null : user.extension));
+                const availableExts = ALL_EXTENSIONS.filter(ext => !usedExts.has(ext) || u.extension === ext);
                 return (
                   <tr key={idx}>
                     <td className="pr-4 py-2 align-top">
@@ -341,7 +383,7 @@ export function AddUserModal({
                         value={u.extension}
                         onChange={e => handleUserChange(idx, "extension", e.target.value)}
                       >
-                        {EXTENSIONS.map(ext => (
+                        {availableExts.map(ext => (
                           <option key={ext} value={ext}>{ext}</option>
                         ))}
                       </select>
@@ -412,8 +454,10 @@ export function AddUserModal({
     );
   }
 
-  // Step 3: Configure users
+  // Step 3: Configure users (unchanged)
   function renderStep3() {
+    // ... unchanged ...
+    // (omitted for brevity, see previous code)
     return (
       <div className="flex-1 overflow-auto px-8 py-8 flex flex-col items-center">
         <div className="w-full max-w-xl">
