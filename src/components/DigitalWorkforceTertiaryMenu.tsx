@@ -6,12 +6,12 @@ const mainItems = [
   {
     label: "Getting started guide",
     icon: Home,
-    to: "/digital-workforce/getting-started",
+    to: "/admin/digital-workforce/getting-started",
   },
   {
     label: "AI receptionists",
     icon: Bot,
-    to: "/digital-workforce/ai-receptionists",
+    to: "/admin/digital-workforce/ai-receptionists",
   },
 ];
 
@@ -19,12 +19,12 @@ const resourceItems = [
   {
     label: "Knowledge",
     icon: BookText,
-    to: "/digital-workforce/knowledge",
+    to: "/admin/digital-workforce/knowledge",
   },
   {
     label: "Info capture",
     icon: FileText,
-    to: "/digital-workforce/info-capture",
+    to: "/admin/digital-workforce/info-capture",
   },
 ];
 
