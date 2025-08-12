@@ -11,14 +11,15 @@ export function AppTopBar() {
   };
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
-      {/* Logo */}
-      <GoToLogo />
-      {/* Divider */}
-      <div className="mx-4 h-8 border-l border-gray-300" />
-      {/* Account name with dropdown */}
+    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4 relative" style={{ minHeight: 46 }}>
+      {/* Centered logo */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+        <GoToLogo />
+      </div>
+      {/* Left content */}
+      <div className="mx-4 h-8 border-l border-gray-300 z-0" />
       <button
-        className="flex items-center gap-1 text-lg font-medium text-black hover:bg-gray-100 rounded px-2 py-1 transition"
+        className="flex items-center gap-1 text-lg font-medium text-black hover:bg-gray-100 rounded px-2 py-1 transition z-0"
         style={{ minWidth: 0 }}
         type="button"
       >
@@ -26,9 +27,9 @@ export function AppTopBar() {
         <ChevronDown className="w-5 h-5 ml-1 text-gray-500" />
       </button>
       {/* Spacer */}
-      <div className="flex-1" />
+      <div className="flex-1 z-0" />
       {/* Search bar */}
-      <div className="flex-1 max-w-2xl mx-8">
+      <div className="flex-1 max-w-2xl mx-8 z-0">
         <div className="relative w-full">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
@@ -45,7 +46,7 @@ export function AppTopBar() {
         </div>
       </div>
       {/* Right icons */}
-      <div className="flex items-center gap-6 ml-2">
+      <div className="flex items-center gap-6 ml-2 z-0">
         <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
           <Calendar className="w-6 h-6 text-black" />
         </button>
