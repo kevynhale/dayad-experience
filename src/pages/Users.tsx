@@ -28,6 +28,11 @@ export default function Users({
     setUsers(data.users);
   }, [data.users]);
 
+  // Handler for Add user button
+  const handleAddUser = () => {
+    navigate("/people/users/add");
+  };
+
   return (
     <UserTable
       users={users}
@@ -37,6 +42,7 @@ export default function Users({
       setUsers={setUsers}
       onRowClick={handleRowClick}
       groups={groups}
+      onAddUser={handleAddUser}
     />
   );
 }
