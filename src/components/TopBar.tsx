@@ -78,6 +78,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
+  const [appsMenuOpen, setAppsMenuOpen] = useState(false);
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -159,6 +160,16 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
       prevAccountRef.current = currentAccount;
     }
   }, [currentAccount, navigate]);
+
+  // App menu items (from screenshot)
+  const appMenuItems = [
+    { label: "GoTo Meeting", href: "#" },
+    { label: "GoTo Webinar", href: "#" },
+    { label: "Administration", href: "#" },
+    { label: "Analytics", href: "#" },
+    { label: "Integrations", href: "#" },
+    { label: "Web", href: "#" },
+  ];
 
   return (
     <>
@@ -284,9 +295,56 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             >
               <HelpCircle className={`w-5 h-5 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
-            <Button variant="ghost" size="icon" className="p-0 w-8 h-8" aria-label="Apps">
-              <Grid className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
-            </Button>
+            {/* 3-dots grid icon with popover menu */}
+            <Popover open={appsMenuOpen} onOpenChange={setAppsMenuOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="p-0 w-8 h-8"
+                  aria-label="Apps"
+                  tabIndex={0}
+                >
+                  <Grid className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                sideOffset={8}
+                className="p-0 border-0 shadow-2xl rounded-2xl"
+                style={{
+                  minWidth: 260,
+                  maxWidth: 340,
+                  background: "#fff",
+                  boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+                  borderRadius: 18,
+                  padding: 0,
+                }}
+              >
+                <div className="flex flex-col py-2" style={{ minWidth: 220 }}>
+                  {appMenuItems.map((item) => (
+                    <button
+                      key={item.label}
+                      className="w-full text-left px-6 py-3 text-[18px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                      style={{
+                        background: "none",
+                        border: "none",
+                        outline: "none",
+                        cursor: "pointer",
+                        fontSize: 18,
+                        fontWeight: 400,
+                        letterSpacing: 0,
+                        borderRadius: 0,
+                      }}
+                      tabIndex={0}
+                      onClick={() => setAppsMenuOpen(false)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
           {/* User Avatar with dropdown */}
           <Popover open={profileOpen} onOpenChange={setProfileOpen}>
