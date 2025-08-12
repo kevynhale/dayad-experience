@@ -249,9 +249,8 @@ function Layout() {
         {showSettingsTertiary && null /* Settings tertiary menu is rendered inside Settings page */}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
-          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative overflow-y-auto"
           style={{
-            overflow: "hidden",
             marginRight: isPanelOpen ? `${PANEL_WIDTH}px` : 0,
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
           }}
