@@ -62,6 +62,9 @@ function UserTable(props: UserTableProps) {
   // Fix: define headerRef
   const headerRef = useRef<HTMLDivElement>(null);
 
+  // Fix: define selected state for row selection
+  const [selected, setSelected] = useState<number[]>([]);
+
   // The rest of your code (state, handlers, etc.) should be here
 
   return (
