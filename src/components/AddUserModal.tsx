@@ -1,5 +1,5 @@
 import React from "react";
-import { X, ChevronUp, ChevronDown } from "lucide-react";
+import { X, ChevronUp, ChevronDown, Info, Plus, Upload, ChevronLeft } from "lucide-react";
 
 const PRODUCTS = [
   {
@@ -72,6 +72,13 @@ function CapabilityIcon({ icon, color }: { icon: string; color: string }) {
   return null;
 }
 
+const EXTENSIONS = ["0444", "0445", "0446", "0447"];
+const EMERGENCY_LOCATIONS = ["Use default", "HQ", "Remote Office"];
+const PHONE_NUMBERS = [
+  { value: "555-123-4567", label: "555-123-4567" },
+  { value: "555-987-6543", label: "555-987-6543" },
+];
+
 export function AddUserModal({
   open,
   onClose,
@@ -79,28 +86,39 @@ export function AddUserModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const [step, setStep] = React.useState(1);
   const [expanded, setExpanded] = React.useState(true);
+
+  // Step 2 state
+  const [users, setUsers] = React.useState([
+    { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
+  ]);
+  const [phoneSearch, setPhoneSearch] = React.useState("");
+
+  function handleUserChange(idx: number, field: string, value: string) {
+    setUsers((prev) =>
+      prev.map((u, i) => (i === idx ? { ...u, [field]: value } : u))
+    );
+  }
+  function handleAddUser() {
+    setUsers((prev) => [
+      ...prev,
+      { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
+    ]);
+  }
+
+  function handleRemoveUser(idx: number) {
+    setUsers((prev) => prev.filter((_, i) => i !== idx));
+  }
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[120] flex flex-col bg-white" style={{ minHeight: "100vh", minWidth: "100vw" }}>
-      {/* Header */}
-      <div className="flex items-center h-16 px-8 border-b border-gray-200">
-        <h2 className="text-2xl font-semibold">Add users</h2>
-        <button
-          className="ml-auto p-2 rounded hover:bg-gray-100"
-          aria-label="Close"
-          onClick={onClose}
-        >
-          <X className="w-6 h-6 text-black" />
-        </button>
-      </div>
-      {/* Progress bar */}
-      <div className="w-full h-2 bg-gray-100">
-        <div className="h-2 bg-black transition-all" style={{ width: "25%" }} />
-      </div>
-      {/* Main content */}
+  // Progress bar logic
+  const progress = step === 1 ? "25%" : "50%";
+
+  // Step 1: Product selection
+  function renderStep1() {
+    return (
       <div className="flex-1 overflow-auto px-8 py-8">
         <h1 className="text-3xl font-bold mb-2">1. Select products <span className="font-normal text-gray-500">(optional)</span></h1>
         <div className="text-lg text-gray-700 mb-8">
@@ -185,11 +203,172 @@ export function AddUserModal({
           </div>
         </div>
       </div>
+    );
+  }
+
+  // Step 2: Add users
+  function renderStep2() {
+    return (
+      <div className="flex-1 overflow-auto px-8 py-8">
+        <h1 className="text-3xl font-bold mb-2">2. Add users</h1>
+        <div className="text-lg text-gray-700 mb-8">
+          Add your users. These users will share the same products and settings.
+        </div>
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[1100px]">
+            <thead>
+              <tr className="text-gray-900 text-base font-medium">
+                <th className="text-left pb-2 pr-4">Name</th>
+                <th className="text-left pb-2 pr-4">Email</th>
+                <th className="text-left pb-2 pr-4">
+                  <span className="inline-flex items-center gap-1">
+                    Extension
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </span>
+                </th>
+                <th className="text-left pb-2 pr-4">
+                  Emergency location
+                </th>
+                <th className="text-left pb-2 pr-4">
+                  <span className="inline-flex items-center gap-1">
+                    Phone numbers <span className="text-xs text-gray-500">(optional)</span>
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u, idx) => (
+                <tr key={idx}>
+                  <td className="pr-4 py-2">
+                    <input
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                      placeholder="Enter full name"
+                      value={u.name}
+                      onChange={e => handleUserChange(idx, "name", e.target.value)}
+                    />
+                  </td>
+                  <td className="pr-4 py-2">
+                    <input
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                      placeholder="Enter email address"
+                      value={u.email}
+                      onChange={e => handleUserChange(idx, "email", e.target.value)}
+                    />
+                  </td>
+                  <td className="pr-4 py-2">
+                    <select
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                      value={u.extension}
+                      onChange={e => handleUserChange(idx, "extension", e.target.value)}
+                    >
+                      {EXTENSIONS.map(ext => (
+                        <option key={ext} value={ext}>{ext}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="pr-4 py-2">
+                    <select
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                      value={u.emergency}
+                      onChange={e => handleUserChange(idx, "emergency", e.target.value)}
+                    >
+                      {EMERGENCY_LOCATIONS.map(loc => (
+                        <option key={loc} value={loc}>{loc}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="pr-4 py-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        placeholder="Search..."
+                        value={u.phone}
+                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                        list={`phone-options-${idx}`}
+                      />
+                      <select
+                        className="border border-gray-300 rounded px-2 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={u.phone}
+                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                      >
+                        <option value="">Select</option>
+                        {PHONE_NUMBERS.map(pn => (
+                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                        ))}
+                      </select>
+                      <datalist id={`phone-options-${idx}`}>
+                        {PHONE_NUMBERS.map(pn => (
+                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                        ))}
+                      </datalist>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {/* Add another user / Import from CSV */}
+        <div className="flex items-center gap-8 mt-6">
+          <button
+            className="flex items-center gap-2 text-black text-base font-medium hover:underline"
+            type="button"
+            onClick={handleAddUser}
+          >
+            <Plus className="w-5 h-5" />
+            Add another user
+          </button>
+          <button
+            className="flex items-center gap-2 text-black text-base font-medium hover:underline"
+            type="button"
+            tabIndex={0}
+          >
+            <Upload className="w-5 h-5" />
+            Import from CSV
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[120] flex flex-col bg-white" style={{ minHeight: "100vh", minWidth: "100vw" }}>
+      {/* Header */}
+      <div className="flex items-center h-16 px-8 border-b border-gray-200">
+        <h2 className="text-2xl font-semibold">Add users</h2>
+        <button
+          className="ml-auto p-2 rounded hover:bg-gray-100"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <X className="w-6 h-6 text-black" />
+        </button>
+      </div>
+      {/* Progress bar */}
+      <div className="w-full h-2 bg-gray-100">
+        <div className="h-2 bg-black transition-all" style={{ width: progress }} />
+      </div>
+      {/* Main content */}
+      {step === 1 ? renderStep1() : renderStep2()}
       {/* Sticky footer */}
-      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-end items-center px-8 py-4 z-10">
+      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-between items-center px-8 py-4 z-10">
+        <div>
+          {step > 1 && (
+            <button
+              className="flex items-center gap-2 text-black text-base font-medium hover:underline"
+              type="button"
+              onClick={() => setStep(step - 1)}
+            >
+              <ChevronLeft className="w-5 h-5" />
+              Back
+            </button>
+          )}
+        </div>
         <button
           className="bg-black text-white rounded px-6 py-2 text-lg font-medium hover:bg-gray-900"
           type="button"
+          onClick={() => setStep(step === 1 ? 2 : 2)}
         >
           Next
         </button>
