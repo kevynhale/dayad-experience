@@ -12,17 +12,17 @@ const mainItems = [
   {
     label: "Users",
     icon: User,
-    to: "/people/users",
+    to: "/admin/people/users",
   },
   {
     label: "User groups",
     icon: Users,
-    to: "/people/groups",
+    to: "/admin/people/groups",
   },
   {
     label: "Roles & permissions",
     icon: Lock,
-    to: "/people/roles",
+    to: "/admin/people/roles",
   },
 ];
 
@@ -30,17 +30,17 @@ const contactItems = [
   {
     label: "Contacts",
     icon: UserRound,
-    to: "/people/contacts",
+    to: "/admin/people/contacts",
   },
   {
     label: "Contact groups",
     icon: UsersRound,
-    to: "/people/contact-groups",
+    to: "/admin/people/contact-groups",
   },
   {
     label: "Custom fields",
     icon: null, // We'll render a styled "Aa" box
-    to: "/people/custom-fields",
+    to: "/admin/people/custom-fields",
   },
 ];
 

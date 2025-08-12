@@ -15,44 +15,44 @@ const mainItems = [
   {
     label: "Products",
     icon: Box,
-    to: "/",
+    to: "/admin",
   },
   {
     label: "Phone system orders",
     icon: ShoppingCart,
-    to: "/orders",
+    to: "/admin/orders",
   },
   {
     label: "System health",
     icon: Activity,
-    to: "/system-health",
+    to: "/admin/system-health",
   },
   {
     label: "Reports",
     icon: BarChart2,
-    to: "/reports",
+    to: "/admin/reports",
   },
   {
     label: "Activity",
     icon: RefreshCw,
-    to: "/activity",
+    to: "/admin/activity",
   },
   {
     label: "Integrations",
     icon: Package,
-    to: "/integrations",
+    to: "/admin/integrations",
   },
   {
     label: "Network",
     icon: Network,
-    to: "/network",
+    to: "/admin/network",
   },
 ];
 
 const addOnItem = {
   label: "Add-ons",
   icon: Settings,
-  to: "/addons",
+  to: "/admin/addons",
 };
 
 export function HomeTertiaryMenu() {
@@ -60,9 +60,9 @@ export function HomeTertiaryMenu() {
 
   // Helper to check if a route is active
   const isActive = (to: string) => {
-    if (to === "/") {
+    if (to === "/admin") {
       // "Products" is only active on root path, and not on any other main subpage
-      return location.pathname === "/";
+      return location.pathname === "/admin";
     }
     // Other items: active if path matches or is a subpath
     return location.pathname === to || location.pathname.startsWith(to + "/");
