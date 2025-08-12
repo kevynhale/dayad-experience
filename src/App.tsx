@@ -29,7 +29,7 @@ import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
-import AppPage from "./pages/AppPage"; // <-- import the new page
+import AppPage from "./pages/AppPage";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -140,7 +140,7 @@ function useIsDialPlanEditor() {
   return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
 }
 
-function Layout() {
+function AppLayout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
   const showInboxTertiary = location.pathname.startsWith("/inbox");
@@ -329,21 +329,44 @@ const queryClient = new QueryClient();
 
 function AppInner() {
   const isDialPlanEditor = useIsDialPlanEditor();
+  const location = useLocation();
 
+  // If /phone-system/dial-plans/:extension/edit, render only the editor (no navs)
+  if (isDialPlanEditor) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <Routes>
+            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // If /app, render only the AppPage (no navs, no top bar)
+  if (location.pathname === "/app") {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AppPage />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // All other routes: normal layout
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        {isDialPlanEditor ? (
-          // Only render the dial plan editor, no navs
-          <Routes>
-            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        ) : (
-          <Layout />
-        )}
+        <AppLayout />
       </TooltipProvider>
     </QueryClientProvider>
   );
