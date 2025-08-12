@@ -29,7 +29,7 @@ import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
-import AppPage from "./pages/AppPage";
+import AppPage from "./pages/AppPage"; // <-- import the new page
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -155,8 +155,7 @@ function Layout() {
     location.pathname === "/activity" ||
     location.pathname === "/integrations" ||
     location.pathname === "/network" ||
-    location.pathname === "/addons" ||
-    location.pathname === "/app";
+    location.pathname === "/addons";
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
   // RightPanel state
