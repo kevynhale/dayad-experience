@@ -1,8 +1,28 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, Calendar, HelpCircle, MapPin, UserCircle2 } from "lucide-react";
-import React from "react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { useAccount } from "@/context/AccountContext";
 
 export function AppTopBar() {
+  const { accounts, currentAccount, setCurrentAccount } = useAccount();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+
+  // Close dropdown on outside click
+  React.useEffect(() => {
+    if (!dropdownOpen) return;
+    function handle(e: MouseEvent) {
+      if (
+        btnRef.current &&
+        !btnRef.current.contains(e.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    }
+    window.addEventListener("mousedown", handle);
+    return () => window.removeEventListener("mousedown", handle);
+  }, [dropdownOpen]);
+
   // Demo user/avatar
   const user = {
     name: "Kevyn Hale",
@@ -17,14 +37,69 @@ export function AppTopBar() {
       {/* Divider */}
       <div className="mx-4 h-8 border-l border-gray-300" />
       {/* Account name with dropdown */}
-      <button
-        className="flex items-center gap-1 text-lg font-medium text-black hover:bg-gray-100 rounded px-2 py-1 transition"
-        style={{ minWidth: 0 }}
-        type="button"
-      >
-        GTCMESS Prod Manual Test
-        <ChevronDown className="w-5 h-5 ml-1 text-gray-500" />
-      </button>
+      <div className="relative">
+        <button
+          ref={btnRef}
+          className="flex items-center gap-1 text-lg font-medium text-black bg-gray-100 hover:bg-gray-200 rounded-md px-3 py-1 transition min-w-[220px]"
+          style={{ minWidth: 220, maxWidth: 340 }}
+          type="button"
+          onClick={() => setDropdownOpen((v) => !v)}
+          aria-haspopup="listbox"
+          aria-expanded={dropdownOpen}
+        >
+          <span className="truncate">{currentAccount}</span>
+          {dropdownOpen ? (
+            <ChevronUp className="w-5 h-5 ml-1 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-5 h-5 ml-1 text-gray-500" />
+          )}
+        </button>
+        {dropdownOpen && (
+          <div
+            className="absolute left-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50"
+            style={{
+              minWidth: 320,
+              maxWidth: 400,
+              width: "100%",
+              padding: 0,
+              overflowY: "auto",
+              maxHeight: 420,
+            }}
+            tabIndex={-1}
+            role="listbox"
+          >
+            {accounts.map((account) => (
+              <button
+                key={account}
+                className={`w-full text-left px-5 py-3 text-base font-medium truncate transition
+                  ${
+                    account === currentAccount
+                      ? "bg-gray-100"
+                      : "hover:bg-gray-50"
+                  }
+                `}
+                style={{
+                  border: "none",
+                  outline: "none",
+                  cursor: "pointer",
+                  fontWeight: 500,
+                  fontSize: 17,
+                  borderRadius: 0,
+                  background: account === currentAccount ? "#f3f4f6" : "transparent",
+                }}
+                onClick={() => {
+                  setCurrentAccount(account);
+                  setDropdownOpen(false);
+                }}
+                aria-selected={account === currentAccount}
+                role="option"
+              >
+                {account}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {/* Spacer */}
       <div className="flex-1" />
       {/* Search bar */}
