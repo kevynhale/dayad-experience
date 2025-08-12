@@ -11,7 +11,7 @@ export function AppTopBar() {
   };
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
+    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4 relative" style={{ minHeight: 46, height: 46 }}>
       {/* Logo */}
       <div className="flex items-center h-[46px]">
         <GoToLogo />
@@ -29,25 +29,25 @@ export function AppTopBar() {
       </button>
       {/* Spacer */}
       <div className="flex-1" />
-      {/* Search bar */}
-      <div className="flex-1 max-w-2xl mx-8">
-        <div className="relative w-full">
+      {/* Centered search bar */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full flex justify-center pointer-events-none z-0">
+        <div className="relative w-full max-w-3xl pointer-events-auto">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
             </svg>
           </span>
           <input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            className="w-full pl-10 pr-3 py-1 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
             placeholder="Search"
             type="text"
             aria-label="Search"
-            style={{ fontSize: 16 }}
+            style={{ fontSize: 16, height: 30 }}
           />
         </div>
       </div>
       {/* Right icons */}
-      <div className="flex items-center gap-6 ml-2">
+      <div className="flex items-center gap-6 ml-2 z-10">
         <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
           <Calendar className="w-6 h-6 text-black" />
         </button>
