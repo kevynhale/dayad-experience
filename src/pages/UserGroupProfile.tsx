@@ -222,12 +222,12 @@ function UserGroupProfile() {
           </TabsContent>
           <TabsContent value="members" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <UserTable users={memberUsers} hideTitle={true} hideAddButton={true} />
+              <UserTable users={memberUsers} hideTitle={true} hideAddButton={true} groups={groups} />
             </div>
           </TabsContent>
           <TabsContent value="managers" className="">
             <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-              <UserTable users={managerUsers} hideTitle={true} hideAddButton={true} />
+              <UserTable users={managerUsers} hideTitle={true} hideAddButton={true} groups={groups} />
             </div>
           </TabsContent>
         </Tabs>
