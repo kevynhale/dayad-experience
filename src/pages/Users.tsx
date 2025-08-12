@@ -15,6 +15,7 @@ export default function Users({
   const { data } = useAccount();
   const [users, setUsers] = useState<UserType[]>(data.users);
   const roles = data.roles;
+  const groups = data.userGroups;
   const navigate = useNavigate();
 
   // Pass onRowClick to UserTable
@@ -35,6 +36,7 @@ export default function Users({
       roles={roles}
       setUsers={setUsers}
       onRowClick={handleRowClick}
+      groups={groups}
     />
   );
 }

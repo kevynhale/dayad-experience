@@ -114,6 +114,14 @@ type User = {
   avatar: string;
 };
 
+type Group = {
+  id: number;
+  name: string;
+  color: string;
+  members: number[];
+  managers: number[];
+};
+
 type SortDirection = "asc" | "desc";
 type ColumnKey = "name" | "email" | "status" | "role" | "userGroups" | "capabilities" | "extension";
 
@@ -154,6 +162,7 @@ type UserTableProps = {
   onRowClick?: (user: User) => void;
   hideTitle?: boolean;
   hideAddButton?: boolean;
+  groups?: Group[]; // <-- NEW: pass groups for accurate group assignment
 };
 
 const FILTER_OPTIONS = [
@@ -170,6 +179,7 @@ function UserTable({
   onRowClick,
   hideTitle = false,
   hideAddButton = false,
+  groups,
 }: UserTableProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -437,6 +447,14 @@ function UserTable({
     </div>
   );
 
+  // Helper: get user groups for a user from groups prop
+  function getUserGroupsForUser(user: User): string[] {
+    if (!groups) return user.userGroups || [];
+    return groups
+      .filter(g => Array.isArray(g.members) && g.members.includes(user.id))
+      .map(g => g.name);
+  }
+
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
@@ -550,6 +568,8 @@ function UserTable({
                   {paged.map((user) => {
                     // If onRowClick is provided, make the row clickable
                     const clickable = typeof onRowClick === "function";
+                    // Compute user groups from groups prop if provided
+                    const userGroups = getUserGroupsForUser(user);
                     return (
                       <tr
                         key={user.id}
@@ -657,9 +677,9 @@ function UserTable({
                           if (colKey === "userGroups") {
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                {user.userGroups.length > 0 ? (
+                                {userGroups.length > 0 ? (
                                   <div className="flex flex-wrap gap-1">
-                                    {user.userGroups.map((g) => (
+                                    {userGroups.map((g) => (
                                       <Badge key={g} variant="secondary" className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-normal">
                                         {g}
                                       </Badge>
