@@ -1,11 +1,10 @@
 import React from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Users, ChevronLeft } from "lucide-react";
-import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { UserTable } from "@/components/UserTable";
-import { INITIAL_USERS, UserType } from "@/data/initialModel";
+import { useAccount } from "@/context/AccountContext";
 
 function getInitials(name: string) {
   return name
@@ -16,7 +15,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function findGroupById(groups, id) {
+function findGroupById(groups: any[], id: number) {
   for (const group of groups) {
     if (group.id === id) return group;
     if (group.children) {
@@ -30,8 +29,12 @@ function findGroupById(groups, id) {
 function UserGroupProfile() {
   const { id } = useParams<{ id: string }>();
   const groupId = Number(id);
-  const group = findGroupById(INITIAL_USER_GROUPS, groupId);
+  const { data } = useAccount();
+  const users = data.users;
+  const groups = data.userGroups;
   const navigate = useNavigate();
+
+  const group = findGroupById(groups, groupId);
 
   if (!group) {
     return (
@@ -53,10 +56,10 @@ function UserGroupProfile() {
   }
 
   // Filter users for this group using user IDs
-  const memberUsers: UserType[] = INITIAL_USERS.filter(
+  const memberUsers = users.filter(
     (u) => Array.isArray(group.members) && group.members.includes(u.id)
   );
-  const managerUsers: UserType[] = INITIAL_USERS.filter(
+  const managerUsers = users.filter(
     (u) => Array.isArray(group.managers) && group.managers.includes(u.id)
   );
 
