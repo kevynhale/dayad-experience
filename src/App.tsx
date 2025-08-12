@@ -29,6 +29,7 @@ import { RightPanel } from "@/components/RightPanel";
 import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
+import AppPage from "./pages/AppPage"; // <-- import the new page
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -257,6 +258,7 @@ function Layout() {
         >
           <Routes>
             <Route path="/" element={<Products />} />
+            <Route path="/app" element={<AppPage />} />
             <Route path="/orders" element={<PhoneSystemOrders />} />
             <Route path="/system-health" element={<SystemHealth />} />
             <Route path="/reports" element={<Reports />} />
