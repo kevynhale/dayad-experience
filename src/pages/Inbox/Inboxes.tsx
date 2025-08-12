@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { InboxTable, INBOXES } from "@/components/InboxTable";
+import { InboxTable } from "@/components/InboxTable";
+import { INBOXES } from "@/data/inboxesModel";
 import { RightPanel } from "@/components/RightPanel";
 import { useNavigate } from "react-router-dom";
 
