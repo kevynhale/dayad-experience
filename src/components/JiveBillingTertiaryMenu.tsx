@@ -6,12 +6,12 @@ const items = [
   {
     label: "Invoices",
     icon: FileText,
-    to: "/admin/jive-billing/invoices",
+    to: "/jive-billing/invoices",
   },
   {
     label: "Payment options",
     icon: CreditCard,
-    to: "/admin/jive-billing/payment-options",
+    to: "/jive-billing/payment-options",
   },
 ];
 

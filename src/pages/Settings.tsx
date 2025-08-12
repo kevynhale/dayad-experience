@@ -19,13 +19,13 @@ const SettingsLayout = () => (
 const Settings = () => (
   <Routes>
     <Route element={<SettingsLayout />}>
-      <Route index element={<Navigate to="/admin/settings/templates" replace />} />
-      <Route path="/admin/settings/templates" element={<SettingsTemplates />} />
-      <Route path="/admin/settings/phones" element={<Phones />} />
-      <Route path="/admin/settings/meetings" element={<Meetings />} />
-      <Route path="/admin/settings/rooms" element={<Rooms />} />
-      <Route path="/admin/settings/engage" element={<Engage />} />
-      <Route path="/admin/settings/account" element={<AccountSettings />} />
+      <Route index element={<Navigate to="templates" replace />} />
+      <Route path="templates" element={<SettingsTemplates />} />
+      <Route path="phones" element={<Phones />} />
+      <Route path="meetings" element={<Meetings />} />
+      <Route path="rooms" element={<Rooms />} />
+      <Route path="engage" element={<Engage />} />
+      <Route path="account" element={<AccountSettings />} />
     </Route>
   </Routes>
 );

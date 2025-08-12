@@ -5,7 +5,7 @@ import { AccountProvider } from "@/context/AccountContext";
 import { BrowserRouter } from "react-router-dom";
 
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter basename="/admin">
+  <BrowserRouter>
     <AccountProvider>
       <div className="h-screen">
         <App />

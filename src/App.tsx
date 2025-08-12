@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import People from "./pages/People";
@@ -135,26 +135,26 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
 // Helper to detect if the current route is the dial plan editor
 function useIsDialPlanEditor() {
   const location = useLocation();
-  // Match /admin/phone-system/dial-plans/:extension/edit exactly
-  return /^\/admin\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
+  // Match /phone-system/dial-plans/:extension/edit exactly
+  return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
 }
 
 function Layout() {
   const location = useLocation();
-  const showTertiary = location.pathname.startsWith("/admin/people");
-  const showInboxTertiary = location.pathname.startsWith("/admin/inbox");
-  const showDigitalWorkforceTertiary = location.pathname.startsWith("/admin/digital-workforce");
-  const showJiveBillingTertiary = location.pathname.startsWith("/admin/jive-billing");
-  const showSettingsTertiary = location.pathname.startsWith("/admin/settings");
+  const showTertiary = location.pathname.startsWith("/people");
+  const showInboxTertiary = location.pathname.startsWith("/inbox");
+  const showDigitalWorkforceTertiary = location.pathname.startsWith("/digital-workforce");
+  const showJiveBillingTertiary = location.pathname.startsWith("/jive-billing");
+  const showSettingsTertiary = location.pathname.startsWith("/settings");
   const showHomeTertiary =
-    location.pathname === "/admin" ||
-    location.pathname === "/admin/orders" ||
-    location.pathname === "/admin/system-health" ||
-    location.pathname === "/admin/reports" ||
-    location.pathname === "/admin/activity" ||
-    location.pathname === "/admin/integrations" ||
-    location.pathname === "/admin/network" ||
-    location.pathname === "/admin/addons";
+    location.pathname === "/" ||
+    location.pathname === "/orders" ||
+    location.pathname === "/system-health" ||
+    location.pathname === "/reports" ||
+    location.pathname === "/activity" ||
+    location.pathname === "/integrations" ||
+    location.pathname === "/network" ||
+    location.pathname === "/addons";
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
   // RightPanel state
@@ -256,23 +256,23 @@ function Layout() {
           }}
         >
           <Routes>
-            <Route path="/admin" element={<Products />} />
-            <Route path="/admin/orders" element={<PhoneSystemOrders />} />
-            <Route path="/admin/system-health" element={<SystemHealth />} />
-            <Route path="/admin/reports" element={<Reports />} />
-            <Route path="/admin/activity" element={<Activity />} />
-            <Route path="/admin/integrations" element={<Integrations />} />
-            <Route path="/admin/network" element={<Network />} />
-            <Route path="/admin/addons" element={<Addons />} />
-            <Route path="/admin/inbox/*" element={<Inbox />} />
-            <Route path="/admin/digital-workforce/*" element={<DigitalWorkforce />} />
-            <Route path="/admin/devices" element={<Devices />} />
-            <Route path="/admin/locations" element={<Locations />} />
-            <Route path="/admin/phone-system/*" element={<PhoneSystem />} />
-            <Route path="/admin/jive-billing/*" element={<JiveBilling />} />
-            <Route path="/admin/settings/*" element={<Settings />} />
+            <Route path="/" element={<Products />} />
+            <Route path="/orders" element={<PhoneSystemOrders />} />
+            <Route path="/system-health" element={<SystemHealth />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/activity" element={<Activity />} />
+            <Route path="/integrations" element={<Integrations />} />
+            <Route path="/network" element={<Network />} />
+            <Route path="/addons" element={<Addons />} />
+            <Route path="/inbox/*" element={<Inbox />} />
+            <Route path="/digital-workforce/*" element={<DigitalWorkforce />} />
+            <Route path="/devices" element={<Devices />} />
+            <Route path="/locations" element={<Locations />} />
+            <Route path="/phone-system/*" element={<PhoneSystem />} />
+            <Route path="/jive-billing/*" element={<JiveBilling />} />
+            <Route path="/settings/*" element={<Settings />} />
             <Route
-              path="/admin/people/*"
+              path="/people/*"
               element={
                 <People
                   sideNavExpanded={sideNavExpanded}
@@ -280,9 +280,6 @@ function Layout() {
                 />
               }
             />
-            {/* Redirect root to /admin */}
-            <Route path="/" element={<Navigate to="/admin" replace />} />
-            {/* NotFound for any other route */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
@@ -339,7 +336,7 @@ function AppInner() {
         {isDialPlanEditor ? (
           // Only render the dial plan editor, no navs
           <Routes>
-            <Route path="/admin/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         ) : (

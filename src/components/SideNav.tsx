@@ -28,25 +28,25 @@ const navItems = [
     label: "Home",
     icon: Home,
     solidIcon: HomeIcon,
-    to: "/admin",
+    to: "/",
   },
   {
     label: "People",
     icon: User,
     solidIcon: UserIcon,
-    to: "/admin/people",
+    to: "/people",
   },
   {
     label: "Inbox",
     icon: Inbox,
     solidIcon: InboxIcon,
-    to: "/admin/inbox",
+    to: "/inbox",
   },
   {
     label: "Digital Workforce",
     icon: Bot,
     solidIcon: BotIcon,
-    to: "/admin/digital-workforce",
+    to: "/digital-workforce",
     new: true,
     multiline: true,
   },
@@ -54,31 +54,31 @@ const navItems = [
     label: "Devices",
     icon: MonitorSmartphone,
     solidIcon: MonitorSmartphoneIcon,
-    to: "/admin/devices",
+    to: "/devices",
   },
   {
     label: "Locations",
     icon: Building2,
     solidIcon: Building2Icon,
-    to: "/admin/locations",
+    to: "/locations",
   },
   {
     label: "Phone system",
     icon: Phone,
     solidIcon: PhoneIcon,
-    to: "/admin/phone-system",
+    to: "/phone-system",
   },
   {
     label: "Jive Billing",
     icon: CreditCard,
     solidIcon: CreditCardIcon,
-    to: "/admin/jive-billing",
+    to: "/jive-billing",
   },
   {
     label: "Settings",
     icon: SettingsIcon,
     solidIcon: Settings2,
-    to: "/admin/settings",
+    to: "/settings",
   },
 ];
 
@@ -106,8 +106,8 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
         {navItems.map((item) => {
           // Fix: active for all /people subroutes
           const active =
-            item.to === "/admin"
-              ? location.pathname === "/admin"
+            item.to === "/"
+              ? location.pathname === "/"
               : location.pathname === item.to || location.pathname.startsWith(item.to + "/");
           // Use solid icon for selected, line for unselected
           const Icon = active && item.solidIcon ? item.solidIcon : item.icon;

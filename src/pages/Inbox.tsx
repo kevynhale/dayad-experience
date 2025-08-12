@@ -17,11 +17,11 @@ const InboxLayout = () => (
 const Inbox = () => (
   <Routes>
     <Route element={<InboxLayout />}>
-      <Route index element={<Navigate to="/admin/inbox/inboxes" replace />} />
-      <Route path="/admin/inbox/inboxes" element={<Inboxes />} />
-      <Route path="/admin/inbox/inboxes/:id" element={<InboxDetail />} />
-      <Route path="/admin/inbox/engage-settings" element={<EngageSettings />} />
-      <Route path="/admin/inbox/chat-assistants" element={<ChatAssistants />} />
+      <Route index element={<Navigate to="inboxes" replace />} />
+      <Route path="inboxes" element={<Inboxes />} />
+      <Route path="inboxes/:id" element={<InboxDetail />} />
+      <Route path="engage-settings" element={<EngageSettings />} />
+      <Route path="chat-assistants" element={<ChatAssistants />} />
     </Route>
   </Routes>
 );

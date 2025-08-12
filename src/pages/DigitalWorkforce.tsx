@@ -17,11 +17,11 @@ const DigitalWorkforceLayout = () => (
 const DigitalWorkforce = () => (
   <Routes>
     <Route element={<DigitalWorkforceLayout />}>
-      <Route index element={<Navigate to="/admin/digital-workforce/getting-started" replace />} />
-      <Route path="/admin/digital-workforce/getting-started" element={<GettingStartedGuide />} />
-      <Route path="/admin/digital-workforce/ai-receptionists" element={<AIReceptionists />} />
-      <Route path="/admin/digital-workforce/knowledge" element={<Knowledge />} />
-      <Route path="/admin/digital-workforce/info-capture" element={<InfoCapture />} />
+      <Route index element={<Navigate to="getting-started" replace />} />
+      <Route path="getting-started" element={<GettingStartedGuide />} />
+      <Route path="ai-receptionists" element={<AIReceptionists />} />
+      <Route path="knowledge" element={<Knowledge />} />
+      <Route path="info-capture" element={<InfoCapture />} />
     </Route>
   </Routes>
 );

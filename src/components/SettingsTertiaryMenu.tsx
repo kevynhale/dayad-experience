@@ -6,7 +6,7 @@ const mainItems = [
   {
     label: "Settings templates",
     icon: Wrench,
-    to: "/admin/settings/templates",
+    to: "/settings/templates",
   },
 ];
 
@@ -14,22 +14,22 @@ const capabilityItems = [
   {
     label: "Phones",
     icon: Phone,
-    to: "/admin/settings/phones",
+    to: "/settings/phones",
   },
   {
     label: "Meetings",
     icon: Video,
-    to: "/admin/settings/meetings",
+    to: "/settings/meetings",
   },
   {
     label: "Rooms",
     icon: Users,
-    to: "/admin/settings/rooms",
+    to: "/settings/rooms",
   },
   {
     label: "Engage",
     icon: Waves,
-    to: "/admin/settings/engage",
+    to: "/settings/engage",
   },
 ];
 
@@ -37,7 +37,7 @@ const accountItems = [
   {
     label: "Account settings",
     icon: Info,
-    to: "/admin/settings/account",
+    to: "/settings/account",
   },
 ];
 
