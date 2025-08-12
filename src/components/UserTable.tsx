@@ -56,8 +56,14 @@ type UserTableProps = {
   onAddUser?: () => void; // <-- NEW: callback for Add user
 };
 
-// ...rest of code unchanged...
+// ...rest of logic and hooks unchanged...
 
+function UserTable(props: UserTableProps) {
+  // ...all your logic and hooks...
+
+  // The rest of your code (state, handlers, etc.) should be here
+
+  // The return statement must be inside the function, not outside
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
@@ -65,15 +71,16 @@ type UserTableProps = {
           className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
         >
           <div
+            // headerRef and other logic should be defined above
             ref={headerRef}
             className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
             style={{ maxWidth: "100vw" }}
           >
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              {!hideTitle && (
+              {!props.hideTitle && (
                 <h1 className="text-3xl font-bold text-black dark:text-white">Users</h1>
               )}
-              {!hideAddButton && (
+              {!props.hideAddButton && (
                 <Button
                   className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded"
                   size="sm"
