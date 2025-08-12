@@ -36,21 +36,21 @@ const topItems = [
   {
     label: "Phone numbers",
     icon: Phone,
-    to: "/admin/phone-system/phone-numbers",
-    activeMatch: "/admin/phone-system/phone-numbers",
+    to: "/phone-system/phone-numbers",
+    activeMatch: "/phone-system/phone-numbers",
   },
   {
     label: "Extensions overview",
     icon: List,
-    to: "/admin/phone-system/extensions-overview",
-    activeMatch: "/admin/phone-system/extensions-overview",
+    to: "/phone-system/extensions-overview",
+    activeMatch: "/phone-system/extensions-overview",
   },
   {
     label: "Call reports",
     icon: BarChart2,
-    to: "/admin/phone-system/call-reports",
+    to: "/phone-system/call-reports",
     external: true,
-    activeMatch: "/admin/phone-system/call-reports",
+    activeMatch: "/phone-system/call-reports",
   },
 ];
 
@@ -58,32 +58,32 @@ const callRoutes = [
   {
     label: "Direct extensions",
     icon: ArrowRightLeft,
-    to: "/admin/phone-system/direct-extensions",
+    to: "/phone-system/direct-extensions",
   },
   {
     label: "Dial plans",
     icon: Share2,
-    to: "/admin/phone-system/dial-plans",
+    to: "/phone-system/dial-plans",
   },
   {
     label: "Ring groups",
     icon: Users,
-    to: "/admin/phone-system/ring-groups",
+    to: "/phone-system/ring-groups",
   },
   {
     label: "Virtual fax",
     icon: Voicemail,
-    to: "/admin/phone-system/virtual-fax",
+    to: "/phone-system/virtual-fax",
   },
   {
     label: "Shared voicemail",
     icon: SharedVoicemail,
-    to: "/admin/phone-system/shared-voicemail",
+    to: "/phone-system/shared-voicemail",
   },
   {
     label: "Conference bridges",
     icon: PhoneForwarded,
-    to: "/admin/phone-system/conference-bridges",
+    to: "/phone-system/conference-bridges",
   },
 ];
 
@@ -91,32 +91,32 @@ const utilities = [
   {
     label: "Call filters",
     icon: Filter,
-    to: "/admin/phone-system/call-filters",
+    to: "/phone-system/call-filters",
   },
   {
     label: "Schedules",
     icon: Calendar,
-    to: "/admin/phone-system/schedules",
+    to: "/phone-system/schedules",
   },
   {
     label: "Audio library",
     icon: Music,
-    to: "/admin/phone-system/audio-library",
+    to: "/phone-system/audio-library",
   },
   {
     label: "Directories",
     icon: BookText,
-    to: "/admin/phone-system/directories",
+    to: "/phone-system/directories",
   },
   {
     label: "Paging",
     icon: MessageCircle,
-    to: "/admin/phone-system/paging",
+    to: "/phone-system/paging",
   },
   {
     label: "SMS compliance",
     icon: SquareDashedBottom,
-    to: "/admin/phone-system/sms-compliance",
+    to: "/phone-system/sms-compliance",
   },
 ];
 
@@ -124,48 +124,48 @@ const contactCenter = [
   {
     label: "Dashboard",
     icon: LayoutDashboard,
-    to: "/admin/phone-system/dashboard",
+    to: "/phone-system/dashboard",
   },
   {
     label: "Call queues",
     icon: ListOrdered,
-    to: "/admin/phone-system/call-queues",
+    to: "/phone-system/call-queues",
   },
   {
     label: "Inboxes",
     icon: Inbox,
-    to: "/admin/phone-system/inboxes",
+    to: "/phone-system/inboxes",
   },
   {
     label: "Outbound queues",
     icon: MessageSquare,
-    to: "/admin/phone-system/outbound-queues",
+    to: "/phone-system/outbound-queues",
   },
   {
     label: "Chat Assistants",
     icon: MessageSquare,
-    to: "/admin/phone-system/chat-assistants",
+    to: "/phone-system/chat-assistants",
   },
   {
     label: "Flags",
     icon: Flag,
-    to: "/admin/phone-system/flags",
+    to: "/phone-system/flags",
   },
   {
     label: "Surveys",
     icon: HelpCircle,
-    to: "/admin/phone-system/surveys",
+    to: "/phone-system/surveys",
     badge: "New",
   },
   {
     label: "Users",
     icon: User,
-    to: "/admin/phone-system/users",
+    to: "/phone-system/users",
   },
   {
     label: "General settings",
     icon: Settings,
-    to: "/admin/phone-system/general-settings",
+    to: "/phone-system/general-settings",
   },
 ];
 
@@ -173,27 +173,27 @@ const advanced = [
   {
     label: "Extension mappings",
     icon: Map,
-    to: "/admin/phone-system/extension-mappings",
+    to: "/phone-system/extension-mappings",
   },
   {
     label: "Network access",
     icon: Globe,
-    to: "/admin/phone-system/network-access",
+    to: "/phone-system/network-access",
   },
   {
     label: "Outbound proxies",
     icon: Share,
-    to: "/admin/phone-system/outbound-proxies",
+    to: "/phone-system/outbound-proxies",
   },
   {
     label: "Registration proxies",
     icon: Server,
-    to: "/admin/phone-system/registration-proxies",
+    to: "/phone-system/registration-proxies",
   },
   {
     label: "SIP trunks",
     icon: Network,
-    to: "/admin/phone-system/sip-trunks",
+    to: "/phone-system/sip-trunks",
   },
 ];
 

@@ -534,16 +534,16 @@ function UserProfile() {
     return (
       <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
         <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-          <Link to="/admin/people" className="hover:underline text-gray-500">People</Link>
+          <Link to="/people" className="hover:underline text-gray-500">People</Link>
           <span>/</span>
-          <Link to="/admin/people/users" className="hover:underline text-blue-600">Users</Link>
+          <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
           <span>/</span>
           <span className="text-black">User not found</span>
         </div>
         <div className="flex flex-col items-center justify-center h-full">
           <h1 className="text-2xl font-bold text-gray-800 mb-2">User not found</h1>
           <p className="text-gray-500 mb-4">The user you are looking for does not exist.</p>
-          <Link to="/admin/people/users" className="text-blue-600 underline">Back to Users</Link>
+          <Link to="/people/users" className="text-blue-600 underline">Back to Users</Link>
         </div>
       </div>
     );
@@ -555,9 +555,9 @@ function UserProfile() {
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
       {/* Breadcrumb with arrows directly after */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/admin/people" className="hover:underline text-gray-500">People</Link>
+        <Link to="/people" className="hover:underline text-gray-500">People</Link>
         <span>/</span>
-        <Link to="/admin/people/users" className="hover:underline text-blue-600">Users</Link>
+        <Link to="/people/users" className="hover:underline text-blue-600">Users</Link>
         <span>/</span>
         <span className="text-black">{user.name}</span>
         <span className="flex items-center gap-1 ml-2">
@@ -565,7 +565,7 @@ function UserProfile() {
             className="p-1 rounded"
             disabled={!prevUser}
             aria-label="Previous user"
-            onClick={() => prevUser && navigate(`/admin/people/users/${prevUser.id}`)}
+            onClick={() => prevUser && navigate(`/people/users/${prevUser.id}`)}
             style={{
               color: prevUser ? "#2563eb" : "#9ca3af",
               opacity: prevUser ? 1 : 0.5,
@@ -579,7 +579,7 @@ function UserProfile() {
             className="p-1 rounded"
             disabled={!nextUser}
             aria-label="Next user"
-            onClick={() => nextUser && navigate(`/admin/people/users/${nextUser.id}`)}
+            onClick={() => nextUser && navigate(`/people/users/${nextUser.id}`)}
             style={{
               color: nextUser ? "#2563eb" : "#9ca3af",
               opacity: nextUser ? 1 : 0.5,

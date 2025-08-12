@@ -6,17 +6,17 @@ const items = [
   {
     label: "Inboxes",
     icon: Inbox,
-    to: "/admin/inbox/inboxes",
+    to: "/inbox/inboxes",
   },
   {
     label: "Engage settings",
     icon: Settings,
-    to: "/admin/inbox/engage-settings",
+    to: "/inbox/engage-settings",
   },
   {
     label: "Chat Assistants",
     icon: MessageSquare,
-    to: "/admin/inbox/chat-assistants",
+    to: "/inbox/chat-assistants",
   },
 ];
 
