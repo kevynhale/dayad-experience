@@ -15,9 +15,9 @@ const JiveBillingLayout = () => (
 const JiveBilling = () => (
   <Routes>
     <Route element={<JiveBillingLayout />}>
-      <Route index element={<Navigate to="invoices" replace />} />
-      <Route path="invoices" element={<Invoices />} />
-      <Route path="payment-options" element={<PaymentOptions />} />
+      <Route index element={<Navigate to="/admin/jive-billing/invoices" replace />} />
+      <Route path="/admin/jive-billing/invoices" element={<Invoices />} />
+      <Route path="/admin/jive-billing/payment-options" element={<PaymentOptions />} />
     </Route>
   </Routes>
 );

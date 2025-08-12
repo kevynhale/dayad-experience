@@ -44,39 +44,39 @@ const PhoneSystemLayout = () => (
 const PhoneSystem = () => (
   <Routes>
     {/* The editor route is OUTSIDE the layout so it renders full screen */}
-    <Route path="dial-plans/:extension/edit" element={<DialPlanEditor />} />
+    <Route path="/admin/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
     <Route element={<PhoneSystemLayout />}>
-      <Route index element={<Navigate to="phone-numbers" replace />} />
-      <Route path="phone-numbers" element={<PhoneNumbers />} />
-      <Route path="phone-numbers/:id" element={<PhoneNumberDetail />} />
-      <Route path="extensions-overview" element={<ExtensionsOverview />} />
-      <Route path="call-reports" element={<CallReports />} />
-      <Route path="direct-extensions" element={<DirectExtensions />} />
-      <Route path="dial-plans" element={<DialPlans />} />
-      <Route path="ring-groups" element={<RingGroups />} />
-      <Route path="virtual-fax" element={<VirtualFax />} />
-      <Route path="shared-voicemail" element={<SharedVoicemail />} />
-      <Route path="conference-bridges" element={<ConferenceBridges />} />
-      <Route path="call-filters" element={<CallFilters />} />
-      <Route path="schedules" element={<Schedules />} />
-      <Route path="audio-library" element={<AudioLibrary />} />
-      <Route path="directories" element={<Directories />} />
-      <Route path="paging" element={<Paging />} />
-      <Route path="sms-compliance" element={<SMSCompliance />} />
-      <Route path="dashboard" element={<Dashboard />} />
-      <Route path="call-queues" element={<CallQueues />} />
-      <Route path="inboxes" element={<Inboxes />} />
-      <Route path="outbound-queues" element={<OutboundQueues />} />
-      <Route path="chat-assistants" element={<ChatAssistants />} />
-      <Route path="flags" element={<Flags />} />
-      <Route path="surveys" element={<Surveys />} />
-      <Route path="users" element={<Users />} />
-      <Route path="general-settings" element={<GeneralSettings />} />
-      <Route path="extension-mappings" element={<ExtensionMappings />} />
-      <Route path="network-access" element={<NetworkAccess />} />
-      <Route path="outbound-proxies" element={<OutboundProxies />} />
-      <Route path="registration-proxies" element={<RegistrationProxies />} />
-      <Route path="sip-trunks" element={<SIPTrunks />} />
+      <Route index element={<Navigate to="/admin/phone-system/phone-numbers" replace />} />
+      <Route path="/admin/phone-system/phone-numbers" element={<PhoneNumbers />} />
+      <Route path="/admin/phone-system/phone-numbers/:id" element={<PhoneNumberDetail />} />
+      <Route path="/admin/phone-system/extensions-overview" element={<ExtensionsOverview />} />
+      <Route path="/admin/phone-system/call-reports" element={<CallReports />} />
+      <Route path="/admin/phone-system/direct-extensions" element={<DirectExtensions />} />
+      <Route path="/admin/phone-system/dial-plans" element={<DialPlans />} />
+      <Route path="/admin/phone-system/ring-groups" element={<RingGroups />} />
+      <Route path="/admin/phone-system/virtual-fax" element={<VirtualFax />} />
+      <Route path="/admin/phone-system/shared-voicemail" element={<SharedVoicemail />} />
+      <Route path="/admin/phone-system/conference-bridges" element={<ConferenceBridges />} />
+      <Route path="/admin/phone-system/call-filters" element={<CallFilters />} />
+      <Route path="/admin/phone-system/schedules" element={<Schedules />} />
+      <Route path="/admin/phone-system/audio-library" element={<AudioLibrary />} />
+      <Route path="/admin/phone-system/directories" element={<Directories />} />
+      <Route path="/admin/phone-system/paging" element={<Paging />} />
+      <Route path="/admin/phone-system/sms-compliance" element={<SMSCompliance />} />
+      <Route path="/admin/phone-system/dashboard" element={<Dashboard />} />
+      <Route path="/admin/phone-system/call-queues" element={<CallQueues />} />
+      <Route path="/admin/phone-system/inboxes" element={<Inboxes />} />
+      <Route path="/admin/phone-system/outbound-queues" element={<OutboundQueues />} />
+      <Route path="/admin/phone-system/chat-assistants" element={<ChatAssistants />} />
+      <Route path="/admin/phone-system/flags" element={<Flags />} />
+      <Route path="/admin/phone-system/surveys" element={<Surveys />} />
+      <Route path="/admin/phone-system/users" element={<Users />} />
+      <Route path="/admin/phone-system/general-settings" element={<GeneralSettings />} />
+      <Route path="/admin/phone-system/extension-mappings" element={<ExtensionMappings />} />
+      <Route path="/admin/phone-system/network-access" element={<NetworkAccess />} />
+      <Route path="/admin/phone-system/outbound-proxies" element={<OutboundProxies />} />
+      <Route path="/admin/phone-system/registration-proxies" element={<RegistrationProxies />} />
+      <Route path="/admin/phone-system/sip-trunks" element={<SIPTrunks />} />
     </Route>
   </Routes>
 );

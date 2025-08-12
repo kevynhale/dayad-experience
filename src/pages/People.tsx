@@ -13,9 +13,9 @@ type PeopleProps = {
 const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="users" replace />} />
+      <Route path="/admin/people" element={<Navigate to="/admin/people/users" replace />} />
       <Route
-        path="users"
+        path="/admin/people/users"
         element={
           <Users
             sideNavExpanded={sideNavExpanded}
@@ -23,10 +23,10 @@ const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
           />
         }
       />
-      <Route path="users/:id" element={<UserProfile />} />
-      <Route path="groups" element={<UserGroups />} />
-      <Route path="groups/:id" element={<UserGroupProfile />} />
-      <Route path="roles/*" element={<RolesAndPermissions />} />
+      <Route path="/admin/people/users/:id" element={<UserProfile />} />
+      <Route path="/admin/people/groups" element={<UserGroups />} />
+      <Route path="/admin/people/groups/:id" element={<UserGroupProfile />} />
+      <Route path="/admin/people/roles/*" element={<RolesAndPermissions />} />
       {/* Future: add more routes as needed */}
     </Routes>
   );
