@@ -205,7 +205,7 @@ export function UserGroupsTable() {
                   onMouseEnter={() => setHoveredRow(group.id)}
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{ background: hoveredRow === group.id ? "#f3f5f7" : undefined }}
-                  onClick={() => navigate(`/people/groups/${group.id}`)}
+                  onClick={() => navigate(`/admin/people/groups/${group.id}`)}
                   tabIndex={0}
                 >
                   {orderedColumns.map((colKey) => {
