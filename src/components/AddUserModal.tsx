@@ -104,14 +104,12 @@ const WELCOME_EMAILS = [
 ];
 
 function validateName(name: string) {
-  // Require at least two words, each at least 2 chars
   if (!name) return false;
   const parts = name.trim().split(/\s+/);
   return parts.length >= 2 && parts[0].length > 1 && parts[1].length > 1;
 }
 function validateEmail(email: string) {
   if (!email) return false;
-  // Simple email regex
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
@@ -558,12 +556,9 @@ export function AddUserModal({
         </div>
         {step === 2 ? (
           <button
-            className={`rounded px-6 py-2 text-lg font-medium ${
-              hasStep2Errors ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-black text-white hover:bg-gray-900"
-            }`}
+            className={`rounded px-6 py-2 text-lg font-medium bg-black text-white hover:bg-gray-900`}
             type="button"
             onClick={handleNextStep2}
-            disabled={hasStep2Errors}
           >
             Next
           </button>
