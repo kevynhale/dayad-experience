@@ -11,7 +11,7 @@ export function AppTopBar() {
   };
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 flex items-center h-14 px-4" style={{ minHeight: 56, height: 56 }}>
+    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
       {/* Logo */}
       <GoToLogo />
       {/* Divider */}
