@@ -52,18 +52,18 @@ type UserTableProps = {
   onRowClick?: (user: User) => void;
   hideTitle?: boolean;
   hideAddButton?: boolean;
-  groups?: Group[]; // <-- NEW: pass groups for accurate group assignment
-  onAddUser?: () => void; // <-- NEW: callback for Add user
+  groups?: Group[];
+  onAddUser?: () => void;
 };
-
-// ...rest of logic and hooks unchanged...
 
 function UserTable(props: UserTableProps) {
   // ...all your logic and hooks...
 
+  // Fix: define headerRef
+  const headerRef = useRef<HTMLDivElement>(null);
+
   // The rest of your code (state, handlers, etc.) should be here
 
-  // The return statement must be inside the function, not outside
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
@@ -71,7 +71,6 @@ function UserTable(props: UserTableProps) {
           className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out"
         >
           <div
-            // headerRef and other logic should be defined above
             ref={headerRef}
             className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10"
             style={{ maxWidth: "100vw" }}
