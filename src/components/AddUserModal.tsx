@@ -103,6 +103,18 @@ const WELCOME_EMAILS = [
   { value: "custom", label: "Custom welcome email" },
 ];
 
+function validateName(name: string) {
+  // Require at least two words, each at least 2 chars
+  if (!name) return false;
+  const parts = name.trim().split(/\s+/);
+  return parts.length >= 2 && parts[0].length > 1 && parts[1].length > 1;
+}
+function validateEmail(email: string) {
+  if (!email) return false;
+  // Simple email regex
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export function AddUserModal({
   open,
   onClose,
@@ -118,6 +130,9 @@ export function AddUserModal({
     { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
   ]);
   const [phoneSearch, setPhoneSearch] = React.useState("");
+
+  // Step 2 validation state
+  const [showValidation, setShowValidation] = React.useState(false);
 
   // Step 3 state
   const [productTemplate, setProductTemplate] = React.useState(PRODUCT_TEMPLATES[0]);
@@ -142,6 +157,21 @@ export function AddUserModal({
 
   function handleRemoveUser(idx: number) {
     setUsers((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  // Validation logic for step 2
+  const userErrors = users.map(u => ({
+    name: !validateName(u.name),
+    email: !validateEmail(u.email),
+  }));
+  const hasStep2Errors = userErrors.some(e => e.name || e.email);
+
+  function handleNextStep2() {
+    setShowValidation(true);
+    if (!hasStep2Errors) {
+      setStep(3);
+      setShowValidation(false);
+    }
   }
 
   if (!open) return null;
@@ -271,74 +301,93 @@ export function AddUserModal({
               </tr>
             </thead>
             <tbody>
-              {users.map((u, idx) => (
-                <tr key={idx}>
-                  <td className="pr-4 py-2">
-                    <input
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      placeholder="Enter full name"
-                      value={u.name}
-                      onChange={e => handleUserChange(idx, "name", e.target.value)}
-                    />
-                  </td>
-                  <td className="pr-4 py-2">
-                    <input
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      placeholder="Enter email address"
-                      value={u.email}
-                      onChange={e => handleUserChange(idx, "email", e.target.value)}
-                    />
-                  </td>
-                  <td className="pr-4 py-2">
-                    <select
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      value={u.extension}
-                      onChange={e => handleUserChange(idx, "extension", e.target.value)}
-                    >
-                      {EXTENSIONS.map(ext => (
-                        <option key={ext} value={ext}>{ext}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="pr-4 py-2">
-                    <select
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      value={u.emergency}
-                      onChange={e => handleUserChange(idx, "emergency", e.target.value)}
-                    >
-                      {EMERGENCY_LOCATIONS.map(loc => (
-                        <option key={loc} value={loc}>{loc}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="pr-4 py-2">
-                    <div className="flex items-center gap-2">
+              {users.map((u, idx) => {
+                const error = userErrors[idx];
+                return (
+                  <tr key={idx}>
+                    <td className="pr-4 py-2 align-top">
                       <input
-                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        placeholder="Search..."
-                        value={u.phone}
-                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
-                        list={`phone-options-${idx}`}
+                        className={`w-full border rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 ${
+                          showValidation && error.name
+                            ? "border-[#e53935] bg-[#fff5f5]"
+                            : "border-gray-300"
+                        }`}
+                        placeholder="Enter full name"
+                        value={u.name}
+                        onChange={e => handleUserChange(idx, "name", e.target.value)}
+                        autoComplete="off"
                       />
+                      {showValidation && error.name && (
+                        <div className="text-xs text-[#e53935] mt-1 font-medium">Required</div>
+                      )}
+                    </td>
+                    <td className="pr-4 py-2 align-top">
+                      <input
+                        className={`w-full border rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 ${
+                          showValidation && error.email
+                            ? "border-[#e53935] bg-[#fff5f5]"
+                            : "border-gray-300"
+                        }`}
+                        placeholder="Enter email address"
+                        value={u.email}
+                        onChange={e => handleUserChange(idx, "email", e.target.value)}
+                        autoComplete="off"
+                      />
+                      {showValidation && error.email && (
+                        <div className="text-xs text-[#e53935] mt-1 font-medium">Required</div>
+                      )}
+                    </td>
+                    <td className="pr-4 py-2">
                       <select
-                        className="border border-gray-300 rounded px-2 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        value={u.phone}
-                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={u.extension}
+                        onChange={e => handleUserChange(idx, "extension", e.target.value)}
                       >
-                        <option value="">Select</option>
-                        {PHONE_NUMBERS.map(pn => (
-                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                        {EXTENSIONS.map(ext => (
+                          <option key={ext} value={ext}>{ext}</option>
                         ))}
                       </select>
-                      <datalist id={`phone-options-${idx}`}>
-                        {PHONE_NUMBERS.map(pn => (
-                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                    </td>
+                    <td className="pr-4 py-2">
+                      <select
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={u.emergency}
+                        onChange={e => handleUserChange(idx, "emergency", e.target.value)}
+                      >
+                        {EMERGENCY_LOCATIONS.map(loc => (
+                          <option key={loc} value={loc}>{loc}</option>
                         ))}
-                      </datalist>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      </select>
+                    </td>
+                    <td className="pr-4 py-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                          placeholder="Search..."
+                          value={u.phone}
+                          onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                          list={`phone-options-${idx}`}
+                        />
+                        <select
+                          className="border border-gray-300 rounded px-2 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                          value={u.phone}
+                          onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                        >
+                          <option value="">Select</option>
+                          {PHONE_NUMBERS.map(pn => (
+                            <option key={pn.value} value={pn.value}>{pn.label}</option>
+                          ))}
+                        </select>
+                        <datalist id={`phone-options-${idx}`}>
+                          {PHONE_NUMBERS.map(pn => (
+                            <option key={pn.value} value={pn.value}>{pn.label}</option>
+                          ))}
+                        </datalist>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -497,14 +546,28 @@ export function AddUserModal({
             <button
               className="flex items-center gap-2 text-black text-base font-medium hover:underline"
               type="button"
-              onClick={() => setStep(step - 1)}
+              onClick={() => {
+                setStep(step - 1);
+                setShowValidation(false);
+              }}
             >
               <ChevronLeft className="w-5 h-5" />
               Back
             </button>
           )}
         </div>
-        {step < 3 ? (
+        {step === 2 ? (
+          <button
+            className={`rounded px-6 py-2 text-lg font-medium ${
+              hasStep2Errors ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-black text-white hover:bg-gray-900"
+            }`}
+            type="button"
+            onClick={handleNextStep2}
+            disabled={hasStep2Errors}
+          >
+            Next
+          </button>
+        ) : step < 3 ? (
           <button
             className="bg-black text-white rounded px-6 py-2 text-lg font-medium hover:bg-gray-900"
             type="button"
