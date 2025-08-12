@@ -65,6 +65,20 @@ function UserTable(props: UserTableProps) {
   // Fix: define selected state for row selection
   const [selected, setSelected] = useState<number[]>([]);
 
+  // --- Define placeholder bars to prevent undefined errors ---
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <span className="text-gray-500">User table actions go here.</span>
+    </div>
+  );
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <span className="text-gray-500">Selection bar</span>
+    </div>
+  );
+  const filterBar = null;
+  const animatedFilterBar = null;
+
   // The rest of your code (state, handlers, etc.) should be here
 
   return (
@@ -95,7 +109,7 @@ function UserTable(props: UserTableProps) {
             </div>
             <div className="mb-2 max-w-full">
               {selected.length > 0 ? selectionBar : defaultBar}
-              {filterBarOpen && filterBar}
+              {filterBar}
               {animatedFilterBar}
             </div>
           </div>
