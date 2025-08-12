@@ -103,6 +103,18 @@ const WELCOME_EMAILS = [
   { value: "custom", label: "Custom welcome email" },
 ];
 
+function validateName(name: string) {
+  // Require at least two words, each at least 2 chars
+  if (!name) return false;
+  const parts = name.trim().split(/\s+/);
+  return parts.length >= 2 && parts[0].length > 1 && parts[1].length > 1;
+}
+
+function validateEmail(email: string) {
+  // Just require non-empty for now (can add regex if needed)
+  return !!email.trim();
+}
+
 export function AddUserModal({
   open,
   onClose,
@@ -118,6 +130,7 @@ export function AddUserModal({
     { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
   ]);
   const [phoneSearch, setPhoneSearch] = React.useState("");
+  const [errors, setErrors] = React.useState<{ name: boolean; email: boolean }[]>([]);
 
   // Step 3 state
   const [productTemplate, setProductTemplate] = React.useState(PRODUCT_TEMPLATES[0]);
@@ -132,25 +145,48 @@ export function AddUserModal({
     setUsers((prev) =>
       prev.map((u, i) => (i === idx ? { ...u, [field]: value } : u))
     );
+    // Clear error for this field on change
+    setErrors((prev) => {
+      const next = [...prev];
+      if (!next[idx]) next[idx] = { name: false, email: false };
+      if (field === "name") next[idx].name = false;
+      if (field === "email") next[idx].email = false;
+      return next;
+    });
   }
   function handleAddUser() {
     setUsers((prev) => [
       ...prev,
       { name: "", email: "", extension: EXTENSIONS[0], emergency: EMERGENCY_LOCATIONS[0], phone: "" },
     ]);
+    setErrors((prev) => [...prev, { name: false, email: false }]);
   }
 
   function handleRemoveUser(idx: number) {
     setUsers((prev) => prev.filter((_, i) => i !== idx));
+    setErrors((prev) => prev.filter((_, i) => i !== idx));
   }
 
-  if (!open) return null;
+  function handleNextStep() {
+    if (step === 2) {
+      // Validate all users
+      const newErrors = users.map((u) => ({
+        name: !validateName(u.name),
+        email: !validateEmail(u.email),
+      }));
+      setErrors(newErrors);
+      const hasError = newErrors.some((e) => e.name || e.email);
+      if (hasError) return;
+    }
+    setStep((s) => s + 1);
+  }
 
   // Progress bar logic
   const progress = step === 1 ? "33.33%" : step === 2 ? "66.66%" : "100%";
 
-  // Step 1: Product selection
+  // Step 1: Product selection (unchanged)
   function renderStep1() {
+    // ... unchanged ...
     return (
       <div className="flex-1 overflow-auto px-8 py-8">
         <h1 className="text-3xl font-bold mb-2">1. Select products <span className="font-normal text-gray-500">(optional)</span></h1>
@@ -239,7 +275,7 @@ export function AddUserModal({
     );
   }
 
-  // Step 2: Add users
+  // Step 2: Add users (with validation)
   function renderStep2() {
     return (
       <div className="flex-1 overflow-auto px-8 py-8">
@@ -271,74 +307,94 @@ export function AddUserModal({
               </tr>
             </thead>
             <tbody>
-              {users.map((u, idx) => (
-                <tr key={idx}>
-                  <td className="pr-4 py-2">
-                    <input
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      placeholder="Enter full name"
-                      value={u.name}
-                      onChange={e => handleUserChange(idx, "name", e.target.value)}
-                    />
-                  </td>
-                  <td className="pr-4 py-2">
-                    <input
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      placeholder="Enter email address"
-                      value={u.email}
-                      onChange={e => handleUserChange(idx, "email", e.target.value)}
-                    />
-                  </td>
-                  <td className="pr-4 py-2">
-                    <select
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      value={u.extension}
-                      onChange={e => handleUserChange(idx, "extension", e.target.value)}
-                    >
-                      {EXTENSIONS.map(ext => (
-                        <option key={ext} value={ext}>{ext}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="pr-4 py-2">
-                    <select
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      value={u.emergency}
-                      onChange={e => handleUserChange(idx, "emergency", e.target.value)}
-                    >
-                      {EMERGENCY_LOCATIONS.map(loc => (
-                        <option key={loc} value={loc}>{loc}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="pr-4 py-2">
-                    <div className="flex items-center gap-2">
+              {users.map((u, idx) => {
+                const nameError = errors[idx]?.name;
+                const emailError = errors[idx]?.email;
+                return (
+                  <tr key={idx}>
+                    <td className="pr-4 py-2 align-top">
                       <input
-                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        placeholder="Search..."
-                        value={u.phone}
-                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
-                        list={`phone-options-${idx}`}
+                        className={`w-full border rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 ${
+                          nameError
+                            ? "border-[#e53935] bg-[#fff5f5] placeholder-[#e53935]"
+                            : "border-gray-300"
+                        }`}
+                        placeholder="Enter full name"
+                        value={u.name}
+                        onChange={e => handleUserChange(idx, "name", e.target.value)}
+                        autoComplete="off"
                       />
+                      {nameError && (
+                        <div className="text-xs text-[#e53935] mt-1 font-medium">Required</div>
+                      )}
+                    </td>
+                    <td className="pr-4 py-2 align-top">
+                      <input
+                        className={`w-full border rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 ${
+                          emailError
+                            ? "border-[#e53935] bg-[#fff5f5] placeholder-[#e53935]"
+                            : "border-gray-300"
+                        }`}
+                        placeholder="Enter email address"
+                        value={u.email}
+                        onChange={e => handleUserChange(idx, "email", e.target.value)}
+                        autoComplete="off"
+                      />
+                      {emailError && (
+                        <div className="text-xs text-[#e53935] mt-1 font-medium">Required</div>
+                      )}
+                    </td>
+                    <td className="pr-4 py-2 align-top">
                       <select
-                        className="border border-gray-300 rounded px-2 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        value={u.phone}
-                        onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={u.extension}
+                        onChange={e => handleUserChange(idx, "extension", e.target.value)}
                       >
-                        <option value="">Select</option>
-                        {PHONE_NUMBERS.map(pn => (
-                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                        {EXTENSIONS.map(ext => (
+                          <option key={ext} value={ext}>{ext}</option>
                         ))}
                       </select>
-                      <datalist id={`phone-options-${idx}`}>
-                        {PHONE_NUMBERS.map(pn => (
-                          <option key={pn.value} value={pn.value}>{pn.label}</option>
+                    </td>
+                    <td className="pr-4 py-2 align-top">
+                      <select
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={u.emergency}
+                        onChange={e => handleUserChange(idx, "emergency", e.target.value)}
+                      >
+                        {EMERGENCY_LOCATIONS.map(loc => (
+                          <option key={loc} value={loc}>{loc}</option>
                         ))}
-                      </datalist>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      </select>
+                    </td>
+                    <td className="pr-4 py-2 align-top">
+                      <div className="flex items-center gap-2">
+                        <input
+                          className="w-full border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                          placeholder="Search..."
+                          value={u.phone}
+                          onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                          list={`phone-options-${idx}`}
+                        />
+                        <select
+                          className="border border-gray-300 rounded px-2 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                          value={u.phone}
+                          onChange={e => handleUserChange(idx, "phone", e.target.value)}
+                        >
+                          <option value="">Select</option>
+                          {PHONE_NUMBERS.map(pn => (
+                            <option key={pn.value} value={pn.value}>{pn.label}</option>
+                          ))}
+                        </select>
+                        <datalist id={`phone-options-${idx}`}>
+                          {PHONE_NUMBERS.map(pn => (
+                            <option key={pn.value} value={pn.value}>{pn.label}</option>
+                          ))}
+                        </datalist>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -365,8 +421,9 @@ export function AddUserModal({
     );
   }
 
-  // Step 3: Configure users
+  // Step 3: Configure users (unchanged)
   function renderStep3() {
+    // ... unchanged ...
     return (
       <div className="flex-1 overflow-auto px-8 py-8 flex flex-col items-center">
         <div className="w-full max-w-xl">
@@ -471,6 +528,11 @@ export function AddUserModal({
     );
   }
 
+  // Check if any errors for disabling Next
+  const hasStep2Errors =
+    step === 2 &&
+    users.some((u) => !validateName(u.name) || !validateEmail(u.email));
+
   return (
     <div className="fixed inset-0 z-[120] flex flex-col bg-white" style={{ minHeight: "100vh", minWidth: "100vw" }}>
       {/* Header */}
@@ -506,9 +568,10 @@ export function AddUserModal({
         </div>
         {step < 3 ? (
           <button
-            className="bg-black text-white rounded px-6 py-2 text-lg font-medium hover:bg-gray-900"
+            className="bg-black text-white rounded px-6 py-2 text-lg font-medium hover:bg-gray-900 disabled:opacity-50"
             type="button"
-            onClick={() => setStep(step + 1)}
+            onClick={handleNextStep}
+            disabled={hasStep2Errors}
           >
             Next
           </button>
