@@ -4,7 +4,7 @@ import { Users, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { UserTable } from "@/components/UserTable";
-import { useAccount }import { useAccount } from "@/context/AccountContext";
+import { useAccount } from "@/context/AccountContext";
 
 function getInitials(name: string) {
   return name
@@ -40,16 +40,16 @@ function UserGroupProfile() {
     return (
       <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
         <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-          <Link to="/admin/people" className="hover:underline text-gray-500">People</Link>
+          <Link to="/people" className="hover:underline text-gray-500">People</Link>
           <span>/</span>
-          <Link to="/admin/people/groups" className="hover:underline text-gray-500">User groups</Link>
+          <Link to="/people/groups" className="hover:underline text-gray-500">User groups</Link>
           <span>/</span>
           <span className="text-black">Group not found</span>
         </div>
         <div className="flex flex-col items-center justify-center h-full">
           <h1 className="text-2xl font-bold text-gray-800 mb-2">User group not found</h1>
           <p className="text-gray-500 mb-4">The user group you are looking for does not exist.</p>
-          <Link to="/admin/people/groups" className="text-blue-600 underline">Back to User Groups</Link>
+          <Link to="/people/groups" className="text-blue-600 underline">Back to User Groups</Link>
         </div>
       </div>
     );
@@ -67,9 +67,9 @@ function UserGroupProfile() {
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
       {/* Breadcrumb */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/admin/people" className="hover:underline text-gray-500">People</Link>
+        <Link to="/people" className="hover:underline text-gray-500">People</Link>
         <span>/</span>
-        <Link to="/admin/people/groups" className="hover:underline text-gray-500">User groups</Link>
+        <Link to="/people/groups" className="hover:underline text-gray-500">User groups</Link>
         <span>/</span>
         <span className="text-black">{group.name}</span>
         <ChevronLeft className="w-4 h-4 ml-2 text-gray-400" />
