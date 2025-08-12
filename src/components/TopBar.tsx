@@ -313,28 +313,32 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 sideOffset={8}
                 className="p-0 border-0 shadow-2xl rounded-2xl"
                 style={{
-                  minWidth: 260,
-                  maxWidth: 340,
+                  minWidth: 220,
+                  maxWidth: 280,
                   background: "#fff",
                   boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
-                  borderRadius: 18,
+                  borderRadius: 16,
                   padding: 0,
                 }}
               >
-                <div className="flex flex-col py-2" style={{ minWidth: 220 }}>
+                <div className="flex flex-col py-1" style={{ minWidth: 180 }}>
                   {appMenuItems.map((item) => (
                     <button
                       key={item.label}
-                      className="w-full text-left px-6 py-3 text-[18px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                      className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
                       style={{
                         background: "none",
                         border: "none",
                         outline: "none",
                         cursor: "pointer",
-                        fontSize: 18,
+                        fontSize: 15,
                         fontWeight: 400,
                         letterSpacing: 0,
                         borderRadius: 0,
+                        paddingLeft: 18,
+                        paddingRight: 18,
+                        paddingTop: 10,
+                        paddingBottom: 10,
                       }}
                       tabIndex={0}
                       onClick={() => setAppsMenuOpen(false)}
