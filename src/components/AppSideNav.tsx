@@ -15,48 +15,48 @@ import {
 const NAV_ITEMS = [
   {
     label: "Phone",
-    icon: <Phone className="w-7 h-7" />,
-    activeIcon: <Phone className="w-7 h-7 text-[#1a7f4e]" />,
+    icon: <Phone className="w-6 h-6" />,
+    activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
     key: "phone",
   },
   {
     label: "Inbox",
-    icon: <Inbox className="w-7 h-7" />,
+    icon: <Inbox className="w-6 h-6" />,
     key: "inbox",
   },
   {
     label: "Meetings",
-    icon: <Video className="w-7 h-7" />,
+    icon: <Video className="w-6 h-6" />,
     key: "meetings",
   },
   {
     label: "Engage",
-    icon: <Waves className="w-7 h-7" />,
+    icon: <Waves className="w-6 h-6" />,
     key: "engage",
   },
   {
     label: "Contacts",
-    icon: <Users className="w-7 h-7" />,
+    icon: <Users className="w-6 h-6" />,
     key: "contacts",
   },
   {
     label: "Contact Center",
-    icon: <Headphones className="w-7 h-7" />,
+    icon: <Headphones className="w-6 h-6" />,
     key: "contact-center",
   },
   {
     label: "Webinars",
-    icon: <Megaphone className="w-7 h-7" />,
+    icon: <Megaphone className="w-6 h-6" />,
     key: "webinars",
   },
   {
     label: "Analytics",
-    icon: <LineChart className="w-7 h-7" />,
+    icon: <LineChart className="w-6 h-6" />,
     key: "analytics",
   },
 ];
 
-function NineDotMenuIcon({ className = "w-7 h-7" }: { className?: string }) {
+function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   // 3x3 grid of dots
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
@@ -66,7 +66,7 @@ function NineDotMenuIcon({ className = "w-7 h-7" }: { className?: string }) {
             key={row * 3 + col}
             cx={6 + col * 6}
             cy={6 + row * 6}
-            r={1.3}
+            r={1.2}
             fill="white"
           />
         ))
@@ -82,51 +82,50 @@ export function AppSideNav() {
 
   return (
     <nav
-      className={`flex flex-col bg-black h-screen transition-all duration-200 ${
+      className={`flex flex-col bg-black h-full transition-all duration-200 ${
         expanded ? "w-44" : "w-16"
       }`}
       style={{
         minWidth: expanded ? 176 : 64,
-        borderTopRightRadius: 18,
-        borderBottomRightRadius: 18,
-        boxShadow: "0 2px 16px 0 rgba(60,60,60,0.08)",
+        height: "100vh",
+        borderRadius: 0,
+        boxShadow: "none",
       }}
     >
-      <div className="flex flex-col flex-1 gap-1 mt-4">
+      <div className="flex flex-col flex-1 gap-0 mt-2">
         {NAV_ITEMS.map((item, idx) => {
           const isActive = item.key === activeKey;
           if (expanded) {
             return (
               <div
                 key={item.key}
-                className={`flex items-center mx-3 my-1 px-2 py-1.5 rounded-2xl cursor-pointer transition
+                className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer
                   ${isActive ? "bg-white" : "hover:bg-white/10"}
                 `}
                 style={{
-                  minHeight: 56,
-                  marginBottom: idx === 0 ? 16 : 0,
-                  marginTop: idx === 0 ? 0 : 0,
-                  ...(isActive
-                    ? {
-                        boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
-                        borderRadius: 18,
-                      }
-                    : {}),
+                  minHeight: 48,
+                  height: 48,
+                  borderRadius: 0,
+                  boxShadow: "none",
                 }}
               >
                 <span
-                  className={`flex items-center justify-center mr-3 ${
+                  className={`flex items-center justify-center mr-2 ${
                     isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                 >
                   {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
                 <span
-                  className={`text-base font-semibold ${
+                  className={`text-xs font-normal tracking-tight pr-2 ${
                     isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                   style={{
                     fontWeight: isActive ? 700 : 500,
+                    letterSpacing: "-0.01em",
+                    maxWidth: 90,
+                    lineHeight: "1.2",
+                    display: "block",
                   }}
                 >
                   {item.label}
@@ -137,20 +136,15 @@ export function AppSideNav() {
             return (
               <div
                 key={item.key}
-                className={`flex items-center justify-center mx-1.5 my-1 p-0 rounded-2xl cursor-pointer transition
+                className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer
                   ${isActive ? "bg-white" : "hover:bg-white/10"}
                 `}
                 style={{
-                  minHeight: 56,
+                  minHeight: 48,
+                  height: 48,
                   width: 48,
-                  marginBottom: idx === 0 ? 16 : 0,
-                  marginTop: idx === 0 ? 0 : 0,
-                  ...(isActive
-                    ? {
-                        boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
-                        borderRadius: 18,
-                      }
-                    : {}),
+                  borderRadius: 0,
+                  boxShadow: "none",
                 }}
                 title={item.label}
               >
@@ -166,20 +160,29 @@ export function AppSideNav() {
           }
         })}
         <div className="flex-1" />
-      </div>
-      {/* 9-dot menu and collapse */}
-      <div className="flex flex-col items-center mb-6 gap-2">
+        {/* 9-dot menu */}
         <button
-          className="flex items-center justify-center w-12 h-12 rounded-lg hover:bg-white/10 transition mb-2"
+          className="flex items-center justify-center w-12 h-12 mx-auto mb-1 rounded-none hover:bg-white/10 transition"
           aria-label="App menu"
           tabIndex={0}
+          style={{
+            borderRadius: 0,
+            boxShadow: "none",
+            background: "transparent",
+          }}
         >
-          <NineDotMenuIcon className="w-7 h-7" />
+          <NineDotMenuIcon className="w-6 h-6" />
         </button>
+        {/* Collapse button at the very bottom */}
         <button
-          className={`flex items-center ${expanded ? "w-full px-4" : "justify-center w-12"} h-12 rounded-2xl hover:bg-white/10 transition`}
+          className={`flex items-center w-full h-12 px-0 justify-center hover:bg-white/10 transition`}
           onClick={() => setExpanded((v) => !v)}
           aria-label="Collapse"
+          style={{
+            borderRadius: 0,
+            boxShadow: "none",
+            background: "transparent",
+          }}
         >
           <span className="flex items-center justify-center">
             {expanded ? (
@@ -189,7 +192,7 @@ export function AppSideNav() {
             )}
           </span>
           {expanded && (
-            <span className="ml-2 text-white font-bold text-base">Collapse</span>
+            <span className="ml-2 text-white font-medium text-base">Collapse</span>
           )}
         </button>
       </div>
