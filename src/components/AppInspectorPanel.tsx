@@ -1,5 +1,5 @@
 import React from "react";
-import { Phone, Voicemail, Fax, Users } from "lucide-react";
+import { Phone, Voicemail, Printer, Users } from "lucide-react";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -56,7 +56,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </div>
         <div className="flex items-center gap-2 px-0">
           <button className="flex items-center gap-2 w-full px-5 py-3 bg-transparent text-[#4b9b6a] font-semibold text-base" style={{ borderRadius: 0 }}>
-            <Fax className="w-5 h-5 mr-2" />
+            <Printer className="w-5 h-5 mr-2" />
             Fax
           </button>
         </div>
