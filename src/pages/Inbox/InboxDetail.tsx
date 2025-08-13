@@ -128,6 +128,9 @@ export default function InboxDetail() {
     supervisor: teamMap[user.id]?.supervisor ?? false,
   }));
 
+  // Calculate seats used: users with at least one role (agent or supervisor)
+  const seatsUsed = allUsers.filter(u => u.agent || u.supervisor).length;
+
   // Filtering
   let filteredUsers = allUsers;
   if (teamSearch) {
@@ -456,7 +459,7 @@ export default function InboxDetail() {
                 <div className="h-6 w-px bg-gray-200 mx-2" />
                 <span className="flex items-center gap-1 text-gray-600 text-base">
                   <Users className="w-4 h-4" />
-                  {filteredUsers.length} seats used
+                  {seatsUsed} seats used
                 </span>
               </div>
               <div className="border rounded-lg overflow-hidden">
