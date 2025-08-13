@@ -21,6 +21,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
+import { useAccount } from "@/context/AccountContext";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 
@@ -261,6 +262,9 @@ export function InboxTable({
   rightPanelOpen = false,
   onRowClick,
 }: InboxTableProps) {
+  const { data } = useAccount();
+  const realUsers = data.users;
+
   const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
   const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
   const [localColumnOrder, setLocalColumnOrder] = useState<string[]>([...DEFAULT_ORDER]);
@@ -512,6 +516,27 @@ export function InboxTable({
                   {paged.map((inbox) => {
                     // Only show phone channels for this column
                     const phoneChannels = (inbox.channels || []).filter(ch => ch.type === "phone");
+                    // --- TEAM COLUMN LOGIC: correlate to real users with at least one role ---
+                    // Build a lookup for agent/supervisor roles for each user in this inbox
+                    const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
+                    if (Array.isArray(inbox.team)) {
+                      for (const member of inbox.team) {
+                        teamMap[member.id] = {
+                          agent: !!member.agent,
+                          supervisor: !!member.supervisor,
+                        };
+                      }
+                    }
+                    // Only include real users who are assigned as agent or supervisor
+                    const teamUsers = realUsers
+                      .map((user) => ({
+                        ...user,
+                        agent: teamMap[user.id]?.agent ?? false,
+                        supervisor: teamMap[user.id]?.supervisor ?? false,
+                        initials: getInitials(user.name),
+                      }))
+                      .filter((user) => user.agent || user.supervisor);
+
                     return (
                       <tr
                         key={inbox.id}
@@ -567,10 +592,10 @@ export function InboxTable({
                           if (colKey === "team") {
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                                {inbox.team.length === 0 ? (
+                                {teamUsers.length === 0 ? (
                                   <span className="text-gray-700 dark:text-gray-300">—</span>
                                 ) : (
-                                  <OverlappingTeamAvatars team={inbox.team} />
+                                  <OverlappingTeamAvatars team={teamUsers} />
                                 )}
                               </td>
                             );
