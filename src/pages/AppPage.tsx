@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -8,6 +8,7 @@ import AppWebinars from "./app/Webinars";
 import AppAnalytics from "./app/Analytics";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
+import React from "react";
 
 const AppHome = () => (
   <div className="flex-1 p-8">
@@ -16,32 +17,34 @@ const AppHome = () => (
   </div>
 );
 
-const AppLayout = () => (
-  <div className="flex flex-col min-h-screen bg-white">
-    <AppTopBar />
-    <div className="flex flex-1 min-h-0">
-      <AppSideNav />
-      <div className="flex-1 min-h-0">
-        <Outlet />
+function getAppPageComponent(pathname: string) {
+  // Remove trailing slash for consistency
+  const path = pathname.replace(/\/$/, "");
+  if (path === "/app" || path === "/app/phone") return <AppHome />;
+  if (path === "/app/inbox") return <AppInbox />;
+  if (path === "/app/meetings") return <AppMeetings />;
+  if (path === "/app/engage") return <AppEngage />;
+  if (path === "/app/contacts") return <AppContacts />;
+  if (path === "/app/contact-center") return <AppContactCenter />;
+  if (path === "/app/webinars") return <AppWebinars />;
+  if (path === "/app/analytics") return <AppAnalytics />;
+  // fallback
+  return <AppHome />;
+}
+
+const AppPage = () => {
+  const location = useLocation();
+  return (
+    <div className="flex flex-col min-h-screen bg-white">
+      <AppTopBar />
+      <div className="flex flex-1 min-h-0">
+        <AppSideNav />
+        <div className="flex-1 min-h-0">
+          {getAppPageComponent(location.pathname)}
+        </div>
       </div>
     </div>
-  </div>
-);
-
-const AppPage = () => (
-  <Routes>
-    <Route element={<AppLayout />}>
-      <Route index element={<AppHome />} />
-      <Route path="inbox" element={<AppInbox />} />
-      <Route path="meetings" element={<AppMeetings />} />
-      <Route path="engage" element={<AppEngage />} />
-      <Route path="contacts" element={<AppContacts />} />
-      <Route path="contact-center" element={<AppContactCenter />} />
-      <Route path="webinars" element={<AppWebinars />} />
-      <Route path="analytics" element={<AppAnalytics />} />
-      <Route path="*" element={<AppHome />} />
-    </Route>
-  </Routes>
-);
+  );
+};
 
 export default AppPage;
