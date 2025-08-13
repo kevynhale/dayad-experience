@@ -106,7 +106,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   borderRadius: 0,
                   minHeight: 33,
                   height: 33,
-                  fontWeight: 400,
+                  fontWeight: 700,
                   fontSize: 13,
                   textDecoration: "none",
                   cursor: "pointer",
@@ -115,14 +115,14 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   marginBottom: 0,
                 }}
               >
-                {/* Icon in smaller box */}
+                {/* Icon in larger box */}
                 <span
                   className="flex items-center justify-center rounded"
                   style={{
-                    width: 22,
-                    height: 22,
+                    width: 25,
+                    height: 25,
                     background: (active) ? DARK_GREEN : LIGHT_GREEN,
-                    marginRight: 10,
+                    marginRight: 6,
                     transition: "background 0.15s",
                   }}
                 >
@@ -138,7 +138,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 <span
                   style={{
                     color: (active) ? "#fff" : "#111",
-                    fontWeight: 400,
+                    fontWeight: 700,
                     fontSize: 13,
                     letterSpacing: 0,
                   }}
