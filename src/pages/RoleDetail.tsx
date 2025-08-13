@@ -288,10 +288,17 @@ export default function RoleDetail() {
               </div>
             </div>
           </TabsContent>
-          <TabsContent value="users" className="pt-8">
-            <div className="flex flex-col bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <TabsContent value="users" className="pt-2">
+            <div className="flex flex-col h-[calc(100vh-220px)] min-h-[320px] bg-white rounded-lg" style={{
+              borderBottom: "1px solid #e5e7eb",
+              // No top/left/right border
+              borderTop: "none",
+              borderLeft: "none",
+              borderRight: "none",
+              boxShadow: "none",
+            }}>
               {/* Search and table header */}
-              <div className="flex items-center px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center px-6 py-3 border-b border-gray-200">
                 <input
                   className="w-72 border border-gray-200 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 bg-gray-50"
                   placeholder="Search..."
@@ -305,9 +312,9 @@ export default function RoleDetail() {
                 <div className="flex-1" />
               </div>
               {/* Table */}
-              <div className="overflow-x-auto">
+              <div className="flex-1 min-h-0 overflow-y-auto">
                 <table className="w-full text-base">
-                  <thead>
+                  <thead className="sticky top-0 z-10 bg-white">
                     <tr className="border-b border-gray-200">
                       <th className="text-left font-medium px-6 py-3 cursor-pointer select-none" onClick={() => setSortAsc((v) => !v)}>
                         <span className="inline-flex items-center gap-1">
