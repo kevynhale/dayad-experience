@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
-import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowRight, ExternalLink as ExtLink } from "lucide-react";
+import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowRight, ExternalLink as ExtLink, Users } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 
 function getInitials(name: string) {
@@ -17,9 +17,10 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-const ROLE_FILTERS = [
-  { label: "Agents", value: "agent" },
-  { label: "Supervisors", value: "supervisor" },
+// Filter options for the team table
+const TEAM_FILTERS = [
+  { label: "Team members", value: "agent" },
+  { label: "Managers", value: "supervisor" },
   { label: "No role", value: "none" },
 ];
 
@@ -346,10 +347,10 @@ export default function InboxDetail() {
         </Tabs>
       </div>
       {/* Tab content */}
-      <div className="px-8 pt-6 flex-1 min-h-0">
-        <Tabs defaultValue="general" className="w-full h-full flex flex-col min-h-0">
+      <div className="px-8 pt-6">
+        <Tabs defaultValue="general" className="w-full">
           {/* General Tab */}
-          <TabsContent value="general" className="w-full flex flex-col min-h-0 h-full">
+          <TabsContent value="general" className="w-full">
             {/* Phone numbers section */}
             <div className="mb-8">
               <div className="text-lg font-semibold mb-1">Phone numbers</div>
@@ -411,7 +412,7 @@ export default function InboxDetail() {
               </div>
             </div>
             {/* Inbox team section */}
-            <div className="flex flex-col min-h-0">
+            <div>
               <div className="text-lg font-semibold mb-1">Inbox team</div>
               <div className="flex items-center gap-2 mb-3">
                 <input
@@ -424,82 +425,96 @@ export default function InboxDetail() {
                   }}
                 />
                 <div className="flex-1" />
-                {ROLE_FILTERS.map((f) => (
-                  <button
-                    key={f.value}
-                    className={`px-4 py-1.5 rounded-full text-base font-medium border transition-colors mr-2 ${
-                      roleFilter === f.value
-                        ? "bg-gray-200 border-gray-400 text-black"
-                        : "bg-white border-gray-300 text-gray-600 hover:bg-gray-100"
-                    }`}
-                    onClick={() => {
-                      setRoleFilter(f.value as any);
-                      setPage(1);
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-                <span className="text-gray-400 ml-2">{filteredUsers.length} seats used</span>
+                {/* Pills filter */}
+                <div className="flex items-center gap-2">
+                  {TEAM_FILTERS.map((f) => {
+                    const selected = roleFilter === f.value;
+                    return (
+                      <button
+                        key={f.value}
+                        type="button"
+                        className={`px-5 py-1.5 rounded-full text-base font-medium transition-colors
+                          ${selected
+                            ? "bg-[#2563eb] text-white"
+                            : "bg-[#d3e3f7] text-black hover:bg-[#c3d6f2]"
+                          }`}
+                        style={{
+                          fontWeight: 500,
+                          minWidth: 0,
+                          border: "none",
+                          outline: "none",
+                        }}
+                        onClick={() => setRoleFilter(selected ? "all" : (f.value as any))}
+                        tabIndex={0}
+                      >
+                        {f.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* Divider and seat count */}
+                <div className="h-6 w-px bg-gray-200 mx-2" />
+                <span className="flex items-center gap-1 text-gray-600 text-base">
+                  <Users className="w-4 h-4" />
+                  {filteredUsers.length} seats used
+                </span>
               </div>
               <div className="border rounded-lg overflow-hidden">
-                <div>
-                  <table className="w-full text-base">
-                    <thead className="sticky top-0 z-10 bg-white">
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        <th className="text-left font-medium px-6 py-3 w-1/2">
-                          <button
-                            className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                            type="button"
-                            tabIndex={0}
-                          >
-                            Name
-                            <ChevronDownIcon />
-                          </button>
-                        </th>
-                        <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
-                        <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
+                <table className="w-full text-base">
+                  <thead className="sticky top-0 z-10 bg-white">
+                    <tr className="bg-gray-50 border-b border-gray-200">
+                      <th className="text-left font-medium px-6 py-3 w-1/2">
+                        <button
+                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
+                          type="button"
+                          tabIndex={0}
+                        >
+                          Name
+                          <ChevronDownIcon />
+                        </button>
+                      </th>
+                      <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
+                      <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagedUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="text-center py-8 text-gray-400">
+                          No users found.
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {pagedUsers.length === 0 ? (
-                        <tr>
-                          <td colSpan={3} className="text-center py-8 text-gray-400">
-                            No users found.
+                    ) : (
+                      pagedUsers.map((user) => (
+                        <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
+                          <td className="px-6 py-3 flex items-center gap-3">
+                            <Avatar className="w-9 h-9">
+                              {user.avatar ? (
+                                <AvatarImage src={user.avatar} alt={user.name} />
+                              ) : (
+                                <AvatarFallback>
+                                  {getInitials(user.name)}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
+                            <div>
+                              <div className="font-semibold text-black">{user.name}</div>
+                              <div className="text-xs text-gray-500">{user.email}</div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-3 text-right">
+                            <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                          </td>
+                          <td className="px-6 py-3 text-right">
+                            <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
                           </td>
                         </tr>
-                      ) : (
-                        pagedUsers.map((user) => (
-                          <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
-                            <td className="px-6 py-3 flex items-center gap-3">
-                              <Avatar className="w-9 h-9">
-                                {user.avatar ? (
-                                  <AvatarImage src={user.avatar} alt={user.name} />
-                                ) : (
-                                  <AvatarFallback>
-                                    {getInitials(user.name)}
-                                  </AvatarFallback>
-                                )}
-                              </Avatar>
-                              <div>
-                                <div className="font-semibold text-black">{user.name}</div>
-                                <div className="text-xs text-gray-500">{user.email}</div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-3 text-right">
-                              <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
-                            </td>
-                            <td className="px-6 py-3 text-right">
-                              <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-                {/* Sticky Pagination */}
-                <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+                {/* Pagination */}
+                <div className="bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
                   <div>
                     <select
                       className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
