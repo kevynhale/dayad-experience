@@ -8,6 +8,8 @@ import {
   Headphones,
   Megaphone,
   LineChart,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -15,6 +17,7 @@ const NAV_ITEMS = [
   {
     label: "Phone",
     icon: <Phone className="w-6 h-6" />,
+    activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
     key: "phone",
     to: "/app",
     match: /^\/app\/?$/,
@@ -70,6 +73,25 @@ const NAV_ITEMS = [
   },
 ];
 
+function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
+  // 3x3 grid of dots
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      {[0, 1, 2].map((row) =>
+        [0, 1, 2].map((col) => (
+          <circle
+            key={row * 3 + col}
+            cx={6 + col * 6}
+            cy={6 + row * 6}
+            r={1.2}
+            fill="white"
+          />
+        ))
+      )}
+    </svg>
+  );
+}
+
 export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
   const location = useLocation();
@@ -81,12 +103,12 @@ export function AppSideNav() {
 
   return (
     <nav
-      className={`flex flex-col bg-[#23272c] transition-all duration-200 ${
-        expanded ? "w-48" : "w-16"
+      className={`flex flex-col bg-black transition-all duration-200 ${
+        expanded ? "w-44" : "w-16"
       }`}
       style={{
-        minWidth: expanded ? 192 : 64,
-        height: "calc(100vh - 56px)",
+        minWidth: expanded ? 176 : 64,
+        height: "calc(100vh - 46px)",
         borderRadius: 0,
         boxShadow: "none",
       }}
@@ -102,21 +124,40 @@ export function AppSideNav() {
                 end={item.key === "phone"}
                 className={({ isActive: navActive }) =>
                   [
-                    "flex items-center mx-1.5 my-0.5 px-3 py-2 rounded-lg transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-[#316be8] text-white" : "hover:bg-[#353a42] text-gray-200",
+                    "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
+                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
                   ].join(" ")
                 }
                 style={{
-                  minHeight: 44,
-                  height: 44,
-                  borderRadius: 10,
+                  minHeight: 48,
+                  height: 48,
+                  borderRadius: active ? 12 : 0,
                   boxShadow: "none",
                   textDecoration: "none",
                 }}
                 tabIndex={0}
               >
-                <span className="flex items-center justify-center mr-3">{item.icon}</span>
-                <span className="text-base font-medium">{item.label}</span>
+                <span
+                  className={`flex items-center justify-center mr-2 ${
+                    active ? "text-[#1a7f4e]" : "text-white"
+                  }`}
+                >
+                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                </span>
+                <span
+                  className={`pr-2 text-[13px] font-normal tracking-tight ${
+                    active ? "text-[#1a7f4e]" : "text-white"
+                  }`}
+                  style={{
+                    fontWeight: 400,
+                    letterSpacing: "-0.01em",
+                    maxWidth: 90,
+                    lineHeight: "1.2",
+                    display: "block",
+                  }}
+                >
+                  {item.label}
+                </span>
               </NavLink>
             );
           } else {
@@ -127,30 +168,49 @@ export function AppSideNav() {
                 end={item.key === "phone"}
                 className={({ isActive: navActive }) =>
                   [
-                    "flex items-center justify-center mx-1.5 my-0.5 p-0 rounded-lg transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-[#316be8] text-white" : "hover:bg-[#353a42] text-gray-200",
+                    "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
+                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
                   ].join(" ")
                 }
                 style={{
-                  minHeight: 44,
-                  height: 44,
-                  width: 44,
-                  borderRadius: 10,
+                  minHeight: 48,
+                  height: 48,
+                  width: 48,
+                  borderRadius: active ? 12 : 0,
                   boxShadow: "none",
                   textDecoration: "none",
                 }}
                 title={item.label}
                 tabIndex={0}
               >
-                <span className="flex items-center justify-center">{item.icon}</span>
+                <span
+                  className={`flex items-center justify-center ${
+                    active ? "text-[#1a7f4e]" : "text-white"
+                  }`}
+                >
+                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                </span>
               </NavLink>
             );
           }
         })}
         <div className="flex-1" />
+        {/* 9-dot menu */}
+        <button
+          className="flex items-center justify-center w-12 h-12 mx-auto mb-1 rounded-none hover:bg-white/10 transition"
+          aria-label="App menu"
+          tabIndex={0}
+          style={{
+            borderRadius: 0,
+            boxShadow: "none",
+            background: "transparent",
+          }}
+        >
+          <NineDotMenuIcon className="w-6 h-6" />
+        </button>
         {/* Collapse button at the very bottom */}
         <button
-          className={`flex items-center w-full h-12 px-0 justify-center hover:bg-[#353a42] transition`}
+          className={`flex items-center w-full h-12 px-0 justify-center hover:bg-white/10 transition`}
           onClick={() => setExpanded((v) => !v)}
           aria-label="Collapse"
           style={{
@@ -161,9 +221,9 @@ export function AppSideNav() {
         >
           <span className="flex items-center justify-center">
             {expanded ? (
-              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <ChevronLeft className="w-6 h-6 text-white" />
             ) : (
-              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <ChevronRight className="w-6 h-6 text-white" />
             )}
           </span>
           {expanded && (

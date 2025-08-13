@@ -17,7 +17,7 @@ const AppHome = () => (
 );
 
 const AppLayout = () => (
-  <div className="flex flex-col min-h-screen bg-[#f5f6fa]">
+  <div className="flex flex-col min-h-screen bg-white">
     <AppTopBar />
     <div className="flex flex-1 min-h-0">
       <AppSideNav />
