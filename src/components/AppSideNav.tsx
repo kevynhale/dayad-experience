@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Phone,
   Inbox,
@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const NAV_ITEMS = [
   {
@@ -77,18 +76,9 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
 }
 
 export function AppSideNav() {
-  const [expanded, setExpanded] = React.useState(true);
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  // Determine active tab from the current route
-  // /app or /app/ -> default to "phone"
-  // /app/{tab-key}
-  let activeKey = "phone";
-  const match = location.pathname.match(/^\/app\/([^/]+)/);
-  if (match && NAV_ITEMS.some(item => item.key === match[1])) {
-    activeKey = match[1];
-  }
+  const [expanded, setExpanded] = useState(true);
+  // For demo, Phone is always active
+  const activeKey = "phone";
 
   return (
     <nav
@@ -103,14 +93,12 @@ export function AppSideNav() {
       }}
     >
       <div className="flex flex-col flex-1 gap-0 mt-2">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.map((item, idx) => {
           const isActive = item.key === activeKey;
-          const to = `/app/${item.key}`;
           if (expanded) {
             return (
-              <Link
+              <div
                 key={item.key}
-                to={to}
                 className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer
                   ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
@@ -119,9 +107,7 @@ export function AppSideNav() {
                   height: 48,
                   borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
-                  textDecoration: "none",
                 }}
-                tabIndex={0}
               >
                 <span
                   className={`flex items-center justify-center mr-2 ${
@@ -144,13 +130,12 @@ export function AppSideNav() {
                 >
                   {item.label}
                 </span>
-              </Link>
+              </div>
             );
           } else {
             return (
-              <Link
+              <div
                 key={item.key}
-                to={to}
                 className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer
                   ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
@@ -160,9 +145,7 @@ export function AppSideNav() {
                   width: 48,
                   borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
-                  textDecoration: "none",
                 }}
-                tabIndex={0}
                 title={item.label}
               >
                 <span
@@ -172,7 +155,7 @@ export function AppSideNav() {
                 >
                   {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
-              </Link>
+              </div>
             );
           }
         })}
