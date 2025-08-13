@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { INITIAL_ROLES_WITH_COUNTS, INITIAL_USERS } from "@/data/initialModel";
+import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Info, Lock, ChevronDown, RefreshCw } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useAccount } from "@/context/AccountContext";
 
 const PERMISSIONS = [
   {
@@ -149,20 +150,22 @@ function StatusBadge({ status }: { status: string }) {
 export default function RoleDetail() {
   const { roleName } = useParams<{ roleName: string }>();
   const navigate = useNavigate();
+  const { data } = useAccount();
 
   // Find role by name (case-insensitive)
   const role = INITIAL_ROLES_WITH_COUNTS.find(
     (r) => r.name.toLowerCase() === decodeURIComponent(roleName || "").toLowerCase()
   );
 
-  // Users with this role (strict match, not just by name)
+  // Use current account's users and filter by role
   const usersWithRole = useMemo(() => {
     if (!role) return [];
-    // Use the role name as the key, match exactly (case-insensitive)
-    return INITIAL_USERS.filter(
-      (u) => (u.role || "").toLowerCase() === (role.name || "").toLowerCase()
+    return (data.users || []).filter(
+      (u) =>
+        typeof u.role === "string" &&
+        u.role.toLowerCase() === (role.name || "").toLowerCase()
     );
-  }, [role]);
+  }, [role, data.users]);
 
   // Table state
   const [search, setSearch] = useState("");
