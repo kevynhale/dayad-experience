@@ -12,6 +12,8 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
 
+const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
+
 const AppHome = () => (
   <div className="flex-1 p-8">
     <h1 className="text-4xl font-bold mb-4">Phone</h1>
@@ -26,14 +28,15 @@ const AppPage = () => {
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        {/* Inspector panel immediately to the right of nav */}
+        {/* Inspector panel fills vertical height matching side nav */}
         <div
-          className="h-full"
+          className="min-h-0 flex flex-col"
           style={{
             width: "100%",
             maxWidth: 270,
             minWidth: 0,
             flexShrink: 0,
+            height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
           }}
         >
           <AppInspectorPanel tab="phone" />
