@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3 } from "lucide-react";
 
 type AppInspectorPanelProps = {
@@ -7,20 +7,8 @@ type AppInspectorPanelProps = {
   number?: string;
 };
 
-const TABS = [
-  { key: "calls", label: "Calls", icon: Phone },
-  { key: "voicemails", label: "Voicemails", icon: Voicemail },
-  { key: "fax", label: "Fax", icon: Printer },
-];
-
-export function AppInspectorPanel({
-  tab = "phone",
-  ext = "1022",
-  number = "+1 438-700-6367",
-}: AppInspectorPanelProps) {
-  // Track selected subpage tab
-  const [selectedTab, setSelectedTab] = useState<"calls" | "voicemails" | "fax">("calls");
-
+export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
+  // Only Phone tab for now
   return (
     <aside
       className="flex flex-col h-full"
@@ -33,67 +21,46 @@ export function AppInspectorPanel({
         boxSizing: "border-box",
       }}
     >
-      {/* Tab selector */}
-      <div className="flex gap-0 px-2 pt-4 pb-2">
-        {TABS.map((tabItem, idx) => {
-          const selected = selectedTab === tabItem.key;
-          return (
-            <button
-              key={tabItem.key}
-              className={`flex-1 flex items-center justify-center font-medium text-sm transition
-                ${selected
-                  ? "bg-black text-white"
-                  : "bg-transparent text-black hover:bg-gray-200"
-                }
-                ${idx === 0 ? "rounded-l-lg" : ""}
-                ${idx === TABS.length - 1 ? "rounded-r-lg" : ""}
-                border border-gray-200
-                `}
-              style={{
-                minHeight: 32,
-                padding: "0 0.5rem",
-                borderRight: idx < TABS.length - 1 ? "none" : undefined,
-                borderLeft: idx > 0 ? "none" : undefined,
-              }}
-              onClick={() => setSelectedTab(tabItem.key as any)}
-              type="button"
-              aria-pressed={selected}
-            >
-              <tabItem.icon className="w-4 h-4 mr-1" />
-              {tabItem.label}
-            </button>
-          );
-        })}
-      </div>
       {/* Header */}
-      <div className="px-3 pt-3 pb-1">
-        <h2 className="text-lg font-bold mb-2">Phone</h2>
-        {/* Smaller Dial button */}
+      <div className="px-5 pt-6 pb-2">
+        <h2 className="text-2xl font-bold mb-3">Phone</h2>
+        {/* Full-width Dial button */}
         <button
-          className="w-full flex items-center justify-center bg-black text-white font-semibold rounded-md mb-3 transition hover:bg-gray-900"
+          className="w-full flex items-center justify-center bg-black text-white font-semibold text-base rounded-lg py-3 mb-4 transition hover:bg-gray-900"
           style={{
-            minHeight: 32,
-            fontSize: 14,
-            padding: "0.25rem 0.5rem",
-            marginLeft: 0,
-            marginRight: 0,
+            minHeight: 48,
+            fontSize: 18,
+            gap: 10,
           }}
           type="button"
         >
-          <Grid3x3 className="w-4 h-4 mr-1" />
+          <Grid3x3 className="w-6 h-6 mr-2" />
           <span>Dial</span>
         </button>
       </div>
-      {/* Main content area (shows which tab is selected) */}
-      <div className="px-3 pb-2">
-        <div className="text-xs text-gray-500 mb-2">
-          {selectedTab === "calls" && "Calls content goes here."}
-          {selectedTab === "voicemails" && "Voicemails content goes here."}
-          {selectedTab === "fax" && "Fax content goes here."}
+      {/* Section: Calls/Voicemails/Fax */}
+      <div>
+        <div className="flex items-center gap-2 px-0">
+          <button className="flex items-center gap-2 w-full px-5 py-3 bg-[#4b9b6a] text-white font-semibold text-base" style={{ borderRadius: 0 }}>
+            <Phone className="w-5 h-5 mr-2" />
+            Calls
+          </button>
+        </div>
+        <div className="flex items-center gap-2 px-0">
+          <button className="flex items-center gap-2 w-full px-5 py-3 bg-transparent text-[#4b9b6a] font-semibold text-base" style={{ borderRadius: 0 }}>
+            <Voicemail className="w-5 h-5 mr-2" />
+            Voicemails
+          </button>
+        </div>
+        <div className="flex items-center gap-2 px-0">
+          <button className="flex items-center gap-2 w-full px-5 py-3 bg-transparent text-[#4b9b6a] font-semibold text-base" style={{ borderRadius: 0 }}>
+            <Printer className="w-5 h-5 mr-2" />
+            Fax
+          </button>
         </div>
       </div>
       {/* Favorites */}
-      <div className="px-5 pt-4 pb-2">
+      <div className="px-5 pt-6 pb-2">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-lg font-semibold">▼</span>
           <span className="text-base font-semibold">Favorites</span>
