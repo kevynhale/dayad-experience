@@ -9,7 +9,7 @@ type AppInspectorPanelProps = {
 
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   if (tab !== "phone") {
-    // Empty white panel for all other tabs
+    // Empty panel with light gray background for all other tabs
     return (
       <aside
         className="flex flex-col h-full"
@@ -17,7 +17,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           width: "100%",
           maxWidth: 270,
           minWidth: 0,
-          background: "#fff",
+          background: "#f7f7f7",
           borderRight: "1px solid rgba(88,121,143,0.5)",
           boxSizing: "border-box",
         }}
@@ -33,7 +33,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         width: "100%",
         maxWidth: 270,
         minWidth: 0,
-        background: "#fff",
+        background: "#f7f7f7",
         borderRight: "1px solid rgba(88,121,143,0.5)",
         boxSizing: "border-box",
       }}
@@ -100,7 +100,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       </div>
       {/* Spacer */}
       <div className="flex-1" />
-      {/* Footer: Extension info */}
+      {/* Footer: Extension info (white background) */}
       <div
         className="flex items-center gap-3 px-5 py-4 border-t"
         style={{
