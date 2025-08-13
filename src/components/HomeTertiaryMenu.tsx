@@ -74,8 +74,7 @@ export function HomeTertiaryMenu() {
 
   return (
     <aside
-      className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col w-64 min-w-[220px]"
-      style={{ height: "calc(100vh - 46px)" }}
+      className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col w-64 min-w-[220px] h-full min-h-0"
     >
       <div className="px-6 mb-6 pt-6">
         <h2 className="text-2xl font-bold text-black dark:text-white">Home</h2>
