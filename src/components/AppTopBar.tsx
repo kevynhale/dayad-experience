@@ -6,6 +6,7 @@ import { useAccount } from "@/context/AccountContext";
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [hover, setHover] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
 
   // Close dropdown on outside click
@@ -30,6 +31,12 @@ export function AppTopBar() {
     online: true,
   };
 
+  // Button background: white by default, gray on hover or open
+  const btnBg =
+    hover || dropdownOpen
+      ? "bg-gray-100"
+      : "bg-white";
+
   return (
     <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
       {/* Logo */}
@@ -40,12 +47,14 @@ export function AppTopBar() {
       <div className="relative">
         <button
           ref={btnRef}
-          className="flex items-center gap-1 text-lg font-medium text-black bg-gray-100 hover:bg-gray-200 rounded-md px-3 py-1 transition min-w-[220px]"
+          className={`flex items-center gap-1 text-lg font-medium text-black rounded-md px-3 py-1 transition min-w-[220px] ${btnBg}`}
           style={{ minWidth: 220, maxWidth: 340 }}
           type="button"
           onClick={() => setDropdownOpen((v) => !v)}
           aria-haspopup="listbox"
           aria-expanded={dropdownOpen}
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
         >
           <span className="truncate">{currentAccount}</span>
           {dropdownOpen ? (
