@@ -37,7 +37,7 @@ const AppPage = () => (
     <Route element={<AppLayout />}>
       <Route index element={<AppHome />} />
       <Route path="/app/inbox" element={<AppInbox />} />
-      <Route path="meetings" element={<AppMeetings />} />
+      <Route path="/app/meetings" element={<AppMeetings />} />
       <Route path="engage" element={<AppEngage />} />
       <Route path="contacts" element={<AppContacts />} />
       <Route path="contact-center" element={<AppContactCenter />} />
