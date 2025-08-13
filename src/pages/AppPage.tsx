@@ -1,11 +1,18 @@
+import { Routes, Route, Outlet } from "react-router-dom";
+import AppInbox from "./app/Inbox";
+import AppMeetings from "./app/Meetings";
+import AppEngage from "./app/Engage";
+import AppContacts from "./app/Contacts";
+import AppContactCenter from "./app/ContactCenter";
+import AppWebinars from "./app/Webinars";
+import AppAnalytics from "./app/Analytics";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
-import { Outlet, Routes, Route, Navigate } from "react-router-dom";
 
-const Placeholder = ({ label }: { label: string }) => (
+const AppHome = () => (
   <div className="flex-1 p-8">
-    <h1 className="text-3xl font-bold mb-4">{label}</h1>
-    <p className="text-lg text-gray-600">This is the {label} page.</p>
+    <h1 className="text-4xl font-bold mb-4">Phone</h1>
+    <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
   </div>
 );
 
@@ -14,7 +21,9 @@ const AppLayout = () => (
     <AppTopBar />
     <div className="flex flex-1 min-h-0">
       <AppSideNav />
-      <Outlet />
+      <div className="flex-1 min-h-0">
+        <Outlet />
+      </div>
     </div>
   </div>
 );
@@ -22,15 +31,15 @@ const AppLayout = () => (
 const AppPage = () => (
   <Routes>
     <Route element={<AppLayout />}>
-      <Route index element={<Navigate to="phone" replace />} />
-      <Route path="phone" element={<Placeholder label="Phone" />} />
-      <Route path="inbox" element={<Placeholder label="Inbox" />} />
-      <Route path="meetings" element={<Placeholder label="Meetings" />} />
-      <Route path="engage" element={<Placeholder label="Engage" />} />
-      <Route path="contacts" element={<Placeholder label="Contacts" />} />
-      <Route path="contact-center" element={<Placeholder label="Contact Center" />} />
-      <Route path="webinars" element={<Placeholder label="Webinars" />} />
-      <Route path="analytics" element={<Placeholder label="Analytics" />} />
+      <Route index element={<AppHome />} />
+      <Route path="inbox" element={<AppInbox />} />
+      <Route path="meetings" element={<AppMeetings />} />
+      <Route path="engage" element={<AppEngage />} />
+      <Route path="contacts" element={<AppContacts />} />
+      <Route path="contact-center" element={<AppContactCenter />} />
+      <Route path="webinars" element={<AppWebinars />} />
+      <Route path="analytics" element={<AppAnalytics />} />
+      <Route path="*" element={<AppHome />} />
     </Route>
   </Routes>
 );
