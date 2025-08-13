@@ -123,7 +123,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                     width: 25,
                     height: 25,
                     background: active ? WHITE : LIGHT_GREEN,
-                    marginRight: 6,
+                    marginRight: 3,
                     transition: "background 0.15s",
                   }}
                 >
