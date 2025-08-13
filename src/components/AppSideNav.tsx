@@ -12,53 +12,54 @@ import {
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
+const GOTO_GREEN = "#1b8756";
+
 const NAV_ITEMS = [
   {
     label: "Phone",
-    icon: <Phone className="w-6 h-6" />,
-    activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
+    icon: Phone,
     key: "phone",
     to: "/app",
     match: /^\/app\/?$/,
   },
   {
     label: "Inbox",
-    icon: <Inbox className="w-6 h-6" />,
+    icon: Inbox,
     key: "inbox",
     to: "/app/inbox",
     match: /^\/app\/inbox/,
   },
   {
     label: "Meetings",
-    icon: <Video className="w-6 h-6" />,
+    icon: Video,
     key: "meetings",
     to: "/app/meetings",
     match: /^\/app\/meetings/,
   },
   {
     label: "Contacts",
-    icon: <Users className="w-6 h-6" />,
+    icon: Users,
     key: "contacts",
     to: "/app/contacts",
     match: /^\/app\/contacts/,
   },
   {
     label: "Contact Center",
-    icon: <Headphones className="w-6 h-6" />,
+    icon: Headphones,
     key: "contact-center",
     to: "/app/contact-center",
     match: /^\/app\/contact-center/,
   },
   {
     label: "Webinars",
-    icon: <Megaphone className="w-6 h-6" />,
+    icon: Megaphone,
     key: "webinars",
     to: "/app/webinars",
     match: /^\/app\/webinars/,
   },
   {
     label: "Analytics",
-    icon: <LineChart className="w-6 h-6" />,
+    icon: LineChart,
     key: "analytics",
     to: "/app/analytics",
     match: /^\/app\/analytics/,
@@ -104,7 +105,6 @@ export function AppSideNav() {
     return item.match.test(location.pathname);
   }
 
-  // Position the menu so its bottom aligns with the button's bottom, and it opens upward
   useLayoutEffect(() => {
     if (menuOpen && menuBtnRef.current) {
       const rect = menuBtnRef.current.getBoundingClientRect();
@@ -140,7 +140,6 @@ export function AppSideNav() {
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  // Menu height: 7 items * 44px = 308px, plus border/shadow
   const MENU_HEIGHT = 7 * 44;
 
   return (
@@ -179,14 +178,17 @@ export function AppSideNav() {
                 }}
                 tabIndex={0}
               >
-                <span
-                  className={`flex items-center justify-center mr-4`}
-                >
-                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                <span className="flex items-center justify-center mr-4">
+                  <item.icon
+                    className="w-6 h-6"
+                    color={active ? GOTO_GREEN : "#fff"}
+                    strokeWidth={2}
+                    fill="none"
+                  />
                 </span>
                 <span
                   className={`pr-2 font-normal tracking-tight ${
-                    active ? "text-[#1a7f4e]" : "text-white"
+                    active ? "text-[#1b8756]" : "text-white"
                   }`}
                   style={{
                     fontWeight: 400,
@@ -224,10 +226,13 @@ export function AppSideNav() {
                 title={item.label}
                 tabIndex={0}
               >
-                <span
-                  className={`flex items-center justify-center`}
-                >
-                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                <span className="flex items-center justify-center">
+                  <item.icon
+                    className="w-6 h-6"
+                    color={active ? GOTO_GREEN : "#fff"}
+                    strokeWidth={2}
+                    fill="none"
+                  />
                 </span>
               </NavLink>
             );
@@ -256,7 +261,7 @@ export function AppSideNav() {
               className="fixed z-50"
               style={{
                 left: menuPos.left,
-                top: Math.max(menuPos.bottom - MENU_HEIGHT, 8), // 8px min top padding
+                top: Math.max(menuPos.bottom - MENU_HEIGHT, 8),
                 minWidth: 220,
                 maxWidth: 260,
                 width: 240,
@@ -271,7 +276,7 @@ export function AppSideNav() {
                 style={{
                   position: "absolute",
                   left: -14,
-                  top: MENU_HEIGHT - 40, // align arrow with icon button at bottom of menu
+                  top: MENU_HEIGHT - 40,
                   width: 18,
                   height: 24,
                   zIndex: 2,
