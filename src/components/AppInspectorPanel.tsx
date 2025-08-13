@@ -93,7 +93,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 end={tabItem.key === "calls"}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2 w-full px-5 py-3 font-semibold text-base transition-colors",
+                    "flex items-center gap-2 w-full px-4 font-semibold transition-colors",
                     (active || isActive)
                       ? "bg-[#4b9b6a] text-white"
                       : "bg-transparent text-[#4b9b6a] hover:bg-[#e6f4ed]",
@@ -101,13 +101,18 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 }
                 style={{
                   borderRadius: 0,
-                  minHeight: 44,
+                  minHeight: 33,
+                  height: 33,
                   fontWeight: 600,
+                  fontSize: 13, // reduced font size
                   textDecoration: "none",
                   cursor: "pointer",
+                  paddingTop: 0,
+                  paddingBottom: 0,
+                  marginBottom: 0,
                 }}
               >
-                <tabItem.icon className="w-5 h-5 mr-2" />
+                <tabItem.icon className="w-4 h-4 mr-2" />
                 {tabItem.label}
               </NavLink>
             );
