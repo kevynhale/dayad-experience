@@ -11,10 +11,29 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Routes, Route } from "react-router-dom";
 import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
 import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
+
+// --- Role Detail Page ---
+function RoleDetail({ roleName }: { roleName: string }) {
+  // For demo, just show the role name and a back button
+  return (
+    <div className="flex flex-col h-full w-full bg-white">
+      <div className="px-8 pt-8 pb-2">
+        <button
+          className="text-blue-700 underline text-base font-medium mb-4"
+          onClick={() => window.history.back()}
+        >
+          ← Back to roles
+        </button>
+        <h1 className="text-3xl font-bold text-black mb-2">Role: {roleName}</h1>
+        <div className="text-lg text-gray-600">Detailed information about the <b>{roleName}</b> role will appear here.</div>
+      </div>
+    </div>
+  );
+}
 
 type ColumnKey = "name" | "description" | "users";
 const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
@@ -312,7 +331,8 @@ function AddRoleModal({
   );
 }
 
-export default function RolesAndPermissions({
+// --- Main RolesAndPermissions Page ---
+function RolesAndPermissionsMain({
   sideNavExpanded = true,
 }: {
   sideNavExpanded?: boolean;
@@ -388,6 +408,12 @@ export default function RolesAndPermissions({
         permissions,
       },
     ]);
+  }
+
+  // --- Handle row click: navigate to role detail ---
+  function handleRowClick(roleName: string) {
+    // Encode role name for URL
+    navigate(`/people/roles/${encodeURIComponent(roleName)}`);
   }
 
   return (
@@ -571,9 +597,15 @@ export default function RolesAndPermissions({
                           key={role.name}
                           className={
                             "border-b last:border-b-0 border-gray-200 dark:border-[#23272c] transition-colors " +
-                            "hover:bg-gray-100 dark:hover:bg-[#23272c]"
+                            "hover:bg-blue-50 dark:hover:bg-[#23272c] cursor-pointer"
                           }
                           style={{ height: 56 }}
+                          tabIndex={0}
+                          onClick={() => handleRowClick(role.name)}
+                          onKeyDown={e => {
+                            if (e.key === "Enter" || e.key === " ") handleRowClick(role.name);
+                          }}
+                          aria-label={`View details for ${role.name}`}
                         >
                           {columnOrder.map((colKey) => {
                             if (!visible[colKey]) return null;
@@ -724,5 +756,28 @@ export default function RolesAndPermissions({
         </div>
       </div>
     </div>
+  );
+}
+
+// --- Main Export: Handles routing for roles detail ---
+export default function RolesAndPermissions(props: { sideNavExpanded?: boolean }) {
+  // Use react-router-dom's Routes/Route to handle /people/roles/:roleName
+  return (
+    <Routes>
+      <Route path="/" element={<RolesAndPermissionsMain {...props} />} />
+      <Route
+        path=":roleName"
+        element={
+          <RoleDetail
+            roleName={
+              decodeURIComponent(
+                window.location.pathname.split("/").pop() || ""
+              )
+            }
+          />
+        }
+      />
+      {/* Permissions tab is handled in the main page */}
+    </Routes>
   );
 }
