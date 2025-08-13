@@ -1,4 +1,4 @@
-import { GoToLogoSvg } from "@/components/GoToLogoSvg";
+import { GoToLogo } from "@/components/GoToLogo";
 import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useAccount } from "@/context/AccountContext";
@@ -40,7 +40,7 @@ export function AppTopBar() {
   return (
     <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
       {/* Logo */}
-      <GoToLogoSvg width={110} height={28} />
+      <GoToLogo />
       {/* Divider */}
       <div className="mx-4 h-8 border-l border-gray-300" />
       {/* Account name with dropdown */}
