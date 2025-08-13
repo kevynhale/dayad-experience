@@ -27,8 +27,8 @@ const NAV_ITEMS = [
     icon: Phone,
     solidIcon: PhoneIcon,
     key: "phone",
-    to: "/app",
-    match: /^\/app\/?$/,
+    to: "/app/phone",
+    match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
   },
   {
     label: "Inbox",
