@@ -40,22 +40,22 @@ const AppPage = () => {
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        {/* Main content */}
+        {/* Inspector panel immediately to the right of nav */}
+        <div
+          className="h-full"
+          style={{
+            width: "100%",
+            maxWidth: 270,
+            minWidth: 0,
+            flexShrink: 0,
+          }}
+        >
+          <AppInspectorPanel tab="phone" />
+        </div>
+        {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
             {getAppPageComponent(location.pathname)}
-          </div>
-          {/* Inspector panel always on the right */}
-          <div
-            className="h-full"
-            style={{
-              width: "100%",
-              maxWidth: 270,
-              minWidth: 0,
-              flexShrink: 0,
-            }}
-          >
-            <AppInspectorPanel tab="phone" />
           </div>
         </div>
       </div>
