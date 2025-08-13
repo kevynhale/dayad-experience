@@ -82,7 +82,8 @@ const navItems = [
   },
 ];
 
-const TOPBAR_HEIGHT = 56; // px, matches TopBar h-14
+// Remove the old TOPBAR_HEIGHT and use the new value
+const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
 
 type SideNavProps = {
   expanded: boolean;
