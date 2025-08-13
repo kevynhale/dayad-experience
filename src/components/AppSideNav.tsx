@@ -35,7 +35,6 @@ const NAV_ITEMS = [
     to: "/app/meetings",
     match: /^\/app\/meetings/,
   },
-  // REMOVED Engage
   {
     label: "Contacts",
     icon: <Users className="w-6 h-6" />,
@@ -99,17 +98,18 @@ export function AppSideNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
+  const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
 
   function isActive(item: typeof NAV_ITEMS[number]) {
     return item.match.test(location.pathname);
   }
 
+  // Position the menu so its bottom aligns with the button's bottom, and it opens upward
   useLayoutEffect(() => {
     if (menuOpen && menuBtnRef.current) {
       const rect = menuBtnRef.current.getBoundingClientRect();
       setMenuPos({
-        top: rect.top + rect.height / 2,
+        bottom: rect.bottom,
         left: rect.right + 8,
       });
     }
@@ -139,6 +139,9 @@ export function AppSideNav() {
   }, [menuOpen]);
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  // Menu height: 7 items * 44px = 308px, plus border/shadow
+  const MENU_HEIGHT = 7 * 44;
 
   return (
     <nav
@@ -177,7 +180,7 @@ export function AppSideNav() {
                 tabIndex={0}
               >
                 <span
-                  className={`flex items-center justify-center mr-4`} // Increased gap (was mr-2)
+                  className={`flex items-center justify-center mr-4`}
                 >
                   {active && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
@@ -191,7 +194,7 @@ export function AppSideNav() {
                     maxWidth: 90,
                     lineHeight: "1.2",
                     display: "block",
-                    fontSize: "13px", // Smaller font size
+                    fontSize: "13px",
                   }}
                 >
                   {item.label}
@@ -252,8 +255,8 @@ export function AppSideNav() {
             <div
               className="fixed z-50"
               style={{
-                top: menuPos.top - 32,
                 left: menuPos.left,
+                top: Math.max(menuPos.bottom - MENU_HEIGHT, 8), // 8px min top padding
                 minWidth: 220,
                 maxWidth: 260,
                 width: 240,
@@ -263,11 +266,12 @@ export function AppSideNav() {
               tabIndex={-1}
               role="menu"
             >
+              {/* Arrow pointer */}
               <div
                 style={{
                   position: "absolute",
                   left: -14,
-                  top: 40,
+                  top: MENU_HEIGHT - 40, // align arrow with icon button at bottom of menu
                   width: 18,
                   height: 24,
                   zIndex: 2,
