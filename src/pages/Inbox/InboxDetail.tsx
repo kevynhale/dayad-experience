@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { INBOXES as INITIAL_INBOXES } from "@/components/InboxTable";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowUp, ArrowDown, ExternalLink as ExtLink, Users } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/context/AccountContext";
-import { InboxTable } from "@/components/InboxTable";
+import { useInboxState } from "../Inbox";
 
 function getInitials(name: string) {
   return name
@@ -18,7 +17,6 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-// Filter options for the team table
 const TEAM_FILTERS = [
   { label: "Team members", value: "agent" },
   { label: "Managers", value: "supervisor" },
@@ -93,9 +91,8 @@ export default function InboxDetail() {
   const inboxId = Number(id);
   const { data } = useAccount();
   const realUsers = data.users;
+  const { inboxes, setInboxes } = useInboxState();
 
-  // State: all inboxes (lifted up for role editing)
-  const [inboxes, setInboxes] = useState(() => INITIAL_INBOXES.map(i => ({ ...i, team: i.team.map(t => ({ ...t })) })));
   const inbox = inboxes.find((i) => i.id === inboxId);
 
   // For prev/next navigation
@@ -632,11 +629,6 @@ export default function InboxDetail() {
                   </div>
                 </div>
               </div>
-            </div>
-            {/* Main inboxes table, always in sync with team roles */}
-            <div className="mt-12">
-              <h2 className="text-xl font-bold mb-4">All Inboxes</h2>
-              <InboxTable inboxes={inboxes} />
             </div>
           </TabsContent>
           {/* Settings Tab */}
