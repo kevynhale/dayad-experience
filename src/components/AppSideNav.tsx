@@ -290,24 +290,50 @@ export function AppSideNav() {
         </div>
         {/* Collapse button at the very bottom */}
         <button
-          className={`flex items-center w-full h-12 px-0 justify-center hover:bg-white/10 transition`}
+          className={`
+            flex items-center relative w-full h-12 px-0
+            transition-colors
+            hover:bg-white/10
+            group
+          `}
           onClick={() => setExpanded((v) => !v)}
           aria-label="Collapse"
           style={{
             borderRadius: 0,
             boxShadow: "none",
             background: "transparent",
+            minHeight: 48,
+            paddingLeft: expanded ? 8 : 0,
+            paddingRight: expanded ? 8 : 0,
           }}
         >
-          <span className="flex items-center justify-center">
+          {/* Arrow left, always left-aligned */}
+          <span
+            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center"
+            style={{
+              minWidth: 24,
+              justifyContent: "flex-start",
+            }}
+          >
             {expanded ? (
               <ChevronLeft className="w-6 h-6 text-white" />
             ) : (
               <ChevronRight className="w-6 h-6 text-white" />
             )}
           </span>
+          {/* Centered text (only when expanded) */}
           {expanded && (
-            <span className="ml-2 text-white font-normal text-[15px]">Collapse</span>
+            <span
+              className="w-full text-white font-normal text-[15px] text-center"
+              style={{
+                margin: "0 auto",
+                pointerEvents: "none",
+                fontWeight: 400,
+                letterSpacing: "-0.01em",
+              }}
+            >
+              Collapse
+            </span>
           )}
         </button>
       </div>
