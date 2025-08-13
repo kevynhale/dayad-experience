@@ -16,6 +16,7 @@ import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
 import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 import RoleDetail from "./RoleDetail";
+import { useAccount } from "@/context/AccountContext";
 
 type ColumnKey = "name" | "description" | "users";
 const DEFAULT_VISIBLE: Record<ColumnKey, boolean> = {
@@ -32,7 +33,7 @@ const PERMISSIONS = [
   {
     key: "manage_phone_system",
     label: "Manage phone system",
-    info: true,
+    description: "",
     children: [
       {
         key: "manage_licenses",
@@ -65,7 +66,6 @@ const PERMISSIONS = [
         key: "manage_settings_templates",
         label: "Manage settings templates",
         description: "Add, delete, and edit settings templates.",
-        highlight: true,
       },
     ],
   },
@@ -95,94 +95,108 @@ const PERMISSIONS = [
   },
 ];
 
-// Permission row with border and hover only
-function PermissionRow({
-  label,
-  description,
-  users,
-  depth = 0,
-  highlight = false,
-  rowIndex,
-}: {
-  label: string;
-  description?: string;
-  users: number;
-  depth?: number;
-  highlight?: boolean;
-  rowIndex: number;
-}) {
-  const indent = depth * 28;
+// Helper to flatten permission tree for rendering
+function flattenPermissions(perms: any[], depth = 0, parentKey = ""): any[] {
+  let rows: any[] = [];
+  for (const perm of perms) {
+    rows.push({
+      key: perm.key,
+      label: perm.label,
+      description: perm.description,
+      depth,
+      parentKey,
+    });
+    if (perm.children) {
+      rows = rows.concat(flattenPermissions(perm.children, depth + 1, perm.key));
+    }
+  }
+  return rows;
+}
+
+// Helper to count users with a permission (mock logic for now)
+function getUserCountForPermission(key: string, users: any[]): number {
+  // For demo, return a mock number based on key (you can wire up real logic here)
+  // You can later replace this with real permission logic per user/role
+  const mockCounts: Record<string, number> = {
+    manage_phone_system: 1,
+    manage_licenses: 122,
+    manage_users: 123,
+    manage_user_product_settings: 122,
+    manage_user_groups: 122,
+    manage_device_groups: 122,
+    manage_settings_templates: 122,
+    access_user_history: 195,
+    access_call_recordings: 193,
+    access_invoices: 0,
+    pay_invoices: 0,
+  };
+  return mockCounts[key] ?? Math.floor(Math.random() * 200);
+}
+
+function PermissionsTable({ users }: { users: any[] }) {
+  const rows = flattenPermissions(PERMISSIONS);
+
   return (
-    <tr
-      className={`
-        border-b border-gray-200 dark:border-[#23272c]
-        transition-colors
-        hover:bg-gray-100 dark:hover:bg-[#23272c]
-        ${highlight ? "font-semibold" : ""}
-      `}
-      style={{ cursor: "default" }}
-    >
-      <td className="py-3 px-4 align-top" style={{ paddingLeft: 16 + indent, minWidth: 320 }}>
-        <div className="flex flex-col">
-          <span className={`text-base font-medium text-black dark:text-white`}>
-            {label}
-          </span>
-          {description && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-normal mt-0.5">
-              {description}
-            </span>
-          )}
-        </div>
-      </td>
-      <td className="py-3 px-4 align-top text-right min-w-[80px]">
-        <span className="text-base text-black dark:text-white">{users}</span>
-      </td>
-    </tr>
+    <div className="w-full overflow-x-auto">
+      <table className="w-full text-base" style={{ minWidth: 700 }}>
+        <thead>
+          <tr className="border-b border-gray-200">
+            <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Permission</th>
+            <th className="text-left font-bold py-4 px-6 bg-white text-black text-base" style={{ width: 220 }}>Users with permission</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, idx) => {
+            const isTopLevel = row.depth === 0;
+            const userCount = getUserCountForPermission(row.key, users);
+            return (
+              <tr
+                key={row.key}
+                className={
+                  isTopLevel
+                    ? "bg-gray-100"
+                    : "bg-white"
+                }
+                style={{
+                  borderBottom: "1px solid #e5e7eb",
+                }}
+              >
+                <td
+                  className="py-4 px-6 align-top"
+                  style={{
+                    paddingLeft: 24 + row.depth * 32,
+                    fontWeight: isTopLevel ? 600 : 400,
+                    fontSize: isTopLevel ? 17 : 16,
+                  }}
+                >
+                  <div>
+                    <span>{row.label}</span>
+                    {row.description && (
+                      <div className="text-gray-500 text-sm mt-1" style={{ fontWeight: 400 }}>
+                        {row.description}
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td
+                  className="py-4 px-6 align-top"
+                  style={{
+                    fontWeight: isTopLevel ? 600 : 400,
+                    fontSize: isTopLevel ? 17 : 16,
+                  }}
+                >
+                  {userCount}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
-function renderPermissionRows(
-  permissions: any[],
-  depth = 0,
-  rowIndexStart = 0
-): { rows: React.ReactNode[]; nextIndex: number } {
-  let rows: React.ReactNode[] = [];
-  let idx = rowIndexStart;
-  for (const perm of permissions) {
-    rows.push(
-      <PermissionRow
-        key={perm.label}
-        label={perm.label}
-        description={perm.description}
-        users={perm.users}
-        depth={depth}
-        highlight={perm.highlight}
-        rowIndex={idx}
-      />
-    );
-    idx++;
-    if (perm.children) {
-      const child = renderPermissionRows(perm.children, depth + 1, idx);
-      rows = rows.concat(child.rows);
-      idx = child.nextIndex;
-    }
-  }
-  return { rows, nextIndex: idx };
-}
-
-// Helper to flatten permission keys from tree
-function getAllEnabledKeys(tree: any[], enabled: Record<string, boolean>): string[] {
-  let keys: string[] = [];
-  for (const perm of tree) {
-    if (enabled[perm.key]) keys.push(perm.key);
-    if (perm.children) {
-      keys = keys.concat(getAllEnabledKeys(perm.children, enabled));
-    }
-  }
-  return keys;
-}
-
-// --- Add Role Modal ---
+// --- Add Role Modal (unchanged) ---
 function AddRoleModal({
   open,
   onOpenChange,
@@ -242,6 +256,18 @@ function AddRoleModal({
         </div>
       );
     });
+  }
+
+  // Helper to flatten permission keys from tree
+  function getAllEnabledKeys(tree: any[], enabled: Record<string, boolean>): string[] {
+    let keys: string[] = [];
+    for (const perm of tree) {
+      if (enabled[perm.key]) keys.push(perm.key);
+      if (perm.children) {
+        keys = keys.concat(getAllEnabledKeys(perm.children, enabled));
+      }
+    }
+    return keys;
   }
 
   function handleCancel() {
@@ -324,6 +350,7 @@ function RolesAndPermissionsMain({
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const navigate = useNavigate();
   const location = useLocation();
+  const { data } = useAccount();
 
   // Tabs logic
   const tab =
@@ -688,27 +715,10 @@ function RolesAndPermissionsMain({
                 </div>
               </div>
             </TabsContent>
-            {/* Permissions tab: remove flex-1/flex so table only takes needed space */}
+            {/* Permissions tab: render the permissions table */}
             <TabsContent value="permissions" className="min-h-0 min-w-0 px-6 pb-6 pt-0">
-              {/* 20px space between tab row and permissions table */}
               <div style={{ height: 20 }} />
-              <div className="w-full overflow-hidden bg-white dark:bg-[#23272c] max-w-full min-h-0 flex flex-col" style={{ minWidth: 400 }}>
-                <table className="w-full text-sm" style={{ minWidth: 700 }}>
-                  <thead>
-                    <tr className="border-b border-gray-200 dark:border-[#23272c]">
-                      <th className="text-left font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[320px]">
-                        Permission
-                      </th>
-                      <th className="text-right font-bold py-3 px-4 bg-white dark:bg-[#23272c] text-black dark:text-white min-w-[80px]">
-                        Users with permission
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {renderPermissionRows(PERMISSIONS).rows}
-                  </tbody>
-                </table>
-              </div>
+              <PermissionsTable users={data.users} />
             </TabsContent>
           </Tabs>
         </div>
