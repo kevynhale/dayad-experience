@@ -3,7 +3,6 @@ import {
   Phone,
   Inbox,
   Video,
-  Waves,
   Users,
   Headphones,
   Megaphone,
@@ -36,13 +35,7 @@ const NAV_ITEMS = [
     to: "/app/meetings",
     match: /^\/app\/meetings/,
   },
-  {
-    label: "Engage",
-    icon: <Waves className="w-6 h-6" />,
-    key: "engage",
-    to: "/app/engage",
-    match: /^\/app\/engage/,
-  },
+  // REMOVED Engage
   {
     label: "Contacts",
     icon: <Users className="w-6 h-6" />,
@@ -74,7 +67,6 @@ const NAV_ITEMS = [
 ];
 
 function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
-  // 3x3 grid of dots
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
       {[0, 1, 2].map((row) =>
@@ -92,7 +84,6 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-// Updated menu items to match screenshot order
 const NINE_DOT_MENU_ITEMS = [
   { label: "Administration", href: "/" },
   { label: "Analytics", href: "#" },
@@ -110,12 +101,10 @@ export function AppSideNav() {
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
 
-  // Helper: determine if a nav item is active based on current path
   function isActive(item: typeof NAV_ITEMS[number]) {
     return item.match.test(location.pathname);
   }
 
-  // Position the menu to the right of the button, vertically centered
   useLayoutEffect(() => {
     if (menuOpen && menuBtnRef.current) {
       const rect = menuBtnRef.current.getBoundingClientRect();
@@ -126,7 +115,6 @@ export function AppSideNav() {
     }
   }, [menuOpen]);
 
-  // Handle click outside to close menu
   React.useEffect(() => {
     if (!menuOpen) return;
     function handle(e: MouseEvent) {
@@ -141,7 +129,6 @@ export function AppSideNav() {
     return () => window.removeEventListener("mousedown", handle);
   }, [menuOpen]);
 
-  // For keyboard accessibility: close on Escape
   React.useEffect(() => {
     if (!menuOpen) return;
     function handle(e: KeyboardEvent) {
@@ -151,7 +138,6 @@ export function AppSideNav() {
     return () => window.removeEventListener("keydown", handle);
   }, [menuOpen]);
 
-  // Track hovered menu item for hover state
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   return (
@@ -191,14 +177,12 @@ export function AppSideNav() {
                 tabIndex={0}
               >
                 <span
-                  className={`flex items-center justify-center mr-2 ${
-                    active ? "text-[#1a7f4e]" : "text-white"
-                  }`}
+                  className={`flex items-center justify-center mr-4`} // Increased gap (was mr-2)
                 >
                   {active && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
                 <span
-                  className={`pr-2 text-[13px] font-normal tracking-tight ${
+                  className={`pr-2 font-normal tracking-tight ${
                     active ? "text-[#1a7f4e]" : "text-white"
                   }`}
                   style={{
@@ -207,6 +191,7 @@ export function AppSideNav() {
                     maxWidth: 90,
                     lineHeight: "1.2",
                     display: "block",
+                    fontSize: "13px", // Smaller font size
                   }}
                 >
                   {item.label}
@@ -237,9 +222,7 @@ export function AppSideNav() {
                 tabIndex={0}
               >
                 <span
-                  className={`flex items-center justify-center ${
-                    active ? "text-[#1a7f4e]" : "text-white"
-                  }`}
+                  className={`flex items-center justify-center`}
                 >
                   {active && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
@@ -269,7 +252,7 @@ export function AppSideNav() {
             <div
               className="fixed z-50"
               style={{
-                top: menuPos.top - 32, // vertically center menu (7 items * 44px / 2)
+                top: menuPos.top - 32,
                 left: menuPos.left,
                 minWidth: 220,
                 maxWidth: 260,
@@ -280,7 +263,6 @@ export function AppSideNav() {
               tabIndex={-1}
               role="menu"
             >
-              {/* Arrow pointer */}
               <div
                 style={{
                   position: "absolute",
@@ -304,7 +286,6 @@ export function AppSideNav() {
                   />
                 </svg>
               </div>
-              {/* Menu */}
               <div
                 className="rounded-2xl shadow-2xl border border-gray-100"
                 style={{
@@ -399,7 +380,6 @@ export function AppSideNav() {
             paddingRight: expanded ? 8 : 0,
           }}
         >
-          {/* Arrow left, always left-aligned */}
           <span
             className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center"
             style={{
@@ -413,7 +393,6 @@ export function AppSideNav() {
               <ChevronRight className="w-6 h-6 text-white" />
             )}
           </span>
-          {/* Centered text (only when expanded) */}
           {expanded && (
             <span
               className="w-full text-white font-normal text-[15px] text-center"
