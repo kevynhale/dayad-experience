@@ -82,12 +82,13 @@ export function AppSideNav() {
 
   return (
     <nav
-      className={`flex flex-col bg-black h-full transition-all duration-200 ${
+      className={`flex flex-col bg-black transition-all duration-200 ${
         expanded ? "w-44" : "w-16"
       }`}
       style={{
         minWidth: expanded ? 176 : 64,
-        height: "100vh",
+        // Height is 100vh minus the top nav (46px)
+        height: "calc(100vh - 46px)",
         borderRadius: 0,
         boxShadow: "none",
       }}
