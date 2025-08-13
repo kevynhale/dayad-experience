@@ -40,7 +40,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
     >
       {/* Header */}
       <div className="px-2 pt-6 pb-2">
-        <h2 className="font-bold text-base mb-5">Phone</h2>
+        <h2 className="font-bold text-lg mb-5">Phone</h2>
         {/* Centered, nearly full-width Dial button with 5px space on each side */}
         <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
           <button
