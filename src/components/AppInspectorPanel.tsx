@@ -1,5 +1,5 @@
 import React from "react";
-import { Phone, Voicemail, Printer, Users } from "lucide-react";
+import { Phone, Voicemail, Printer, Users, Keypad } from "lucide-react";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -24,21 +24,19 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       {/* Header */}
       <div className="px-5 pt-6 pb-2">
         <h2 className="text-2xl font-bold mb-3">Phone</h2>
-        {/* Tabs */}
-        <div className="flex gap-2 mb-4">
-          <button
-            className="flex-1 rounded-l-lg rounded-r-none bg-black text-white text-base font-semibold py-2"
-            style={{ borderTopLeftRadius: 8, borderBottomLeftRadius: 8, borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-          >
-            Inbox
-          </button>
-          <button
-            className="flex-1 rounded-r-lg rounded-l-none bg-white text-black text-base font-semibold py-2 border border-black border-l-0"
-            style={{ borderTopRightRadius: 8, borderBottomRightRadius: 8, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
-          >
-            Dial
-          </button>
-        </div>
+        {/* Full-width Dial button */}
+        <button
+          className="w-full flex items-center justify-center bg-black text-white font-semibold text-base rounded-lg py-3 mb-4 transition hover:bg-gray-900"
+          style={{
+            minHeight: 48,
+            fontSize: 18,
+            gap: 10,
+          }}
+          type="button"
+        >
+          <Keypad className="w-6 h-6 mr-2" />
+          <span>Dial</span>
+        </button>
       </div>
       {/* Section: Calls/Voicemails/Fax */}
       <div>
