@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
   {
@@ -18,41 +19,57 @@ const NAV_ITEMS = [
     icon: <Phone className="w-6 h-6" />,
     activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
     key: "phone",
+    to: "/app",
+    match: /^\/app\/?$/,
   },
   {
     label: "Inbox",
     icon: <Inbox className="w-6 h-6" />,
     key: "inbox",
+    to: "/app/inbox",
+    match: /^\/app\/inbox/,
   },
   {
     label: "Meetings",
     icon: <Video className="w-6 h-6" />,
     key: "meetings",
+    to: "/app/meetings",
+    match: /^\/app\/meetings/,
   },
   {
     label: "Engage",
     icon: <Waves className="w-6 h-6" />,
     key: "engage",
+    to: "/app/engage",
+    match: /^\/app\/engage/,
   },
   {
     label: "Contacts",
     icon: <Users className="w-6 h-6" />,
     key: "contacts",
+    to: "/app/contacts",
+    match: /^\/app\/contacts/,
   },
   {
     label: "Contact Center",
     icon: <Headphones className="w-6 h-6" />,
     key: "contact-center",
+    to: "/app/contact-center",
+    match: /^\/app\/contact-center/,
   },
   {
     label: "Webinars",
     icon: <Megaphone className="w-6 h-6" />,
     key: "webinars",
+    to: "/app/webinars",
+    match: /^\/app\/webinars/,
   },
   {
     label: "Analytics",
     icon: <LineChart className="w-6 h-6" />,
     key: "analytics",
+    to: "/app/analytics",
+    match: /^\/app\/analytics/,
   },
 ];
 
@@ -77,8 +94,12 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
 
 export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
-  // For demo, Phone is always active
-  const activeKey = "phone";
+  const location = useLocation();
+
+  // Helper: determine if a nav item is active based on current path
+  function isActive(item: typeof NAV_ITEMS[number]) {
+    return item.match.test(location.pathname);
+  }
 
   return (
     <nav
@@ -87,39 +108,45 @@ export function AppSideNav() {
       }`}
       style={{
         minWidth: expanded ? 176 : 64,
-        // Height is 100vh minus the top nav (46px)
         height: "calc(100vh - 46px)",
         borderRadius: 0,
         boxShadow: "none",
       }}
     >
       <div className="flex flex-col flex-1 gap-0 mt-2">
-        {NAV_ITEMS.map((item, idx) => {
-          const isActive = item.key === activeKey;
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(item);
           if (expanded) {
             return (
-              <div
+              <NavLink
                 key={item.key}
-                className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer
-                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
-                `}
+                to={item.to}
+                end={item.key === "phone"}
+                className={({ isActive: navActive }) =>
+                  [
+                    "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
+                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
+                  ].join(" ")
+                }
                 style={{
                   minHeight: 48,
                   height: 48,
-                  borderRadius: isActive ? 12 : 0,
+                  borderRadius: active ? 12 : 0,
                   boxShadow: "none",
+                  textDecoration: "none",
                 }}
+                tabIndex={0}
               >
                 <span
                   className={`flex items-center justify-center mr-2 ${
-                    isActive ? "text-[#1a7f4e]" : "text-white"
+                    active ? "text-[#1a7f4e]" : "text-white"
                   }`}
                 >
-                  {isActive && item.activeIcon ? item.activeIcon : item.icon}
+                  {active && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
                 <span
                   className={`pr-2 text-[13px] font-normal tracking-tight ${
-                    isActive ? "text-[#1a7f4e]" : "text-white"
+                    active ? "text-[#1a7f4e]" : "text-white"
                   }`}
                   style={{
                     fontWeight: 400,
@@ -131,32 +158,39 @@ export function AppSideNav() {
                 >
                   {item.label}
                 </span>
-              </div>
+              </NavLink>
             );
           } else {
             return (
-              <div
+              <NavLink
                 key={item.key}
-                className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer
-                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
-                `}
+                to={item.to}
+                end={item.key === "phone"}
+                className={({ isActive: navActive }) =>
+                  [
+                    "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
+                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
+                  ].join(" ")
+                }
                 style={{
                   minHeight: 48,
                   height: 48,
                   width: 48,
-                  borderRadius: isActive ? 12 : 0,
+                  borderRadius: active ? 12 : 0,
                   boxShadow: "none",
+                  textDecoration: "none",
                 }}
                 title={item.label}
+                tabIndex={0}
               >
                 <span
                   className={`flex items-center justify-center ${
-                    isActive ? "text-[#1a7f4e]" : "text-white"
+                    active ? "text-[#1a7f4e]" : "text-white"
                   }`}
                 >
-                  {isActive && item.activeIcon ? item.activeIcon : item.icon}
+                  {active && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
-              </div>
+              </NavLink>
             );
           }
         })}
