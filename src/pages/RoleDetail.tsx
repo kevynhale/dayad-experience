@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { INITIAL_ROLES_WITH_COUNTS, INITIAL_USERS } from "@/data/initialModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Info, Lock, ChevronDown } from "lucide-react";
+import { Info, Lock, ChevronDown, RefreshCw } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const PERMISSIONS = [
@@ -105,12 +105,46 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  "Active": "bg-gray-100 text-gray-800",
-  "Inactive": "bg-gray-100 text-gray-800",
-  "Invite sent": "bg-gray-100 text-gray-800",
-  "No products": "bg-gray-100 text-gray-800",
-};
+// Status badge component matching screenshot
+function StatusBadge({ status }: { status: string }) {
+  let bg = "";
+  let text = "";
+  let icon: React.ReactNode = null;
+
+  if (status === "Active") {
+    bg = "bg-green-50";
+    text = "text-green-800";
+  } else if (status === "Inactive") {
+    bg = "bg-gray-100";
+    text = "text-gray-700";
+  } else if (status === "Invite sent") {
+    bg = "bg-yellow-50";
+    text = "text-yellow-900";
+    icon = <RefreshCw className="w-4 h-4 ml-1 text-yellow-500 inline" />;
+  } else if (status === "No products") {
+    bg = "bg-red-50";
+    text = "text-red-700";
+  } else {
+    bg = "bg-gray-100";
+    text = "text-gray-700";
+  }
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${bg} ${text}`}
+      style={{
+        minWidth: 0,
+        fontWeight: 500,
+        letterSpacing: 0,
+        lineHeight: "18px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {status}
+      {icon}
+    </span>
+  );
+}
 
 export default function RoleDetail() {
   const { roleName } = useParams<{ roleName: string }>();
@@ -323,7 +357,12 @@ export default function RoleDetail() {
                         </span>
                       </th>
                       <th className="text-left font-medium px-6 py-3">Email</th>
-                      <th className="text-left font-medium px-6 py-3">Status</th>
+                      <th className="text-left font-medium px-6 py-3">
+                        <span className="inline-flex items-center gap-1">
+                          Status
+                          <Info className="w-4 h-4 text-gray-400" />
+                        </span>
+                      </th>
                       <th className="text-left font-medium px-6 py-3">Role</th>
                     </tr>
                   </thead>
@@ -351,12 +390,7 @@ export default function RoleDetail() {
                         </td>
                         <td className="px-6 py-3">{user.email}</td>
                         <td className="px-6 py-3">
-                          <span
-                            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[user.status] || "bg-gray-100 text-gray-800"}`}
-                            style={{ minWidth: 60, textAlign: "center" }}
-                          >
-                            {user.status}
-                          </span>
+                          <StatusBadge status={user.status} />
                         </td>
                         <td className="px-6 py-3">{user.role}</td>
                       </tr>
