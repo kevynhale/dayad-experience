@@ -114,27 +114,28 @@ export default function InboxDetail() {
 
   // Build a lookup for agent/supervisor roles for each user in this inbox
   // inbox.team is an array of user objects with id, agent, supervisor, etc.
-  let teamMembers: any[] = [];
+  const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
   if (inbox && Array.isArray(inbox.team)) {
-    // For each team member in inbox.team, find the real user and merge agent/supervisor
-    teamMembers = inbox.team
-      .map((member: any) => {
-        const realUser = realUsers.find((u: any) => u.id === member.id);
-        if (!realUser) return null;
-        return {
-          ...realUser,
-          agent: !!member.agent,
-          supervisor: !!member.supervisor,
-        };
-      })
-      .filter(Boolean);
+    for (const member of inbox.team) {
+      teamMap[member.id] = {
+        agent: !!member.agent,
+        supervisor: !!member.supervisor,
+      };
+    }
   }
 
+  // Show all users, with their agent/supervisor status for this inbox (default to false if not assigned)
+  const allUsers = realUsers.map((user) => ({
+    ...user,
+    agent: teamMap[user.id]?.agent ?? false,
+    supervisor: teamMap[user.id]?.supervisor ?? false,
+  }));
+
   // Calculate seats used: users with at least one role (agent or supervisor)
-  const seatsUsed = teamMembers.filter(u => u.agent || u.supervisor).length;
+  const seatsUsed = allUsers.filter(u => u.agent || u.supervisor).length;
 
   // Filtering
-  let filteredUsers = teamMembers;
+  let filteredUsers = allUsers;
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
       (user) =>
