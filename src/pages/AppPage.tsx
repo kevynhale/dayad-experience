@@ -6,6 +6,7 @@ import AppContacts from "./app/Contacts";
 import AppContactCenter from "./app/ContactCenter";
 import AppWebinars from "./app/Webinars";
 import AppAnalytics from "./app/Analytics";
+import Phone from "./app/Phone";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
@@ -21,7 +22,8 @@ const AppHome = () => (
 function getAppPageComponent(pathname: string) {
   // Remove trailing slash for consistency
   const path = pathname.replace(/\/$/, "");
-  if (path === "/app" || path === "/app/phone") return <AppHome />;
+  if (path === "/app" || path === "/app/phone") return <Phone />;
+  if (path.startsWith("/app/phone/")) return <Phone />;
   if (path === "/app/inbox") return <AppInbox />;
   if (path === "/app/meetings") return <AppMeetings />;
   if (path === "/app/engage") return <AppEngage />;
