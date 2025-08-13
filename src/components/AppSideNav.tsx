@@ -92,8 +92,18 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
+const NINE_DOT_MENU_ITEMS = [
+  { label: "GoTo Meeting", href: "#" },
+  { label: "GoTo Webinar", href: "#" },
+  { label: "Administration", href: "#" },
+  { label: "Analytics", href: "#" },
+  { label: "Integrations", href: "#" },
+  { label: "Web", href: "/app" },
+];
+
 export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
   // Helper: determine if a nav item is active based on current path
@@ -196,18 +206,86 @@ export function AppSideNav() {
         })}
         <div className="flex-1" />
         {/* 9-dot menu */}
-        <button
-          className="flex items-center justify-center w-12 h-12 mx-auto mb-1 rounded-none hover:bg-white/10 transition"
-          aria-label="App menu"
-          tabIndex={0}
-          style={{
-            borderRadius: 0,
-            boxShadow: "none",
-            background: "transparent",
-          }}
-        >
-          <NineDotMenuIcon className="w-6 h-6" />
-        </button>
+        <div className="relative">
+          <button
+            className="flex items-center justify-center w-12 h-12 mx-auto mb-1 rounded-none hover:bg-white/10 transition"
+            aria-label="App menu"
+            tabIndex={0}
+            style={{
+              borderRadius: 0,
+              boxShadow: "none",
+              background: "transparent",
+            }}
+            onClick={() => setMenuOpen((v) => !v)}
+            onBlur={() => setTimeout(() => setMenuOpen(false), 120)}
+          >
+            <NineDotMenuIcon className="w-6 h-6" />
+          </button>
+          {menuOpen && (
+            <div
+              className="absolute left-1/2 bottom-14 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100"
+              style={{
+                minWidth: 180,
+                maxWidth: 240,
+                width: 200,
+                transform: "translateX(-50%)",
+                padding: 0,
+                overflow: "hidden",
+              }}
+              tabIndex={-1}
+              role="menu"
+            >
+              {NINE_DOT_MENU_ITEMS.map((item) =>
+                item.href && item.href.startsWith("/") ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition hover:bg-gray-100 focus:bg-gray-100"
+                    style={{
+                      background: "none",
+                      border: "none",
+                      outline: "none",
+                      cursor: "pointer",
+                      fontSize: 15,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      borderRadius: 0,
+                      textDecoration: "none",
+                      display: "block",
+                    }}
+                    tabIndex={0}
+                    onClick={e => {
+                      setMenuOpen(false);
+                      window.location.href = item.href;
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <button
+                    key={item.label}
+                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition hover:bg-gray-100 focus:bg-gray-100"
+                    style={{
+                      background: "none",
+                      border: "none",
+                      outline: "none",
+                      cursor: "pointer",
+                      fontSize: 15,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      borderRadius: 0,
+                      display: "block",
+                    }}
+                    tabIndex={0}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </button>
+                )
+              )}
+            </div>
+          )}
+        </div>
         {/* Collapse button at the very bottom */}
         <button
           className={`flex items-center w-full h-12 px-0 justify-center hover:bg-white/10 transition`}
