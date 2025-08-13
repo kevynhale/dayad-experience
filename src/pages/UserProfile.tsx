@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { INITIAL_USERS } from "@/data/initialModel";
+import { useAccount } from "@/context/AccountContext";
 import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
 
 const STATUS_STYLES: Record<string, { bg: string }> = {
@@ -208,8 +208,8 @@ function OverviewTab({
   user: any;
   userGroups: typeof INITIAL_USER_GROUPS;
   setUserGroups: React.Dispatch<React.SetStateAction<typeof INITIAL_USER_GROUPS>>;
-  allUsers: typeof INITIAL_USERS;
-  setAllUsers: React.Dispatch<React.SetStateAction<typeof INITIAL_USERS>>;
+  allUsers: any[];
+  setAllUsers: React.Dispatch<React.SetStateAction<any[]>>;
 }) {
   const [devicesOpen, setDevicesOpen] = useState(true);
   const [networkOpen, setNetworkOpen] = useState(true);
@@ -501,9 +501,14 @@ function UserProfile() {
   const { id } = useParams<{ id: string }>();
   const userId = Number(id);
 
+  // Use current account's users and groups from context
+  const { data } = useAccount();
+  const users = data.users;
+  const groups = data.userGroups;
+
   // Local state for users and groups, so changes propagate everywhere
-  const [allUsers, setAllUsers] = useState(INITIAL_USERS);
-  const [userGroups, setUserGroups] = useState(INITIAL_USER_GROUPS);
+  const [allUsers, setAllUsers] = useState(users);
+  const [userGroups, setUserGroups] = useState(groups);
 
   const user = allUsers.find((u) => u.id === userId);
   const navigate = useNavigate();
@@ -529,6 +534,12 @@ function UserProfile() {
     window.addEventListener("mousedown", handle);
     return () => window.removeEventListener("mousedown", handle);
   }, [menuOpen]);
+
+  // If account changes, update users/groups state
+  React.useEffect(() => {
+    setAllUsers(users);
+    setUserGroups(groups);
+  }, [users, groups]);
 
   if (!user) {
     return (
