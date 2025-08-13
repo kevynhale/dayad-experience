@@ -1,5 +1,6 @@
 import React from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3 } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -7,9 +8,17 @@ type AppInspectorPanelProps = {
   number?: string;
 };
 
+const PHONE_TABS = [
+  { key: "calls", label: "Calls", icon: Phone, path: "/app/phone" },
+  { key: "voicemails", label: "Voicemails", icon: Voicemail, path: "/app/phone/voicemails" },
+  { key: "fax", label: "Fax", icon: Printer, path: "/app/phone/fax" },
+];
+
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
+  const location = useLocation();
+
+  // Only show for phone tab
   if (tab !== "phone") {
-    // Empty panel with light gray background for all other tabs
     return (
       <aside
         className="flex flex-col h-full"
@@ -25,7 +34,14 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
     );
   }
 
-  // Only Phone tab for now
+  // Determine which tab is active
+  const getSelectedTab = (pathname: string) => {
+    if (pathname.startsWith("/app/phone/voicemails")) return "voicemails";
+    if (pathname.startsWith("/app/phone/fax")) return "fax";
+    return "calls";
+  };
+  const selectedTab = getSelectedTab(location.pathname);
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -63,26 +79,40 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           </button>
         </div>
       </div>
-      {/* Section: Calls/Voicemails/Fax */}
+      {/* Section: Calls/Voicemails/Fax as tabs */}
       <div>
-        <div className="flex items-center gap-2 px-0">
-          <button className="flex items-center gap-2 w-full px-5 py-3 bg-[#4b9b6a] text-white font-semibold text-base" style={{ borderRadius: 0 }}>
-            <Phone className="w-5 h-5 mr-2" />
-            Calls
-          </button>
-        </div>
-        <div className="flex items-center gap-2 px-0">
-          <button className="flex items-center gap-2 w-full px-5 py-3 bg-transparent text-[#4b9b6a] font-semibold text-base" style={{ borderRadius: 0 }}>
-            <Voicemail className="w-5 h-5 mr-2" />
-            Voicemails
-          </button>
-        </div>
-        <div className="flex items-center gap-2 px-0">
-          <button className="flex items-center gap-2 w-full px-5 py-3 bg-transparent text-[#4b9b6a] font-semibold text-base" style={{ borderRadius: 0 }}>
-            <Printer className="w-5 h-5 mr-2" />
-            Fax
-          </button>
-        </div>
+        <nav className="flex flex-col">
+          {PHONE_TABS.map(tabItem => {
+            const active =
+              (tabItem.key === "calls" && selectedTab === "calls" && location.pathname === "/app/phone") ||
+              (tabItem.key !== "calls" && location.pathname.startsWith(tabItem.path));
+            return (
+              <NavLink
+                key={tabItem.key}
+                to={tabItem.path}
+                end={tabItem.key === "calls"}
+                className={({ isActive }) =>
+                  [
+                    "flex items-center gap-2 w-full px-5 py-3 font-semibold text-base transition-colors",
+                    (active || isActive)
+                      ? "bg-[#4b9b6a] text-white"
+                      : "bg-transparent text-[#4b9b6a] hover:bg-[#e6f4ed]",
+                  ].join(" ")
+                }
+                style={{
+                  borderRadius: 0,
+                  minHeight: 44,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  cursor: "pointer",
+                }}
+              >
+                <tabItem.icon className="w-5 h-5 mr-2" />
+                {tabItem.label}
+              </NavLink>
+            );
+          })}
+        </nav>
       </div>
       {/* Favorites */}
       <div className="px-5 pt-6 pb-2">
