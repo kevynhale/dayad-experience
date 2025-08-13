@@ -163,6 +163,8 @@ export function AppSideNav() {
       }`}
       style={{
         minWidth: expanded ? 176 : 64,
+        maxWidth: "10.25rem", // 164px
+        width: expanded ? 176 : 64,
         height: "calc(100vh - 46px)",
         borderRadius: 0,
         boxShadow: "none",
