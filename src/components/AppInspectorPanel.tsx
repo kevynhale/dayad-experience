@@ -43,11 +43,15 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         <h2 className="text-2xl font-bold mb-3">Phone</h2>
         {/* Full-width Dial button */}
         <button
-          className="w-full flex items-center justify-center bg-black text-white font-semibold text-base rounded-lg py-3 mb-4 transition hover:bg-gray-900"
+          className="flex items-center justify-center bg-black text-white font-semibold rounded-lg mb-4 transition hover:bg-gray-900"
           style={{
-            minHeight: 48,
-            fontSize: 18,
+            width: 210,
+            minWidth: 0,
+            height: 38,
+            fontSize: 15,
             gap: 10,
+            margin: "0 auto",
+            lineHeight: 1.1,
           }}
           type="button"
         >
