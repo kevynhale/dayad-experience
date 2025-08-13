@@ -3,10 +3,11 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { INBOXES } from "@/components/InboxTable";
+import { INBOXES as INITIAL_INBOXES } from "@/components/InboxTable";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowUp, ArrowDown, ExternalLink as ExtLink, Users } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/context/AccountContext";
+import { InboxTable } from "@/components/InboxTable";
 
 function getInitials(name: string) {
   return name
@@ -90,13 +91,15 @@ const CHANNELS = [
 export default function InboxDetail() {
   const { id } = useParams<{ id: string }>();
   const inboxId = Number(id);
-  const inbox = INBOXES.find((i) => i.id === inboxId);
-  const navigate = useNavigate();
   const { data } = useAccount();
   const realUsers = data.users;
 
+  // State: all inboxes (lifted up for role editing)
+  const [inboxes, setInboxes] = useState(() => INITIAL_INBOXES.map(i => ({ ...i, team: i.team.map(t => ({ ...t })) })));
+  const inbox = inboxes.find((i) => i.id === inboxId);
+
   // For prev/next navigation
-  const sorted = [...INBOXES].sort((a, b) => a.id - b.id);
+  const sorted = [...inboxes].sort((a, b) => a.id - b.id);
   const idx = sorted.findIndex((i) => i.id === inboxId);
   const prev = idx > 0 ? sorted[idx - 1] : null;
   const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
@@ -114,7 +117,6 @@ export default function InboxDetail() {
   const [webchatEnabled, setWebchatEnabled] = useState(false);
 
   // Build a lookup for agent/supervisor roles for each user in this inbox
-  // inbox.team is an array of user objects with id, agent, supervisor, etc.
   const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
   if (inbox && Array.isArray(inbox.team)) {
     for (const member of inbox.team) {
@@ -158,20 +160,32 @@ export default function InboxDetail() {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const pagedUsers = sortedUsers.slice((page - 1) * pageSize, page * pageSize);
 
-  if (!inbox) {
-    return (
-      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-        <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-          <Link to="/inbox" className="hover:underline text-gray-500">Inboxes</Link>
-          <span>/</span>
-          <span className="text-black">Inbox not found</span>
-        </div>
-        <div className="flex flex-col items-center justify-center h-full">
-          <h1 className="text-2xl font-bold text-gray-800 mb-2">Inbox not found</h1>
-          <p className="text-gray-500 mb-4">The inbox you are looking for does not exist.</p>
-          <Link to="/inbox/inboxes" className="text-blue-600 underline">Back to Inboxes</Link>
-        </div>
-      </div>
+  // Handler to update agent/supervisor for a user in this inbox
+  function handleRoleChange(userId: number, role: "agent" | "supervisor", value: boolean) {
+    setInboxes((prev) =>
+      prev.map((ib) => {
+        if (ib.id !== inboxId) return ib;
+        // Find or add the user in the team array
+        let found = ib.team.find((t) => t.id === userId);
+        if (!found) {
+          // Add user to team if not present
+          found = {
+            ...realUsers.find((u) => u.id === userId),
+            agent: false,
+            supervisor: false,
+            initials: getInitials(realUsers.find((u) => u.id === userId)?.name || ""),
+          };
+          ib.team = [...ib.team, found];
+        }
+        found[role] = value;
+        // If both roles are now false, you may want to remove from team array, but for now, keep for toggling
+        return {
+          ...ib,
+          team: ib.team.map((t) =>
+            t.id === userId ? { ...t, [role]: value } : t
+          ),
+        };
+      })
     );
   }
 
@@ -269,6 +283,23 @@ export default function InboxDetail() {
     return null;
   }
 
+  if (!inbox) {
+    return (
+      <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
+        <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+          <Link to="/inbox" className="hover:underline text-gray-500">Inboxes</Link>
+          <span>/</span>
+          <span className="text-black">Inbox not found</span>
+        </div>
+        <div className="flex flex-col items-center justify-center h-full">
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Inbox not found</h1>
+          <p className="text-gray-500 mb-4">The inbox you are looking for does not exist.</p>
+          <Link to="/inbox/inboxes" className="text-blue-600 underline">Back to Inboxes</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
       {/* Top header */}
@@ -282,7 +313,7 @@ export default function InboxDetail() {
               className="p-1 rounded"
               disabled={!prev}
               aria-label="Previous inbox"
-              onClick={() => prev && navigate(`/inbox/inboxes/${prev.id}`)}
+              onClick={() => prev && window.location.assign(`/inbox/inboxes/${prev.id}`)}
               style={{
                 color: prev ? "#2563eb" : "#9ca3af",
                 opacity: prev ? 1 : 0.5,
@@ -296,7 +327,7 @@ export default function InboxDetail() {
               className="p-1 rounded"
               disabled={!next}
               aria-label="Next inbox"
-              onClick={() => next && navigate(`/inbox/inboxes/${next.id}`)}
+              onClick={() => next && window.location.assign(`/inbox/inboxes/${next.id}`)}
               style={{
                 color: next ? "#2563eb" : "#9ca3af",
                 opacity: next ? 1 : 0.5,
@@ -519,10 +550,20 @@ export default function InboxDetail() {
                             </div>
                           </td>
                           <td className="px-6 py-3 text-right">
-                            <input type="checkbox" checked={!!user.agent} readOnly className="w-5 h-5 accent-blue-600" />
+                            <input
+                              type="checkbox"
+                              checked={!!user.agent}
+                              onChange={e => handleRoleChange(user.id, "agent", e.target.checked)}
+                              className="w-5 h-5 accent-blue-600 cursor-pointer"
+                            />
                           </td>
                           <td className="px-6 py-3 text-right">
-                            <input type="checkbox" checked={!!user.supervisor} readOnly className="w-5 h-5 accent-blue-600" />
+                            <input
+                              type="checkbox"
+                              checked={!!user.supervisor}
+                              onChange={e => handleRoleChange(user.id, "supervisor", e.target.checked)}
+                              className="w-5 h-5 accent-blue-600 cursor-pointer"
+                            />
                           </td>
                         </tr>
                       ))
@@ -634,6 +675,9 @@ export default function InboxDetail() {
           </TabsContent>
         </Tabs>
       </div>
+      {/* Pass updated inboxes to the main InboxTable so avatars update everywhere */}
+      {/* This is optional, but demonstrates state sync */}
+      {/* <InboxTable inboxes={inboxes} /> */}
     </div>
   );
 }
