@@ -126,7 +126,7 @@ export function HomeTertiaryMenu() {
           <span>{addOnItem.label}</span>
         </Link>
       </nav>
-      <div className="flex-1" />
+      {/* Removed <div className="flex-1" /> to eliminate extra white space at the bottom */}
     </aside>
   );
 }
