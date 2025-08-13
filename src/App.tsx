@@ -258,7 +258,7 @@ function AppLayout() {
         >
           <Routes>
             <Route path="/" element={<Products />} />
-            <Route path="/app/*" element={<AppPage />} />
+            <Route path="/app" element={<AppPage />} />
             <Route path="/orders" element={<PhoneSystemOrders />} />
             <Route path="/system-health" element={<SystemHealth />} />
             <Route path="/reports" element={<Reports />} />
@@ -347,8 +347,8 @@ function AppInner() {
     );
   }
 
-  // If /app/*, render AppPage (with its own navs)
-  if (location.pathname.startsWith("/app")) {
+  // If /app, render only the AppPage (no navs, no top bar)
+  if (location.pathname === "/app") {
     return (
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>

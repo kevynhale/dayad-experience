@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Phone,
   Inbox,
@@ -11,7 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
   {
@@ -19,57 +19,49 @@ const NAV_ITEMS = [
     icon: <Phone className="w-6 h-6" />,
     activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
     key: "phone",
-    to: "/app",
-    match: /^\/app\/?$/,
+    path: "phone",
   },
   {
     label: "Inbox",
     icon: <Inbox className="w-6 h-6" />,
     key: "inbox",
-    to: "/app/inbox",
-    match: /^\/app\/inbox/,
+    path: "inbox",
   },
   {
     label: "Meetings",
     icon: <Video className="w-6 h-6" />,
     key: "meetings",
-    to: "/app/meetings",
-    match: /^\/app\/meetings/,
+    path: "meetings",
   },
   {
     label: "Engage",
     icon: <Waves className="w-6 h-6" />,
     key: "engage",
-    to: "/app/engage",
-    match: /^\/app\/engage/,
+    path: "engage",
   },
   {
     label: "Contacts",
     icon: <Users className="w-6 h-6" />,
     key: "contacts",
-    to: "/app/contacts",
-    match: /^\/app\/contacts/,
+    path: "contacts",
   },
   {
     label: "Contact Center",
     icon: <Headphones className="w-6 h-6" />,
     key: "contact-center",
-    to: "/app/contact-center",
-    match: /^\/app\/contact-center/,
+    path: "contact-center",
   },
   {
     label: "Webinars",
     icon: <Megaphone className="w-6 h-6" />,
     key: "webinars",
-    to: "/app/webinars",
-    match: /^\/app\/webinars/,
+    path: "webinars",
   },
   {
     label: "Analytics",
     icon: <LineChart className="w-6 h-6" />,
     key: "analytics",
-    to: "/app/analytics",
-    match: /^\/app\/analytics/,
+    path: "analytics",
   },
 ];
 
@@ -93,60 +85,57 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
 }
 
 export function AppSideNav() {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = React.useState(true);
+  const navigate = useNavigate();
   const location = useLocation();
 
-  // Helper: determine if a nav item is active based on current path
-  function isActive(item: typeof NAV_ITEMS[number]) {
-    return item.match.test(location.pathname);
-  }
+  // Determine active tab from the current route
+  // /app, /app/phone, /app/inbox, etc.
+  const match = location.pathname.match(/^\/app\/([^/]+)/);
+  const activeTab = match ? match[1] : "phone";
 
   return (
     <nav
-      className={`flex flex-col bg-black transition-all duration-200 ${
+      className={`flex flex-col bg-black h-full transition-all duration-200 ${
         expanded ? "w-44" : "w-16"
       }`}
       style={{
         minWidth: expanded ? 176 : 64,
-        height: "calc(100vh - 46px)",
+        height: "100vh",
         borderRadius: 0,
         boxShadow: "none",
       }}
     >
       <div className="flex flex-col flex-1 gap-0 mt-2">
         {NAV_ITEMS.map((item) => {
-          const active = isActive(item);
+          const isActive = activeTab === item.path;
           if (expanded) {
             return (
-              <NavLink
+              <button
                 key={item.key}
-                to={item.to}
-                end={item.key === "phone"}
-                className={({ isActive: navActive }) =>
-                  [
-                    "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
-                  ].join(" ")
-                }
+                className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer w-full
+                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
+                `}
                 style={{
                   minHeight: 48,
                   height: 48,
-                  borderRadius: active ? 12 : 0,
+                  borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
-                  textDecoration: "none",
                 }}
-                tabIndex={0}
+                onClick={() => navigate(`/app/${item.path}`)}
+                aria-current={isActive ? "page" : undefined}
+                type="button"
               >
                 <span
                   className={`flex items-center justify-center mr-2 ${
-                    active ? "text-[#1a7f4e]" : "text-white"
+                    isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                 >
-                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                  {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
                 <span
                   className={`pr-2 text-[13px] font-normal tracking-tight ${
-                    active ? "text-[#1a7f4e]" : "text-white"
+                    isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                   style={{
                     fontWeight: 400,
@@ -158,39 +147,35 @@ export function AppSideNav() {
                 >
                   {item.label}
                 </span>
-              </NavLink>
+              </button>
             );
           } else {
             return (
-              <NavLink
+              <button
                 key={item.key}
-                to={item.to}
-                end={item.key === "phone"}
-                className={({ isActive: navActive }) =>
-                  [
-                    "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
-                  ].join(" ")
-                }
+                className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer w-full
+                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
+                `}
                 style={{
                   minHeight: 48,
                   height: 48,
                   width: 48,
-                  borderRadius: active ? 12 : 0,
+                  borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
-                  textDecoration: "none",
                 }}
                 title={item.label}
-                tabIndex={0}
+                onClick={() => navigate(`/app/${item.path}`)}
+                aria-current={isActive ? "page" : undefined}
+                type="button"
               >
                 <span
                   className={`flex items-center justify-center ${
-                    active ? "text-[#1a7f4e]" : "text-white"
+                    isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                 >
-                  {active && item.activeIcon ? item.activeIcon : item.icon}
+                  {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
-              </NavLink>
+              </button>
             );
           }
         })}
