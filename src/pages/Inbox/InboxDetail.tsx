@@ -325,19 +325,19 @@ export default function InboxDetail() {
             <TabsList className="flex items-end bg-transparent px-8 mb-0 border-0 rounded-none">
               <TabsTrigger
                 value="general"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
                 General
               </TabsTrigger>
               <TabsTrigger
                 value="settings"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
                 Settings
               </TabsTrigger>
               <TabsTrigger
                 value="channels"
-                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-black data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
               >
                 Channels
               </TabsTrigger>
