@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
+import { INITIAL_ROLES_WITH_COUNTS, INITIAL_USERS } from "@/data/initialModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Info, Lock, ChevronDown } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-// Permissions tree (copied from RolesAndPermissions)
 const PERMISSIONS = [
   {
     key: "manage_phone_system",
@@ -72,7 +72,6 @@ const PERMISSIONS = [
   },
 ];
 
-// Helper to render permissions tree
 function renderPermissions(perms: any[], depth = 0) {
   return perms.map((perm) => (
     <div key={perm.key} className="mb-2" style={{ marginLeft: depth * 28 }}>
@@ -97,6 +96,22 @@ function renderPermissions(perms: any[], depth = 0) {
   ));
 }
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  "Active": "bg-gray-100 text-gray-800",
+  "Inactive": "bg-gray-100 text-gray-800",
+  "Invite sent": "bg-gray-100 text-gray-800",
+  "No products": "bg-gray-100 text-gray-800",
+};
+
 export default function RoleDetail() {
   const { roleName } = useParams<{ roleName: string }>();
   const navigate = useNavigate();
@@ -105,6 +120,40 @@ export default function RoleDetail() {
   const role = INITIAL_ROLES_WITH_COUNTS.find(
     (r) => r.name.toLowerCase() === decodeURIComponent(roleName || "").toLowerCase()
   );
+
+  // Users with this role
+  const allUsers = INITIAL_USERS;
+  const usersWithRole = useMemo(
+    () =>
+      allUsers.filter(
+        (u) =>
+          (u.role || "").toLowerCase() ===
+          (role?.name || "").toLowerCase()
+      ),
+    [role, allUsers]
+  );
+
+  // Table state
+  const [search, setSearch] = useState("");
+  const [sortAsc, setSortAsc] = useState(true);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+
+  // Filter and sort
+  const filtered = usersWithRole.filter(
+    (u) =>
+      u.name.toLowerCase().includes(search.toLowerCase()) ||
+      u.email.toLowerCase().includes(search.toLowerCase()) ||
+      u.status.toLowerCase().includes(search.toLowerCase())
+  );
+  const sorted = [...filtered].sort((a, b) =>
+    sortAsc
+      ? a.name.localeCompare(b.name)
+      : b.name.localeCompare(a.name)
+  );
+  const total = sorted.length;
+  const pageCount = Math.max(1, Math.ceil(total / rowsPerPage));
+  const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   if (!role) {
     return (
@@ -141,7 +190,7 @@ export default function RoleDetail() {
               </span>
             )}
           </div>
-          <div className="text-lg text-gray-500 mt-1">{role.users} users</div>
+          <div className="text-lg text-gray-500 mt-1">{usersWithRole.length} users</div>
         </div>
         <div>
           <button
@@ -240,7 +289,123 @@ export default function RoleDetail() {
             </div>
           </TabsContent>
           <TabsContent value="users" className="pt-8">
-            <div className="p-8 text-gray-500">Users with this role will appear here.</div>
+            <div className="flex flex-col bg-white border border-gray-200 rounded-lg overflow-hidden">
+              {/* Search and table header */}
+              <div className="flex items-center px-6 py-4 border-b border-gray-200">
+                <input
+                  className="w-72 border border-gray-200 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 bg-gray-50"
+                  placeholder="Search..."
+                  value={search}
+                  onChange={e => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Search users"
+                />
+                <div className="flex-1" />
+              </div>
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-base">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left font-medium px-6 py-3 cursor-pointer select-none" onClick={() => setSortAsc((v) => !v)}>
+                        <span className="inline-flex items-center gap-1">
+                          {sortAsc ? (
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                          ) : (
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                          )}
+                          Name
+                        </span>
+                      </th>
+                      <th className="text-left font-medium px-6 py-3">Email</th>
+                      <th className="text-left font-medium px-6 py-3">Status</th>
+                      <th className="text-left font-medium px-6 py-3">Role</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paged.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="text-center py-8 text-gray-400">
+                          No users found.
+                        </td>
+                      </tr>
+                    )}
+                    {paged.map((user) => (
+                      <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50 transition">
+                        <td className="px-6 py-3 flex items-center gap-3">
+                          <Avatar className="w-8 h-8">
+                            {user.avatar ? (
+                              <AvatarImage src={user.avatar} alt={user.name} />
+                            ) : (
+                              <AvatarFallback>
+                                {getInitials(user.name)}
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          <span className="font-medium text-black">{user.name}</span>
+                        </td>
+                        <td className="px-6 py-3">{user.email}</td>
+                        <td className="px-6 py-3">
+                          <span
+                            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[user.status] || "bg-gray-100 text-gray-800"}`}
+                            style={{ minWidth: 60, textAlign: "center" }}
+                          >
+                            {user.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-3">{user.role}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {/* Pagination */}
+              <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600">Rows per page</span>
+                  <select
+                    className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
+                    value={rowsPerPage}
+                    onChange={e => {
+                      setRowsPerPage(Number(e.target.value));
+                      setPage(1);
+                    }}
+                  >
+                    {[10, 25, 50, 100].map(n => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="text-sm text-gray-600">
+                  {total === 0
+                    ? "0"
+                    : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                    type="button"
+                  >
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </button>
+                  <span className="text-sm text-black">{`Page ${page} / ${pageCount}`}</span>
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === pageCount || pageCount === 0}
+                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                    aria-label="Next page"
+                    type="button"
+                  >
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
