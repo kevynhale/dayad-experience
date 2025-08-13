@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { INBOXES } from "@/components/InboxTable";
-import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowRight, ExternalLink as ExtLink, Users } from "lucide-react";
+import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowUp, ArrowDown, ExternalLink as ExtLink, Users } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/context/AccountContext";
 
@@ -106,6 +106,7 @@ export default function InboxDetail() {
   const [roleFilter, setRoleFilter] = useState<"agent" | "supervisor" | "none" | "all">("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
 
   // Channels tab state
   const [selectedChannel, setSelectedChannel] = useState("email");
@@ -147,9 +148,15 @@ export default function InboxDetail() {
   if (roleFilter === "supervisor") filteredUsers = filteredUsers.filter((u) => u.supervisor);
   if (roleFilter === "none") filteredUsers = filteredUsers.filter((u) => !u.agent && !u.supervisor);
 
-  const total = filteredUsers.length;
+  // Sorting
+  const sortedUsers = [...filteredUsers].sort((a, b) => {
+    if (nameSort === "asc") return a.name.localeCompare(b.name);
+    return b.name.localeCompare(a.name);
+  });
+
+  const total = sortedUsers.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const pagedUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize);
+  const pagedUsers = sortedUsers.slice((page - 1) * pageSize, page * pageSize);
 
   if (!inbox) {
     return (
@@ -468,14 +475,18 @@ export default function InboxDetail() {
                 <table className="w-full text-base">
                   <thead className="sticky top-0 z-10 bg-white">
                     <tr className="border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 w-1/2">
+                      <th className="text-left font-medium px-6 py-3 w-1/2 cursor-pointer select-none" onClick={() => setNameSort((s) => (s === "asc" ? "desc" : "asc"))}>
                         <button
                           className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
                           type="button"
                           tabIndex={0}
                         >
+                          {nameSort === "asc" ? (
+                            <ArrowUp className="w-4 h-4 text-gray-500" />
+                          ) : (
+                            <ArrowDown className="w-4 h-4 text-gray-500" />
+                          )}
                           Name
-                          <ChevronDownIcon />
                         </button>
                       </th>
                       <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
@@ -624,14 +635,5 @@ export default function InboxDetail() {
         </Tabs>
       </div>
     </div>
-  );
-}
-
-// Simple chevron down icon for table header
-function ChevronDownIcon() {
-  return (
-    <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-      <path d="M6 9l6 6 6-6" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
   );
 }
