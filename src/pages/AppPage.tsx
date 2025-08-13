@@ -21,8 +21,22 @@ const AppHome = () => (
   </div>
 );
 
+const getAppTabFromPath = (pathname: string) => {
+  if (pathname === "/app" || pathname.startsWith("/app/phone")) return "phone";
+  if (pathname.startsWith("/app/inbox")) return "inbox";
+  if (pathname.startsWith("/app/meetings")) return "meetings";
+  if (pathname.startsWith("/app/engage")) return "engage";
+  if (pathname.startsWith("/app/contacts")) return "contacts";
+  if (pathname.startsWith("/app/contact-center")) return "contact-center";
+  if (pathname.startsWith("/app/webinars")) return "webinars";
+  if (pathname.startsWith("/app/analytics")) return "analytics";
+  return "";
+};
+
 const AppPage = () => {
   const location = useLocation();
+  const tab = getAppTabFromPath(location.pathname);
+
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <AppTopBar />
@@ -39,7 +53,7 @@ const AppPage = () => {
             height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
           }}
         >
-          <AppInspectorPanel tab="phone" />
+          <AppInspectorPanel tab={tab} />
         </div>
         {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
