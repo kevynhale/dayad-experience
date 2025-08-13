@@ -633,6 +633,11 @@ export default function InboxDetail() {
                 </div>
               </div>
             </div>
+            {/* Main inboxes table, always in sync with team roles */}
+            <div className="mt-12">
+              <h2 className="text-xl font-bold mb-4">All Inboxes</h2>
+              <InboxTable inboxes={inboxes} />
+            </div>
           </TabsContent>
           {/* Settings Tab */}
           <TabsContent value="settings" className="pt-6">
@@ -675,9 +680,6 @@ export default function InboxDetail() {
           </TabsContent>
         </Tabs>
       </div>
-      {/* Pass updated inboxes to the main InboxTable so avatars update everywhere */}
-      {/* This is optional, but demonstrates state sync */}
-      {/* <InboxTable inboxes={inboxes} /> */}
     </div>
   );
 }
