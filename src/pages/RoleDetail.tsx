@@ -202,58 +202,63 @@ export default function RoleDetail() {
       {/* Tabs */}
       <div className="px-8">
         <Tabs defaultValue="overview" className="w-full">
-          <div className="flex items-end">
-            <TabsList
-              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
+          <div className="flex flex-col items-stretch" style={{margin:0,padding:0}}>
+            <div className="flex items-end" style={{margin:0,padding:0}}>
+              <TabsList
+                className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
+                style={{
+                  boxShadow: "none",
+                  borderRadius: 0,
+                  paddingLeft: 0,
+                  justifyContent: "flex-start",
+                  gap: 0,
+                  minHeight: 0,
+                  margin: 0,
+                }}
+              >
+                <TabsTrigger
+                  value="overview"
+                  className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                  style={{
+                    background: "transparent",
+                    boxShadow: "none",
+                    borderRadius: 0,
+                    minWidth: 0,
+                    transition: "color 0.15s",
+                    zIndex: 10,
+                    margin: 0,
+                  }}
+                >
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger
+                  value="users"
+                  className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+                  style={{
+                    background: "transparent",
+                    boxShadow: "none",
+                    borderRadius: 0,
+                    minWidth: 0,
+                    transition: "color 0.15s",
+                    zIndex: 10,
+                    margin: 0,
+                  }}
+                >
+                  Users
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            {/* Divider line under the tab row, flush with blue underline */}
+            <div
               style={{
-                boxShadow: "none",
-                borderRadius: 0,
-                paddingLeft: 0,
-                justifyContent: "flex-start",
-                gap: 0,
-                minHeight: 0,
+                width: "100%",
+                height: 1,
+                background: "#e5e7eb",
+                margin: 0,
+                padding: 0,
               }}
-            >
-              <TabsTrigger
-                value="overview"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-                style={{
-                  background: "transparent",
-                  boxShadow: "none",
-                  borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
-                  zIndex: 10,
-                }}
-              >
-                Overview
-              </TabsTrigger>
-              <TabsTrigger
-                value="users"
-                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-                style={{
-                  background: "transparent",
-                  boxShadow: "none",
-                  borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
-                  zIndex: 10,
-                }}
-              >
-                Users
-              </TabsTrigger>
-            </TabsList>
+            />
           </div>
-          {/* Divider line under the tab row */}
-          <div
-            style={{
-              width: "100%",
-              height: 1,
-              background: "#e5e7eb",
-              marginTop: 0,
-              marginBottom: 0,
-            }}
-          />
           <TabsContent value="overview" className="pt-8">
             <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
               {/* Details card */}
