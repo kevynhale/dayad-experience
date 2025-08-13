@@ -8,6 +8,23 @@ type AppInspectorPanelProps = {
 };
 
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
+  if (tab !== "phone") {
+    // Empty white panel for all other tabs
+    return (
+      <aside
+        className="flex flex-col h-full"
+        style={{
+          width: "100%",
+          maxWidth: 270,
+          minWidth: 0,
+          background: "#fff",
+          borderRight: "1px solid rgba(88,121,143,0.5)",
+          boxSizing: "border-box",
+        }}
+      />
+    );
+  }
+
   // Only Phone tab for now
   return (
     <aside
@@ -16,7 +33,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         width: "100%",
         maxWidth: 270,
         minWidth: 0,
-        background: "#f7f7f7",
+        background: "#fff",
         borderRight: "1px solid rgba(88,121,143,0.5)",
         boxSizing: "border-box",
       }}
@@ -88,7 +105,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         className="flex items-center gap-3 px-5 py-4 border-t"
         style={{
           borderTop: "1px solid #d1d5db",
-          background: "#f7f7f7",
+          background: "#fff",
         }}
       >
         <Phone className="w-5 h-5 text-black" />
