@@ -41,14 +41,11 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       {/* Header */}
       <div className="pt-6 pb-2">
         <h2 className="font-bold text-lg mb-5 pl-2">Phone</h2>
-        {/* Centered, nearly full-width Dial button with 5px space on each side, aligned with title */}
+        {/* Dial button fills container, aligned with title */}
         <div className="pl-2" style={{ width: "100%", display: "flex", justifyContent: "center" }}>
           <button
-            className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900"
+            className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900 w-full"
             style={{
-              width: "calc(100% - 15px)", // 5px margin + 10px right
-              marginLeft: 0,
-              marginRight: 5,
               minWidth: 0,
               height: 32,
               fontSize: 13,
