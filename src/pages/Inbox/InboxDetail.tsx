@@ -3,10 +3,10 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { INITIAL_USERS } from "@/data/initialModel";
 import { INBOXES } from "@/components/InboxTable";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowRight, ExternalLink as ExtLink, Users } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useAccount } from "@/context/AccountContext";
 
 function getInitials(name: string) {
   return name
@@ -92,6 +92,8 @@ export default function InboxDetail() {
   const inboxId = Number(id);
   const inbox = INBOXES.find((i) => i.id === inboxId);
   const navigate = useNavigate();
+  const { data } = useAccount();
+  const realUsers = data.users;
 
   // For prev/next navigation
   const sorted = [...INBOXES].sort((a, b) => a.id - b.id);
@@ -111,28 +113,28 @@ export default function InboxDetail() {
   const [webchatEnabled, setWebchatEnabled] = useState(false);
 
   // Build a lookup for agent/supervisor roles for each user in this inbox
-  const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
+  // inbox.team is an array of user objects with id, agent, supervisor, etc.
+  let teamMembers: any[] = [];
   if (inbox && Array.isArray(inbox.team)) {
-    for (const member of inbox.team) {
-      teamMap[member.id] = {
-        agent: !!member.agent,
-        supervisor: !!member.supervisor,
-      };
-    }
+    // For each team member in inbox.team, find the real user and merge agent/supervisor
+    teamMembers = inbox.team
+      .map((member: any) => {
+        const realUser = realUsers.find((u: any) => u.id === member.id);
+        if (!realUser) return null;
+        return {
+          ...realUser,
+          agent: !!member.agent,
+          supervisor: !!member.supervisor,
+        };
+      })
+      .filter(Boolean);
   }
 
-  // Show all users, with their agent/supervisor status for this inbox
-  let allUsers = INITIAL_USERS.map((user) => ({
-    ...user,
-    agent: teamMap[user.id]?.agent ?? false,
-    supervisor: teamMap[user.id]?.supervisor ?? false,
-  }));
-
   // Calculate seats used: users with at least one role (agent or supervisor)
-  const seatsUsed = allUsers.filter(u => u.agent || u.supervisor).length;
+  const seatsUsed = teamMembers.filter(u => u.agent || u.supervisor).length;
 
   // Filtering
-  let filteredUsers = allUsers;
+  let filteredUsers = teamMembers;
   if (teamSearch) {
     filteredUsers = filteredUsers.filter(
       (user) =>
@@ -488,7 +490,7 @@ export default function InboxDetail() {
                       </tr>
                     ) : (
                       pagedUsers.map((user) => (
-                        <tr key={user.email} className="border-b last:border-b-0 border-gray-100">
+                        <tr key={user.id} className="border-b last:border-b-0 border-gray-100">
                           <td className="px-6 py-3 flex items-center gap-3">
                             <Avatar className="w-9 h-9">
                               {user.avatar ? (
