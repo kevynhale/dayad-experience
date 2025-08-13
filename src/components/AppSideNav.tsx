@@ -100,12 +100,12 @@ export function AppSideNav() {
               <div
                 key={item.key}
                 className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer
-                  ${isActive ? "bg-white" : "hover:bg-white/10"}
+                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
                 style={{
                   minHeight: 48,
                   height: 48,
-                  borderRadius: 0,
+                  borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
                 }}
               >
@@ -137,13 +137,13 @@ export function AppSideNav() {
               <div
                 key={item.key}
                 className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer
-                  ${isActive ? "bg-white" : "hover:bg-white/10"}
+                  ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
                 style={{
                   minHeight: 48,
                   height: 48,
                   width: 48,
-                  borderRadius: 0,
+                  borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
                 }}
                 title={item.label}
