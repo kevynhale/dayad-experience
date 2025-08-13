@@ -224,7 +224,7 @@ export function AppSideNav() {
           </button>
           {menuOpen && (
             <div
-              className="absolute left-1/2 bottom-14 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100"
+              className="group absolute left-1/2 bottom-14 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 transition-colors duration-150 group-hover:bg-gray-50"
               style={{
                 minWidth: 180,
                 maxWidth: 240,
