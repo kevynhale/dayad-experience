@@ -1,12 +1,19 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
 import {
   Phone,
+  PhoneIcon,
   Inbox,
+  InboxIcon,
   Video,
+  VideoIcon,
   Users,
+  UsersIcon,
   Headphones,
+  HeadphonesIcon,
   Megaphone,
+  MegaphoneIcon,
   LineChart,
+  LineChartIcon,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -18,6 +25,7 @@ const NAV_ITEMS = [
   {
     label: "Phone",
     icon: Phone,
+    solidIcon: PhoneIcon,
     key: "phone",
     to: "/app",
     match: /^\/app\/?$/,
@@ -25,6 +33,7 @@ const NAV_ITEMS = [
   {
     label: "Inbox",
     icon: Inbox,
+    solidIcon: InboxIcon,
     key: "inbox",
     to: "/app/inbox",
     match: /^\/app\/inbox/,
@@ -32,6 +41,7 @@ const NAV_ITEMS = [
   {
     label: "Meetings",
     icon: Video,
+    solidIcon: VideoIcon,
     key: "meetings",
     to: "/app/meetings",
     match: /^\/app\/meetings/,
@@ -39,6 +49,7 @@ const NAV_ITEMS = [
   {
     label: "Contacts",
     icon: Users,
+    solidIcon: UsersIcon,
     key: "contacts",
     to: "/app/contacts",
     match: /^\/app\/contacts/,
@@ -46,6 +57,7 @@ const NAV_ITEMS = [
   {
     label: "Contact Center",
     icon: Headphones,
+    solidIcon: HeadphonesIcon,
     key: "contact-center",
     to: "/app/contact-center",
     match: /^\/app\/contact-center/,
@@ -53,6 +65,7 @@ const NAV_ITEMS = [
   {
     label: "Webinars",
     icon: Megaphone,
+    solidIcon: MegaphoneIcon,
     key: "webinars",
     to: "/app/webinars",
     match: /^\/app\/webinars/,
@@ -60,6 +73,7 @@ const NAV_ITEMS = [
   {
     label: "Analytics",
     icon: LineChart,
+    solidIcon: LineChartIcon,
     key: "analytics",
     to: "/app/analytics",
     match: /^\/app\/analytics/,
@@ -157,6 +171,7 @@ export function AppSideNav() {
       <div className="flex flex-col flex-1 gap-0 mt-2">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
+          const Icon = active ? item.solidIcon : item.icon;
           if (expanded) {
             return (
               <NavLink
@@ -179,11 +194,11 @@ export function AppSideNav() {
                 tabIndex={0}
               >
                 <span className="flex items-center justify-center mr-4">
-                  <item.icon
+                  <Icon
                     className="w-6 h-6"
                     color={active ? GOTO_GREEN : "#fff"}
-                    strokeWidth={2}
-                    fill="none"
+                    strokeWidth={active ? 2.2 : 1.7}
+                    fill={active ? GOTO_GREEN : "none"}
                   />
                 </span>
                 <span
@@ -196,7 +211,7 @@ export function AppSideNav() {
                     maxWidth: 90,
                     lineHeight: "1.2",
                     display: "block",
-                    fontSize: "13px",
+                    fontSize: "11px",
                   }}
                 >
                   {item.label}
@@ -227,11 +242,11 @@ export function AppSideNav() {
                 tabIndex={0}
               >
                 <span className="flex items-center justify-center">
-                  <item.icon
+                  <Icon
                     className="w-6 h-6"
                     color={active ? GOTO_GREEN : "#fff"}
-                    strokeWidth={2}
-                    fill="none"
+                    strokeWidth={active ? 2.2 : 1.7}
+                    fill={active ? GOTO_GREEN : "none"}
                   />
                 </span>
               </NavLink>
