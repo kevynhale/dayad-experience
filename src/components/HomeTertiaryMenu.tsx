@@ -73,7 +73,10 @@ export function HomeTertiaryMenu() {
   const isAddOnActive = isActive(addOnItem.to);
 
   return (
-    <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px]">
+    <aside
+      className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col w-64 min-w-[220px]"
+      style={{ height: "calc(100vh - 46px)" }}
+    >
       <div className="px-6 mb-6 pt-6">
         <h2 className="text-2xl font-bold text-black dark:text-white">Home</h2>
       </div>
@@ -126,7 +129,6 @@ export function HomeTertiaryMenu() {
           <span>{addOnItem.label}</span>
         </Link>
       </nav>
-      {/* Removed <div className="flex-1" /> to eliminate extra white space at the bottom */}
     </aside>
   );
 }
