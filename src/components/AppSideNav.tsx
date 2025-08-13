@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Phone,
   Inbox,
@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
   {
@@ -19,49 +18,41 @@ const NAV_ITEMS = [
     icon: <Phone className="w-6 h-6" />,
     activeIcon: <Phone className="w-6 h-6 text-[#1a7f4e]" />,
     key: "phone",
-    path: "phone",
   },
   {
     label: "Inbox",
     icon: <Inbox className="w-6 h-6" />,
     key: "inbox",
-    path: "inbox",
   },
   {
     label: "Meetings",
     icon: <Video className="w-6 h-6" />,
     key: "meetings",
-    path: "meetings",
   },
   {
     label: "Engage",
     icon: <Waves className="w-6 h-6" />,
     key: "engage",
-    path: "engage",
   },
   {
     label: "Contacts",
     icon: <Users className="w-6 h-6" />,
     key: "contacts",
-    path: "contacts",
   },
   {
     label: "Contact Center",
     icon: <Headphones className="w-6 h-6" />,
     key: "contact-center",
-    path: "contact-center",
   },
   {
     label: "Webinars",
     icon: <Megaphone className="w-6 h-6" />,
     key: "webinars",
-    path: "webinars",
   },
   {
     label: "Analytics",
     icon: <LineChart className="w-6 h-6" />,
     key: "analytics",
-    path: "analytics",
   },
 ];
 
@@ -85,14 +76,9 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
 }
 
 export function AppSideNav() {
-  const [expanded, setExpanded] = React.useState(true);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  // Determine active tab from the current route
-  // /app, /app/phone, /app/inbox, etc.
-  const match = location.pathname.match(/^\/app\/([^/]+)/);
-  const activeTab = match ? match[1] : "phone";
+  const [expanded, setExpanded] = useState(true);
+  // For demo, Phone is always active
+  const activeKey = "phone";
 
   return (
     <nav
@@ -107,13 +93,13 @@ export function AppSideNav() {
       }}
     >
       <div className="flex flex-col flex-1 gap-0 mt-2">
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeTab === item.path;
+        {NAV_ITEMS.map((item, idx) => {
+          const isActive = item.key === activeKey;
           if (expanded) {
             return (
-              <button
+              <div
                 key={item.key}
-                className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer w-full
+                className={`flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer
                   ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
                 style={{
@@ -122,9 +108,6 @@ export function AppSideNav() {
                   borderRadius: isActive ? 12 : 0,
                   boxShadow: "none",
                 }}
-                onClick={() => navigate(`/app/${item.path}`)}
-                aria-current={isActive ? "page" : undefined}
-                type="button"
               >
                 <span
                   className={`flex items-center justify-center mr-2 ${
@@ -147,13 +130,13 @@ export function AppSideNav() {
                 >
                   {item.label}
                 </span>
-              </button>
+              </div>
             );
           } else {
             return (
-              <button
+              <div
                 key={item.key}
-                className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer w-full
+                className={`flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer
                   ${isActive ? "bg-white rounded-lg" : "hover:bg-white/10"}
                 `}
                 style={{
@@ -164,9 +147,6 @@ export function AppSideNav() {
                   boxShadow: "none",
                 }}
                 title={item.label}
-                onClick={() => navigate(`/app/${item.path}`)}
-                aria-current={isActive ? "page" : undefined}
-                type="button"
               >
                 <span
                   className={`flex items-center justify-center ${
@@ -175,7 +155,7 @@ export function AppSideNav() {
                 >
                   {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
-              </button>
+              </div>
             );
           }
         })}
