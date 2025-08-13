@@ -1,22 +1,10 @@
+import React from "react";
 import { Routes, Route, Outlet } from "react-router-dom";
 
-const AppHome = () => (
-  <div>
-    <h1>Phone (AppHome)</h1>
-  </div>
-);
+const AppHome = () => <div>AppHome</div>;
+const AppInbox = () => <div>AppInbox</div>;
 
-const AppInbox = () => (
-  <div>
-    <h1>Inbox Center</h1>
-  </div>
-);
-
-const AppLayout = () => (
-  <div>
-    <Outlet />
-  </div>
-);
+const AppLayout = () => <Outlet />;
 
 const AppPage = () => (
   <Routes>
