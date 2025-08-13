@@ -168,7 +168,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     { label: "Administration", href: "#" },
     { label: "Analytics", href: "#" },
     { label: "Integrations", href: "#" },
-    { label: "Web", href: "#" },
+    { label: "Web", href: "/app" }, // <-- updated to link to /app
   ];
 
   return (
@@ -322,30 +322,64 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 }}
               >
                 <div className="flex flex-col py-1" style={{ minWidth: 180 }}>
-                  {appMenuItems.map((item) => (
-                    <button
-                      key={item.label}
-                      className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
-                      style={{
-                        background: "none",
-                        border: "none",
-                        outline: "none",
-                        cursor: "pointer",
-                        fontSize: 15,
-                        fontWeight: 400,
-                        letterSpacing: 0,
-                        borderRadius: 0,
-                        paddingLeft: 18,
-                        paddingRight: 18,
-                        paddingTop: 10,
-                        paddingBottom: 10,
-                      }}
-                      tabIndex={0}
-                      onClick={() => setAppsMenuOpen(false)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
+                  {appMenuItems.map((item) =>
+                    item.href && item.href.startsWith("/")
+                      ? (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                          style={{
+                            background: "none",
+                            border: "none",
+                            outline: "none",
+                            cursor: "pointer",
+                            fontSize: 15,
+                            fontWeight: 400,
+                            letterSpacing: 0,
+                            borderRadius: 0,
+                            paddingLeft: 18,
+                            paddingRight: 18,
+                            paddingTop: 10,
+                            paddingBottom: 10,
+                            textDecoration: "none",
+                            display: "block",
+                          }}
+                          tabIndex={0}
+                          onClick={e => {
+                            setAppsMenuOpen(false);
+                            // Use window.location to ensure full navigation
+                            window.location.href = item.href;
+                          }}
+                        >
+                          {item.label}
+                        </a>
+                      )
+                      : (
+                        <button
+                          key={item.label}
+                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                          style={{
+                            background: "none",
+                            border: "none",
+                            outline: "none",
+                            cursor: "pointer",
+                            fontSize: 15,
+                            fontWeight: 400,
+                            letterSpacing: 0,
+                            borderRadius: 0,
+                            paddingLeft: 18,
+                            paddingRight: 18,
+                            paddingTop: 10,
+                            paddingBottom: 10,
+                          }}
+                          tabIndex={0}
+                          onClick={() => setAppsMenuOpen(false)}
+                        >
+                          {item.label}
+                        </button>
+                      )
+                  )}
                 </div>
               </PopoverContent>
             </Popover>
