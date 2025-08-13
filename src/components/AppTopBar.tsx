@@ -145,25 +145,41 @@ function ProfileDropdown({
 
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [hover, setHover] = useState(false);
-  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const avatarRef = useRef<HTMLDivElement | null>(null);
 
-  // Close dropdown on outside click
+  // Close account dropdown on outside click
   React.useEffect(() => {
-    if (!dropdownOpen) return;
+    if (!accountDropdownOpen) return;
+    function handle(e: MouseEvent) {
+      if (
+        accountBtnRef.current &&
+        !accountBtnRef.current.contains(e.target as Node)
+      ) {
+        setAccountDropdownOpen(false);
+      }
+    }
+    window.addEventListener("mousedown", handle);
+    return () => window.removeEventListener("mousedown", handle);
+  }, [accountDropdownOpen]);
+
+  // Close profile dropdown on outside click
+  React.useEffect(() => {
+    if (!profileDropdownOpen) return;
     function handle(e: MouseEvent) {
       if (
         avatarRef.current &&
         !avatarRef.current.contains(e.target as Node)
       ) {
-        setDropdownOpen(false);
+        setProfileDropdownOpen(false);
       }
     }
     window.addEventListener("mousedown", handle);
     return () => window.removeEventListener("mousedown", handle);
-  }, [dropdownOpen]);
+  }, [profileDropdownOpen]);
 
   // Demo user/avatar
   const user = {
@@ -174,7 +190,7 @@ export function AppTopBar() {
 
   // Button background: white by default, gray on hover or open
   const btnBg =
-    hover || dropdownOpen
+    hover || accountDropdownOpen
       ? "bg-gray-100"
       : "bg-white";
 
@@ -187,24 +203,24 @@ export function AppTopBar() {
       {/* Account name with dropdown */}
       <div className="relative">
         <button
-          ref={btnRef}
+          ref={accountBtnRef}
           className={`flex items-center gap-1 text-lg font-medium text-black rounded-md px-3 py-1 transition min-w-[220px] ${btnBg}`}
           style={{ minWidth: 220, maxWidth: 340 }}
           type="button"
-          onClick={() => setDropdownOpen((v) => !v)}
+          onClick={() => setAccountDropdownOpen((v) => !v)}
           aria-haspopup="listbox"
-          aria-expanded={dropdownOpen}
+          aria-expanded={accountDropdownOpen}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
         >
           <span className="truncate">{currentAccount}</span>
-          {dropdownOpen ? (
+          {accountDropdownOpen ? (
             <ChevronUp className="w-5 h-5 ml-1 text-gray-500" />
           ) : (
             <ChevronDown className="w-5 h-5 ml-1 text-gray-500" />
           )}
         </button>
-        {dropdownOpen && (
+        {accountDropdownOpen && (
           <div
             className="absolute left-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50"
             style={{
@@ -239,7 +255,7 @@ export function AppTopBar() {
                 }}
                 onClick={() => {
                   setCurrentAccount(account);
-                  setDropdownOpen(false);
+                  setAccountDropdownOpen(false);
                 }}
                 aria-selected={account === currentAccount}
                 role="option"
@@ -288,7 +304,7 @@ export function AppTopBar() {
             src={user.avatar}
             alt={user.name}
             className="w-8 h-8 rounded-full object-cover border border-gray-200 cursor-pointer"
-            onClick={() => setDropdownOpen((v) => !v)}
+            onClick={() => setProfileDropdownOpen((v) => !v)}
             aria-label="Open profile menu"
             tabIndex={0}
             style={{ outline: "none" }}
@@ -296,9 +312,9 @@ export function AppTopBar() {
           {/* Online dot */}
           <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full" />
           <ProfileDropdown
-            open={dropdownOpen}
+            open={profileDropdownOpen}
             anchorRef={avatarRef}
-            onClose={() => setDropdownOpen(false)}
+            onClose={() => setProfileDropdownOpen(false)}
             user={user}
             accountName={currentAccount}
           />
