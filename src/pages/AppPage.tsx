@@ -6,6 +6,7 @@ import AppContacts from "./app/Contacts";
 import AppContactCenter from "./app/ContactCenter";
 import AppWebinars from "./app/Webinars";
 import AppAnalytics from "./app/Analytics";
+import AppTest from "./app/Test";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 
@@ -43,6 +44,7 @@ const AppPage = () => (
       <Route path="contact-center" element={<AppContactCenter />} />
       <Route path="webinars" element={<AppWebinars />} />
       <Route path="analytics" element={<AppAnalytics />} />
+      <Route path="test" element={<AppTest />} />
       <Route path="*" element={<AppHome />} />
     </Route>
   </Routes>
