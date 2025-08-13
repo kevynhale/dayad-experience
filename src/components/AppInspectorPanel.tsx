@@ -17,6 +17,7 @@ const PHONE_TABS = [
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   const location = useLocation();
 
+  // Only show for phone tab
   if (tab !== "phone") {
     return (
       <aside
@@ -92,7 +93,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 end={tabItem.key === "calls"}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-1 w-full px-2 font-semibold transition-colors",
+                    "flex items-center gap-2 w-full px-5 py-3 font-semibold text-base transition-colors",
                     (active || isActive)
                       ? "bg-[#4b9b6a] text-white"
                       : "bg-transparent text-[#4b9b6a] hover:bg-[#e6f4ed]",
@@ -100,18 +101,14 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 }
                 style={{
                   borderRadius: 0,
-                  minHeight: "1rem",
-                  height: "1rem",
-                  fontSize: "0.85rem",
+                  minHeight: 44,
                   fontWeight: 600,
                   textDecoration: "none",
                   cursor: "pointer",
-                  paddingTop: 0,
-                  paddingBottom: 0,
                 }}
               >
-                <tabItem.icon className="w-3.5 h-3.5 mr-1" />
-                <span style={{ fontSize: "0.85rem", lineHeight: "1rem" }}>{tabItem.label}</span>
+                <tabItem.icon className="w-5 h-5 mr-2" />
+                {tabItem.label}
               </NavLink>
             );
           })}
