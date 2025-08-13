@@ -144,7 +144,7 @@ export default function Products() {
               <span className="text-3xl font-bold text-black">{item.value}</span>
               <span className="text-base text-gray-700 font-medium">{item.label}</span>
               {item.sub && (
-                <span className="text-xs text-gray-500 font-normal mt-1">
+                <span className="text-xs text-gray-500 font-normal mt-1" style={{ fontWeight: 400 }}>
                   {(item.sub as string[]).map((s, idx) => (
                     <div key={idx}>{s}</div>
                   ))}
