@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -18,22 +18,6 @@ const AppHome = () => (
     <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
   </div>
 );
-
-function getAppPageComponent(pathname: string) {
-  // Remove trailing slash for consistency
-  const path = pathname.replace(/\/$/, "");
-  if (path === "/app" || path === "/app/phone") return <Phone />;
-  if (path.startsWith("/app/phone/")) return <Phone />;
-  if (path === "/app/inbox") return <AppInbox />;
-  if (path === "/app/meetings") return <AppMeetings />;
-  if (path === "/app/engage") return <AppEngage />;
-  if (path === "/app/contacts") return <AppContacts />;
-  if (path === "/app/contact-center") return <AppContactCenter />;
-  if (path === "/app/webinars") return <AppWebinars />;
-  if (path === "/app/analytics") return <AppAnalytics />;
-  // fallback
-  return <AppHome />;
-}
 
 const AppPage = () => {
   const location = useLocation();
@@ -57,7 +41,19 @@ const AppPage = () => {
         {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
-            {getAppPageComponent(location.pathname)}
+            <Routes>
+              <Route path="/" element={<Phone />} />
+              <Route path="phone/*" element={<Phone />} />
+              <Route path="inbox" element={<AppInbox />} />
+              <Route path="meetings" element={<AppMeetings />} />
+              <Route path="engage" element={<AppEngage />} />
+              <Route path="contacts" element={<AppContacts />} />
+              <Route path="contact-center" element={<AppContactCenter />} />
+              <Route path="webinars" element={<AppWebinars />} />
+              <Route path="analytics" element={<AppAnalytics />} />
+              {/* fallback */}
+              <Route path="*" element={<AppHome />} />
+            </Routes>
           </div>
         </div>
       </div>
