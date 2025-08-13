@@ -224,7 +224,7 @@ export function AppSideNav() {
           </button>
           {menuOpen && (
             <div
-              className="absolute left-1/2 bottom-14 z-50 bg-gray-100 rounded-2xl shadow-2xl border border-gray-100"
+              className="absolute left-1/2 bottom-14 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100"
               style={{
                 minWidth: 180,
                 maxWidth: 240,
@@ -241,7 +241,7 @@ export function AppSideNav() {
                   <a
                     key={item.label}
                     href={item.href}
-                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-200 focus:bg-gray-200"
+                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-100 focus:bg-gray-100"
                     style={{
                       background: "none",
                       border: "none",
@@ -266,7 +266,7 @@ export function AppSideNav() {
                 ) : (
                   <button
                     key={item.label}
-                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-200 focus:bg-gray-200"
+                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-100 focus:bg-gray-100"
                     style={{
                       background: "none",
                       border: "none",
