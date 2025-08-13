@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { InboxTable, INBOXES } from "@/components/InboxTable";
+import React from "react";
+import { InboxTable } from "@/components/InboxTable";
 import { RightPanel } from "@/components/RightPanel";
 import { useNavigate } from "react-router-dom";
+import { useInboxState } from "../Inbox";
 
 const DEFAULT_VISIBLE = {
   name: true,
@@ -14,11 +15,14 @@ type ColumnKey = typeof DEFAULT_ORDER[number];
 const PANEL_WIDTH = 340;
 
 const Inboxes = () => {
-  const [rightPanelOpen, setRightPanelOpen] = useState(false);
-  const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
-  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-  const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
+  const [rightPanelOpen, setRightPanelOpen] = React.useState(false);
+  const [visible, setVisible] = React.useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
+  const [density, setDensity] = React.useState<"comfortable" | "compact">("comfortable");
+  const [columnOrder, setColumnOrder] = React.useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const navigate = useNavigate();
+
+  // Get shared inboxes state from context
+  const { inboxes } = useInboxState();
 
   // Handler for opening the right panel with correct props
   function handleOpenTablePanel(props: any) {
@@ -52,7 +56,7 @@ const Inboxes = () => {
   return (
     <div className="h-full w-full flex flex-col min-h-0 min-w-0 relative">
       <InboxTable
-        inboxes={INBOXES}
+        inboxes={inboxes}
         onOpenTablePanel={handleOpenTablePanel}
         visible={visible}
         density={density}
