@@ -15,8 +15,8 @@ const AppHome = () => (
     <div className="flex flex-1 min-h-0">
       <AppSideNav />
       <div className="flex-1 p-8">
-        <h1 className="text-3xl font-bold mb-4">App</h1>
-        <p className="text-lg text-gray-600">This is a new empty page at /app.</p>
+        <h1 className="text-4xl font-bold mb-4">Phone</h1>
+        <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
       </div>
     </div>
   </div>
