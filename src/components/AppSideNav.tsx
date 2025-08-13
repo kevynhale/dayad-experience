@@ -117,11 +117,11 @@ export function AppSideNav() {
                   {isActive && item.activeIcon ? item.activeIcon : item.icon}
                 </span>
                 <span
-                  className={`text-xs font-normal tracking-tight pr-2 ${
+                  className={`pr-2 text-[13px] font-normal tracking-tight ${
                     isActive ? "text-[#1a7f4e]" : "text-white"
                   }`}
                   style={{
-                    fontWeight: isActive ? 700 : 500,
+                    fontWeight: 400,
                     letterSpacing: "-0.01em",
                     maxWidth: 90,
                     lineHeight: "1.2",
@@ -192,7 +192,7 @@ export function AppSideNav() {
             )}
           </span>
           {expanded && (
-            <span className="ml-2 text-white font-medium text-base">Collapse</span>
+            <span className="ml-2 text-white font-normal text-[15px]">Collapse</span>
           )}
         </button>
       </div>
