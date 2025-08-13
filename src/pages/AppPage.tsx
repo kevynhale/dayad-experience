@@ -8,6 +8,7 @@ import AppWebinars from "./app/Webinars";
 import AppAnalytics from "./app/Analytics";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
+import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
 
 const AppHome = () => (
@@ -39,8 +40,23 @@ const AppPage = () => {
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        <div className="flex-1 min-h-0">
-          {getAppPageComponent(location.pathname)}
+        {/* Main content */}
+        <div className="flex-1 min-h-0 flex">
+          <div className="flex-1 min-h-0">
+            {getAppPageComponent(location.pathname)}
+          </div>
+          {/* Inspector panel always on the right */}
+          <div
+            className="h-full"
+            style={{
+              width: "100%",
+              maxWidth: 270,
+              minWidth: 0,
+              flexShrink: 0,
+            }}
+          >
+            <AppInspectorPanel tab="phone" />
+          </div>
         </div>
       </div>
     </div>
