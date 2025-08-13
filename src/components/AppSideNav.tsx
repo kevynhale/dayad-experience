@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import {
   Phone,
   Inbox,
@@ -92,25 +92,67 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-// "Administration" now links to "/"
+// Updated menu items to match screenshot order
 const NINE_DOT_MENU_ITEMS = [
-  { label: "GoTo Meeting", href: "#" },
-  { label: "GoTo Webinar", href: "#" },
   { label: "Administration", href: "/" },
   { label: "Analytics", href: "#" },
-  { label: "Integrations", href: "#" },
   { label: "Web", href: "/app" },
+  { label: "Billing", href: "#" },
+  { label: "GoToMeeting", href: "#" },
+  { label: "Integrations", href: "#" },
+  { label: "GoToWebinar", href: "#" },
 ];
 
 export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
 
   // Helper: determine if a nav item is active based on current path
   function isActive(item: typeof NAV_ITEMS[number]) {
     return item.match.test(location.pathname);
   }
+
+  // Position the menu to the right of the button, vertically centered
+  useLayoutEffect(() => {
+    if (menuOpen && menuBtnRef.current) {
+      const rect = menuBtnRef.current.getBoundingClientRect();
+      setMenuPos({
+        top: rect.top + rect.height / 2,
+        left: rect.right + 8,
+      });
+    }
+  }, [menuOpen]);
+
+  // Handle click outside to close menu
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    function handle(e: MouseEvent) {
+      if (
+        menuBtnRef.current &&
+        !menuBtnRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("mousedown", handle);
+    return () => window.removeEventListener("mousedown", handle);
+  }, [menuOpen]);
+
+  // For keyboard accessibility: close on Escape
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    function handle(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [menuOpen]);
+
+  // Track hovered menu item for hover state
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   return (
     <nav
@@ -209,6 +251,7 @@ export function AppSideNav() {
         {/* 9-dot menu */}
         <div className="relative">
           <button
+            ref={menuBtnRef}
             className="flex items-center justify-center w-12 h-12 mx-auto mb-1 rounded-none hover:bg-white/10 transition"
             aria-label="App menu"
             tabIndex={0}
@@ -222,69 +265,118 @@ export function AppSideNav() {
           >
             <NineDotMenuIcon className="w-6 h-6" />
           </button>
-          {menuOpen && (
+          {menuOpen && menuPos && (
             <div
-              className="absolute left-1/2 bottom-14 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100"
+              className="fixed z-50"
               style={{
-                minWidth: 180,
-                maxWidth: 240,
-                width: 200,
-                transform: "translateX(-50%)",
-                padding: 0,
-                overflow: "hidden",
+                top: menuPos.top - 32, // vertically center menu (7 items * 44px / 2)
+                left: menuPos.left,
+                minWidth: 220,
+                maxWidth: 260,
+                width: 240,
+                background: "transparent",
+                pointerEvents: "auto",
               }}
               tabIndex={-1}
               role="menu"
             >
-              {NINE_DOT_MENU_ITEMS.map((item) =>
-                item.href && item.href.startsWith("/") ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-100 focus:bg-gray-100"
-                    style={{
-                      background: "none",
-                      border: "none",
-                      outline: "none",
-                      cursor: "pointer",
-                      fontSize: 15,
-                      fontWeight: 400,
-                      letterSpacing: 0,
-                      borderRadius: 0,
-                      textDecoration: "none",
-                      display: "block",
-                    }}
-                    tabIndex={0}
-                    onClick={e => {
-                      setMenuOpen(false);
-                      // Use window.location for full navigation
-                      window.location.href = item.href;
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <button
-                    key={item.label}
-                    className="block w-full text-left px-5 py-3 text-base font-normal text-black transition-colors hover:bg-gray-100 focus:bg-gray-100"
-                    style={{
-                      background: "none",
-                      border: "none",
-                      outline: "none",
-                      cursor: "pointer",
-                      fontSize: 15,
-                      fontWeight: 400,
-                      letterSpacing: 0,
-                      borderRadius: 0,
-                      display: "block",
-                    }}
-                    tabIndex={0}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </button>
-                )
-              )}
+              {/* Arrow pointer */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: -14,
+                  top: 40,
+                  width: 18,
+                  height: 24,
+                  zIndex: 2,
+                  pointerEvents: "none",
+                }}
+              >
+                <svg width="18" height="24" viewBox="0 0 18 24" fill="none">
+                  <path
+                    d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
+                    fill="#fff"
+                    style={{ filter: "drop-shadow(0 2px 8px rgba(60,60,60,0.10))" }}
+                  />
+                  <path
+                    d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
+                    fill="#fff"
+                  />
+                </svg>
+              </div>
+              {/* Menu */}
+              <div
+                className="rounded-2xl shadow-2xl border border-gray-100"
+                style={{
+                  background: "#fff",
+                  boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+                  borderRadius: 16,
+                  padding: 0,
+                  overflow: "hidden",
+                  minWidth: 220,
+                  maxWidth: 260,
+                  width: 240,
+                }}
+              >
+                {NINE_DOT_MENU_ITEMS.map((item, idx) =>
+                  item.href && item.href.startsWith("/") ? (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
+                        ${hoveredIdx === idx ? "bg-gray-100" : ""}
+                      `}
+                      style={{
+                        background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
+                        border: "none",
+                        outline: "none",
+                        cursor: "pointer",
+                        fontSize: 17,
+                        fontWeight: 400,
+                        letterSpacing: 0,
+                        borderRadius: 0,
+                        textDecoration: "none",
+                        display: "block",
+                        minHeight: 44,
+                      }}
+                      tabIndex={0}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onMouseLeave={() => setHoveredIdx(null)}
+                      onClick={e => {
+                        setMenuOpen(false);
+                        window.location.href = item.href;
+                      }}
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <button
+                      key={item.label}
+                      className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
+                        ${hoveredIdx === idx ? "bg-gray-100" : ""}
+                      `}
+                      style={{
+                        background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
+                        border: "none",
+                        outline: "none",
+                        cursor: "pointer",
+                        fontSize: 17,
+                        fontWeight: 400,
+                        letterSpacing: 0,
+                        borderRadius: 0,
+                        display: "block",
+                        minHeight: 44,
+                      }}
+                      tabIndex={0}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onMouseLeave={() => setHoveredIdx(null)}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                )}
+              </div>
             </div>
           )}
         </div>
