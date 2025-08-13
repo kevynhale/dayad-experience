@@ -39,7 +39,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       }}
     >
       {/* Header */}
-      <div className="px-5 pt-6 pb-2">
+      <div className="px-2 pt-6 pb-2">
         <h2 className="text-2xl font-bold mb-3">Phone</h2>
         {/* Full-width Dial button */}
         <button
