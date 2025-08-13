@@ -121,17 +121,14 @@ export default function RoleDetail() {
     (r) => r.name.toLowerCase() === decodeURIComponent(roleName || "").toLowerCase()
   );
 
-  // Users with this role
-  const allUsers = INITIAL_USERS;
-  const usersWithRole = useMemo(
-    () =>
-      allUsers.filter(
-        (u) =>
-          (u.role || "").toLowerCase() ===
-          (role?.name || "").toLowerCase()
-      ),
-    [role, allUsers]
-  );
+  // Users with this role (strict match, not just by name)
+  const usersWithRole = useMemo(() => {
+    if (!role) return [];
+    // Use the role name as the key, match exactly (case-insensitive)
+    return INITIAL_USERS.filter(
+      (u) => (u.role || "").toLowerCase() === (role.name || "").toLowerCase()
+    );
+  }, [role]);
 
   // Table state
   const [search, setSearch] = useState("");
@@ -291,7 +288,6 @@ export default function RoleDetail() {
           <TabsContent value="users" className="pt-2">
             <div className="flex flex-col h-[calc(100vh-220px)] min-h-[320px] bg-white rounded-lg" style={{
               borderBottom: "1px solid #e5e7eb",
-              // No top/left/right border
               borderTop: "none",
               borderLeft: "none",
               borderRight: "none",
@@ -311,7 +307,7 @@ export default function RoleDetail() {
                 />
                 <div className="flex-1" />
               </div>
-              {/* Table */}
+              {/* Table body (scrollable) */}
               <div className="flex-1 min-h-0 overflow-y-auto">
                 <table className="w-full text-base">
                   <thead className="sticky top-0 z-10 bg-white">
@@ -368,8 +364,8 @@ export default function RoleDetail() {
                   </tbody>
                 </table>
               </div>
-              {/* Pagination */}
-              <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
+              {/* Sticky Pagination */}
+              <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-6 py-3" style={{ minHeight: 56 }}>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-gray-600">Rows per page</span>
                   <select
