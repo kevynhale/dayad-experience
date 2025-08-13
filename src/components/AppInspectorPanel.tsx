@@ -1,5 +1,5 @@
 import React from "react";
-import { Phone, Voicemail, Printer, Users, Keypad } from "lucide-react";
+import { Phone, Voicemail, Printer, Users, Grid3x3 } from "lucide-react";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -34,7 +34,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           }}
           type="button"
         >
-          <Keypad className="w-6 h-6 mr-2" />
+          <Grid3x3 className="w-6 h-6 mr-2" />
           <span>Dial</span>
         </button>
       </div>
