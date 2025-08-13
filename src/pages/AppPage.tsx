@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet } from "react-router-dom";
+import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -9,12 +9,16 @@ import AppAnalytics from "./app/Analytics";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 
-const AppHome = () => (
-  <div className="flex-1 p-8">
-    <h1 className="text-4xl font-bold mb-4">Phone</h1>
-    <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
-  </div>
-);
+const AppHome = () => {
+  const location = useLocation();
+  return (
+    <div className="flex-1 p-8">
+      <h1 className="text-4xl font-bold mb-4">Phone</h1>
+      <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
+      <div className="mt-4 text-xs text-gray-400">Current path: {location.pathname}</div>
+    </div>
+  );
+};
 
 const AppLayout = () => (
   <div className="flex flex-col min-h-screen bg-white">
