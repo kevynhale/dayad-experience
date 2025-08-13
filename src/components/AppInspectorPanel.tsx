@@ -41,27 +41,30 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       {/* Header */}
       <div className="px-2 pt-6 pb-2">
         <h2 className="text-2xl font-bold mb-3">Phone</h2>
-        {/* Full-width Dial button */}
-        <button
-          className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900"
-          style={{
-            width: "96%",
-            minWidth: 0,
-            height: 34,
-            fontSize: 14,
-            gap: 10,
-            lineHeight: 1.1,
-            paddingLeft: 8,
-            paddingRight: 8,
-            margin: 0,
-            marginBottom: 28,
-            borderRadius: 6,
-          }}
-          type="button"
-        >
-          <Grid3x3 className="w-6 h-6 mr-2" />
-          <span>Dial</span>
-        </button>
+        {/* Centered, nearly full-width Dial button with 5px space on each side */}
+        <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+          <button
+            className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900"
+            style={{
+              width: "calc(100% - 10px)",
+              marginLeft: 5,
+              marginRight: 5,
+              minWidth: 0,
+              height: 32,
+              fontSize: 13,
+              gap: 10,
+              lineHeight: 1.1,
+              marginBottom: 28,
+              borderRadius: 5,
+              paddingLeft: 0,
+              paddingRight: 0,
+            }}
+            type="button"
+          >
+            <Grid3x3 className="w-6 h-6 mr-2" />
+            <span>Dial</span>
+          </button>
+        </div>
       </div>
       {/* Section: Calls/Voicemails/Fax */}
       <div>
