@@ -350,7 +350,6 @@ export default function InboxDetail() {
         <Tabs defaultValue="general" className="w-full h-full flex flex-col min-h-0">
           {/* General Tab */}
           <TabsContent value="general" className="w-full flex flex-col min-h-0 h-full">
-            {/* ...existing General tab content... */}
             {/* Phone numbers section */}
             <div className="mb-8">
               <div className="text-lg font-semibold mb-1">Phone numbers</div>
@@ -376,7 +375,7 @@ export default function InboxDetail() {
               <div className="border rounded-lg overflow-hidden mb-2">
                 {inbox.channels && inbox.channels.length > 0 ? (
                   <table className="w-full text-base">
-                    <thead>
+                    <thead className="sticky top-0 z-10 bg-white">
                       <tr className="bg-gray-50 border-b border-gray-200">
                         <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
                         <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
@@ -444,10 +443,10 @@ export default function InboxDetail() {
                 <span className="text-gray-400 ml-2">{filteredUsers.length} seats used</span>
               </div>
               <div className="flex flex-col min-h-0 flex-1">
-                <div className="border rounded-lg overflow-hidden flex-1 min-h-0 flex flex-col">
-                  <div className="flex-1 min-h-0 overflow-auto">
+                <div className="border rounded-lg overflow-hidden flex flex-col">
+                  <div>
                     <table className="w-full text-base">
-                      <thead>
+                      <thead className="sticky top-0 z-10 bg-white">
                         <tr className="bg-gray-50 border-b border-gray-200">
                           <th className="text-left font-medium px-6 py-3 w-1/2">
                             <button
