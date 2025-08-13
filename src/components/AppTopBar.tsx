@@ -1,21 +1,162 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useAccount } from "@/context/AccountContext";
+
+function ProfileDropdown({
+  open,
+  anchorRef,
+  onClose,
+  user,
+  accountName,
+}: {
+  open: boolean;
+  anchorRef: React.RefObject<HTMLDivElement>;
+  onClose: () => void;
+  user: { name: string; avatar: string; online: boolean };
+  accountName: string;
+}) {
+  // Position dropdown under avatar
+  const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (open && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setPos({
+        top: rect.bottom + 8,
+        left: rect.right - 320,
+      });
+    }
+  }, [open, anchorRef]);
+
+  if (!open || !pos) return null;
+
+  return (
+    <div
+      className="fixed z-50 bg-white rounded-2xl shadow-2xl border border-gray-100"
+      style={{
+        top: pos.top,
+        left: pos.left,
+        minWidth: 320,
+        maxWidth: 340,
+        width: 340,
+        padding: 0,
+        overflow: "hidden",
+      }}
+      tabIndex={-1}
+      role="menu"
+    >
+      {/* User info */}
+      <div className="flex flex-col items-center pt-6 pb-2 px-6">
+        <div className="relative">
+          <img
+            src={user.avatar}
+            alt={user.name}
+            className="w-16 h-16 rounded-full object-cover border border-gray-200"
+          />
+          {/* Online dot */}
+          <span className="absolute bottom-1 right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center">
+            <span className="w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white" />
+          </span>
+        </div>
+        <div className="mt-2 text-lg font-bold text-black">{user.name}</div>
+        <div className="text-sm text-gray-600 mb-1">Available</div>
+      </div>
+      {/* Set status */}
+      <button
+        className="flex items-center justify-between w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+        style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+        tabIndex={0}
+        type="button"
+      >
+        <span>Set status</span>
+        <ChevronRight className="w-5 h-5 text-gray-400" />
+      </button>
+      <div className="border-t border-gray-200" />
+      {/* Account section */}
+      <div className="px-6 pt-3 pb-1">
+        <div className="text-xs font-semibold text-gray-500 mb-1">Account</div>
+        <button
+          className="flex items-center justify-between w-full text-base text-black hover:bg-gray-100 transition-colors rounded px-0 py-2"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="truncate max-w-[200px] text-left">{accountName}</span>
+          <ChevronRight className="w-5 h-5 text-gray-400" />
+        </button>
+      </div>
+      <div className="border-t border-gray-200" />
+      {/* Menu items */}
+      <div className="flex flex-col px-0 py-1">
+        <button
+          className="flex items-center w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Edit Profile</span>
+          <ExternalLink className="w-4 h-4 ml-2 text-gray-500" />
+        </button>
+        <button
+          className="flex items-center w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Keyboard shortcuts</span>
+        </button>
+        <button
+          className="flex items-center w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Settings</span>
+        </button>
+        <button
+          className="flex items-center w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Contact my admin</span>
+        </button>
+      </div>
+      <div className="border-t border-gray-200" />
+      {/* Sign out */}
+      <button
+        className="flex items-center w-full px-6 py-3 text-base text-black hover:bg-gray-100 transition-colors"
+        style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+        tabIndex={0}
+        type="button"
+      >
+        <span className="flex-1 text-left">Sign out</span>
+      </button>
+      <div className="border-t border-gray-200" />
+      {/* Version info */}
+      <div className="px-6 py-3 text-xs text-gray-500 font-semibold">
+        GoTo 0.679.3
+        <div className="font-normal text-gray-400">Agent state sync enabled</div>
+      </div>
+    </div>
+  );
+}
 
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hover, setHover] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  const avatarRef = useRef<HTMLDivElement | null>(null);
 
   // Close dropdown on outside click
   React.useEffect(() => {
     if (!dropdownOpen) return;
     function handle(e: MouseEvent) {
       if (
-        btnRef.current &&
-        !btnRef.current.contains(e.target as Node)
+        avatarRef.current &&
+        !avatarRef.current.contains(e.target as Node)
       ) {
         setDropdownOpen(false);
       }
@@ -142,14 +283,25 @@ export function AppTopBar() {
           <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white" />
         </button>
         {/* User avatar */}
-        <div className="relative">
+        <div className="relative" ref={avatarRef}>
           <img
             src={user.avatar}
             alt={user.name}
-            className="w-8 h-8 rounded-full object-cover border border-gray-200"
+            className="w-8 h-8 rounded-full object-cover border border-gray-200 cursor-pointer"
+            onClick={() => setDropdownOpen((v) => !v)}
+            aria-label="Open profile menu"
+            tabIndex={0}
+            style={{ outline: "none" }}
           />
           {/* Online dot */}
           <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full" />
+          <ProfileDropdown
+            open={dropdownOpen}
+            anchorRef={avatarRef}
+            onClose={() => setDropdownOpen(false)}
+            user={user}
+            accountName={currentAccount}
+          />
         </div>
       </div>
     </header>
