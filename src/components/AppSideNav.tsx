@@ -92,10 +92,11 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
+// "Administration" now links to "/"
 const NINE_DOT_MENU_ITEMS = [
   { label: "GoTo Meeting", href: "#" },
   { label: "GoTo Webinar", href: "#" },
-  { label: "Administration", href: "#" },
+  { label: "Administration", href: "/" },
   { label: "Analytics", href: "#" },
   { label: "Integrations", href: "#" },
   { label: "Web", href: "/app" },
@@ -256,6 +257,7 @@ export function AppSideNav() {
                     tabIndex={0}
                     onClick={e => {
                       setMenuOpen(false);
+                      // Use window.location for full navigation
                       window.location.href = item.href;
                     }}
                   >
