@@ -183,15 +183,16 @@ export function AppSideNav() {
                 className={({ isActive: navActive }) =>
                   [
                     "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
+                    (active || navActive) ? "bg-white" : "hover:bg-white/10",
                   ].join(" ")
                 }
                 style={{
-                  minHeight: 48,
-                  height: 48,
-                  borderRadius: active ? 12 : 0,
+                  minHeight: 40,
+                  height: 40,
+                  borderRadius: 8,
                   boxShadow: "none",
                   textDecoration: "none",
+                  ...(active ? { background: "#fff" } : {}),
                 }}
                 tabIndex={0}
               >
@@ -229,16 +230,17 @@ export function AppSideNav() {
                 className={({ isActive: navActive }) =>
                   [
                     "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white rounded-lg" : "hover:bg-white/10",
+                    (active || navActive) ? "bg-white" : "hover:bg-white/10",
                   ].join(" ")
                 }
                 style={{
-                  minHeight: 48,
-                  height: 48,
-                  width: 48,
-                  borderRadius: active ? 12 : 0,
+                  minHeight: 40,
+                  height: 40,
+                  width: 40,
+                  borderRadius: 8,
                   boxShadow: "none",
                   textDecoration: "none",
+                  ...(active ? { background: "#fff" } : {}),
                 }}
                 title={item.label}
                 tabIndex={0}
@@ -401,7 +403,7 @@ export function AppSideNav() {
             borderRadius: 0,
             boxShadow: "none",
             background: "transparent",
-            minHeight: 48,
+            minHeight: 40,
             paddingLeft: expanded ? 8 : 0,
             paddingRight: expanded ? 8 : 0,
           }}
