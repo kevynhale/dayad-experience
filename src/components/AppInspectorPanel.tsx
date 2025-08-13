@@ -115,12 +115,12 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   marginBottom: 0,
                 }}
               >
-                {/* Icon in box */}
+                {/* Icon in smaller box */}
                 <span
                   className="flex items-center justify-center rounded"
                   style={{
-                    width: 28,
-                    height: 28,
+                    width: 22,
+                    height: 22,
                     background: (active) ? DARK_GREEN : LIGHT_GREEN,
                     marginRight: 10,
                     transition: "background 0.15s",
