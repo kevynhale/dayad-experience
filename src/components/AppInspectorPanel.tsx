@@ -16,6 +16,7 @@ const PHONE_TABS = [
 
 const LIGHT_GREEN = "#e6f4ed";
 const DARK_GREEN = "#1b8756";
+const WHITE = "#fff";
 
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   const location = useLocation();
@@ -121,14 +122,14 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   style={{
                     width: 25,
                     height: 25,
-                    background: (active) ? DARK_GREEN : LIGHT_GREEN,
+                    background: active ? WHITE : LIGHT_GREEN,
                     marginRight: 6,
                     transition: "background 0.15s",
                   }}
                 >
                   <tabItem.icon
                     className="w-4 h-4"
-                    color={active ? "#fff" : DARK_GREEN}
+                    color={DARK_GREEN}
                     style={{
                       display: "block",
                     }}
