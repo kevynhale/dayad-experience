@@ -1,4 +1,4 @@
-import { GoToLogo } from "@/components/GoToLogo";
+import { GoToLogoSvg } from "@/components/GoToLogoSvg";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
@@ -175,7 +175,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     <>
       <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
         <div className="flex items-center h-[46px] px-4 gap-4" style={{ minHeight: 46 }}>
-          <GoToLogo />
+          <GoToLogoSvg width={110} height={28} />
           <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
           <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
           <select
@@ -328,7 +328,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                         <a
                           key={item.label}
                           href={item.href}
-                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-none"
                           style={{
                             background: "none",
                             border: "none",
@@ -358,7 +358,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       : (
                         <button
                           key={item.label}
-                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
+                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-none"
                           style={{
                             background: "none",
                             border: "none",
@@ -474,22 +474,32 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                     <ExternalLink className="w-4 h-4 text-gray-400" />
                   </button>
                   <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                  >
-                    <span className="mr-3">
-                      <LogOut className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                    </span>
-                    <span className="flex-1 text-left">Sign out</span>
-                  </button>
-                </div>
-                <div className="border-t border-gray-200 dark:border-[#23272c]" />
-                <div className="px-5 py-2 text-xs text-gray-400 dark:text-gray-500">Version: 1.249.0</div>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </header>
-    </>
+                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:textYes! You can replace the GoToLogo with your SVG. I will:
+
+1. Create a new `GoToLogoSvg.tsx` component with your SVG.
+2. Replace all `<GoToLogo />` usages in the top navs with `<GoToLogoSvg />`.
+
+This will ensure your SVG is used everywhere the logo appears.
+
+---
+
+**1. Add the SVG as a React component:**
+
+<dyad-write path="src/components/GoToLogoSvg.tsx" description="Add GoToLogoSvg component with provided SVG.">
+import React from "react";
+
+export function GoToLogoSvg(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="141" height="32" fill="none" {...props}>
+      <path fill="#000" d="M94.34 19 89.22 5H85.3l-5.12 14h2.26l1.2-3.38h7.14l1.2 3.38zM87.22 5.64l2.84 8h-5.7zM103.503 11.74c-.64-1.9-2.12-3.16-4.06-3.16-2.64 0-4.62 2.3-4.62 5.32 0 3 1.98 5.3 4.62 5.3 1.94 0 3.42-1.26 4.06-3.16V19h2.1V4.2h-2.1zm-3.36 5.52c-1.74 0-3.16-1.44-3.16-3.36 0-1.94 1.42-3.38 3.16-3.38 1.96 0 3.36 1.44 3.36 3.38 0 1.92-1.4 3.36-3.36 3.36M120.077 8.58c-1.64 0-2.92 1.12-3.4 2.84-.46-1.7-1.7-2.84-3.36-2.84-1.54 0-2.72 1.06-3.26 2.7v-2.5h-2.1V19h2.1v-5.78c0-1.58 1.02-2.72 2.46-2.72 1.26 0 2.24 1.14 2.24 2.72V19h2.1v-5.78c0-1.58 1.02-2.72 2.46-2.72 1.26 0 2.26 1.14 2.26 2.72V19h2.1v-6.1c0-2.5-1.48-4.32-3.6-4.32M125.686 5.84c0 .72.6 1.3 1.32 1.3s1.3-.58 1.3-1.3-.58-1.3-1.3-1.3-1.32.58-1.32 1.3m2.36 13.16V8.78h-2.1V19zM136.159 8.58c-1.76 0-3.1 1.1-3.66 2.84V8.78h-2.1V19h2.1v-5.78c0-1.58 1.18-2.72 2.86-2.72 1.48 0 2.64 1.14 2.64 2.72V19h2.1v-6.1c0-2.5-1.6-4.32-3.94-4.32"></path>
+      <mask id="goto_admin_Black_Yellow_svg__a" width="65" height="15" x="0" y="17" maskUnits="userSpaceOnUse" style={{ maskType: "alpha" }}>
+        <path fill="#fff" d="M0 17.907h65v14.092H0z"></path>
+      </mask>
+      <g mask="url(#goto_admin_Black_Yellow_svg__a)">
+        <path fill="#FFE900" fillRule="evenodd" d="M.77 31.999 65 25.263l-.775-7.356-64.229 6.736z" clipRule="evenodd"></path>
+      </g>
+      <path fill="#000" fillRule="evenodd" d="M31.126 15.615a4.115 4.115 0 0 1-4.117-4.11 4.115 4.115 0 0 1 4.117-4.109 4.115 4.115 0 0 1 4.118 4.11 4.115 4.115 0 0 1-4.118 4.108m0-11.506c-4.085 0-7.412 3.287-7.412 7.397 0 4.076 3.328 7.396 7.412 7.396a7.394 7.394 0 0 0 7.412-7.397 7.373 7.373 0 0 0-7.412-7.396M54.98 15.615a4.115 4.115 0 0 1-4.118-4.11 4.115 4.115 0 0 1 4.118-4.109 4.115 4.115 0 0 1 4.118 4.11 4.115 4.115 0 0 1-4.118 4.108m0-11.506c-4.085 0-7.412 3.287-7.412 7.397 0 4.076 3.327 7.396 7.412 7.396a7.394 7.394 0 0 0 7.412-7.397 7.373 7.373 0 0 0-7.412-7.396" clipRule="evenodd"></path>
+      <path fill="#000" fillRule="evenodd" d="M50.465 3.681V.395H35.641V3.68h5.764v14.826H44.7V3.68zM11.098 7.79v3.288h4.552c-1.05 2.755-3.054 4.537-5.376 4.537a6.16 6.16 0 0 1-4.348-1.809 6.15 6.15 0 0 1-1.812-4.372c0-1.709.692-3.221 1.812-4.339a6.16 6.16 0 0 1 4.348-1.808 6.18 6.18 0 0 1 4.381 1.808l2.34-2.334A9.47 9.47 0 0 0 10.273 0a9.45 9.45 0 0 0-6.687 2.761A9.4 9.4 0 0 0 .82 9.434a9.35 9.35 0 0 0 2.767 6.674c1.713 1.709 4.085 2.794 6.687 2.794 3.226 0 6.127-2.073 7.84-5.364v4.97h3.294V7.79z" clipRule="evenodd"></path>
+    </svg>
   );
 }
