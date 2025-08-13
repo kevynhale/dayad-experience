@@ -14,6 +14,9 @@ const PHONE_TABS = [
   { key: "fax", label: "Fax", icon: Printer, path: "/app/phone/fax" },
 ];
 
+const LIGHT_GREEN = "#e6f4ed";
+const DARK_GREEN = "#1b8756";
+
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   const location = useLocation();
 
@@ -96,7 +99,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                     "flex items-center gap-2 w-full px-4 font-semibold transition-colors",
                     (active || isActive)
                       ? "bg-[#4b9b6a] text-white"
-                      : "bg-transparent text-[#4b9b6a] hover:bg-[#e6f4ed]",
+                      : "bg-transparent text-black hover:bg-[#e6f4ed]",
                   ].join(" ")
                 }
                 style={{
@@ -104,7 +107,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   minHeight: 33,
                   height: 33,
                   fontWeight: 600,
-                  fontSize: 13, // reduced font size
+                  fontSize: 13,
                   textDecoration: "none",
                   cursor: "pointer",
                   paddingTop: 0,
@@ -112,8 +115,36 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   marginBottom: 0,
                 }}
               >
-                <tabItem.icon className="w-4 h-4 mr-2" />
-                {tabItem.label}
+                {/* Icon in box */}
+                <span
+                  className="flex items-center justify-center rounded"
+                  style={{
+                    width: 28,
+                    height: 28,
+                    background: (active) ? DARK_GREEN : LIGHT_GREEN,
+                    marginRight: 10,
+                    transition: "background 0.15s",
+                  }}
+                >
+                  <tabItem.icon
+                    className="w-4 h-4"
+                    color={active ? "#fff" : DARK_GREEN}
+                    style={{
+                      display: "block",
+                    }}
+                    strokeWidth={2.2}
+                  />
+                </span>
+                <span
+                  style={{
+                    color: (active) ? "#fff" : "#111",
+                    fontWeight: 700,
+                    fontSize: 15,
+                    letterSpacing: 0,
+                  }}
+                >
+                  {tabItem.label}
+                </span>
               </NavLink>
             );
           })}
