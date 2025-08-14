@@ -93,6 +93,24 @@ function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string;
   );
 }
 
+// Map channel type to label
+function channelTypeLabel(channel?: string) {
+  switch (channel) {
+    case "email":
+      return "Email";
+    case "sms":
+      return "SMS";
+    case "webchat":
+      return "Webchat";
+    case "facebook":
+      return "Facebook";
+    case "whatsapp":
+      return "WhatsApp";
+    default:
+      return "";
+  }
+}
+
 export function ConversationLayout({
   list,
   groups,
@@ -261,7 +279,14 @@ export function ConversationLayout({
                             </div>
                           </div>
                           <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
-                            <span className="text-xs text-gray-500">{item.lastTime}</span>
+                            <span className="text-xs text-gray-500 flex items-center">
+                              {item.lastTime}
+                              {item.channel && (
+                                <span className="ml-2 text-xs text-gray-400 font-medium rounded px-2 py-0.5 bg-gray-100" style={{ lineHeight: "18px" }}>
+                                  {channelTypeLabel(item.channel)}
+                                </span>
+                              )}
+                            </span>
                           </div>
                           {/* Top right: channel and assigned user (always reserve space for both) */}
                           <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
