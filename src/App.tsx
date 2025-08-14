@@ -30,6 +30,7 @@ import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
 import AppPage from "./pages/AppPage";
+import Softphone from "./pages/Softphone";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -282,6 +283,7 @@ function AppLayout() {
                 />
               }
             />
+            <Route path="/softphone" element={<Softphone />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

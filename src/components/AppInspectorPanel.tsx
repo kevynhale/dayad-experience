@@ -1,6 +1,6 @@
 import React from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -46,6 +46,16 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   };
   const selectedTab = getSelectedTab(location.pathname);
 
+  // Handler for Dial button popout
+  function handleDialPopout(e: React.MouseEvent) {
+    e.preventDefault();
+    window.open(
+      "/softphone",
+      "softphone",
+      "width=340,height=600,menubar=no,toolbar=no,status=no,scrollbars=no,resizable=yes"
+    );
+  }
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -77,6 +87,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
               paddingRight: 0,
             }}
             type="button"
+            onClick={handleDialPopout}
           >
             <Grid3x3 className="w-6 h-6 mr-2" />
             <span>Dial</span>
