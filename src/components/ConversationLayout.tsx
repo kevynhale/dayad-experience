@@ -93,20 +93,6 @@ export function ConversationLayout({
           <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
             <Filter className="w-4 h-4 mr-1" /> Filter
           </button>
-          <div className="flex-1" />
-          <span className="text-sm text-gray-500">Newest</span>
-          <button
-            className="p-1 rounded hover:bg-gray-100"
-            onClick={() => setSortDesc((v) => !v)}
-            aria-label="Sort"
-            type="button"
-          >
-            {sortDesc ? (
-              <ChevronDown className="w-5 h-5 text-gray-700" />
-            ) : (
-              <ChevronUp className="w-5 h-5 text-gray-700" />
-            )}
-          </button>
         </div>
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
@@ -132,7 +118,25 @@ export function ConversationLayout({
           {groups.map((group) =>
             filteredMap[group] && filteredMap[group].length > 0 ? (
               <div key={group} className="mb-2">
-                <div className="text-xs text-gray-500 font-semibold px-4 pt-4 pb-2">{group}</div>
+                {/* Group label and sort control on same line */}
+                <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                  <div className="text-xs text-gray-500 font-semibold">{group}</div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-sm text-gray-500">Newest</span>
+                    <button
+                      className="p-1 rounded hover:bg-gray-100"
+                      onClick={() => setSortDesc((v) => !v)}
+                      aria-label="Sort"
+                      type="button"
+                    >
+                      {sortDesc ? (
+                        <ChevronDown className="w-5 h-5 text-gray-700" />
+                      ) : (
+                        <ChevronUp className="w-5 h-5 text-gray-700" />
+                      )}
+                    </button>
+                  </div>
+                </div>
                 <ul className="flex flex-col gap-2 px-2">
                   {filteredMap[group]
                     .sort((a, b) =>
@@ -145,14 +149,11 @@ export function ConversationLayout({
                       return (
                         <li
                           key={item.id}
-                          className={`flex items-center gap-3 cursor-pointer transition rounded-xl border
+                          className={`flex items-center gap-3 cursor-pointer transition rounded-xl
                             ${isSelected ? "" : "hover:shadow-sm"}
                           `}
                           style={{
                             background: isSelected ? SELECTED_BG : "#fff",
-                            border: isSelected
-                              ? `2px solid ${SELECTED_BORDER}`
-                              : `1px solid ${CARD_BORDER}`,
                             borderLeft: isSelected
                               ? `4px solid ${SELECTED_BORDER}`
                               : `4px solid transparent`,
