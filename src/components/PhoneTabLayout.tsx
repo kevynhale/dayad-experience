@@ -14,7 +14,7 @@ export function PhoneTabLayout({ leftNav, middle, rightPanel }: PhoneTabLayoutPr
         {leftNav}
       </div>
       {/* Middle content */}
-      <div className="flex-1 min-w-0 border-r border-gray-200 bg-white flex flex-col">
+      <div className="flex-1 min-w-0 border-r border-gray-200 bg-white flex flex-col h-full min-h-0">
         {middle}
       </div>
       {/* Right panel */}
