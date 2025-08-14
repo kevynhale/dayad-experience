@@ -179,7 +179,7 @@ export function InboxInspectorPanel() {
           className="flex items-center w-full px-4 cursor-pointer transition select-none"
           style={{
             minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingTop: ITEM_FONT_WEIGHT,
             paddingBottom: ITEM_VERTICAL_PADDING,
             fontWeight: ITEM_FONT_WEIGHT,
             fontSize: ITEM_FONT_SIZE,
@@ -278,8 +278,22 @@ export function InboxInspectorPanel() {
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
-      {/* Parent items */}
-      {PARENT_ITEMS.map((item) => {
+      {/* Parent items with divider between Closed conversations and Campaigns */}
+      {PARENT_ITEMS.map((item, idx) => {
+        // Insert divider after "Closed conversations" (index 1)
+        if (item.key === "campaigns") {
+          return (
+            <React.Fragment key={item.key}>
+              <div className="border-t border-gray-200 my-2" />
+              <MenuRow
+                icon={item.icon}
+                label={item.label}
+                selected={selectedParent === item.key}
+                onClick={() => handleParentSelect(item.key)}
+              />
+            </React.Fragment>
+          );
+        }
         if (item.key === "all-inboxes") {
           return (
             <MenuRow
