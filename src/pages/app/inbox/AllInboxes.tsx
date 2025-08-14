@@ -119,13 +119,14 @@ export default function AllInboxes() {
     );
   }
 
-  // Custom list item renderer to add green line for unread
+  // Custom list item renderer to add green line for unread, with left border radius
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
     return (
       <li
         key={item.id}
-        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
+        className={`relative flex items-stretch gap-2 cursor-pointer transition
           ${isSelected ? "" : "hover:shadow-sm"}
+          ${item.unread ? "rounded-l-md" : ""}
         `}
         style={{
           background: isSelected ? "#eaf4ef" : "#fff",
@@ -137,19 +138,23 @@ export default function AllInboxes() {
           marginBottom: 0,
           padding: "0.7rem 1rem 0.7rem 0.7rem",
           alignItems: "flex-start",
+          borderTopLeftRadius: item.unread ? 8 : undefined,
+          borderBottomLeftRadius: item.unread ? 8 : undefined,
         }}
         tabIndex={0}
         onClick={onClick}
       >
-        {/* Green line for unread */}
+        {/* Green line for unread, inset so border radius is visible */}
         {item.unread && (
           <span
-            className="absolute left-0 top-0"
+            className="absolute"
             style={{
+              left: 0,
+              top: 0,
               width: 4,
               height: "100%",
               background: GOTO_GREEN,
-              borderRadius: 0,
+              borderRadius: "8px 0 0 8px",
               zIndex: 2,
             }}
           />
