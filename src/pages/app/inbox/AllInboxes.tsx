@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
-import { ConversationViewport } from "@/components/ConversationViewport";
 import { User, Mail, Smartphone, MessageCircle, Facebook, MailOpen } from "lucide-react";
 
 // Use GoTo green for unread indicator
@@ -78,7 +77,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     id: "1",
     name: "+1 438-816-9322",
     contactName: "Adolfo Farias",
-    lastMessage: "yo!",
+    lastMessage: "test",
     lastTime: "5 days ago",
     group: "Today",
     unread: false,
@@ -99,6 +98,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     unread: false,
     meta: "1 member",
     channel: "sms",
+    // No assigned user
   },
   {
     id: "3",
@@ -162,8 +162,41 @@ export default function AllInboxes() {
 
   const groupMap = groupConversations(conversations);
 
-  // Find the selected conversation object
-  const selectedConversation = conversations.find(c => c.id === selectedId);
+  function renderConversation(item?: ConversationListItem) {
+    if (!item) return null;
+    return (
+      <div className="flex flex-col h-full w-full items-center justify-center">
+        <div className="flex flex-col items-center mt-24">
+          <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
+            <User className="w-8 h-8 text-gray-500" />
+          </span>
+          <div className="text-2xl font-bold text-black mb-2">
+            {item.contactName || item.name}
+          </div>
+          <div className="text-base text-gray-600 mb-4">{item.lastMessage}</div>
+          <button
+            className="text-blue-700 underline text-base"
+            onClick={() => setShowContactPanel((v) => !v)}
+            type="button"
+          >
+            {showContactPanel ? "Hide contact panel" : "Show contact panel"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  function renderContactPanel() {
+    return (
+      <div className="flex flex-col items-center justify-center h-full px-6">
+        <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
+          <User className="w-8 h-8 text-gray-500" />
+        </span>
+        <div className="text-lg font-bold text-black mb-1">Contact Panel</div>
+        <div className="text-base text-gray-600">Contact details and actions go here.</div>
+      </div>
+    );
+  }
 
   // Toggle unread state for a conversation
   function handleToggleUnread(id: string) {
@@ -300,51 +333,29 @@ export default function AllInboxes() {
     );
   }
 
-  // Responsive split layout: left = list, right = conversation viewport
   return (
-    <div className="flex h-full w-full min-h-0 min-w-0 bg-white">
-      {/* Conversation list (left) */}
-      <div className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full border-r border-gray-200 bg-[#fafbfc]">
-        <ConversationLayout
-          list={conversations}
-          groups={GROUPS}
-          groupMap={groupMap}
-          selectedId={selectedId}
-          onSelect={id => {
-            setSelectedId(id);
-            setShowContactPanel(false);
-          }}
-          renderConversation={() => null}
-          showContactPanel={false}
-          renderContactPanel={() => null}
-          emptyState={
-            <div className="flex flex-col items-center">
-              <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-                <User className="w-8 h-8 text-gray-500" />
-              </span>
-              <div className="text-base text-gray-500">Select a conversation to read.</div>
-            </div>
-          }
-          showSearch={false}
-          renderListItem={renderListItem}
-        />
-      </div>
-      {/* Conversation viewport (right) */}
-      <div className="flex-1 min-w-0 h-full bg-[#fafbfc]">
-        {selectedConversation ? (
-          <ConversationViewport
-            name={selectedConversation.contactName || selectedConversation.name}
-            number={selectedConversation.name}
-          />
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full w-full">
-            <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-              <User className="w-8 h-8 text-gray-500" />
-            </span>
-            <div className="text-base text-gray-500">Select a conversation to read.</div>
-          </div>
-        )}
-      </div>
-    </div>
+    <ConversationLayout
+      list={conversations}
+      groups={GROUPS}
+      groupMap={groupMap}
+      selectedId={selectedId}
+      onSelect={id => {
+        setSelectedId(id);
+        setShowContactPanel(false);
+      }}
+      renderConversation={renderConversation}
+      showContactPanel={showContactPanel}
+      renderContactPanel={renderContactPanel}
+      emptyState={
+        <div className="flex flex-col items-center">
+          <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
+            <User className="w-8 h-8 text-gray-500" />
+          </span>
+          <div className="text-base text-gray-500">Select a conversation to read.</div>
+        </div>
+      }
+      showSearch={false}
+      renderListItem={renderListItem}
+    />
   );
 }
