@@ -124,9 +124,9 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
   const dateLabels = Object.keys(grouped);
 
   return (
-    <div className="flex flex-col h-full w-full">
+    <div className="flex flex-col h-full w-full" style={{ height: "100%" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-8 pt-6 pb-2 border-b border-gray-200">
+      <div className="flex items-center justify-between px-8 pt-6 pb-2 border-b border-gray-200 flex-shrink-0">
         <h2 className="text-2xl font-bold">Calls</h2>
         <button
           className="text-sm text-gray-700 hover:underline flex items-center gap-1"
@@ -139,7 +139,13 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
         </button>
       </div>
       {/* List */}
-      <div className="flex-1 overflow-y-auto bg-white">
+      <div
+        className="flex-1 overflow-y-auto bg-white"
+        style={{
+          minHeight: 0,
+          maxHeight: "100%",
+        }}
+      >
         <div className="px-0 py-0">
           {dateLabels.map((label) => (
             <div key={label}>
