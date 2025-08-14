@@ -76,6 +76,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "1",
     name: "+1 438-816-9322",
+    number: "+1 438-816-9322",
     contactName: "Adolfo Farias",
     lastMessage: "test",
     lastTime: "5 days ago",
@@ -91,6 +92,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "2",
     name: "VIP Client",
+    number: "+1 438-700-6367",
     contactName: "Liam Johnson",
     lastMessage: "Thank you for your help!",
     lastTime: "9:45 AM",
@@ -103,6 +105,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "3",
     name: "Sales",
+    number: "+1 438-700-1111",
     contactName: "Olivia Brown",
     lastMessage: "Can we schedule a call?",
     lastTime: "Yesterday",
@@ -118,6 +121,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "4",
     name: "Marketing",
+    number: "+1 438-700-2222",
     contactName: "Noah Lee",
     lastMessage: "Campaign launch update.",
     lastTime: "Jul 10",
@@ -129,6 +133,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "5",
     name: "General Inquiries",
+    number: "+1 438-700-3333",
     contactName: "Emma Wilson",
     lastMessage: "How do I reset my password?",
     lastTime: "Jun 28",
@@ -343,7 +348,7 @@ export default function AllInboxes() {
         setSelectedId(id);
         setShowContactPanel(false);
       }}
-      renderConversation={renderConversation}
+      // Remove renderConversation to use default ConversationViewport!
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
       emptyState={
