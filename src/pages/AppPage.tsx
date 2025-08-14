@@ -12,6 +12,13 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
 
+// New imports for inbox subpages
+import AllInboxes from "./app/inbox/AllInboxes";
+import ClosedConversations from "./app/inbox/ClosedConversations";
+import Campaigns from "./app/inbox/Campaigns";
+import DirectChats from "./app/inbox/DirectChats";
+import TeamChats from "./app/inbox/TeamChats";
+
 const TOPBAR_HEIGHT = 46;
 
 const AppHome = () => (
@@ -69,6 +76,13 @@ const AppPage = () => (
     <Route path="app" element={<AppLayout />}>
       <Route index element={<Navigate to="phone" replace />} />
       <Route path="phone/*" element={<Phone />} />
+      {/* App Inbox subpages */}
+      <Route path="inbox/all-inboxes" element={<AllInboxes />} />
+      <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
+      <Route path="inbox/campaigns" element={<Campaigns />} />
+      <Route path="inbox/direct-chats" element={<DirectChats />} />
+      <Route path="inbox/team-chats" element={<TeamChats />} />
+      {/* Fallback: default AppInbox page */}
       <Route path="inbox/*" element={<AppInbox />} />
       <Route path="meetings/*" element={<AppMeetings />} />
       <Route path="engage/*" element={<AppEngage />} />
