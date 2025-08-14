@@ -141,6 +141,60 @@ function useIsDialPlanEditor() {
   return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
 }
 
+const queryClient = new QueryClient();
+
+function AppInner() {
+  const isDialPlanEditor = useIsDialPlanEditor();
+  const location = useLocation();
+
+  // If /softphone, render ONLY the Softphone page (no nav, no top bar)
+  if (location.pathname === "/softphone") {
+    return (
+      <Softphone />
+    );
+  }
+
+  // If /phone-system/dial-plans/:extension/edit, render only the editor (no navs)
+  if (isDialPlanEditor) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <Routes>
+            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // If /app/*, render AppPage (with its own navs)
+  if (location.pathname.startsWith("/app")) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AppPage />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // All other routes: normal layout
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <AppLayout />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
 function AppLayout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
@@ -283,7 +337,7 @@ function AppLayout() {
                 />
               }
             />
-            <Route path="/softphone" element={<Softphone />} />
+            {/* /softphone route is handled in AppInner for standalone rendering */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
@@ -324,53 +378,6 @@ function AppLayout() {
         )}
       </div>
     </div>
-  );
-}
-
-const queryClient = new QueryClient();
-
-function AppInner() {
-  const isDialPlanEditor = useIsDialPlanEditor();
-  const location = useLocation();
-
-  // If /phone-system/dial-plans/:extension/edit, render only the editor (no navs)
-  if (isDialPlanEditor) {
-    return (
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
-  }
-
-  // If /app/*, render AppPage (with its own navs)
-  if (location.pathname.startsWith("/app")) {
-    return (
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <AppPage />
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
-  }
-
-  // All other routes: normal layout
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <AppLayout />
-      </TooltipProvider>
-    </QueryClientProvider>
   );
 }
 
