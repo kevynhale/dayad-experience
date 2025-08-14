@@ -282,31 +282,40 @@ export default function AllInboxes() {
         </div>
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
           <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
+            {/* On hover: hide timestamp, show action icon to the left of channel icon */}
             {isHovered ? (
-              <button
-                type="button"
-                aria-label={item.unread ? "Mark as read" : "Mark as unread"}
-                onClick={e => {
-                  e.stopPropagation();
-                  handleToggleUnread(item.id);
-                }}
-                className="flex items-center justify-center rounded-lg shadow border border-gray-200 bg-white hover:bg-gray-100 transition"
-                style={{
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  minHeight: 32,
-                  boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
-                  marginRight: -4,
-                }}
-                tabIndex={0}
-              >
-                {item.unread ? (
-                  <MailOpen className="w-5 h-5 text-black" />
-                ) : (
-                  <Mail className="w-5 h-5 text-black" />
-                )}
-              </button>
+              <>
+                <button
+                  type="button"
+                  aria-label={item.unread ? "Mark as read" : "Mark as unread"}
+                  onClick={e => {
+                    e.stopPropagation();
+                    handleToggleUnread(item.id);
+                  }}
+                  className="flex items-center justify-center rounded hover:bg-gray-200 transition"
+                  style={{
+                    width: 20,
+                    height: 20,
+                    minWidth: 16,
+                    minHeight: 16,
+                    marginRight: 4,
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                  }}
+                  tabIndex={0}
+                >
+                  {item.unread ? (
+                    <MailOpen className="w-4 h-4 text-black" />
+                  ) : (
+                    <Mail className="w-4 h-4 text-black" />
+                  )}
+                </button>
+                <span className="flex items-center" style={{ height: 16 }}>
+                  <ChannelIcon channel={item.channel} />
+                  <AssignedUserAvatar assignedUser={item.assignedUser} />
+                </span>
+              </>
             ) : (
               <>
                 {item.lastTime}
