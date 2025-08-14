@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate, useLocation, Routes, Route, Navigate } from "react-router-dom";
 import { Phone, Voicemail, Printer, ChevronRight, ChevronDown, Star, X, User, PhoneOutgoing, PhoneIncoming, PhoneMissed, MoreVertical } from "lucide-react";
 import { PhoneTabLayout } from "@/components/PhoneTabLayout";
 
@@ -73,7 +74,8 @@ const CALLS = [
 ];
 
 // Left nav for Phone
-function PhoneLeftNav({ selectedTab, onTabChange }: { selectedTab: string; onTabChange: (tab: string) => void }) {
+function PhoneLeftNav({ selectedTab }: { selectedTab: string }) {
+  const navigate = useNavigate();
   return (
     <div className="flex flex-col h-full">
       <div className="pt-6 pb-2 px-6">
@@ -88,7 +90,7 @@ function PhoneLeftNav({ selectedTab, onTabChange }: { selectedTab: string; onTab
                 ? "bg-[#22a366] text-white"
                 : "bg-transparent text-black hover:bg-gray-100"
             }`}
-            onClick={() => onTabChange("calls")}
+            onClick={() => navigate("/app/phone")}
           >
             <Phone className="w-5 h-5" />
             Calls
@@ -100,7 +102,7 @@ function PhoneLeftNav({ selectedTab, onTabChange }: { selectedTab: string; onTab
                 ? "bg-[#22a366] text-white"
                 : "bg-transparent text-black hover:bg-gray-100"
             }`}
-            onClick={() => onTabChange("voicemails")}
+            onClick={() => navigate("/app/phone/voicemails")}
           >
             <Voicemail className="w-5 h-5" />
             Voicemails
@@ -111,7 +113,7 @@ function PhoneLeftNav({ selectedTab, onTabChange }: { selectedTab: string; onTab
                 ? "bg-[#22a366] text-white"
                 : "bg-transparent text-black hover:bg-gray-100"
             }`}
-            onClick={() => onTabChange("fax")}
+            onClick={() => navigate("/app/phone/fax")}
           >
             <Printer className="w-5 h-5" />
             Fax
@@ -297,14 +299,14 @@ function EmptyDetailsPanel() {
   );
 }
 
-// Main Calls tab content
-function CallsTab() {
+// Calls tab content
+function CallsTabContent() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   return (
     <PhoneTabLayout
-      leftNav={<PhoneLeftNav selectedTab="calls" onTabChange={() => {}} />}
+      leftNav={<PhoneLeftNav selectedTab="calls" />}
       middle={
         <div className="flex flex-col h-full w-full">
           <div className="flex items-center justify-between px-8 pt-8 pb-2 border-b border-gray-200">
@@ -338,7 +340,60 @@ function CallsTab() {
   );
 }
 
+// Voicemails tab content (placeholder)
+function VoicemailsTabContent() {
+  return (
+    <PhoneTabLayout
+      leftNav={<PhoneLeftNav selectedTab="voicemails" />}
+      middle={
+        <div className="flex flex-col h-full w-full">
+          <div className="flex items-center justify-between px-8 pt-8 pb-2 border-b border-gray-200">
+            <h1 className="text-2xl font-bold text-black">Voicemails</h1>
+          </div>
+          <div className="flex-1 flex items-center justify-center text-gray-400">
+            Voicemails content coming soon.
+          </div>
+        </div>
+      }
+      rightPanel={<EmptyDetailsPanel />}
+    />
+  );
+}
+
+// Fax tab content (placeholder)
+function FaxTabContent() {
+  return (
+    <PhoneTabLayout
+      leftNav={<PhoneLeftNav selectedTab="fax" />}
+      middle={
+        <div className="flex flex-col h-full w-full">
+          <div className="flex items-center justify-between px-8 pt-8 pb-2 border-b border-gray-200">
+            <h1 className="text-2xl font-bold text-black">Fax</h1>
+          </div>
+          <div className="flex-1 flex items-center justify-center text-gray-400">
+            Fax content coming soon.
+          </div>
+        </div>
+      }
+      rightPanel={<EmptyDetailsPanel />}
+    />
+  );
+}
+
 export default function Phone() {
-  // For now, only implement Calls tab
-  return <CallsTab />;
+  const location = useLocation();
+  // Determine which tab is active based on the route
+  let tab = "calls";
+  if (location.pathname.endsWith("/voicemails")) tab = "voicemails";
+  else if (location.pathname.endsWith("/fax")) tab = "fax";
+
+  return (
+    <Routes>
+      <Route index element={<CallsTabContent />} />
+      <Route path="voicemails" element={<VoicemailsTabContent />} />
+      <Route path="fax" element={<FaxTabContent />} />
+      {/* fallback: redirect to calls */}
+      <Route path="*" element={<Navigate to="." replace />} />
+    </Routes>
+  );
 }
