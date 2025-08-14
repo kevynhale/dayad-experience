@@ -14,13 +14,6 @@ import React from "react";
 
 const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
 
-const AppHome = () => (
-  <div className="flex-1 p-8">
-    <h1 className="text-4xl font-bold mb-4">Phone</h1>
-    <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
-  </div>
-);
-
 const getAppTabFromPath = (pathname: string) => {
   if (pathname === "/app" || pathname.startsWith("/app/phone")) return "phone";
   if (pathname.startsWith("/app/inbox")) return "inbox";
@@ -69,8 +62,7 @@ const AppPage = () => {
               <Route path="contact-center" element={<AppContactCenter />} />
               <Route path="webinars" element={<AppWebinars />} />
               <Route path="analytics" element={<AppAnalytics />} />
-              {/* fallback for unknown subroutes */}
-              <Route path="*" element={<AppHome />} />
+              {/* Remove fallback route here */}
             </Routes>
           </div>
         </div>
