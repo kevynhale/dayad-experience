@@ -166,7 +166,6 @@ export function ConversationLayout({
             marginBottom: 0,
             border: "none",
             rowGap: 6,
-            // Remove paddingLeft, handled by px-3 above
             alignItems: "flex-start",
           }}
         >
@@ -194,9 +193,7 @@ export function ConversationLayout({
               style={{
                 fontSize: 13,
                 fontWeight: 500,
-                padding: "3px 14px...continued...
-
-,
+                padding: "3px 14px",
                 border: "none",
                 minHeight: 0,
                 minWidth: 0,
@@ -358,13 +355,9 @@ export function ConversationLayout({
           </div>
         ) : (
           <div className="flex-1 flex flex-row min-h-0">
-            {/* Main conversation area with no top or right padding */}
-            <div
-              className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
-              style={{
-                // Remove any paddingTop or paddingRight here
-              }}
-            >
+            {/* Main conversation area with NO top/right padding */}
+            <div className="flex-1 min-w-0 bg-white h-full">
+              {/* Only render the conversation content, never another ConversationLayout */}
               {renderConversation
                 ? renderConversation(selected)
                 : selected && (
