@@ -124,7 +124,6 @@ export function ConversationLayout({
 
   // Colors
   const BG_GRAY = "#f7f7f7";
-  const SELECTED_BORDER = "#1b8756";
   const SELECTED_BG = "#eaf4ef";
 
   return (
@@ -219,9 +218,8 @@ export function ConversationLayout({
                           `}
                           style={{
                             background: isSelected ? SELECTED_BG : "#fff",
-                            borderLeft: isSelected
-                              ? `4px solid ${SELECTED_BORDER}`
-                              : `4px solid transparent`,
+                            // Remove left border for selected and unselected
+                            borderLeft: "none",
                             boxShadow: isSelected
                               ? "0 2px 8px 0 rgba(60,60,60,0.06)"
                               : "none",
@@ -268,9 +266,8 @@ export function ConversationLayout({
                               </span>
                             </span>
                           </div>
-                          {/* Top right: channel and assigned user (always reserve space for both) */}
+                          {/* Top right: assigned user only (no channel icon here) */}
                           <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
-                            <ChannelIcon channel={item.channel} />
                             <AssignedUserAvatar assignedUser={item.assignedUser} />
                           </div>
                         </li>
