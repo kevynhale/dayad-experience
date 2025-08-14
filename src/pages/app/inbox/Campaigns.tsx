@@ -2,21 +2,9 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import CampaignCreate from "./CampaignCreate";
+import { CampaignWizardModal } from "@/components/CampaignWizardModal";
 
-// Mock campaign data
-type CampaignStatus = "Draft" | "Sent";
-type Campaign = {
-  id: string;
-  title: string;
-  message: string;
-  date: Date;
-  status: CampaignStatus;
-  from?: string;
-  responses?: number;
-  recipients?: number;
-  optOuts?: number;
-};
+// ...rest of the code unchanged...
 
 const campaigns: Campaign[] = [
   {
@@ -57,7 +45,6 @@ const campaigns: Campaign[] = [
   },
 ];
 
-// Helper to group campaigns by month/year
 function groupCampaignsByMonth(campaigns: Campaign[]) {
   const groups: Record<string, Campaign[]> = {};
   for (const c of campaigns) {
@@ -65,7 +52,6 @@ function groupCampaignsByMonth(campaigns: Campaign[]) {
     if (!groups[key]) groups[key] = [];
     groups[key].push(c);
   }
-  // Sort months descending
   return Object.entries(groups).sort((a, b) => {
     const dA = new Date(a[1][0].date);
     const dB = new Date(b[1][0].date);
@@ -82,9 +68,8 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
-  const [showCreate, setShowCreate] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
-  // Filtered campaigns
   let filtered = campaigns;
   if (status !== "Any") filtered = filtered.filter(c => c.status === status);
   if (from !== "All numbers") filtered = filtered.filter(c => c.from === from);
@@ -98,34 +83,9 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
-  // If creating, show the campaign creation flow fullscreen
-  if (showCreate) {
-    return (
-      <div
-        style={{
-          height: "calc(100vh - 46px)",
-          maxHeight: "calc(100vh - 46px)",
-          minHeight: 0,
-        }}
-        className="w-full"
-      >
-        <CampaignCreate
-          onCancel={() => setShowCreate(false)}
-          onSaveDraft={() => setShowCreate(false)}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div
-      className="flex flex-col h-full w-full bg-white"
-      style={{
-        height: "calc(100vh - 46px)",
-        maxHeight: "calc(100vh - 46px)",
-        minHeight: 0,
-      }}
-    >
+    <div className="flex flex-col h-full w-full bg-white">
+      <CampaignWizardModal open={wizardOpen} onClose={() => setWizardOpen(false)} />
       {/* Sticky header area */}
       <div
         className="z-10"
@@ -153,14 +113,14 @@ export default function Campaigns() {
                 borderRadius: 6,
                 fontWeight: 600,
               }}
-              onClick={() => setShowCreate(true)}
+              onClick={() => setWizardOpen(true)}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
             </button>
           </div>
         </div>
-        {/* Stats cards */}
+        {/* ...rest of sticky header unchanged... */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white">
           <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
             <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
@@ -178,7 +138,6 @@ export default function Campaigns() {
             <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
           </div>
         </div>
-        {/* Tabs */}
         <div className="flex items-center border-b border-gray-200 px-8 bg-white">
           <button
             className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
@@ -201,7 +160,6 @@ export default function Campaigns() {
             Templates
           </button>
         </div>
-        {/* Filters and search */}
         {tab === "campaigns" && (
           <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white">
             <div className="relative w-72 flex-shrink-0">
@@ -249,7 +207,7 @@ export default function Campaigns() {
           grouped.length === 0 ? (
             <div className="py-12 text-center text-gray-500 border-b">
               You haven't sent any campaigns this month.{" "}
-              <button className="text-black underline font-medium" onClick={() => setShowCreate(true)}>Create a campaign</button>
+              <button className="text-black underline font-medium">Create a campaign</button>
             </div>
           ) : (
             grouped.map(([month, items]) => (

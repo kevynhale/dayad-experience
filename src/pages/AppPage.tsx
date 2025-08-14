@@ -61,9 +61,8 @@ function AppLayout() {
         >
           <AppInspectorPanel tab={tab} />
         </div>
-        {/* Main content area: only this should scroll */}
-        <div className="flex-1 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0 flex">
+          <div className="flex-1 min-h-0">
             <Outlet />
           </div>
         </div>
