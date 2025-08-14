@@ -76,7 +76,7 @@ const AppPage = () => (
       <Route path="contact-center/*" element={<AppContactCenter />} />
       <Route path="webinars/*" element={<AppWebinars />} />
       <Route path="analytics/*" element={<AppAnalytics />} />
-      <Route path="*" element={<Phone />} />
+      <Route path="*" element={<AppInbox />} />
     </Route>
   </Routes>
 );
