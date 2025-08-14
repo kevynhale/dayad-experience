@@ -94,13 +94,9 @@ export function InboxInspectorPanel() {
         minWidth: 0,
         borderRight: "1px solid #e5e7eb",
         boxSizing: "border-box",
-        background: "#ffe4e1", // DEBUG: light red background to confirm rendering
+        background: "#f7f7f7",
       }}
     >
-      {/* DEBUG: Test message */}
-      <div className="px-4 py-2 bg-yellow-200 text-black font-bold text-center mb-2 rounded">
-        InboxInspectorPanel is rendering!
-      </div>
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-6 pb-2">
         <h2 className="font-bold text-lg">Inbox</h2>
