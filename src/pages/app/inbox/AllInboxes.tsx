@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
-import { User, Mail, Smartphone, MessageCircle, Facebook, MailOpen } from "lucide-react";
+import { ConversationContent } from "@/components/ConversationContent";
+import { User } from "lucide-react";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -10,13 +11,13 @@ function ChannelIcon({ channel }: { channel?: string }) {
   const iconProps = { className: "w-4 h-4 text-gray-400" };
   switch (channel) {
     case "email":
-      return <Mail {...iconProps} />;
+      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
     case "sms":
-      return <Smartphone {...iconProps} />;
+      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
     case "webchat":
-      return <MessageCircle {...iconProps} />;
+      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
     case "facebook":
-      return <Facebook {...iconProps} />;
+      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
     case "whatsapp":
       return (
         <span className="inline-block" title="WhatsApp">
@@ -75,10 +76,10 @@ function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string;
 const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "1",
-    name: "+1 438-816-9322",
-    contactName: "Adolfo Farias",
-    lastMessage: "test",
-    lastTime: "5 days ago",
+    name: "test test",
+    contactName: "test test",
+    lastMessage: "yo!",
+    lastTime: "1:13 PM",
     group: "Today",
     unread: false,
     meta: "1 member",
@@ -162,28 +163,10 @@ export default function AllInboxes() {
 
   const groupMap = groupConversations(conversations);
 
+  // Use ConversationContent for the selected conversation
   function renderConversation(item?: ConversationListItem) {
     if (!item) return null;
-    return (
-      <div className="flex flex-col h-full w-full items-center justify-center">
-        <div className="flex flex-col items-center mt-24">
-          <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-            <User className="w-8 h-8 text-gray-500" />
-          </span>
-          <div className="text-2xl font-bold text-black mb-2">
-            {item.contactName || item.name}
-          </div>
-          <div className="text-base text-gray-600 mb-4">{item.lastMessage}</div>
-          <button
-            className="text-blue-700 underline text-base"
-            onClick={() => setShowContactPanel((v) => !v)}
-            type="button"
-          >
-            {showContactPanel ? "Hide contact panel" : "Show contact panel"}
-          </button>
-        </div>
-      </div>
-    );
+    return <ConversationContent name={item.name} number="+1 385-390-1421" />;
   }
 
   function renderContactPanel() {
@@ -308,9 +291,9 @@ export default function AllInboxes() {
                   tabIndex={0}
                 >
                   {item.unread ? (
-                    <MailOpen className="w-4 h-4 text-black" />
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="2" y="6" width="20" height="12" rx="2" stroke="#222" strokeWidth="2"/></svg>
                   ) : (
-                    <Mail className="w-4 h-4 text-black" />
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="2" y="6" width="20" height="12" rx="2" stroke="#222" strokeWidth="2" fill="#e5e7eb"/></svg>
                   )}
                 </button>
                 <span className="flex items-center" style={{ height: 16 }}>
