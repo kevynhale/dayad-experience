@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
+import { ConversationViewport } from "@/components/ConversationViewport";
 import { User, Mail, Smartphone, MessageCircle, Facebook, MailOpen } from "lucide-react";
 
 // Use GoTo green for unread indicator
@@ -336,6 +337,14 @@ export default function AllInboxes() {
       }
       showSearch={false}
       renderListItem={renderListItem}
+      renderConversation={item =>
+        item ? (
+          <ConversationViewport
+            name={item.name}
+            number={item.number}
+          />
+        ) : null
+      }
     />
   );
 }
