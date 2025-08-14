@@ -8,6 +8,13 @@ type AppInspectorPanelProps = {
   number?: string;
 };
 
+// Simulated unread counts for demo
+const UNREAD_COUNTS = {
+  calls: 0,
+  voicemails: 1,
+  fax: 0,
+};
+
 const PHONE_TABS = [
   { key: "calls", label: "Calls", icon: Phone, path: "/app/phone" },
   { key: "voicemails", label: "Voicemails", icon: Voicemail, path: "/app/phone/voicemails" },
@@ -17,6 +24,30 @@ const PHONE_TABS = [
 const LIGHT_GREEN = "#e6f4ed";
 const DARK_GREEN = "#1b8756";
 const WHITE = "#fff";
+
+function UnreadBadge({ count, selected }: { count: number; selected: boolean }) {
+  if (!count) return null;
+  return (
+    <span
+      className={`ml-2 flex items-center justify-center rounded-full font-semibold`}
+      style={{
+        minWidth: 22,
+        height: 22,
+        fontSize: 13,
+        background: selected ? "#fff" : "#f3f4f6",
+        color: "#6b7280",
+        padding: "0 8px",
+        lineHeight: "22px",
+        border: "none",
+        boxShadow: "none",
+        fontWeight: 600,
+      }}
+      aria-label={`${count} unread`}
+    >
+      {count}
+    </span>
+  );
+}
 
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   const location = useLocation();
@@ -114,6 +145,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
             const active =
               (tabItem.key === "calls" && selectedTab === "calls" && location.pathname === "/app/phone") ||
               (tabItem.key !== "calls" && location.pathname.startsWith(tabItem.path));
+            const unread = UNREAD_COUNTS[tabItem.key as keyof typeof UNREAD_COUNTS] || 0;
             return (
               <NavLink
                 key={tabItem.key}
@@ -121,7 +153,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 end={tabItem.key === "calls"}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2 w-full px-4 transition-colors",
+                    "flex items-center gap-2 w-full px-4 transition-colors relative",
                     (active || isActive)
                       ? "bg-[#4b9b6a] text-white"
                       : "bg-transparent text-black hover:bg-[#e6f4ed]",
@@ -138,6 +170,8 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   paddingTop: 0,
                   paddingBottom: 0,
                   marginBottom: 0,
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
                 {/* Icon in larger box */}
@@ -170,6 +204,9 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 >
                   {tabItem.label}
                 </span>
+                {/* Unread badge */}
+                <span className="flex-1" />
+                <UnreadBadge count={unread} selected={active || false} />
               </NavLink>
             );
           })}
