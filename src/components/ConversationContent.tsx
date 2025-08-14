@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from "react";
-import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send } from "lucide-react";
+import React, { useRef, useEffect, useState } from "react";
+import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send, MessageSquare, HelpCircle } from "lucide-react";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -25,6 +25,9 @@ export function ConversationContent({
       threadRef.current.scrollTop = threadRef.current.scrollHeight;
     }
   }, []);
+
+  // Editor state for demo
+  const [input, setInput] = useState("");
 
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -123,39 +126,56 @@ export function ConversationContent({
         </div>
       </div>
       {/* Editor */}
-      <div className="border-t border-gray-200 bg-white px-8 py-4">
-        <div className="mb-2 text-sm text-gray-600 flex items-center gap-2">
-          Replying from
-          <span className="bg-gray-100 border border-gray-200 rounded px-2 py-0.5 text-gray-900 font-medium text-xs flex items-center gap-1">
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.72 19.72 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13 1.05.37 2.07.72 3.06a2 2 0 0 1-.45 2.11l-1.27 1.27a16 16 0 0 0 6.29 6.29l1.27-1.27a2 2 0 0 1 2.11-.45c.99.35 2.01.59 3.06.72A2 2 0 0 1 22 16.92z" stroke="#888" strokeWidth="2"/></svg>
-            {number}
-          </span>
-        </div>
-        <div className="flex items-end gap-2">
-          <div className="flex-1 relative">
-            <textarea
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"
-              rows={2}
-              placeholder={`Send message to ${name}`}
-              style={{ minHeight: 44, maxHeight: 120, fontSize: 16 }}
-            />
-            <div className="flex items-center gap-2 mt-2">
-              <button className="p-1 rounded hover:bg-gray-100" title="Attach image"><ImageIcon className="w-5 h-5 text-green-700" /></button>
-              <button className="p-1 rounded hover:bg-gray-100" title="Attach file"><Paperclip className="w-5 h-5 text-green-700" /></button>
-              <button className="p-1 rounded hover:bg-gray-100" title="Emoji"><Smile className="w-5 h-5 text-green-700" /></button>
+      <div className="px-4 py-4 bg-white">
+        <div
+          className="w-full border border-gray-400 rounded-xl px-4 pt-3 pb-2"
+          style={{
+            minHeight: 80,
+            background: "#fff",
+            boxShadow: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: 0,
+          }}
+        >
+          <textarea
+            className="w-full border-0 outline-none resize-none text-base bg-transparent p-0 mb-2"
+            rows={2}
+            placeholder={`Send message to ${name}`}
+            style={{
+              minHeight: 28,
+              fontSize: 16,
+              boxShadow: "none",
+              background: "transparent",
+              marginBottom: 0,
+            }}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+          />
+          <div className="flex items-end justify-between mt-2">
+            <div className="flex items-center gap-3">
+              <button className="p-0 bg-transparent border-0" type="button" title="Message">
+                <MessageSquare className="w-5 h-5" style={{ color: "#1b8756" }} />
+              </button>
+              <button className="p-0 bg-transparent border-0" type="button" title="Question">
+                <HelpCircle className="w-5 h-5" style={{ color: "#1b8756" }} />
+              </button>
+              <button className="p-0 bg-transparent border-0" type="button" title="Attach file">
+                <Paperclip className="w-5 h-5" style={{ color: "#1b8756" }} />
+              </button>
+              <button className="p-0 bg-transparent border-0" type="button" title="Emoji">
+                <Smile className="w-5 h-5" style={{ color: "#1b8756" }} />
+              </button>
             </div>
+            <button
+              className="p-0 bg-transparent border-0"
+              type="button"
+              title="Send"
+              style={{ marginLeft: 8 }}
+            >
+              <Send className="w-5 h-5" style={{ color: "#1b8756" }} />
+            </button>
           </div>
-          <button
-            className="ml-2 bg-green-700 hover:bg-green-800 text-white rounded-full p-3 flex items-center justify-center"
-            style={{ minWidth: 44, minHeight: 44 }}
-            title="Send"
-          >
-            <Send className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="text-xs text-gray-400 mt-2 flex items-center justify-between">
-          <span>Enter to send. Shift+Enter for a new line.</span>
-          <span>297h 10m</span>
         </div>
       </div>
     </div>
