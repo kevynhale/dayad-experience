@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, Filter, ChevronDown, ChevronUp, Users, Search } from "lucide-react";
+import { MessageSquare, Filter, ChevronDown, ChevronUp, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Globe } from "lucide-react";
 
 export type ConversationListItem = {
   id: string;
@@ -11,6 +11,8 @@ export type ConversationListItem = {
   group?: string;
   meta?: string;
   isSelected?: boolean;
+  channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
+  assignedUser?: { avatar: string; name: string };
 };
 
 export type ConversationLayoutProps = {
@@ -26,6 +28,33 @@ export type ConversationLayoutProps = {
   emptyState?: React.ReactNode;
   showSearch?: boolean;
 };
+
+function ChannelIcon({ channel }: { channel?: string }) {
+  // All icons are gray
+  const iconProps = { className: "w-4 h-4 text-gray-400" };
+  switch (channel) {
+    case "email":
+      return <Mail {...iconProps} />;
+    case "sms":
+      return <Smartphone {...iconProps} />;
+    case "whatsapp":
+      return (
+        <span className="inline-block" title="WhatsApp">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="text-gray-400">
+            <circle cx="12" cy="12" r="10" stroke="#9ca3af" strokeWidth="2" fill="none"/>
+            <path d="M7.5 9.5c.5 2 2.5 4 4.5 4.5" stroke="#9ca3af" strokeWidth="1.5" fill="none"/>
+            <circle cx="16" cy="8" r="1" fill="#9ca3af"/>
+          </svg>
+        </span>
+      );
+    case "facebook":
+      return <Facebook {...iconProps} />;
+    case "webchat":
+      return <MessageCircle {...iconProps} />;
+    default:
+      return null;
+  }
+}
 
 export function ConversationLayout({
   list,
@@ -149,7 +178,7 @@ export function ConversationLayout({
                       return (
                         <li
                           key={item.id}
-                          className={`flex items-center gap-3 cursor-pointer transition rounded-md
+                          className={`relative flex items-center gap-3 cursor-pointer transition rounded-md
                             ${isSelected ? "" : "hover:shadow-sm"}
                           `}
                           style={{
@@ -167,17 +196,14 @@ export function ConversationLayout({
                           tabIndex={0}
                           onClick={() => onSelect(item.id)}
                         >
-                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base">
+                          {/* Main avatar */}
+                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0">
                             <Users className="w-5 h-5" />
                           </span>
+                          {/* Card content */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-base text-black truncate">{item.name}</span>
-                              {item.unread && (
-                                <span className="ml-2 flex items-center justify-center rounded-full bg-[#1b8756] text-white text-xs font-bold px-2 py-0.5">
-                                  New
-                                </span>
-                              )}
                             </div>
                             <div className="text-sm text-gray-700 truncate whitespace-normal leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                               {item.lastMessage}
@@ -189,6 +215,41 @@ export function ConversationLayout({
                               <span className="text-xs text-gray-400">{item.meta}</span>
                             )}
                           </div>
+                          {/* Top right: channel and assigned user */}
+                          {(item.channel || item.assignedUser) && (
+                            <div className="absolute top-2 right-3 flex items-center gap-1 z-10">
+                              {item.assignedUser && (
+                                <span
+                                  className="block rounded-full border border-white shadow"
+                                  style={{
+                                    width: 20,
+                                    height: 20,
+                                    overflow: "hidden",
+                                    background: "#eee",
+                                  }}
+                                  title={item.assignedUser.name}
+                                >
+                                  {item.assignedUser.avatar ? (
+                                    <img
+                                      src={item.assignedUser.avatar}
+                                      alt={item.assignedUser.name}
+                                      className="w-full h-full object-cover rounded-full"
+                                    />
+                                  ) : (
+                                    <span className="flex items-center justify-center w-full h-full text-xs text-gray-500 font-bold">
+                                      {item.assignedUser.name
+                                        .split(" ")
+                                        .map((n) => n[0])
+                                        .join("")
+                                        .slice(0, 2)
+                                        .toUpperCase()}
+                                    </span>
+                                  )}
+                                </span>
+                              )}
+                              {item.channel && <ChannelIcon channel={item.channel} />}
+                            </div>
+                          )}
                         </li>
                       );
                     })}
