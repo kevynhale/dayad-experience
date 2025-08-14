@@ -56,10 +56,10 @@ export function ConversationViewport({
   return (
     <div className="flex flex-col h-full w-full bg-[#fafbfc] rounded-2xl border border-gray-200 overflow-hidden">
       {/* Top bar */}
-      <div className="flex items-center px-6 py-3 border-b border-gray-200 bg-white" style={{ minHeight: 56 }}>
+      <div className="flex items-center min-h-[56px] border-b border-gray-200 bg-white">
         {/* Avatar */}
         <span
-          className="flex items-center justify-center rounded-full font-bold text-white bg-[#bdbdbd] mr-3"
+          className="flex items-center justify-center rounded-full font-bold text-white bg-[#bdbdbd] mr-3 ml-6"
           style={{
             width: 40,
             height: 40,
@@ -86,15 +86,13 @@ export function ConversationViewport({
         </button>
       </div>
       {/* Conversation thread (scrollable) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-[#fafbfc]">
-        <div className="px-10 py-8">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#fafbfc]">
+        <div>
           {/* Header */}
-          <div className="flex items-center mb-6">
+          <div className="flex items-center mb-6 mt-8 ml-10">
             <span
-              className="flex items-center justify-center rounded-full font-bold text-white bg-[#bdbdbd] mr-4"
+              className="flex items-center justify-center rounded-full bg-gray-200 w-11 h-11 mr-4"
               style={{
-                width: 44,
-                height: 44,
                 fontSize: 22,
                 fontFamily: "sans-serif",
                 userSelect: "none",
@@ -106,7 +104,7 @@ export function ConversationViewport({
               <div className="text-3xl font-bold text-black">{name}</div>
             </div>
           </div>
-          <div className="mb-8 text-base text-gray-600">
+          <div className="mb-8 text-base text-gray-600 ml-10">
             This is the start of messages between <span className="font-semibold text-black">{name}</span> and <span className="font-semibold text-black">+14387006367</span> <span role="img" aria-label="wave">👋</span>
           </div>
           {/* Thread */}
@@ -123,7 +121,7 @@ export function ConversationViewport({
               }
               if (item.type === "message") {
                 return (
-                  <div key={idx} className="flex items-start gap-3">
+                  <div key={idx} className="flex items-start gap-3 ml-10">
                     <span
                       className="flex items-center justify-center rounded-full bg-gray-200 text-gray-500 font-bold"
                       style={{
@@ -148,7 +146,7 @@ export function ConversationViewport({
               }
               if (item.type === "system") {
                 return (
-                  <div key={idx} className={`flex items-center ${item.align === "right" ? "justify-end" : "justify-start"}`}>
+                  <div key={idx} className={`flex items-center ${item.align === "right" ? "justify-end" : "justify-start"} ml-10`}>
                     <div className="text-sm text-gray-500 flex items-center gap-1">
                       {item.text}
                       {item.time && (
@@ -165,15 +163,15 @@ export function ConversationViewport({
         </div>
       </div>
       {/* Message editor */}
-      <div className="border-t border-gray-200 bg-white px-6 py-4" style={{ minHeight: 92 }}>
-        <div className="mb-2 text-sm text-gray-600 flex items-center gap-2">
+      <div className="border-t border-gray-200 bg-white" style={{ minHeight: 92 }}>
+        <div className="mb-2 text-sm text-gray-600 flex items-center gap-2 mt-4 ml-6">
           <span>Replying from</span>
           <span className="bg-gray-100 rounded-full px-3 py-1 text-gray-900 font-medium text-xs flex items-center gap-1">
             <svg width="16" height="16" fill="none" className="inline mr-1" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.72 19.72 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13 1.05.37 2.07.72 3.06a2 2 0 0 1-.45 2.11l-1.27 1.27a16 16 0 0 0 6.29 6.29l1.27-1.27a2 2 0 0 1 2.11-.45c.99.35 2.01.59 3.06.72A2 2 0 0 1 22 16.92z" stroke="#888" strokeWidth="2" /></svg>
             +14387006367
           </span>
         </div>
-        <div className="relative">
+        <div className="relative ml-6 mr-6 mb-4">
           <textarea
             className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"
             rows={2}
@@ -197,7 +195,7 @@ export function ConversationViewport({
             </svg>
           </button>
         </div>
-        <div className="flex items-center justify-between mt-2">
+        <div className="flex items-center justify-between mt-2 ml-6 mr-6 mb-2">
           <span className="text-xs text-gray-400">297h 10m</span>
           <span className="text-xs text-gray-700 font-medium">
             <span className="font-semibold">Enter</span> to send. <span className="font-semibold">Shift+Enter</span> for a new line.
