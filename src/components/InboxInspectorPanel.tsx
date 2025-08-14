@@ -71,6 +71,7 @@ const PARENT_ITEMS = [
     label: "Closed conversations",
     icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
   },
+  // Divider will be inserted here in the render loop
   {
     key: "campaigns",
     label: "Campaigns",
@@ -179,8 +180,8 @@ export function InboxInspectorPanel() {
           className="flex items-center w-full px-4 cursor-pointer transition select-none"
           style={{
             minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
+            paddingTop: ITEM_FONT_WEIGHT,
+            paddingBottom: ITEM_FONT_WEIGHT,
             fontWeight: ITEM_FONT_WEIGHT,
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
@@ -278,8 +279,22 @@ export function InboxInspectorPanel() {
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
-      {/* Parent items */}
-      {PARENT_ITEMS.map((item) => {
+      {/* Parent items with divider between closed and campaigns */}
+      {PARENT_ITEMS.map((item, idx) => {
+        // Insert divider after "closed-conversations" (idx 1)
+        if (item.key === "campaigns" && idx === 2) {
+          return (
+            <React.Fragment key={item.key}>
+              <div className="border-t border-gray-200 my-2" />
+              <MenuRow
+                icon={item.icon}
+                label={item.label}
+                selected={selectedParent === item.key}
+                onClick={() => handleParentSelect(item.key)}
+              />
+            </React.Fragment>
+          );
+        }
         if (item.key === "all-inboxes") {
           return (
             <MenuRow
