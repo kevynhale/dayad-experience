@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
-// --- Export campaigns array for use in detail page ---
-export const campaigns = [
+// --- Helper: initial campaigns ---
+const INITIAL_CAMPAIGNS = [
   {
     id: "1",
     title: "New Campaign 6/27/2025",
@@ -73,9 +73,32 @@ export const campaigns = [
   },
 ];
 
+// --- Context for campaigns state ---
+type Campaign = typeof INITIAL_CAMPAIGNS[number] & { justCreated?: boolean };
+type CampaignsContextType = {
+  campaigns: Campaign[];
+  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
+};
+const CampaignsContext = React.createContext<CampaignsContextType | undefined>(undefined);
+
+function useCampaigns() {
+  const ctx = React.useContext(CampaignsContext);
+  if (!ctx) throw new Error("useCampaigns must be used within CampaignsProvider");
+  return ctx;
+}
+
+function CampaignsProvider({ children }: { children: React.ReactNode }) {
+  const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS);
+  return (
+    <CampaignsContext.Provider value={{ campaigns, setCampaigns }}>
+      {children}
+    </CampaignsContext.Provider>
+  );
+}
+
 // Helper to group campaigns by month/year
-function groupCampaignsByMonth(campaigns: typeof campaigns) {
-  const groups: Record<string, typeof campaigns> = {};
+function groupCampaignsByMonth(campaigns: Campaign[]) {
+  const groups: Record<string, Campaign[]> = {};
   for (const c of campaigns) {
     const key = c.date.toLocaleString("default", { month: "long", year: "numeric" });
     if (!groups[key]) groups[key] = [];
@@ -113,6 +136,7 @@ function CampaignCreateFooter({
   backDisabled = false,
   sendButton = false,
   onSend,
+  onSaveDraft,
 }: {
   onCancel?: () => void;
   onBack?: () => void;
@@ -123,6 +147,7 @@ function CampaignCreateFooter({
   backDisabled?: boolean;
   sendButton?: boolean;
   onSend?: () => void;
+  onSaveDraft?: () => void;
 }) {
   return (
     <div
@@ -156,9 +181,14 @@ function CampaignCreateFooter({
         </div>
         {/* Right: Save draft, Back, Next/Send */}
         <div className="flex items-center gap-2">
-          <span className="text-base font-semibold mr-4" style={{ color: "#111" }}>
+          <button
+            type="button"
+            className="text-base font-semibold mr-4"
+            style={{ color: "#111", background: "none", border: "none" }}
+            onClick={onSaveDraft}
+          >
             Save draft
-          </span>
+          </button>
           {showBack && (
             <button
               type="button"
@@ -241,12 +271,32 @@ function CampaignCreateLayout({
 function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule" | "review" }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { campaigns, setCampaigns } = useCampaigns();
+
   // Find campaign by id
   const campaign = campaigns.find(c => c.id === id);
 
   // Step order for navigation
   const steps = ["message", "recipients", "schedule", "review"];
   const stepIdx = steps.indexOf(step);
+
+  // Save draft: clear justCreated flag
+  function handleSaveDraft() {
+    setCampaigns(prev =>
+      prev.map(c =>
+        c.id === id ? { ...c, justCreated: false } : c
+      )
+    );
+    navigate("/app/inbox/campaigns");
+  }
+
+  // Cancel: if justCreated, delete; else, just go back
+  function handleCancel() {
+    if (campaign && campaign.justCreated) {
+      setCampaigns(prev => prev.filter(c => c.id !== id));
+    }
+    navigate("/app/inbox/campaigns");
+  }
 
   if (!campaign) {
     return (
@@ -274,13 +324,14 @@ function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule
     <CampaignCreateLayout
       footer={
         <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
+          onCancel={handleCancel}
           onBack={stepIdx > 0 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx - 1]}`) : undefined}
           onNext={stepIdx < steps.length - 1 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx + 1]}`) : undefined}
           showBack={stepIdx > 0}
           showNext={stepIdx < steps.length - 1}
           sendButton={step === "review"}
           onSend={step === "review" ? () => navigate("/app/inbox/campaigns") : undefined}
+          onSaveDraft={handleSaveDraft}
         />
       }
     >
@@ -297,6 +348,7 @@ function CampaignsListPage() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [from, setFrom] = useState("All numbers");
   const navigate = useNavigate();
+  const { campaigns, setCampaigns } = useCampaigns();
 
   // Filtered campaigns
   let filtered = campaigns;
@@ -328,8 +380,21 @@ function CampaignsListPage() {
   // Handler for "Create campaign" button
   function handleCreateCampaign() {
     // Generate a new ID (incremental for demo)
-    const newId = (Math.max(...campaigns.map(c => Number(c.id)), 0) + 1).toString();
-    // In a real app, you'd update state/server here. For demo, just navigate.
+    const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
+    const now = new Date();
+    // Add new campaign to state with justCreated flag
+    setCampaigns(prev => [
+      ...prev,
+      {
+        id: newId,
+        title: "Untitled campaign",
+        message: "",
+        date: now,
+        status: "Draft",
+        from: "+14387006367",
+        justCreated: true,
+      },
+    ]);
     navigate(`/app/inbox/campaigns/${newId}/message`);
   }
 
@@ -640,20 +705,22 @@ function CampaignsListPage() {
 // --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<CampaignsListPage />} />
-      <Route path=":id/message" element={<CampaignStepPage step="message" />} />
-      <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
-      <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
-      <Route path=":id/review" element={<CampaignStepPage step="review" />} />
-      {/* Redirects for legacy or mistyped URLs */}
-      <Route path="create/message" element={<Navigate to="/" replace />} />
-      <Route path="create/recipients" element={<Navigate to="/" replace />} />
-      <Route path="create/schedule" element={<Navigate to="/" replace />} />
-      <Route path="create/review" element={<Navigate to="/" replace />} />
-      <Route path="recipients" element={<Navigate to="/" replace />} />
-      <Route path="schedule" element={<Navigate to="/" replace />} />
-      <Route path="review" element={<Navigate to="/" replace />} />
-    </Routes>
+    <CampaignsProvider>
+      <Routes>
+        <Route path="/" element={<CampaignsListPage />} />
+        <Route path=":id/message" element={<CampaignStepPage step="message" />} />
+        <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
+        <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
+        <Route path=":id/review" element={<CampaignStepPage step="review" />} />
+        {/* Redirects for legacy or mistyped URLs */}
+        <Route path="create/message" element={<Navigate to="/" replace />} />
+        <Route path="create/recipients" element={<Navigate to="/" replace />} />
+        <Route path="create/schedule" element={<Navigate to="/" replace />} />
+        <Route path="create/review" element={<Navigate to="/" replace />} />
+        <Route path="recipients" element={<Navigate to="/" replace />} />
+        <Route path="schedule" element={<Navigate to="/" replace />} />
+        <Route path="review" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CampaignsProvider>
   );
 }
