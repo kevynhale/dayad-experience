@@ -22,7 +22,7 @@ const PHONE_TABS = [
   { key: "fax", label: "Fax", icon: Printer, path: "/app/phone/fax" },
 ];
 
-const LIGHT_GREEN = "#e6f4ed";
+const LIGHT_GREEN = "rgba(27,135,86,.1)";
 const DARK_GREEN = "#1b8756";
 const WHITE = "#fff";
 
@@ -106,6 +106,19 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const [recentOpen, setRecentOpen] = useState(true);
 
+  // Icon box style
+  const ICON_BOX_STYLE = {
+    width: 25,
+    height: 25,
+    background: LIGHT_GREEN,
+    borderRadius: 6,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 3,
+    flexShrink: 0,
+  };
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -161,7 +174,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   [
                     "flex items-center gap-2 w-full px-4 transition-colors relative",
                     (active || isActive)
-                      ? "bg-[#4b9b6a] text-white"
+                      ? ""
                       : "bg-transparent text-black hover:bg-[#e6f4ed]",
                   ].join(" ")
                 }
@@ -178,17 +191,16 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   marginBottom: 0,
                   display: "flex",
                   alignItems: "center",
+                  background: active ? DARK_GREEN : "transparent",
+                  color: active ? "#fff" : "#111",
+                  transition: "background 0.15s, color 0.15s",
                 }}
               >
                 {/* Icon in larger box */}
                 <span
                   className="flex items-center justify-center rounded"
                   style={{
-                    width: 25,
-                    height: 25,
-                    background: active ? WHITE : LIGHT_GREEN,
-                    marginRight: 3,
-                    transition: "background 0.15s",
+                    ...ICON_BOX_STYLE,
                   }}
                 >
                   <tabItem.icon
@@ -196,13 +208,14 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                     color={DARK_GREEN}
                     style={{
                       display: "block",
+                      color: DARK_GREEN,
                     }}
                     strokeWidth={2.2}
                   />
                 </span>
                 <span
                   style={{
-                    color: (active) ? "#fff" : "#111",
+                    color: active ? "#fff" : "#111",
                     fontWeight: 700,
                     fontSize: 15,
                     letterSpacing: 0,
@@ -212,7 +225,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 </span>
                 {/* Unread badge */}
                 <span className="flex-1" />
-                <UnreadBadge count={unread} selected={active || false} />
+                <UnreadBadge count={unread} selected={!!active} />
               </NavLink>
             );
           })}
@@ -243,7 +256,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </button>
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" />
+            <Users className="w-10 h-10 mb-2" color="#1b8756" />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
@@ -273,7 +286,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </button>
         {recentOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" />
+            <Users className="w-10 h-10 mb-2" color="#1b8756" />
             <span className="text-base">Your recent activity will appear here</span>
           </div>
         )}
