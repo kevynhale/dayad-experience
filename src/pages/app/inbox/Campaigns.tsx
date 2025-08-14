@@ -243,7 +243,7 @@ export default function CampaignsPage() {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center justify-between min-w-[120px] px-3 py-2 rounded border border-gray-300 bg-[#e3ebf0] text-black text-base font-medium focus:outline-none"
+                    className="flex items-center justify-between min-w-[120px] px-3 py-1 rounded border border-gray-300 bg-white text-black text-base font-medium focus:outline-none"
                     style={{
                       fontWeight: 500,
                       fontSize: 15,
