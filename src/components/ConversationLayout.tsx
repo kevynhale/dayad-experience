@@ -139,7 +139,8 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       <div
         className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full"
-        style={{ background: BG_GRAY, borderRight: "1px solid #e5e7eb" }}
+        // Removed borderRight style and border classes
+        style={{ background: BG_GRAY }}
       >
         {/* Cleaned up filter bar */}
         <div
