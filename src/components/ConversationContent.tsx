@@ -100,17 +100,27 @@ export function ConversationContent({
             <ChevronDown className="w-4 h-4 text-black opacity-80" />
           </div>
         </div>
-        {/* Actions */}
-        <div className="flex items-center gap-2 ml-6">
-          <Calendar className="w-5 h-5 text-black opacity-80" />
-          <Tag className="w-5 h-5 text-black opacity-80" />
-          <Ban className="w-5 h-5 text-black opacity-80" />
+        {/* Actions and Close button */}
+        <div className="flex items-center gap-0 ml-6">
+          <Calendar className="w-5 h-5 text-gray-500 mx-2" />
+          <Tag className="w-5 h-5 text-gray-500 mx-2" />
+          <span className="text-gray-500 text-base mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
+          <Ban className="w-5 h-5 text-gray-500 mx-2" />
+          {/* Divider */}
+          <div className="h-7 w-px bg-gray-200 mx-4" />
+          {/* Close button */}
           <button
-            className="ml-2 px-4 py-1.5 rounded border border-green-200 bg-white text-green-700 font-semibold text-base flex items-center gap-2 hover:bg-green-50 transition"
-            style={{ fontWeight: 600 }}
+            className="flex items-center gap-1 px-4 py-1.5 border border-green-600 text-green-700 font-semibold text-base rounded bg-white hover:bg-green-50 transition"
+            style={{
+              fontWeight: 600,
+              minHeight: 36,
+              minWidth: 0,
+              boxShadow: "none",
+              lineHeight: 1.1,
+            }}
             type="button"
           >
-            <Check className="w-5 h-5" />
+            <Check className="w-5 h-5 text-green-700" />
             Close
           </button>
         </div>
