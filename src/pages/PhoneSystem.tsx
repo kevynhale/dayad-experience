@@ -31,9 +31,6 @@ import OutboundProxies from "./PhoneSystem/OutboundProxies";
 import RegistrationProxies from "./PhoneSystem/RegistrationProxies";
 import SIPTrunks from "./PhoneSystem/SIPTrunks";
 import DialPlanEditor from "./PhoneSystem/DialPlanEditor";
-import Calls from "./PhoneSystem/Calls";
-import Voicemails from "./PhoneSystem/Voicemails";
-import Fax from "./PhoneSystem/Fax";
 
 const PhoneSystemLayout = () => (
   <div className="flex h-full min-h-0">
@@ -49,10 +46,7 @@ const PhoneSystem = () => (
     {/* The editor route is OUTSIDE the layout so it renders full screen */}
     <Route path="dial-plans/:extension/edit" element={<DialPlanEditor />} />
     <Route element={<PhoneSystemLayout />}>
-      <Route index element={<Navigate to="calls" replace />} />
-      <Route path="calls" element={<Calls />} />
-      <Route path="voicemails" element={<Voicemails />} />
-      <Route path="fax" element={<Fax />} />
+      <Route index element={<Navigate to="phone-numbers" replace />} />
       <Route path="phone-numbers" element={<PhoneNumbers />} />
       <Route path="phone-numbers/:id" element={<PhoneNumberDetail />} />
       <Route path="extensions-overview" element={<ExtensionsOverview />} />

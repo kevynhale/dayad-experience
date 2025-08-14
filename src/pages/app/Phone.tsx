@@ -1,9 +1,6 @@
 import React from "react";
 import { Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
 import { Phone, Voicemail, Printer } from "lucide-react";
-import PhoneCalls from "./PhoneCalls";
-import PhoneVoicemails from "./PhoneVoicemails";
-import PhoneFax from "./PhoneFax";
 
 const PHONE_TABS = [
   { key: "calls", label: "Calls", icon: Phone, path: "/app/phone" },
@@ -15,6 +12,31 @@ function getSelectedTab(pathname: string): "calls" | "voicemails" | "fax" {
   if (pathname.startsWith("/app/phone/voicemails")) return "voicemails";
   if (pathname.startsWith("/app/phone/fax")) return "fax";
   return "calls";
+}
+
+function CallsPage() {
+  return (
+    <div className="p-8">
+      <h2 className="text-xl font-bold mb-2">Calls</h2>
+      <p className="text-gray-600">This is the Calls subpage.</p>
+    </div>
+  );
+}
+function VoicemailsPage() {
+  return (
+    <div className="p-8">
+      <h2 className="text-xl font-bold mb-2">Voicemails</h2>
+      <p className="text-gray-600">This is the Voicemails subpage.</p>
+    </div>
+  );
+}
+function FaxPage() {
+  return (
+    <div className="p-8">
+      <h2 className="text-xl font-bold mb-2">Fax</h2>
+      <p className="text-gray-600">This is the Fax subpage.</p>
+    </div>
+  );
 }
 
 function PhoneTabs() {
@@ -74,9 +96,9 @@ export default function Phone() {
   return (
     <Routes>
       <Route element={<PhoneTabs />}>
-        <Route index element={<PhoneCalls />} />
-        <Route path="voicemails" element={<PhoneVoicemails />} />
-        <Route path="fax" element={<PhoneFax />} />
+        <Route index element={<CallsPage />} />
+        <Route path="voicemails" element={<VoicemailsPage />} />
+        <Route path="fax" element={<FaxPage />} />
         {/* Redirect any unknown subroute to calls */}
         <Route path="*" element={<Navigate to="" replace />} />
       </Route>
