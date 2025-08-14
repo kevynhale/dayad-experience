@@ -16,7 +16,6 @@ import {
   UserSquare2,
   Users2,
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -66,39 +65,33 @@ const PARENT_ITEMS = [
     label: "All inboxes",
     icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
     hasChevron: true,
-    route: "/inbox/all-inboxes",
   },
   {
     key: "closed-conversations",
     label: "Closed conversations",
     icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
-    route: "/inbox/closed-conversations",
   },
   {
     key: "campaigns",
     label: "Campaigns",
     icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
-    route: "/inbox/campaigns",
   },
   {
     key: "direct-chats",
     label: "Direct chats",
     icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
-    route: "/inbox/direct-chats",
   },
   {
     key: "team-chats",
     label: "Team chats",
     icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
-    route: "/inbox/team-chats",
   },
 ];
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [selectedParent, setSelectedParent] = useState<string>("all-inboxes");
 
   // Demo unread counts
   const inboxes = [
@@ -142,6 +135,13 @@ export function InboxInspectorPanel() {
   // Helper: chevron placeholder for alignment
   function ChevronPlaceholder() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
+  }
+
+  // Handler for parent selection (replace with navigation as needed)
+  function handleParentSelect(key: string) {
+    setSelectedParent(key);
+    // Placeholder: you can add navigation or page loading here
+    // e.g. navigate(`/inbox/${key}`)
   }
 
   // Helper: menu row with icon, label, and optional chevron
@@ -244,21 +244,6 @@ export function InboxInspectorPanel() {
     );
   }
 
-  // Determine selected menu item based on route
-  function getSelectedKey() {
-    // Match /inbox/:key or /inbox
-    const path = location.pathname;
-    for (const item of PARENT_ITEMS) {
-      if (item.route && path.startsWith(item.route)) {
-        return item.key;
-      }
-    }
-    // Default to all-inboxes if at /inbox or /inbox/
-    if (/^\/inbox\/?$/.test(path)) return "all-inboxes";
-    return "";
-  }
-  const selectedKey = getSelectedKey();
-
   return (
     <aside
       className="flex flex-col h-full"
@@ -304,9 +289,9 @@ export function InboxInspectorPanel() {
               hasChevron={item.hasChevron}
               open={allInboxesOpen}
               isExpandable
-              selected={selectedKey === item.key}
+              selected={selectedParent === item.key}
               onClick={() => {
-                navigate(item.route!);
+                handleParentSelect(item.key);
                 setAllInboxesOpen((v) => !v);
               }}
               onChevronClick={e => {
@@ -370,10 +355,8 @@ export function InboxInspectorPanel() {
             key={item.key}
             icon={item.icon}
             label={item.label}
-            selected={selectedKey === item.key}
-            onClick={() => {
-              if (item.route) navigate(item.route);
-            }}
+            selected={selectedParent === item.key}
+            onClick={() => handleParentSelect(item.key)}
           />
         );
       })}

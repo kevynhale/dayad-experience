@@ -6,11 +6,6 @@ import EngageSettings from "./Inbox/EngageSettings";
 import ChatAssistants from "./Inbox/ChatAssistants";
 import React, { useState } from "react";
 import { INBOXES as INITIAL_INBOXES } from "@/components/InboxTable";
-import AllInboxes from "./Inbox/AllInboxes";
-import ClosedConversations from "./Inbox/ClosedConversations";
-import Campaigns from "./Inbox/Campaigns";
-import DirectChats from "./Inbox/DirectChats";
-import TeamChats from "./Inbox/TeamChats";
 
 // Shared stateful layout for inboxes and detail
 const InboxLayout = () => {
@@ -53,15 +48,16 @@ const Inbox = () => (
     <Route element={<InboxLayout />}>
       <Route
         index
-        element={<Navigate to="all-inboxes" replace />}
+        element={<Navigate to="inboxes" replace />}
       />
-      <Route path="all-inboxes" element={<AllInboxes />} />
-      <Route path="closed-conversations" element={<ClosedConversations />} />
-      <Route path="campaigns" element={<Campaigns />} />
-      <Route path="direct-chats" element={<DirectChats />} />
-      <Route path="team-chats" element={<TeamChats />} />
-      <Route path="inboxes" element={<Inboxes />} />
-      <Route path="inboxes/:id" element={<InboxDetail />} />
+      <Route
+        path="inboxes"
+        element={<Inboxes />}
+      />
+      <Route
+        path="inboxes/:id"
+        element={<InboxDetail />}
+      />
       <Route path="engage-settings" element={<EngageSettings />} />
       <Route path="chat-assistants" element={<ChatAssistants />} />
     </Route>
