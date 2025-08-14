@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Outlet, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -66,7 +66,6 @@ const AppPage = () => {
               <Route path="contact-center/*" element={<AppContactCenter />} />
               <Route path="webinars/*" element={<AppWebinars />} />
               <Route path="analytics/*" element={<AppAnalytics />} />
-              {/* Fallback: only show AppHome if nothing else matches */}
               <Route path="*" element={<AppHome />} />
             </Routes>
           </div>
