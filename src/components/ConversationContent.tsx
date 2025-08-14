@@ -10,6 +10,9 @@ import {
   Inbox,
   Mail,
   MailOpen,
+  Smile,
+  Paperclip,
+  Mic,
 } from "lucide-react";
 
 // Helper for initials
@@ -239,29 +242,54 @@ export function ConversationContent({
             gap: 0,
           }}
         >
-          <textarea
-            className="w-full border-0 outline-none resize-none text-base bg-transparent p-0 mb-2"
-            rows={2}
-            placeholder={`Send message to ${name}`}
-            style={{
-              minHeight: 28,
-              fontSize: 16,
-              boxShadow: "none",
-              background: "transparent",
-              marginBottom: 0,
-            }}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-          />
-          <div className="flex items-end justify-between mt-2">
-            <div className="flex items-center gap-3">
-              {/* ...editor action buttons... */}
+          <div className="flex items-end">
+            {/* Editor action icons */}
+            <div className="flex items-center gap-2 mr-2">
+              <button
+                type="button"
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Emoji"
+                tabIndex={0}
+              >
+                <Smile className="w-5 h-5 text-gray-500" />
+              </button>
+              <button
+                type="button"
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Attach file"
+                tabIndex={0}
+              >
+                <Paperclip className="w-5 h-5 text-gray-500" />
+              </button>
+              <button
+                type="button"
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Record audio"
+                tabIndex={0}
+              >
+                <Mic className="w-5 h-5 text-gray-500" />
+              </button>
             </div>
+            {/* Textarea */}
+            <textarea
+              className="flex-1 w-full border-0 outline-none resize-none text-base bg-transparent p-0 mb-2"
+              rows={2}
+              placeholder={`Send message to ${name}`}
+              style={{
+                minHeight: 28,
+                fontSize: 16,
+                boxShadow: "none",
+                background: "transparent",
+                marginBottom: 0,
+              }}
+              value={input}
+              onChange={e => setInput(e.target.value)}
+            />
+            {/* Send button */}
             <button
-              className="p-0 bg-transparent border-0"
+              className="p-0 bg-transparent border-0 ml-2"
               type="button"
               title="Send"
-              style={{ marginLeft: 8 }}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24"><path d="M22 2L11 13" stroke="#1b8756" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="#1b8756" strokeWidth="2" strokeLinejoin="round"/></svg>
             </button>
