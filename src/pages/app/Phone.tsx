@@ -36,13 +36,21 @@ function PhoneLeftNav({ selectedTab }: { selectedTab: string }) {
     <div className="flex flex-col h-full">
       <div className="pt-6 pb-2 px-6">
         <h2 className="font-bold text-lg mb-5">Phone</h2>
-        {/* Dial button */}
-        <button
-          className="w-full flex items-center justify-center bg-black text-white font-semibold rounded transition hover:bg-gray-900 h-10 mb-4"
-          type="button"
+        {/* Dial action as a div, not a button, to avoid nesting issues */}
+        <div
+          className="w-full flex items-center justify-center bg-black text-white font-semibold rounded transition hover:bg-gray-900 h-10 mb-4 cursor-pointer"
+          tabIndex={0}
+          role="button"
+          aria-label="Dial"
+          onClick={() => {/* handle dial action here if needed */}}
+          onKeyDown={e => {
+            if (e.key === "Enter" || e.key === " ") {
+              // handle dial action here if needed
+            }
+          }}
         >
           <span className="text-base">Dial</span>
-        </button>
+        </div>
         {/* Tab buttons as siblings, not nested */}
         <div className="flex flex-col gap-1">
           <button
