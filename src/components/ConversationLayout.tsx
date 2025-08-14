@@ -328,7 +328,7 @@ export function ConversationLayout({
         </div>
       </div>
       {/* Conversation Content Panel (right column) */}
-      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY }}>
+      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, paddingTop: 24, paddingRight: 24 }}>
         {!selectedId ? (
           <div className="flex flex-1 items-center justify-center">
             {emptyState || (
