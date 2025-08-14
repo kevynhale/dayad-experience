@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Routes, Route } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // Export campaigns array for use in detail page
@@ -102,7 +102,22 @@ const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
 
-export default function CampaignsPage() {
+// --- Blank pages for campaign creation steps ---
+function CreateMessagePage() {
+  return <div className="p-8 text-2xl font-bold">Create Campaign: Message (blank)</div>;
+}
+function CreateRecipientsPage() {
+  return <div className="p-8 text-2xl font-bold">Create Campaign: Recipients (blank)</div>;
+}
+function CreateSchedulePage() {
+  return <div className="p-8 text-2xl font-bold">Create Campaign: Schedule (blank)</div>;
+}
+function CreateReviewPage() {
+  return <div className="p-8 text-2xl font-bold">Create Campaign: Review (blank)</div>;
+}
+
+// --- Main Campaigns List Page ---
+function CampaignsListPage() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
@@ -171,11 +186,12 @@ export default function CampaignsPage() {
                 background: "#fff",
                 borderRadius: 6,
                 fontWeight: 600,
-                height: "40px", // Match Button's height (py-2 + text-base)
+                height: "40px",
                 lineHeight: "24px",
                 paddingTop: "0.5rem",
                 paddingBottom: "0.5rem",
               }}
+              onClick={() => navigate("create/message")}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
@@ -437,5 +453,18 @@ export default function CampaignsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// --- Main Export: Handles routing for campaign creation steps ---
+export default function CampaignsPageRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<CampaignsListPage />} />
+      <Route path="create/message" element={<CreateMessagePage />} />
+      <Route path="create/recipients" element={<CreateRecipientsPage />} />
+      <Route path="create/schedule" element={<CreateSchedulePage />} />
+      <Route path="create/review" element={<CreateReviewPage />} />
+    </Routes>
   );
 }
