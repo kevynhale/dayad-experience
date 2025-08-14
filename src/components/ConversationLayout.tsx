@@ -213,20 +213,22 @@ export function ConversationLayout({
                 {/* Group label and sort control */}
                 <div className="flex items-center justify-between px-4 pt-4 pb-2">
                   <div className="text-xs text-gray-500 font-semibold">{group}</div>
-                  <button
-                    className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
-                    style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => setSortDesc((v) => !v)}
-                  >
-                    {sortDesc ? (
-                      <ChevronDown className="w-4 h-4" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
-                    )}
-                    Newest
-                  </button>
+                  {group === "Today" && (
+                    <button
+                      className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
+                      style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
+                      type="button"
+                      tabIndex={0}
+                      onClick={() => setSortDesc((v) => !v)}
+                    >
+                      {sortDesc ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
+                      )}
+                      Newest
+                    </button>
+                  )}
                 </div>
                 <ul className="flex flex-col gap-2 px-2">
                   {filteredMap[group]
