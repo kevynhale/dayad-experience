@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate, Routes, Route, Navigate } from "react-router-dom";
+import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // --- Export campaigns array for use in detail page ---
@@ -72,10 +72,6 @@ export const campaigns = [
     from: "+14387006367",
   },
 ];
-
-// ... rest of the file unchanged ...
-// (all other code remains as in the previous version, including the main export default function)
-
 
 // Helper to group campaigns by month/year
 function groupCampaignsByMonth(campaigns: typeof campaigns) {
@@ -241,85 +237,54 @@ function CampaignCreateLayout({
   );
 }
 
-// --- Blank pages for campaign creation steps ---
-function CreateMessagePage() {
+// --- Wizard Step Pages ---
+function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule" | "review" }) {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onNext={() => navigate("../recipients")}
-          showBack={false}
-          showNext={true}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateRecipientsPage() {
-  const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../message")}
-          onNext={() => navigate("../schedule")}
-          showBack={true}
-          showNext={true}
-          backDisabled={false}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateSchedulePage() {
-  const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../recipients")}
-          onNext={() => navigate("../review")}
-          showBack={true}
-          showNext={true}
-          backDisabled={false}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateReviewPage() {
-  const navigate = useNavigate();
-  function handleSend() {
-    // For now, just go back to campaigns list
-    navigate("/app/inbox/campaigns");
+  // Find campaign by id
+  const campaign = campaigns.find(c => c.id === id);
+
+  // Step order for navigation
+  const steps = ["message", "recipients", "schedule", "review"];
+  const stepIdx = steps.indexOf(step);
+
+  if (!campaign) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-12">
+        <h1 className="text-2xl font-bold text-gray-800 mb-2">Campaign not found</h1>
+        <p className="text-gray-500 mb-4">The campaign you are looking for does not exist.</p>
+        <Button onClick={() => navigate("/app/inbox/campaigns")}>Back to Campaigns</Button>
+      </div>
+    );
   }
+
+  // Placeholder content for each step
+  let content = null;
+  if (step === "message") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">1. Message</h1><div className="text-lg text-gray-700">Edit your campaign message here.</div></div>;
+  } else if (step === "recipients") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">2. Recipients</h1><div className="text-lg text-gray-700">Select recipients for your campaign.</div></div>;
+  } else if (step === "schedule") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">3. Schedule</h1><div className="text-lg text-gray-700">Schedule your campaign.</div></div>;
+  } else if (step === "review") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">4. Review</h1><div className="text-lg text-gray-700">Review and send your campaign.</div></div>;
+  }
+
   return (
     <CampaignCreateLayout
       footer={
         <CampaignCreateFooter
           onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../schedule")}
-          showBack={true}
-          showNext={false}
-          sendButton={true}
-          onSend={handleSend}
+          onBack={stepIdx > 0 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx - 1]}`) : undefined}
+          onNext={stepIdx < steps.length - 1 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx + 1]}`) : undefined}
+          showBack={stepIdx > 0}
+          showNext={stepIdx < steps.length - 1}
+          sendButton={step === "review"}
+          onSend={step === "review" ? () => navigate("/app/inbox/campaigns") : undefined}
         />
       }
     >
-      {/* Blank content for now */}
+      {content}
     </CampaignCreateLayout>
   );
 }
@@ -358,6 +323,14 @@ function CampaignsListPage() {
       hour12: true,
       timeZoneName: "short",
     });
+  }
+
+  // Handler for "Create campaign" button
+  function handleCreateCampaign() {
+    // Generate a new ID (incremental for demo)
+    const newId = (Math.max(...campaigns.map(c => Number(c.id)), 0) + 1).toString();
+    // In a real app, you'd update state/server here. For demo, just navigate.
+    navigate(`/app/inbox/campaigns/${newId}/message`);
   }
 
   return (
@@ -399,7 +372,7 @@ function CampaignsListPage() {
                 paddingTop: "0.5rem",
                 paddingBottom: "0.5rem",
               }}
-              onClick={() => navigate("create/message")}
+              onClick={handleCreateCampaign}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
@@ -584,7 +557,7 @@ function CampaignsListPage() {
                             position: "relative",
                           }}
                           tabIndex={0}
-                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}`)}
+                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}/message`)}
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span className="font-semibold text-base text-black">{c.title}</span>
@@ -664,19 +637,23 @@ function CampaignsListPage() {
   );
 }
 
-// --- Main Export: Handles routing for campaign creation steps ---
+// --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
   return (
     <Routes>
       <Route path="/" element={<CampaignsListPage />} />
-      <Route path="create/message" element={<CreateMessagePage />} />
-      <Route path="create/recipients" element={<CreateRecipientsPage />} />
-      <Route path="create/schedule" element={<CreateSchedulePage />} />
-      <Route path="create/review" element={<CreateReviewPage />} />
+      <Route path=":id/message" element={<CampaignStepPage step="message" />} />
+      <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
+      <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
+      <Route path=":id/review" element={<CampaignStepPage step="review" />} />
       {/* Redirects for legacy or mistyped URLs */}
-      <Route path="recipients" element={<Navigate to="create/recipients" replace />} />
-      <Route path="schedule" element={<Navigate to="create/schedule" replace />} />
-      <Route path="review" element={<Navigate to="create/review" replace />} />
+      <Route path="create/message" element={<Navigate to="/" replace />} />
+      <Route path="create/recipients" element={<Navigate to="/" replace />} />
+      <Route path="create/schedule" element={<Navigate to="/" replace />} />
+      <Route path="create/review" element={<Navigate to="/" replace />} />
+      <Route path="recipients" element={<Navigate to="/" replace />} />
+      <Route path="schedule" element={<Navigate to="/" replace />} />
+      <Route path="review" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
