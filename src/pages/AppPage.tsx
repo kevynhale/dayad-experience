@@ -63,7 +63,8 @@ function AppLayout() {
         </div>
         {/* Main content area: only this should scroll */}
         <div className="flex-1 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col">
+          {/* This div ensures the main content area is a flex column and scrollable */}
+          <div className="flex-1 min-h-0 flex flex-col relative">
             <Outlet />
           </div>
         </div>
