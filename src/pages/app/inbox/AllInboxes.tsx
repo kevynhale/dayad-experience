@@ -292,15 +292,16 @@ export default function AllInboxes() {
                     e.stopPropagation();
                     handleToggleUnread(item.id);
                   }}
-                  className="flex items-center justify-center rounded hover:bg-gray-200 transition"
+                  className="flex items-center justify-center rounded-lg shadow border border-gray-200 bg-white hover:bg-gray-100 transition"
                   style={{
-                    width: 20,
-                    height: 20,
+                    width: 24,
+                    height: 24,
                     minWidth: 16,
                     minHeight: 16,
                     marginRight: 4,
-                    background: "transparent",
-                    border: "none",
+                    background: "#fff",
+                    border: "1px solid #e5e7eb",
+                    boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
                     padding: 0,
                   }}
                   tabIndex={0}
