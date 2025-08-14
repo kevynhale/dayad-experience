@@ -1,5 +1,6 @@
 import React from "react";
 import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
+import { ConversationViewport } from "./ConversationViewport";
 
 export type ConversationListItem = {
   id: string;
@@ -13,6 +14,7 @@ export type ConversationListItem = {
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
   assignedUser?: { avatar: string; name: string };
+  number?: string; // Added for ConversationViewport
 };
 
 export type ConversationLayoutProps = {
@@ -361,7 +363,14 @@ export function ConversationLayout({
                 // The className above covers the required styles, but style prop is here for any future customizations
               }}
             >
-              {renderConversation ? renderConversation(selected) : null}
+              {renderConversation
+                ? renderConversation(selected)
+                : selected && (
+                  <ConversationViewport
+                    name={selected.name}
+                    number={selected.number || ""}
+                  />
+                )}
             </div>
             {showContactPanel && renderContactPanel && (
               <div
