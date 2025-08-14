@@ -1,23 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Call, default as randomCalls } from "./CallList";
-import { Voicemail as VoicemailType, default as randomVoicemails } from "./VoicemailList";
-
-// Helper to generate random calls and voicemails
-function getRandomCalls(): Call[] {
-  // randomCalls is a function that returns a Call[] (see CallList.tsx)
-  return randomCalls();
-}
-function getRandomVoicemails(): VoicemailType[] {
-  // randomVoicemails is a function that returns a Voicemail[] (see VoicemailList.tsx)
-  return randomVoicemails();
-}
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
   ext?: string;
   number?: string;
+};
+
+// Simulated unread counts for demo
+const UNREAD_COUNTS = {
+  calls: 0,
+  voicemails: 1,
+  fax: 0,
 };
 
 const PHONE_TABS = [
@@ -105,26 +100,6 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const [recentOpen, setRecentOpen] = useState(true);
 
-  // Unread counts state
-  const [unreadCounts, setUnreadCounts] = useState<{ calls: number; voicemails: number; fax: number }>({
-    calls: 0,
-    voicemails: 0,
-    fax: 0,
-  });
-
-  useEffect(() => {
-    // Generate random calls and voicemails on mount
-    const calls = getRandomCalls();
-    const voicemails = getRandomVoicemails();
-    // For demo, let's say fax shares the same unread count as voicemails (or set to 0 if you want)
-    // If you want fax to have its own logic, you can add a similar generator
-    setUnreadCounts({
-      calls: calls.filter(c => c.unread).length,
-      voicemails: voicemails.filter(vm => vm.unread).length,
-      fax: 0, // Set to 0 unless you have a fax unread generator
-    });
-  }, []);
-
   return (
     <aside
       className="flex flex-col h-full"
@@ -170,12 +145,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
             const active =
               (tabItem.key === "calls" && selectedTab === "calls" && location.pathname === "/app/phone") ||
               (tabItem.key !== "calls" && location.pathname.startsWith(tabItem.path));
-            const unread =
-              tabItem.key === "calls"
-                ? unreadCounts.calls
-                : tabItem.key === "voicemails"
-                ? unreadCounts.voicemails
-                : unreadCounts.fax;
+            const unread = UNREAD_COUNTS[tabItem.key as keyof typeof UNREAD_COUNTS] || 0;
             return (
               <NavLink
                 key={tabItem.key}
