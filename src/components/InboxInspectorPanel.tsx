@@ -179,8 +179,8 @@ export function InboxInspectorPanel() {
           className="flex items-center w-full px-4 cursor-pointer transition select-none"
           style={{
             minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
+            paddingTop: ITEM_FONT_VERTICAL_PADDING,
+            paddingBottom: ITEM_FONT_VERTICAL_PADDING,
             fontWeight: ITEM_FONT_WEIGHT,
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
@@ -278,12 +278,12 @@ export function InboxInspectorPanel() {
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
-      {/* Parent items */}
-      {PARENT_ITEMS.map((item) => {
-        if (item.key === "all-inboxes") {
-          return (
+      {/* Parent items with dividers */}
+      {PARENT_ITEMS.map((item, idx) => (
+        <React.Fragment key={item.key}>
+          {idx > 0 && <div className="border-t border-gray-200" />}
+          {item.key === "all-inboxes" ? (
             <MenuRow
-              key={item.key}
               icon={item.icon}
               label={item.label}
               hasChevron={item.hasChevron}
@@ -348,18 +348,16 @@ export function InboxInspectorPanel() {
                 </div>
               )}
             </MenuRow>
-          );
-        }
-        return (
-          <MenuRow
-            key={item.key}
-            icon={item.icon}
-            label={item.label}
-            selected={selectedParent === item.key}
-            onClick={() => handleParentSelect(item.key)}
-          />
-        );
-      })}
+          ) : (
+            <MenuRow
+              icon={item.icon}
+              label={item.label}
+              selected={selectedParent === item.key}
+              onClick={() => handleParentSelect(item.key)}
+            />
+          )}
+        </React.Fragment>
+      ))}
       <div className="border-t border-gray-200 my-2" />
       {/* Favorites */}
       <MenuRow
