@@ -333,6 +333,7 @@ export default function CampaignsPage() {
             grouped.map(([month, items]) => (
               <div key={month} className="mb-2">
                 <div className="text-xs text-gray-500 font-semibold mt-8 mb-2">{month}</div>
+                <div className="w-full border-b border-gray-200 mb-2" />
                 <div className="flex flex-col gap-0">
                   {items
                     .sort((a, b) => b.date.getTime() - a.date.getTime())
