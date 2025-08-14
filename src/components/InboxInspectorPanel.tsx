@@ -60,7 +60,8 @@ const ITEM_FONT_WEIGHT = 500;
 const ITEM_VERTICAL_PADDING = 6; // px, for compactness
 const CARET_WIDTH = 24; // px, width for chevron placeholder
 
-const PARENT_ITEMS = [
+// We'll split the parent items for divider placement
+const PARENT_ITEMS_TOP = [
   {
     key: "all-inboxes",
     label: "All inboxes",
@@ -74,6 +75,8 @@ const PARENT_ITEMS = [
     icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
     to: "/app/inbox/closed-conversations",
   },
+];
+const PARENT_ITEMS_BOTTOM = [
   {
     key: "campaigns",
     label: "Campaigns",
@@ -248,7 +251,8 @@ export function InboxInspectorPanel() {
 
   // Determine which parent is selected based on the current route
   function getSelectedParentKey() {
-    for (const item of PARENT_ITEMS) {
+    const allItems = [...PARENT_ITEMS_TOP, ...PARENT_ITEMS_BOTTOM];
+    for (const item of allItems) {
       if (item.to && location.pathname.startsWith(item.to)) {
         return item.key;
       }
@@ -307,8 +311,8 @@ export function InboxInspectorPanel() {
         </div>
       </div>
       <div className="mb-7" />
-      {/* Parent items */}
-      {PARENT_ITEMS.map((item) => {
+      {/* Top parent items */}
+      {PARENT_ITEMS_TOP.map((item) => {
         if (item.key === "all-inboxes") {
           return (
             <MenuRow
@@ -394,6 +398,22 @@ export function InboxInspectorPanel() {
           />
         );
       })}
+      {/* Divider between Closed conversations and Campaigns */}
+      <div className="border-t border-gray-200 my-2" />
+      {/* Bottom parent items */}
+      {PARENT_ITEMS_BOTTOM.map((item) => (
+        <MenuRow
+          key={item.key}
+          icon={item.icon}
+          label={item.label}
+          selected={selectedParent === item.key}
+          to={item.to}
+          onClick={() => {
+            if (item.to) navigate(item.to);
+          }}
+        />
+      ))}
+      {/* Divider between Team chats and Favorites */}
       <div className="border-t border-gray-200 my-2" />
       {/* Favorites */}
       <MenuRow
