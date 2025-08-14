@@ -43,7 +43,7 @@ function UnreadBadge({ count }: { count: number }) {
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
-  background: "#e6f4ed",
+  background: "rgba(27,135,86,.1)",
   borderRadius: 6,
   display: "flex",
   alignItems: "center",
@@ -65,37 +65,37 @@ export function InboxInspectorPanel() {
   const inboxes = [
     {
       label: "Unassigned",
-      icon: <UserSquare2 className="w-4 h-4 text-[#1b8756]" />,
+      icon: <UserSquare2 className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "Assigned to me",
-      icon: <User className="w-4 h-4 text-[#1b8756]" />,
+      icon: <User className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "Assigned to others",
-      icon: <Users2 className="w-4 h-4 text-[#1b8756]" />,
+      icon: <Users2 className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "My unreads",
-      icon: <Mail className="w-4 h-4 text-[#1b8756]" />,
+      icon: <Mail className="w-4 h-4" color="#1b8756" />,
       unread: 9,
     },
     {
       label: "Campaigns Chat Queue",
-      icon: <MessageSquare className="w-4 h-4 text-[#1b8756]" />,
+      icon: <MessageSquare className="w-4 h-4" color="#1b8756" />,
       unread: 3,
     },
     {
       label: "Email Inbox",
-      icon: <InboxIcon className="w-4 h-4 text-[#1b8756]" />,
+      icon: <InboxIcon className="w-4 h-4" color="#1b8756" />,
       unread: 2,
     },
     {
       label: "Héli Chat Queue OLD",
-      icon: <Folder className="w-4 h-4 text-[#1b8756]" />,
+      icon: <Folder className="w-4 h-4" color="#1b8756" />,
       unread: 4,
     },
   ];
@@ -201,7 +201,7 @@ export function InboxInspectorPanel() {
       </div>
       {/* All inboxes section */}
       <MenuRow
-        icon={<InboxIcon className="w-4 h-4 text-[#1b8756]" />}
+        icon={<InboxIcon className="w-4 h-4" color="#1b8756" />}
         label="All inboxes"
         onClick={() => setAllInboxesOpen((v) => !v)}
         open={allInboxesOpen}
@@ -235,29 +235,29 @@ export function InboxInspectorPanel() {
       </MenuRow>
       {/* Closed conversations */}
       <MenuRow
-        icon={<CheckCircle2 className="w-4 h-4 text-[#1b8756]" />}
+        icon={<CheckCircle2 className="w-4 h-4" color="#1b8756" />}
         label="Closed conversations"
       />
       <div className="border-t border-gray-200 my-2" />
       {/* Campaigns */}
       <MenuRow
-        icon={<MessageCircle className="w-4 h-4 text-[#1b8756]" />}
+        icon={<MessageCircle className="w-4 h-4" color="#1b8756" />}
         label="Campaigns"
       />
       <div className="border-t border-gray-200 my-2" />
       {/* Direct chats */}
       <MenuRow
-        icon={<Users className="w-4 h-4 text-[#1b8756]" />}
+        icon={<Users className="w-4 h-4" color="#1b8756" />}
         label="Direct chats"
       />
       {/* Team chats */}
       <MenuRow
-        icon={<Users2 className="w-4 h-4 text-[#1b8756]" />}
+        icon={<Users2 className="w-4 h-4" color="#1b8756" />}
         label="Team chats"
       />
       {/* Favorites */}
       <MenuRow
-        icon={<Star className="w-4 h-4 text-[#1b8756]" />}
+        icon={<Star className="w-4 h-4" color="#1b8756" />}
         label="Favorites"
         onClick={() => setFavoritesOpen((v) => !v)}
         open={favoritesOpen}
@@ -266,7 +266,7 @@ export function InboxInspectorPanel() {
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" />
+            <Users className="w-10 h-10 mb-2" color="#1b8756" />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
