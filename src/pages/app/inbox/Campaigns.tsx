@@ -74,6 +74,7 @@ function groupCampaignsByMonth(campaigns: Campaign[]) {
 
 const statusOptions = ["Any", "Draft", "Sent"];
 const fromOptions = ["All numbers", "+1 438 700 6367"];
+const GREEN = "#1b8756";
 
 export default function Campaigns() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
@@ -104,25 +105,35 @@ export default function Campaigns() {
           <Button variant="outline" className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
             Create template
           </Button>
-          <Button className="bg-green-600 text-white hover:bg-green-700 px-4 py-2 text-base font-semibold flex items-center gap-2">
-            <Plus className="w-5 h-5" />
+          <button
+            type="button"
+            className="flex items-center gap-2 px-4 py-2 text-base font-semibold border"
+            style={{
+              borderColor: GREEN,
+              color: GREEN,
+              background: "#fff",
+              borderRadius: 6, // smaller than default
+              fontWeight: 600,
+            }}
+          >
+            <Plus className="w-5 h-5" style={{ color: GREEN }} />
             Create campaign
-          </Button>
+          </button>
         </div>
       </div>
       {/* Stats cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4">
-        <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
           <span className="text-3xl font-bold text-black">0</span>
           <span className="text-xs text-gray-500 mt-1">in next 30 days</span>
         </div>
-        <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Recent campaigns</span>
           <span className="text-3xl font-bold text-black">0</span>
           <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
         </div>
-        <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Conversations started</span>
           <span className="text-3xl font-bold text-black">0</span>
           <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
@@ -153,8 +164,8 @@ export default function Campaigns() {
       </div>
       {/* Filters and search */}
       {tab === "campaigns" && (
-        <div className="flex items-center gap-4 px-8 py-3 border-b border-gray-200">
-          <div className="relative w-72">
+        <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200">
+          <div className="relative w-72 flex-shrink-0">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
               <Search className="w-5 h-5" />
             </span>
@@ -168,7 +179,7 @@ export default function Campaigns() {
               style={{ fontSize: 16 }}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <span className="text-sm text-gray-700 font-medium">Status</span>
             <select
               className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
@@ -179,9 +190,7 @@ export default function Campaigns() {
                 <option key={opt} value={opt}>{opt}</option>
               ))}
             </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-700 font-medium">From</span>
+            <span className="text-sm text-gray-700 font-medium ml-4">From</span>
             <select
               className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
               value={from}
