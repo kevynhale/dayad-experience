@@ -23,13 +23,13 @@ function UnreadBadge({ count }: { count: number }) {
     <span
       className="ml-2 flex items-center justify-center rounded-full font-semibold"
       style={{
-        minWidth: 22,
-        height: 22,
-        fontSize: 13,
+        minWidth: 18,
+        height: 18,
+        fontSize: 11,
         background: "#f3f4f6",
         color: "#6b7280",
-        padding: "0 8px",
-        lineHeight: "22px",
+        padding: "0 6px",
+        lineHeight: "18px",
         border: "none",
         fontWeight: 600,
       }}
@@ -40,22 +40,24 @@ function UnreadBadge({ count }: { count: number }) {
   );
 }
 
+// Reduced padding and font size for menu items
+const ITEM_FONT_SIZE = 13;
+const ITEM_FONT_WEIGHT = 500;
+const ITEM_VERTICAL_PADDING = 3; // px, for compactness
+const CARET_WIDTH = 20; // px, width for chevron placeholder
+
+// Icon box for main menu items
 const ICON_BOX_STYLE = {
-  width: 25,
-  height: 25,
+  width: 22,
+  height: 22,
   background: "rgba(27,135,86,.1)",
-  borderRadius: 6,
+  borderRadius: 5,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  marginRight: 10,
+  marginRight: 8,
   flexShrink: 0,
 };
-
-const ITEM_FONT_SIZE = 15;
-const ITEM_FONT_WEIGHT = 500;
-const ITEM_VERTICAL_PADDING = 6; // px, for compactness
-const CARET_WIDTH = 24; // px, width for chevron placeholder
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
@@ -65,37 +67,37 @@ export function InboxInspectorPanel() {
   const inboxes = [
     {
       label: "Unassigned",
-      icon: <UserSquare2 className="w-4 h-4" color="#1b8756" />,
+      icon: UserSquare2,
       unread: 0,
     },
     {
       label: "Assigned to me",
-      icon: <User className="w-4 h-4" color="#1b8756" />,
+      icon: User,
       unread: 0,
     },
     {
       label: "Assigned to others",
-      icon: <Users2 className="w-4 h-4" color="#1b8756" />,
+      icon: Users2,
       unread: 0,
     },
     {
       label: "My unreads",
-      icon: <Mail className="w-4 h-4" color="#1b8756" />,
+      icon: Mail,
       unread: 9,
     },
     {
       label: "Campaigns Chat Queue",
-      icon: <MessageSquare className="w-4 h-4" color="#1b8756" />,
+      icon: MessageSquare,
       unread: 3,
     },
     {
       label: "Email Inbox",
-      icon: <InboxIcon className="w-4 h-4" color="#1b8756" />,
+      icon: InboxIcon,
       unread: 2,
     },
     {
       label: "Héli Chat Queue OLD",
-      icon: <Folder className="w-4 h-4" color="#1b8756" />,
+      icon: Folder,
       unread: 4,
     },
   ];
@@ -128,7 +130,7 @@ export function InboxInspectorPanel() {
     return (
       <div>
         <div
-          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          className="flex items-center w-full px-3 cursor-pointer hover:bg-gray-100 rounded transition select-none"
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -149,9 +151,9 @@ export function InboxInspectorPanel() {
             {hasChevron ? (
               <span className="ml-2 flex items-center" style={{ width: CARET_WIDTH, minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
                 {open ? (
-                  <ChevronDown className="w-5 h-5 text-gray-700" />
+                  <ChevronDown className="w-4 h-4 text-gray-700" />
                 ) : (
-                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                  <ChevronRight className="w-4 h-4 text-gray-700" />
                 )}
               </span>
             ) : (
@@ -161,6 +163,44 @@ export function InboxInspectorPanel() {
           {typeof unread === "number" && <UnreadBadge count={unread} />}
         </div>
         {open && children}
+      </div>
+    );
+  }
+
+  // Children of All inboxes: smaller, gray icons, no background
+  function AllInboxesChildren() {
+    return (
+      <div className="pl-7 pr-2">
+        {inboxes.map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
+            style={{
+              fontSize: 12,
+              fontWeight: 400,
+              minHeight: 0,
+              paddingTop: 2,
+              paddingBottom: 2,
+              userSelect: "none",
+            }}
+            tabIndex={0}
+          >
+            <span
+              className="flex items-center justify-center"
+              style={{
+                width: 16,
+                height: 16,
+                marginRight: 7,
+                flexShrink: 0,
+              }}
+            >
+              <item.icon className="w-3.5 h-3.5 text-gray-400" color="#6b7280" strokeWidth={2} />
+            </span>
+            <span className="flex-1 text-gray-700" style={{ fontSize: 12 }}>{item.label}</span>
+            <ChevronPlaceholder />
+            <UnreadBadge count={item.unread} />
+          </div>
+        ))}
       </div>
     );
   }
@@ -178,23 +218,23 @@ export function InboxInspectorPanel() {
       }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-6 pb-2">
-        <h2 className="font-bold text-lg">Inbox</h2>
+      <div className="flex items-center justify-between px-3 pt-5 pb-1">
+        <h2 className="font-bold text-base">Inbox</h2>
         <button
           className="p-1 rounded hover:bg-gray-100"
           aria-label="Settings"
           type="button"
         >
-          <Settings className="w-5 h-5 text-gray-700" />
+          <Settings className="w-4 h-4 text-gray-700" />
         </button>
       </div>
       {/* New message button */}
-      <div className="px-4 mb-3">
+      <div className="px-3 mb-2">
         <button
-          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md py-2 text-base hover:bg-gray-900 transition"
+          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md py-1.5 text-sm hover:bg-gray-900 transition"
           type="button"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          <Plus className="w-4 h-4 mr-2" />
           New message
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
@@ -208,30 +248,7 @@ export function InboxInspectorPanel() {
         hasChevron
         isExpandable
       >
-        {allInboxesOpen && (
-          <div className="pl-10 pr-2">
-            {inboxes.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
-                style={{
-                  fontSize: ITEM_FONT_SIZE,
-                  fontWeight: ITEM_FONT_WEIGHT,
-                  minHeight: 0,
-                  paddingTop: ITEM_VERTICAL_PADDING,
-                  paddingBottom: ITEM_VERTICAL_PADDING,
-                  userSelect: "none",
-                }}
-                tabIndex={0}
-              >
-                <span style={ICON_BOX_STYLE}>{item.icon}</span>
-                <span className="flex-1 text-gray-900">{item.label}</span>
-                <ChevronPlaceholder />
-                <UnreadBadge count={item.unread} />
-              </div>
-            ))}
-          </div>
-        )}
+        {allInboxesOpen && <AllInboxesChildren />}
       </MenuRow>
       {/* Closed conversations */}
       <MenuRow
@@ -265,16 +282,16 @@ export function InboxInspectorPanel() {
         isExpandable
       >
         {favoritesOpen && (
-          <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" color="#1b8756" />
-            <span className="text-base">Your favorite contacts will appear here</span>
+          <div className="flex flex-col items-center text-center text-gray-400 py-3">
+            <Users className="w-7 h-7 mb-2" color="#1b8756" />
+            <span className="text-sm">Your favorite contacts will appear here</span>
           </div>
         )}
       </MenuRow>
       {/* Spacer */}
       <div className="flex-1" />
       {/* Footer: Version */}
-      <div className="px-4 py-3 text-xs text-gray-400 text-center border-t border-gray-200">
+      <div className="px-3 py-2 text-xs text-gray-400 text-center border-t border-gray-200">
         Inbox v0.668.2
       </div>
     </aside>
