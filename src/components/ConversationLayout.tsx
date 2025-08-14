@@ -52,8 +52,45 @@ function ChannelIcon({ channel }: { channel?: string }) {
     case "webchat":
       return <MessageCircle {...iconProps} />;
     default:
-      return null;
+      // Always reserve space for the icon
+      return <span style={{ width: 16, height: 16, display: "inline-block" }} />;
   }
+}
+
+function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string; name: string } }) {
+  if (!assignedUser) {
+    // Always reserve space for the avatar
+    return <span style={{ width: 20, height: 20, display: "inline-block", borderRadius: "50%" }} />;
+  }
+  return (
+    <span
+      className="block rounded-full border border-white shadow"
+      style={{
+        width: 20,
+        height: 20,
+        overflow: "hidden",
+        background: "#eee",
+      }}
+      title={assignedUser.name}
+    >
+      {assignedUser.avatar ? (
+        <img
+          src={assignedUser.avatar}
+          alt={assignedUser.name}
+          className="w-full h-full object-cover rounded-full"
+        />
+      ) : (
+        <span className="flex items-center justify-center w-full h-full text-xs text-gray-500 font-bold">
+          {assignedUser.name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase()}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export function ConversationLayout({
@@ -226,38 +263,10 @@ export function ConversationLayout({
                           <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
                             <span className="text-xs text-gray-500">{item.lastTime}</span>
                           </div>
-                          {/* Top right: channel and assigned user */}
-                          <div className="absolute top-2 right-3 flex items-center gap-1 z-10">
-                            {item.channel && <ChannelIcon channel={item.channel} />}
-                            {item.assignedUser && (
-                              <span
-                                className="block rounded-full border border-white shadow"
-                                style={{
-                                  width: 20,
-                                  height: 20,
-                                  overflow: "hidden",
-                                  background: "#eee",
-                                }}
-                                title={item.assignedUser.name}
-                              >
-                                {item.assignedUser.avatar ? (
-                                  <img
-                                    src={item.assignedUser.avatar}
-                                    alt={item.assignedUser.name}
-                                    className="w-full h-full object-cover rounded-full"
-                                  />
-                                ) : (
-                                  <span className="flex items-center justify-center w-full h-full text-xs text-gray-500 font-bold">
-                                    {item.assignedUser.name
-                                      .split(" ")
-                                      .map((n) => n[0])
-                                      .join("")
-                                      .slice(0, 2)
-                                      .toUpperCase()}
-                                  </span>
-                                )}
-                              </span>
-                            )}
+                          {/* Top right: channel and assigned user (always reserve space for both) */}
+                          <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
+                            <ChannelIcon channel={item.channel} />
+                            <AssignedUserAvatar assignedUser={item.assignedUser} />
                           </div>
                         </li>
                       );
