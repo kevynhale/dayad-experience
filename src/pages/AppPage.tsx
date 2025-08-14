@@ -82,6 +82,8 @@ const AppPage = () => (
       <Route path="inbox/campaigns" element={<Campaigns />} />
       <Route path="inbox/direct-chats" element={<DirectChats />} />
       <Route path="inbox/team-chats" element={<TeamChats />} />
+      {/* Redirect /app/inbox to /app/inbox/all-inboxes */}
+      <Route path="inbox" element={<Navigate to="inbox/all-inboxes" replace />} />
       {/* Fallback: default AppInbox page */}
       <Route path="inbox/*" element={<AppInbox />} />
       <Route path="meetings/*" element={<AppMeetings />} />
