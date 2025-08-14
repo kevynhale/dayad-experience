@@ -164,8 +164,6 @@ export function InboxInspectorPanel() {
     unread,
     isExpandable,
     selected,
-    onChevronClick,
-    to,
     caretButton,
     rowStyle,
     onRowMouseEnter,
@@ -180,8 +178,6 @@ export function InboxInspectorPanel() {
     unread?: number;
     isExpandable?: boolean;
     selected?: boolean;
-    onChevronClick?: (e: React.MouseEvent) => void;
-    to?: string;
     caretButton?: React.ReactNode;
     rowStyle?: React.CSSProperties;
     onRowMouseEnter?: () => void;
@@ -195,7 +191,11 @@ export function InboxInspectorPanel() {
     return (
       <div>
         <div
-          className="flex items-center w-full px-4 cursor-pointer transition select-none"
+          className={`flex items-center w-full px-4 cursor-pointer transition select-none ${
+            selected
+              ? ""
+              : "hover:bg-gray-100"
+          }`}
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -204,7 +204,7 @@ export function InboxInspectorPanel() {
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
-            background: selected ? DARK_GREEN : rowStyle?.background,
+            background: selected ? DARK_GREEN : rowStyle?.background ?? GRAY_BG,
             color: selected ? "#fff" : "#222",
             borderRadius: selected ? 0 : 8,
             ...rowStyle,
@@ -346,6 +346,7 @@ export function InboxInspectorPanel() {
       {/* Top parent items */}
       {PARENT_ITEMS_TOP.map((item) => {
         if (item.key === "all-inboxes") {
+          const isSelected = selectedParent === item.key;
           return (
             <MenuRow
               key={item.key}
@@ -354,7 +355,7 @@ export function InboxInspectorPanel() {
               hasChevron={false}
               open={allInboxesOpen}
               isExpandable
-              selected={selectedParent === item.key}
+              selected={isSelected}
               to={item.to}
               onClick={e => {
                 // Navigate to the route
@@ -362,8 +363,8 @@ export function InboxInspectorPanel() {
               }}
               caretButton={<AllInboxesCaretButton />}
               rowStyle={{
-                background: DARK_GREEN,
-                color: "#fff",
+                background: isSelected ? DARK_GREEN : GRAY_BG,
+                color: isSelected ? "#fff" : "#222",
                 fontWeight: 600,
                 position: "relative",
               }}
@@ -421,12 +422,13 @@ export function InboxInspectorPanel() {
             </MenuRow>
           );
         }
+        const isSelected = selectedParent === item.key;
         return (
           <MenuRow
             key={item.key}
             icon={item.icon}
             label={item.label}
-            selected={selectedParent === item.key}
+            selected={isSelected}
             to={item.to}
             onClick={() => {
               if (item.to) navigate(item.to);
@@ -437,33 +439,39 @@ export function InboxInspectorPanel() {
       {/* Divider between Closed conversations and Campaigns */}
       <div className="border-t border-gray-200 my-2" />
       {/* Middle parent item: Campaigns */}
-      {PARENT_ITEMS_MIDDLE.map((item) => (
-        <MenuRow
-          key={item.key}
-          icon={item.icon}
-          label={item.label}
-          selected={selectedParent === item.key}
-          to={item.to}
-          onClick={() => {
-            if (item.to) navigate(item.to);
-          }}
-        />
-      ))}
+      {PARENT_ITEMS_MIDDLE.map((item) => {
+        const isSelected = selectedParent === item.key;
+        return (
+          <MenuRow
+            key={item.key}
+            icon={item.icon}
+            label={item.label}
+            selected={isSelected}
+            to={item.to}
+            onClick={() => {
+              if (item.to) navigate(item.to);
+            }}
+          />
+        );
+      })}
       {/* Divider between Campaigns and Direct chats */}
       <div className="border-t border-gray-200 my-2" />
       {/* Bottom parent items: Direct chats, Team chats */}
-      {PARENT_ITEMS_BOTTOM.map((item) => (
-        <MenuRow
-          key={item.key}
-          icon={item.icon}
-          label={item.label}
-          selected={selectedParent === item.key}
-          to={item.to}
-          onClick={() => {
-            if (item.to) navigate(item.to);
-          }}
-        />
-      ))}
+      {PARENT_ITEMS_BOTTOM.map((item) => {
+        const isSelected = selectedParent === item.key;
+        return (
+          <MenuRow
+            key={item.key}
+            icon={item.icon}
+            label={item.label}
+            selected={isSelected}
+            to={item.to}
+            onClick={() => {
+              if (item.to) navigate(item.to);
+            }}
+          />
+        );
+      })}
       {/* Divider between Team chats and Favorites */}
       <div className="border-t border-gray-200 my-2" />
       {/* Favorites */}
