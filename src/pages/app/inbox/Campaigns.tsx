@@ -38,6 +38,38 @@ export const campaigns = [
     status: "Sent",
     from: "+14387006367",
   },
+  {
+    id: "5",
+    title: "Paused Campaign",
+    message: "Paused message",
+    date: new Date("2025-02-10T10:00:00-06:00"),
+    status: "Paused",
+    from: "+14387006367",
+  },
+  {
+    id: "6",
+    title: "Scheduled Campaign",
+    message: "Scheduled message",
+    date: new Date("2025-02-15T10:00:00-06:00"),
+    status: "Scheduled",
+    from: "+14387006367",
+  },
+  {
+    id: "7",
+    title: "Sending Campaign",
+    message: "Sending message",
+    date: new Date("2025-02-16T10:00:00-06:00"),
+    status: "Sending",
+    from: "+14387006367",
+  },
+  {
+    id: "8",
+    title: "Canceled Campaign",
+    message: "Canceled message",
+    date: new Date("2025-02-17T10:00:00-06:00"),
+    status: "Canceled",
+    from: "+14387006367",
+  },
 ];
 
 // Helper to group campaigns by month/year
@@ -56,7 +88,15 @@ function groupCampaignsByMonth(campaigns: typeof campaigns) {
   });
 }
 
-const statusOptions = ["Any", "Draft", "Sent"];
+const statusOptions = [
+  "Any",
+  "Sent",
+  "Sending",
+  "Scheduled",
+  "Paused",
+  "Draft",
+  "Canceled",
+];
 const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
@@ -196,15 +236,27 @@ export default function CampaignsPage() {
             </div>
             <div className="flex items-center gap-2 ml-auto">
               <span className="text-sm text-gray-700 font-medium">Status</span>
-              <select
-                className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-                value={status}
-                onChange={e => setStatus(e.target.value)}
-              >
-                {statusOptions.map(opt => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  className="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  value={status}
+                  onChange={e => setStatus(e.target.value)}
+                  style={{
+                    minWidth: 120,
+                    fontSize: 15,
+                    fontWeight: 500,
+                    boxShadow: "none",
+                  }}
+                  aria-label="Filter by status"
+                >
+                  {statusOptions.map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <ChevronDown className="w-4 h-4" />
+                </span>
+              </div>
               <span className="text-sm text-gray-700 font-medium ml-4">From</span>
               <select
                 className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
@@ -266,7 +318,17 @@ export default function CampaignsPage() {
                               className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
                                 c.status === "Draft"
                                   ? "bg-gray-200 text-gray-700 border border-gray-300"
-                                  : "bg-green-100 text-green-700 border border-green-200"
+                                  : c.status === "Sent"
+                                  ? "bg-green-100 text-green-700 border border-green-200"
+                                  : c.status === "Paused"
+                                  ? "bg-yellow-100 text-yellow-700 border border-yellow-200"
+                                  : c.status === "Scheduled"
+                                  ? "bg-blue-100 text-blue-700 border border-blue-200"
+                                  : c.status === "Sending"
+                                  ? "bg-purple-100 text-purple-700 border border-purple-200"
+                                  : c.status === "Canceled"
+                                  ? "bg-red-100 text-red-700 border border-red-200"
+                                  : "bg-gray-100 text-gray-700 border border-gray-200"
                               }`}
                             >
                               {c.status}
