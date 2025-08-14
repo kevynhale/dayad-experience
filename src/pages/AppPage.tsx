@@ -61,7 +61,7 @@ const AppPage = () => {
   return (
     <Routes>
       <Route path="/" element={<AppLayout />}>
-        <Route path="/phone" element={<Phone />} />
+        <Route path="/phone/*" element={<Phone />} />
         <Route path="inbox" element={<AppInbox />} />
         <Route path="meetings" element={<AppMeetings />} />
         <Route path="engage" element={<AppEngage />} />
