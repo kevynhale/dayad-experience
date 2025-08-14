@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare } from "lucide-react";
+import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -82,6 +82,7 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Filtered campaigns
   let filtered = campaigns;
@@ -96,6 +97,19 @@ export default function Campaigns() {
   }
 
   const grouped = groupCampaignsByMonth(filtered);
+
+  // Helper: format date for display
+  function formatDate(date: Date) {
+    return date.toLocaleString(undefined, {
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZoneName: "short",
+    });
+  }
 
   return (
     <div
@@ -239,53 +253,70 @@ export default function Campaigns() {
                     .map(c => (
                       <div
                         key={c.id}
-                        className="border-b border-gray-200 py-5 flex flex-col gap-1"
+                        className={`relative border-b border-transparent transition-colors duration-150`}
                         style={{ minHeight: 60 }}
+                        onMouseEnter={() => setHoveredId(c.id)}
+                        onMouseLeave={() => setHoveredId(null)}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-base text-black">{c.title}</span>
-                          <Badge
-                            variant={c.status === "Draft" ? "secondary" : "default"}
-                            className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
-                              c.status === "Draft"
-                                ? "bg-gray-100 text-gray-700 border border-gray-200"
-                                : "bg-green-100 text-green-700 border border-green-200"
-                            }`}
-                          >
-                            {c.status}
-                          </Badge>
-                        </div>
-                        <div className="text-sm text-gray-800">{c.message}</div>
-                        <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
-                          <Calendar className="w-4 h-4 mr-1" />
-                          {c.date.toLocaleString(undefined, {
-                            weekday: "long",
-                            month: "short",
-                            day: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                            timeZoneName: "short",
-                          })}
-                          {c.from && (
-                            <>
-                              <MessageSquare className="w-4 h-4 ml-4 mr-1" />
-                              <span className="font-mono">{c.from}</span>
-                            </>
-                          )}
-                        </div>
-                        {c.status === "Sent" && (
-                          <div className="flex items-center gap-8 mt-2">
-                            <div className="flex items-center gap-1 text-xs text-gray-700">
-                              <span className="font-medium">Responses</span>
-                              <span className="ml-1">{c.responses ?? 0}/{c.recipients ?? 0}</span>
-                            </div>
-                            <div className="flex items-center gap-1 text-xs text-gray-700">
-                              <span className="font-medium">Opt-outs</span>
-                              <span className="ml-1">{c.optOuts ?? 0}</span>
-                            </div>
+                        <button
+                          className={`w-full text-left rounded-2xl px-8 py-5 flex flex-col gap-1 bg-gray-100 transition-colors duration-150
+                            ${hoveredId === c.id ? "bg-gray-200 cursor-pointer" : ""}
+                          `}
+                          style={{
+                            minHeight: 60,
+                            position: "relative",
+                            outline: "none",
+                            border: "none",
+                            boxShadow: "none",
+                          }}
+                          tabIndex={0}
+                          onClick={() => {
+                            // Placeholder for row click
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-semibold text-base text-black">{c.title}</span>
+                            <Badge
+                              variant={c.status === "Draft" ? "secondary" : "default"}
+                              className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
+                                c.status === "Draft"
+                                  ? "bg-gray-200 text-gray-700 border border-gray-300"
+                                  : "bg-green-100 text-green-700 border border-green-200"
+                              }`}
+                            >
+                              {c.status}
+                            </Badge>
                           </div>
-                        )}
+                          <div className="text-sm text-gray-800">{c.message}</div>
+                          <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                            <Calendar className="w-4 h-4 mr-1" />
+                            {formatDate(c.date)}
+                            {c.from && (
+                              <>
+                                <MessageSquare className="w-4 h-4 ml-4 mr-1" />
+                                <span className="font-mono">{c.from}</span>
+                              </>
+                            )}
+                          </div>
+                          {/* 3-dot icon, always visible, clickable, top right */}
+                          <span
+                            className="absolute top-4 right-6"
+                            style={{
+                              zIndex: 10,
+                              cursor: "pointer",
+                              opacity: 1,
+                              background: "transparent",
+                            }}
+                            tabIndex={0}
+                            onClick={e => {
+                              e.stopPropagation();
+                              // Placeholder for 3-dot menu action
+                            }}
+                            aria-label="More options"
+                          >
+                            <MoreVertical className="w-5 h-5 text-black" />
+                          </span>
+                        </button>
                       </div>
                     ))}
                 </div>
