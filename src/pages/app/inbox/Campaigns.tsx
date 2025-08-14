@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, Routes, Route, Navigate, useParams, useLocation, Link } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // --- Campaign type ---
@@ -191,15 +191,17 @@ function CampaignCreateFooter({
 
 // --- CampaignCreateLayout: sticky footer in view, not window ---
 function CampaignCreateLayout({
+  header,
   children,
   footer,
 }: {
+  header?: React.ReactNode;
   children: React.ReactNode;
   footer: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
-      {/* Header area (if any) can be added here and will fill width */}
+      {header}
       <div className="flex-1 min-h-0 flex flex-col items-center">
         <div className="w-full max-w-3xl">{children}</div>
       </div>
@@ -273,6 +275,43 @@ function CampaignStepPage({
     );
   }
 
+  // --- HEADER ---
+  const header = (
+    <div className="flex items-center justify-between px-8 pt-8 pb-2 bg-white border-b border-gray-100">
+      <div className="flex items-center gap-3">
+        <Link to="/app/inbox/campaigns" className="text-blue-700 hover:underline text-base font-medium mr-4">
+          &larr; Back to Campaigns
+        </Link>
+        <h1 className="text-2xl font-bold text-black">
+          {campaign.title ? campaign.title : "New Campaign"}
+        </h1>
+        {campaign.status && (
+          <Badge
+            variant={campaign.status === "Draft" ? "secondary" : "default"}
+            className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
+              campaign.status === "Draft"
+                ? "bg-gray-200 text-gray-700 border border-gray-300"
+                : campaign.status === "Sent"
+                ? "bg-green-100 text-green-700 border border-green-200"
+                : campaign.status === "Paused"
+                ? "bg-yellow-100 text-yellow-700 border border-yellow-200"
+                : campaign.status === "Scheduled"
+                ? "bg-blue-100 text-blue-700 border border-blue-200"
+                : campaign.status === "Sending"
+                ? "bg-purple-100 text-purple-700 border border-purple-200"
+                : campaign.status === "Canceled"
+                ? "bg-red-100 text-red-700 border border-red-200"
+                : "bg-gray-100 text-gray-700 border border-gray-200"
+            }`}
+          >
+            {campaign.status}
+          </Badge>
+        )}
+      </div>
+      <div />
+    </div>
+  );
+
   // Placeholder content for each step
   let content = null;
   if (step === "message") {
@@ -287,6 +326,7 @@ function CampaignStepPage({
 
   return (
     <CampaignCreateLayout
+      header={header}
       footer={
         <CampaignCreateFooter
           onCancel={handleCancel}
