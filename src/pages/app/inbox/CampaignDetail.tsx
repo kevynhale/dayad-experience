@@ -305,7 +305,7 @@ export default function CampaignDetail() {
         {/* Message box */}
         <div className="flex-1 min-w-[320px] flex flex-col justify-between">
           <div
-            className="rounded-2xl px-6 py-5 mb-2"
+            className="px-6 py-5 mb-2"
             style={{
               background: MSG_BG,
               fontSize: 16,
@@ -315,21 +315,25 @@ export default function CampaignDetail() {
               lineHeight: 1.6,
               wordBreak: "break-word",
               boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+              borderTopLeftRadius: 0,
+              borderTopRightRadius: 16,
+              borderBottomRightRadius: 16,
+              borderBottomLeftRadius: 16,
             }}
           >
             {messageLines.map((line, i) => (
               <div key={i} style={{ marginBottom: i < messageLines.length - 1 ? 12 : 0 }}>{line}</div>
             ))}
-            <div className="flex justify-end mt-2">
-              <button
-                className="text-green-700 hover:underline text-sm font-medium"
-                tabIndex={0}
-                style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
-                onClick={() => setShowMsgModal(true)}
-              >
-                View full message
-              </button>
-            </div>
+          </div>
+          <div className="flex justify-end mt-0">
+            <button
+              className="text-green-700 hover:underline text-sm font-medium"
+              tabIndex={0}
+              style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+              onClick={() => setShowMsgModal(true)}
+            >
+              View full message
+            </button>
           </div>
         </div>
       </div>
