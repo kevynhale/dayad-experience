@@ -111,8 +111,6 @@ function CampaignCreateFooter({
   showNext = true,
   nextDisabled = false,
   backDisabled = false,
-  sendCampaign = false,
-  onSendCampaign,
 }: {
   onCancel?: () => void;
   onBack?: () => void;
@@ -121,13 +119,10 @@ function CampaignCreateFooter({
   showNext?: boolean;
   nextDisabled?: boolean;
   backDisabled?: boolean;
-  sendCampaign?: boolean;
-  onSendCampaign?: () => void;
 }) {
-  // Use fixed positioning to always stick to bottom of viewport
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 bg-white z-50"
+      className="sticky bottom-0 left-0 right-0 bg-white z-30"
       style={{
         borderTop: "1px solid #cfd8dc",
         minHeight: 72,
@@ -155,7 +150,7 @@ function CampaignCreateFooter({
             Cancel
           </button>
         </div>
-        {/* Right: Save draft, Back, Next/Send */}
+        {/* Right: Save draft, Back, Next */}
         <div className="flex items-center gap-2">
           <span className="text-base font-semibold mr-4" style={{ color: "#111" }}>
             Save draft
@@ -179,7 +174,7 @@ function CampaignCreateFooter({
               Back
             </button>
           )}
-          {showNext && !sendCampaign && (
+          {showNext && (
             <button
               type="button"
               className="px-5 py-2 rounded text-[17px] font-semibold"
@@ -198,25 +193,6 @@ function CampaignCreateFooter({
               Next
             </button>
           )}
-          {sendCampaign && (
-            <button
-              type="button"
-              className="px-5 py-2 rounded text-[17px] font-semibold"
-              style={{
-                background: "#111",
-                color: "#fff",
-                minWidth: 160,
-                border: "none",
-                cursor: "pointer",
-                fontWeight: 700,
-                fontSize: 17,
-                transition: "background 0.15s, color 0.15s",
-              }}
-              onClick={onSendCampaign}
-            >
-              Send campaign
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -227,7 +203,7 @@ function CampaignCreateFooter({
 function CreateMessagePage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh] pb-32">
+    <div className="flex flex-col min-h-[60vh]">
       <div className="flex-1" />
       <CampaignCreateFooter
         onCancel={() => navigate("/app/inbox/campaigns")}
@@ -242,7 +218,7 @@ function CreateMessagePage() {
 function CreateRecipientsPage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh] pb-32">
+    <div className="flex flex-col min-h-[60vh]">
       <div className="flex-1" />
       <CampaignCreateFooter
         onCancel={() => navigate("/app/inbox/campaigns")}
@@ -259,7 +235,7 @@ function CreateRecipientsPage() {
 function CreateSchedulePage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh] pb-32">
+    <div className="flex flex-col min-h-[60vh]">
       <div className="flex-1" />
       <CampaignCreateFooter
         onCancel={() => navigate("/app/inbox/campaigns")}
@@ -275,20 +251,15 @@ function CreateSchedulePage() {
 }
 function CreateReviewPage() {
   const navigate = useNavigate();
-  function handleSendCampaign() {
-    // For now, just go back to campaigns list
-    navigate("/app/inbox/campaigns");
-  }
   return (
-    <div className="flex flex-col min-h-[60vh] pb-32">
+    <div className="flex flex-col min-h-[60vh]">
       <div className="flex-1" />
       <CampaignCreateFooter
         onCancel={() => navigate("/app/inbox/campaigns")}
         onBack={() => navigate("../schedule")}
         showBack={true}
         showNext={false}
-        sendCampaign={true}
-        onSendCampaign={handleSendCampaign}
+        backDisabled={false}
       />
     </div>
   );
