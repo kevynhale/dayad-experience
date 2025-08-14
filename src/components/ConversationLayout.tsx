@@ -34,6 +34,7 @@ export type ConversationLayoutProps = {
     isSelected: boolean,
     onClick: () => void
   ) => React.ReactNode;
+  noPanelPadding?: boolean; // NEW
 };
 
 function ChannelIcon({ channel }: { channel?: string }) {
@@ -110,6 +111,7 @@ export function ConversationLayout({
   emptyState,
   showSearch = true,
   renderListItem,
+  noPanelPadding = false,
 }: ConversationLayoutProps) {
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
@@ -344,7 +346,7 @@ export function ConversationLayout({
         </div>
       </div>
       {/* Conversation Content Panel (right column) */}
-      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, paddingTop: 12, paddingRight: 12 }}>
+      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, ...(noPanelPadding ? {} : { paddingTop: 12, paddingRight: 12 }) }}>
         {!selectedId ? (
           <div className="flex flex-1 items-center justify-center">
             {emptyState || (
@@ -358,10 +360,7 @@ export function ConversationLayout({
           <div className="flex-1 flex flex-row min-h-0">
             {/* Main conversation area with top/right padding and top border radius */}
             <div
-              className="flex-1 min-w-0 bg-white h-full pt-3 pr-3 rounded-t-2xl"
-              style={{
-                // The className above covers the required styles, but style prop is here for any future customizations
-              }}
+              className={`flex-1 min-w-0 bg-white h-full${noPanelPadding ? "" : " pt-3 pr-3 rounded-t-2xl"}`}
             >
               {renderConversation
                 ? renderConversation(selected)
