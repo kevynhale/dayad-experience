@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { MessageSquare, Filter, ChevronDown, ChevronUp, ChevronRight, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus } from "lucide-react";
+import React from "react";
+import { MessageSquare, Filter, ChevronDown, ChevronUp, Users, Search, Mail, MessageCircle, Smartphone, Facebook } from "lucide-react";
 
 export type ConversationListItem = {
   id: string;
@@ -106,9 +106,8 @@ export function ConversationLayout({
   emptyState,
   showSearch = true,
 }: ConversationLayoutProps) {
-  const [search, setSearch] = useState("");
-  const [sortDesc, setSortDesc] = useState(true);
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [search, setSearch] = React.useState("");
+  const [sortDesc, setSortDesc] = React.useState(true);
 
   const filteredMap: typeof groupMap = {};
   groups.forEach((g) => {
@@ -127,12 +126,12 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
-  // Filter options
+  // Example filter options (replace with your own as needed)
   const filterOptions = [
-    { label: "All" },
-    { label: "Team members" },
-    { label: "Inbox" },
-    { label: "Filter", plus: true },
+    { label: "All", active: true },
+    { label: "Team members", active: false },
+    { label: "Inbox", active: false },
+    { label: "Filter", active: false, icon: <Filter className="w-4 h-4 mr-1" /> },
   ];
 
   return (
@@ -146,7 +145,7 @@ export function ConversationLayout({
         <div
           className="flex flex-wrap items-center gap-2 px-4 pt-4 pb-1"
           style={{
-            background: "#fff",
+            background: BG_GRAY,
             minHeight: 0,
             fontSize: 13,
             lineHeight: 1.2,
@@ -155,46 +154,31 @@ export function ConversationLayout({
             rowGap: 6,
           }}
         >
-          {filterOptions.map((opt, i) => {
-            const isSelected = selectedFilter === opt.label;
-            return (
-              <button
-                key={opt.label}
-                className={`flex items-center gap-1 rounded-full transition-colors
-                  ${isSelected
-                    ? "bg-[#316be8] text-white"
-                    : "bg-white text-gray-700 hover:bg-gray-100"
-                  }
-                `}
-                style={{
-                  fontSize: 13,
-                  fontWeight: 500,
-                  padding: "3px 14px",
-                  border: "none",
-                  minHeight: 0,
-                  minWidth: 0,
-                  boxShadow: "none",
-                  marginRight: 0,
-                  outline: isSelected ? "none" : undefined,
-                }}
-                type="button"
-                tabIndex={0}
-                onClick={() => setSelectedFilter(opt.label)}
-              >
-                {opt.plus ? (
-                  <Plus className="w-4 h-4 mr-1" />
-                ) : null}
-                {opt.label}
-                <span className="ml-1">
-                  {isSelected ? (
-                    <ChevronDown className="w-3 h-3" />
-                  ) : (
-                    <ChevronRight className="w-3 h-3" />
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          {filterOptions.map((opt, i) => (
+            <button
+              key={opt.label}
+              className={`flex items-center gap-1 rounded-full ${
+                opt.active
+                  ? "bg-[#316be8] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+              style={{
+                fontSize: 13,
+                fontWeight: 500,
+                padding: "3px 14px",
+                border: "none",
+                minHeight: 0,
+                minWidth: 0,
+                boxShadow: "none",
+                marginRight: 0,
+              }}
+              type="button"
+              tabIndex={0}
+            >
+              {opt.icon}
+              {opt.label}
+            </button>
+          ))}
         </div>
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
