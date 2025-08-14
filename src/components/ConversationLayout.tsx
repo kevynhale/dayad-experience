@@ -153,6 +153,7 @@ export function ConversationLayout({
             border: "none",
             rowGap: 6,
             paddingLeft: "1rem", // px-4 = 1rem, aligns with cards and group headers
+            alignItems: "flex-start",
           }}
         >
           {filterOptions.map((opt, i) => (
@@ -170,6 +171,7 @@ export function ConversationLayout({
                 marginRight: 0,
                 outline: "none",
                 cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
               type="button"
               tabIndex={0}
@@ -182,6 +184,8 @@ export function ConversationLayout({
             </button>
           ))}
         </div>
+        {/* Add a little vertical spacing below the filter bar */}
+        <div style={{ height: 4 }} />
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
           <div className="px-4 pb-2">
