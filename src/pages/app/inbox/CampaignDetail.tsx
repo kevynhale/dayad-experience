@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, RefreshCw, Search } from "lucide-react";
@@ -12,8 +12,70 @@ const DEMO_RECIPIENTS = [
     status: "Sent",
     events: "—",
     response: "Hello!",
+    responded: true,
+    optedOut: false,
+    failed: false,
+    clicked: false,
+  },
+  {
+    name: "No Response User",
+    number: "+14381112222",
+    status: "Sent",
+    events: "—",
+    response: "",
+    responded: false,
+    optedOut: false,
+    failed: false,
+    clicked: false,
+  },
+  {
+    name: "Opted Out User",
+    number: "+14383334444",
+    status: "Opted out",
+    events: "—",
+    response: "",
+    responded: false,
+    optedOut: true,
+    failed: false,
+    clicked: false,
+  },
+  {
+    name: "Failed User",
+    number: "+14385556666",
+    status: "Failed",
+    events: "—",
+    response: "",
+    responded: false,
+    optedOut: false,
+    failed: true,
+    clicked: false,
+  },
+  {
+    name: "Clicked User",
+    number: "+14387778888",
+    status: "Sent",
+    events: "—",
+    response: "",
+    responded: false,
+    optedOut: false,
+    failed: false,
+    clicked: true,
   },
 ];
+
+const FILTERS = [
+  { key: "all", label: "All", fn: () => true },
+  { key: "sent", label: "Sent", fn: (r: any) => r.status === "Sent" },
+  { key: "responded", label: "Responded", fn: (r: any) => !!r.responded },
+  { key: "optedOut", label: "Opted out", fn: (r: any) => !!r.optedOut },
+  { key: "failed", label: "Failed", fn: (r: any) => !!r.failed },
+  { key: "clicked", label: "Clicked", fn: (r: any) => !!r.clicked },
+];
+
+const GOTO_GREEN = "#1b8756";
+const GOTO_GREEN_HOVER = "#176e47";
+const GRAY_BG = "#f1f5f9";
+const GRAY_HOVER = "#e2e8f0";
 
 function formatDate(date: Date) {
   return date.toLocaleString(undefined, {
@@ -32,6 +94,22 @@ export default function CampaignDetail() {
   const navigate = useNavigate();
   const campaign = CAMPAIGNS.find(c => c.id === id);
 
+  // For demo, use static recipients for "Sent" campaigns
+  const allRecipients = campaign && campaign.status === "Sent" ? DEMO_RECIPIENTS : [];
+
+  // Filter state
+  const [selectedFilter, setSelectedFilter] = useState("all");
+
+  // Filtered recipients
+  const filterObj = FILTERS.find(f => f.key === selectedFilter) || FILTERS[0];
+  const filteredRecipients = allRecipients.filter(filterObj.fn);
+
+  // Count for each filter
+  const filterCounts: Record<string, number> = {};
+  FILTERS.forEach(f => {
+    filterCounts[f.key] = allRecipients.filter(f.fn).length;
+  });
+
   if (!campaign) {
     return (
       <div className="p-8">
@@ -45,9 +123,6 @@ export default function CampaignDetail() {
       </div>
     );
   }
-
-  // For demo, use static recipient/response for "Sent" campaigns
-  const recipients = campaign.status === "Sent" ? DEMO_RECIPIENTS : [];
 
   return (
     <div className="flex flex-col min-h-0 w-full bg-white">
@@ -75,25 +150,25 @@ export default function CampaignDetail() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4">
         <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Messages</span>
-          <span className="text-2xl font-bold text-black">1 <span className="text-base font-normal">delivered</span></span>
+          <span className="text-2xl font-bold text-black">{allRecipients.length} <span className="text-base font-normal">delivered</span></span>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Responses</span>
-          <span className="text-2xl font-bold text-black">1 <span className="text-base font-normal">· 100%</span></span>
+          <span className="text-2xl font-bold text-black">{filterCounts["responded"]} <span className="text-base font-normal">· {allRecipients.length ? Math.round((filterCounts["responded"]/allRecipients.length)*100) : 0}%</span></span>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Opt-outs</span>
-          <span className="text-2xl font-bold text-black">0 <span className="text-base font-normal">· 0%</span></span>
+          <span className="text-2xl font-bold text-black">{filterCounts["optedOut"]} <span className="text-base font-normal">· {allRecipients.length ? Math.round((filterCounts["optedOut"]/allRecipients.length)*100) : 0}%</span></span>
         </div>
       </div>
       {/* Details row */}
       <div className="flex flex-col md:flex-row gap-4 px-8 mb-4">
         <div className="flex-1 bg-white border border-gray-200 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-base text-gray-700">{recipients.length} recipients</span>
+            <span className="text-base text-gray-700">{allRecipients.length} recipients</span>
           </div>
           <div className="text-sm text-gray-700 mb-1">
-            <span className="font-medium">To</span> <span className="ml-2">{recipients.length > 0 ? recipients[0].number : "-"}</span>
+            <span className="font-medium">To</span> <span className="ml-2">{allRecipients.length > 0 ? allRecipients[0].number : "-"}</span>
           </div>
           <div className="text-sm text-gray-700 mb-1">
             <span className="font-medium">From</span> <span className="ml-2">{campaign.from || "-"}</span>
@@ -113,14 +188,46 @@ export default function CampaignDetail() {
       {/* Recipients and responses */}
       <div className="px-8">
         <div className="text-lg font-semibold mb-2">Recipients and responses</div>
-        {/* Tabs */}
+        {/* Filter chips */}
         <div className="flex items-center gap-2 mb-2">
-          <button className="px-4 py-1.5 rounded-full bg-black text-white text-sm font-semibold">All ({recipients.length})</button>
-          <button className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">Sent (1)</button>
-          <button className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">Responded (1)</button>
-          <button className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">Opted out (0)</button>
-          <button className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">Failed (0)</button>
-          <button className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">Clicked (0)</button>
+          {FILTERS.map(f => {
+            const selected = selectedFilter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                className={`
+                  px-4 py-1.5 rounded-full text-sm font-semibold transition-colors
+                  ${selected
+                    ? ""
+                    : ""
+                  }
+                `}
+                style={{
+                  background: selected ? GOTO_GREEN : GRAY_BG,
+                  color: selected ? "#fff" : "#111",
+                  fontWeight: 600,
+                  border: "none",
+                  outline: "none",
+                  minWidth: 0,
+                  boxShadow: "none",
+                  cursor: "pointer",
+                  transition: "background 0.15s, color 0.15s",
+                }}
+                onClick={() => setSelectedFilter(f.key)}
+                onMouseOver={e => {
+                  if (!selected) e.currentTarget.style.background = GRAY_HOVER;
+                  else e.currentTarget.style.background = GOTO_GREEN_HOVER;
+                }}
+                onMouseOut={e => {
+                  if (!selected) e.currentTarget.style.background = GRAY_BG;
+                  else e.currentTarget.style.background = GOTO_GREEN;
+                }}
+              >
+                {f.label} <span className="font-normal">({filterCounts[f.key]})</span>
+              </button>
+            );
+          })}
         </div>
         {/* Search */}
         <div className="flex items-center gap-2 mb-2">
@@ -151,19 +258,29 @@ export default function CampaignDetail() {
               </tr>
             </thead>
             <tbody>
-              {recipients.length === 0 ? (
+              {filteredRecipients.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="text-center py-8 text-gray-400">
                     No recipients found.
                   </td>
                 </tr>
               ) : (
-                recipients.map((r, i) => (
+                filteredRecipients.map((r, i) => (
                   <tr key={i} className="border-b border-gray-100">
                     <td className="py-3 px-4">{r.name}</td>
                     <td className="py-3 px-4">{r.number}</td>
                     <td className="py-3 px-4">
-                      <span className="inline-block px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">Sent</span>
+                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                        r.status === "Sent"
+                          ? "bg-green-100 text-green-700"
+                          : r.status === "Opted out"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : r.status === "Failed"
+                          ? "bg-red-100 text-red-700"
+                          : "bg-gray-100 text-gray-700"
+                      }`}>
+                        {r.status}
+                      </span>
                     </td>
                     <td className="py-3 px-4">{r.events}</td>
                     <td className="py-3 px-4">{r.response}</td>
@@ -182,7 +299,9 @@ export default function CampaignDetail() {
             </select>
           </div>
           <div>
-            1 - {recipients.length} of {recipients.length}
+            {filteredRecipients.length === 0
+              ? "0"
+              : `1 - ${filteredRecipients.length} of ${filteredRecipients.length}`}
           </div>
           <div>
             <button className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50" disabled>
@@ -198,39 +317,3 @@ export default function CampaignDetail() {
     </div>
   );
 }
-
-// Export campaigns for use in Campaigns.tsx
-export const campaigns = [
-  {
-    id: "1",
-    title: "New Campaign 6/27/2025",
-    message: "kk",
-    date: new Date("2025-06-27T12:03:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  {
-    id: "2",
-    title: "Sandeep Campaign 2025-04-02",
-    message: "test 1",
-    date: new Date("2025-04-02T07:47:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  {
-    id: "3",
-    title: "Campaign from recipients",
-    message: "Testing once more",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-  {
-    id: "4",
-    title: "New Campaign 3/12/2025",
-    message: "Hello",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-];
