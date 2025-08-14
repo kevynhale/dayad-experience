@@ -281,14 +281,25 @@ export function InboxInspectorPanel() {
           <Settings className="w-5 h-5 text-gray-700" />
         </button>
       </div>
-      {/* New message button */}
-      <div className="px-4 mb-3">
+      {/* New message button, styled to match phone dial button */}
+      <div className="pl-2 pr-2 w-full flex justify-center">
         <button
-          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md py-2 text-base hover:bg-gray-900 transition"
+          className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900 w-full"
+          style={{
+            minWidth: 0,
+            height: 32,
+            fontSize: 13,
+            gap: 4,
+            lineHeight: 1.1,
+            marginBottom: 28,
+            borderRadius: 5,
+            paddingLeft: 0,
+            paddingRight: 0,
+          }}
           type="button"
         >
           <Plus className="w-5 h-5 mr-2" />
-          New message
+          <span>New message</span>
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
