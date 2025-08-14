@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight, RefreshCw, Search } from "lucide-react";
+import { ChevronRight, RefreshCw, Search, X } from "lucide-react";
 import { campaigns as CAMPAIGNS } from "./Campaigns";
 
 // For demo, a single recipient/response
@@ -76,6 +76,7 @@ const GOTO_GREEN = "#1b8756";
 const GOTO_GREEN_HOVER = "#176e47";
 const GRAY_BG = "#f1f5f9";
 const GRAY_HOVER = "#e2e8f0";
+const MSG_BG = "#eaf6f2";
 
 function formatDate(date: Date) {
   return date.toLocaleString(undefined, {
@@ -89,6 +90,78 @@ function formatDate(date: Date) {
   });
 }
 
+// Phone mockup for modal
+function PhoneMockup({ messageLines }: { messageLines: string[] }) {
+  return (
+    <div className="flex items-center justify-center w-full py-6">
+      <div
+        className="relative"
+        style={{
+          width: 320,
+          height: 540,
+          background: "#000",
+          borderRadius: 28,
+          boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {/* Camera dot */}
+        <div
+          style={{
+            position: "absolute",
+            top: 12,
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: 16,
+            height: 4,
+            borderRadius: 2,
+            background: "#222",
+            opacity: 0.18,
+          }}
+        />
+        {/* Screen */}
+        <div
+          className="absolute"
+          style={{
+            top: 24,
+            left: 12,
+            right: 12,
+            bottom: 16,
+            background: "#fff",
+            borderRadius: 18,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            padding: "24px 16px",
+          }}
+        >
+          <div
+            style={{
+              background: MSG_BG,
+              borderRadius: 14,
+              padding: "14px 16px",
+              fontSize: 16,
+              color: "#111",
+              marginBottom: 0,
+              minWidth: 0,
+              maxWidth: 240,
+              wordBreak: "break-word",
+              boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+            }}
+          >
+            {messageLines.map((line, i) => (
+              <div key={i} style={{ marginBottom: i < messageLines.length - 1 ? 10 : 0 }}>{line}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CampaignDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -99,6 +172,7 @@ export default function CampaignDetail() {
 
   // Filter state
   const [selectedFilter, setSelectedFilter] = useState("all");
+  const [showMsgModal, setShowMsgModal] = useState(false);
 
   // Filtered recipients
   const filterObj = FILTERS.find(f => f.key === selectedFilter) || FILTERS[0];
@@ -109,6 +183,12 @@ export default function CampaignDetail() {
   FILTERS.forEach(f => {
     filterCounts[f.key] = allRecipients.filter(f.fn).length;
   });
+
+  // Message lines for demo
+  const messageLines = [
+    `GoTo: ${campaign?.message || ""}`,
+    "Reply STOP for opting out",
+  ];
 
   if (!campaign) {
     return (
@@ -126,6 +206,51 @@ export default function CampaignDetail() {
 
   return (
     <div className="flex flex-col min-h-0 w-full bg-white">
+      {/* Modal for full message */}
+      {showMsgModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: "rgba(30,30,30,0.18)" }}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl border border-gray-200 relative flex flex-col"
+            style={{
+              minWidth: 380,
+              maxWidth: 520,
+              width: "100%",
+              minHeight: 420,
+              padding: 0,
+            }}
+            role="dialog"
+            aria-modal="true"
+          >
+            {/* Modal header */}
+            <div className="flex items-center justify-between px-6 pt-6 pb-2">
+              <span className="text-xl font-bold">Campaign from recipients</span>
+              <button
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Close"
+                onClick={() => setShowMsgModal(false)}
+                type="button"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+            {/* Phone mockup */}
+            <PhoneMockup messageLines={messageLines} />
+            {/* Modal footer */}
+            <div className="flex justify-end px-6 pb-6">
+              <button
+                className="bg-black text-white rounded px-4 py-2 text-base font-medium hover:bg-gray-900"
+                onClick={() => setShowMsgModal(false)}
+                type="button"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Breadcrumb */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
         <Link to="/app/inbox/campaigns" className="hover:underline text-green-700">Campaigns</Link>
@@ -177,11 +302,34 @@ export default function CampaignDetail() {
             <span className="font-medium">Sent on</span> <span className="ml-2">{formatDate(campaign.date)}</span>
           </div>
         </div>
-        <div className="flex-1 bg-green-50 border border-green-100 rounded-lg p-4 min-w-[320px]">
-          <div className="text-base text-gray-900 mb-2">{campaign.message}</div>
-          <div className="text-sm text-gray-700">Reply STOP for opting out</div>
-          <div className="text-right mt-2">
-            <button className="text-green-700 underline text-sm font-medium" tabIndex={0}>View full message</button>
+        {/* Message box */}
+        <div className="flex-1 min-w-[320px] flex flex-col justify-between">
+          <div
+            className="rounded-2xl px-6 py-5 mb-2"
+            style={{
+              background: MSG_BG,
+              fontSize: 16,
+              color: "#111",
+              minHeight: 70,
+              fontWeight: 400,
+              lineHeight: 1.6,
+              wordBreak: "break-word",
+              boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+            }}
+          >
+            {messageLines.map((line, i) => (
+              <div key={i} style={{ marginBottom: i < messageLines.length - 1 ? 12 : 0 }}>{line}</div>
+            ))}
+            <div className="flex justify-end mt-2">
+              <button
+                className="text-green-700 hover:underline text-sm font-medium"
+                tabIndex={0}
+                style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+                onClick={() => setShowMsgModal(true)}
+              >
+                View full message
+              </button>
+            </div>
           </div>
         </div>
       </div>
