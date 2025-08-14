@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, RefreshCw, Search, X } from "lucide-react";
-import { campaigns as CAMPAIGNS } from "./Campaigns";
 
 // For demo, a single recipient/response
 const DEMO_RECIPIENTS = [
@@ -77,6 +76,42 @@ const GOTO_GREEN_HOVER = "#176e47";
 const GRAY_BG = "#f1f5f9";
 const GRAY_HOVER = "#e2e8f0";
 const MSG_BG = "#eaf6f2";
+
+// For demo: use a local campaigns array
+const campaigns = [
+  {
+    id: "1",
+    title: "New Campaign 6/27/2025",
+    message: "kk",
+    date: new Date("2025-06-27T12:03:00-06:00"),
+    status: "Draft",
+    from: "+14387006367",
+  },
+  {
+    id: "2",
+    title: "Sandeep Campaign 2025-04-02",
+    message: "test 1",
+    date: new Date("2025-04-02T07:47:00-06:00"),
+    status: "Draft",
+    from: "+14387006367",
+  },
+  {
+    id: "3",
+    title: "Campaign from recipients",
+    message: "Testing once more",
+    date: new Date("2025-03-12T12:05:00-06:00"),
+    status: "Sent",
+    from: "+14387006367",
+  },
+  {
+    id: "4",
+    title: "New Campaign 3/12/2025",
+    message: "Hello",
+    date: new Date("2025-03-12T12:05:00-06:00"),
+    status: "Sent",
+    from: "+14387006367",
+  },
+];
 
 function formatDate(date: Date) {
   // Example: Tuesday, Jan 21, 1:50 PM MST
@@ -218,7 +253,7 @@ function RecipientsBox({
 export default function CampaignDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const campaign = CAMPAIGNS.find(c => c.id === id);
+  const campaign = campaigns.find(c => c.id === id);
 
   // For demo, use static recipients for "Sent" campaigns
   const allRecipients = campaign && campaign.status === "Sent" ? DEMO_RECIPIENTS : [];
