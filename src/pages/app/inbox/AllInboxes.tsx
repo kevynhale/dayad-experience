@@ -2,7 +2,39 @@ import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { User, Mail, Smartphone, MessageCircle, Facebook, MailOpen } from "lucide-react";
 
-// ... (rest of the file unchanged)
+// --- Add this mock data for demo purposes ---
+const MOCK_CONVERSATIONS: ConversationListItem[] = [
+  {
+    id: "1",
+    name: "Martin Millet",
+    number: "+1 438-700-6367",
+    unread: true,
+    lastMessage: "Hello this is a utility message",
+    lastTime: "9:50 AM",
+    channel: "sms",
+    assignedUser: null,
+  },
+  {
+    id: "2",
+    name: "test test",
+    number: "+1 438-700-6368",
+    unread: false,
+    lastMessage: "yo!",
+    lastTime: "1:13 PM",
+    channel: "sms",
+    assignedUser: null,
+  },
+  {
+    id: "3",
+    name: "System",
+    number: "+1 438-700-6369",
+    unread: false,
+    lastMessage: "This phone number and conversation were moved here from Campaigns Chat Queue",
+    lastTime: "2:34 PM",
+    channel: "system",
+    assignedUser: null,
+  },
+];
 
 export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -12,6 +44,12 @@ export default function AllInboxes() {
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+  // Dummy group function for demo
+  function groupConversations(list: ConversationListItem[]) {
+    return {
+      Today: list,
+    };
+  }
   const groupMap = groupConversations(conversations);
 
   function renderContactPanel() {
@@ -142,16 +180,14 @@ export default function AllInboxes() {
                   )}
                 </button>
                 <span className="flex items-center" style={{ height: 16 }}>
-                  <ChannelIcon channel={item.channel} />
-                  <AssignedUserAvatar assignedUser={item.assignedUser} />
+                  {/* ChannelIcon and AssignedUserAvatar can be left as placeholders */}
                 </span>
               </>
             ) : (
               <>
                 {item.lastTime}
                 <span className="ml-2 flex items-center" style={{ height: 16 }}>
-                  <ChannelIcon channel={item.channel} />
-                  <AssignedUserAvatar assignedUser={item.assignedUser} />
+                  {/* ChannelIcon and AssignedUserAvatar can be left as placeholders */}
                 </span>
               </>
             )}
@@ -164,7 +200,7 @@ export default function AllInboxes() {
   return (
     <ConversationLayout
       list={conversations}
-      groups={["Today", "This month", "Last month"]}
+      groups={["Today"]}
       groupMap={groupMap}
       selectedId={selectedId}
       onSelect={id => {
