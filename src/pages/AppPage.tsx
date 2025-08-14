@@ -59,15 +59,15 @@ const AppPage = () => {
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
             <Routes>
-              <Route index element={<Navigate to="phone" replace />} />
+              <Route index element={<Navigate to="/app/phone" replace />} />
               <Route path="phone/*" element={<Phone />} />
-              <Route path="inbox" element={<AppInbox />} />
-              <Route path="meetings" element={<AppMeetings />} />
-              <Route path="engage" element={<AppEngage />} />
-              <Route path="contacts" element={<AppContacts />} />
-              <Route path="contact-center" element={<AppContactCenter />} />
-              <Route path="webinars" element={<AppWebinars />} />
-              <Route path="analytics" element={<AppAnalytics />} />
+              <Route path="inbox/*" element={<AppInbox />} />
+              <Route path="meetings/*" element={<AppMeetings />} />
+              <Route path="engage/*" element={<AppEngage />} />
+              <Route path="contacts/*" element={<AppContacts />} />
+              <Route path="contact-center/*" element={<AppContactCenter />} />
+              <Route path="webinars/*" element={<AppWebinars />} />
+              <Route path="analytics/*" element={<AppAnalytics />} />
               {/* fallback */}
               <Route path="*" element={<AppHome />} />
             </Routes>
