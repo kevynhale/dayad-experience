@@ -40,10 +40,13 @@ function UnreadBadge({ count }: { count: number }) {
   );
 }
 
+const DARK_GREEN = "#1b8756";
+const LIGHT_GREEN = "rgba(27,135,86,.1)";
+const WHITE = "#fff";
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
-  background: "rgba(27,135,86,.1)",
+  background: LIGHT_GREEN,
   borderRadius: 6,
   display: "flex",
   alignItems: "center",
@@ -51,15 +54,44 @@ const ICON_BOX_STYLE = {
   marginRight: 10,
   flexShrink: 0,
 };
-
 const ITEM_FONT_SIZE = 15;
 const ITEM_FONT_WEIGHT = 500;
 const ITEM_VERTICAL_PADDING = 6; // px, for compactness
 const CARET_WIDTH = 24; // px, width for chevron placeholder
 
+const PARENT_ITEMS = [
+  {
+    key: "all-inboxes",
+    label: "All inboxes",
+    icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
+    hasChevron: true,
+  },
+  {
+    key: "closed-conversations",
+    label: "Closed conversations",
+    icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
+  },
+  {
+    key: "campaigns",
+    label: "Campaigns",
+    icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
+  },
+  {
+    key: "direct-chats",
+    label: "Direct chats",
+    icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
+  },
+  {
+    key: "team-chats",
+    label: "Team chats",
+    icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
+  },
+];
+
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
+  const [selectedParent, setSelectedParent] = useState<string>("all-inboxes");
 
   // Demo unread counts
   const inboxes = [
@@ -105,6 +137,13 @@ export function InboxInspectorPanel() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
   }
 
+  // Handler for parent selection (replace with navigation as needed)
+  function handleParentSelect(key: string) {
+    setSelectedParent(key);
+    // Placeholder: you can add navigation or page loading here
+    // e.g. navigate(`/inbox/${key}`)
+  }
+
   // Helper: menu row with icon, label, and optional chevron
   function MenuRow({
     icon,
@@ -115,6 +154,8 @@ export function InboxInspectorPanel() {
     children,
     unread,
     isExpandable,
+    selected,
+    onChevronClick,
   }: {
     icon: React.ReactNode;
     label: string;
@@ -124,11 +165,18 @@ export function InboxInspectorPanel() {
     children?: React.ReactNode;
     unread?: number;
     isExpandable?: boolean;
+    selected?: boolean;
+    onChevronClick?: (e: React.MouseEvent) => void;
   }) {
+    const iconBoxStyle = {
+      ...ICON_BOX_STYLE,
+      background: selected ? WHITE : LIGHT_GREEN,
+      transition: "background 0.15s",
+    };
     return (
       <div>
         <div
-          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          className="flex items-center w-full px-4 cursor-pointer rounded transition select-none"
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -137,21 +185,51 @@ export function InboxInspectorPanel() {
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
+            background: selected ? DARK_GREEN : "transparent",
+            color: selected ? "#fff" : "#222",
           }}
           tabIndex={0}
           onClick={onClick}
           aria-expanded={isExpandable ? open : undefined}
           role={isExpandable ? "button" : undefined}
         >
-          <span style={ICON_BOX_STYLE}>{icon}</span>
-          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT, display: "flex", alignItems: "center" }}>
+          <span style={iconBoxStyle}>
+            {React.cloneElement(icon as React.ReactElement, {
+              color: DARK_GREEN,
+              style: { color: DARK_GREEN },
+            })}
+          </span>
+          <span
+            className="flex-1"
+            style={{
+              fontSize: ITEM_FONT_SIZE,
+              fontWeight: ITEM_FONT_WEIGHT,
+              display: "flex",
+              alignItems: "center",
+              color: selected ? "#fff" : "#222",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
             {label}
             {hasChevron ? (
-              <span className="ml-2 flex items-center" style={{ width: CARET_WIDTH, minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
+              <span
+                className="ml-2 flex items-center"
+                style={{
+                  width: CARET_WIDTH,
+                  minWidth: CARET_WIDTH,
+                  justifyContent: "flex-end",
+                  color: selected ? "#fff" : "#222",
+                }}
+                onClick={onChevronClick}
+                tabIndex={-1}
+                role="button"
+              >
                 {open ? (
-                  <ChevronDown className="w-5 h-5 text-gray-700" />
+                  <ChevronDown className="w-5 h-5" />
                 ) : (
-                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                  <ChevronRight className="w-5 h-5" />
                 )}
               </span>
             ) : (
@@ -199,98 +277,102 @@ export function InboxInspectorPanel() {
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
-      {/* All inboxes section */}
-      <MenuRow
-        icon={<InboxIcon className="w-4 h-4" color="#1b8756" />}
-        label="All inboxes"
-        onClick={() => setAllInboxesOpen((v) => !v)}
-        open={allInboxesOpen}
-        hasChevron
-        isExpandable
-      >
-        {allInboxesOpen && (
-          <div className="pl-10 pr-2">
-            {inboxes.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
-                style={{
-                  fontSize: 14,
-                  fontWeight: 400,
-                  minHeight: 0,
-                  paddingTop: 4,
-                  paddingBottom: 4,
-                  userSelect: "none",
-                }}
-                tabIndex={0}
-              >
-                {/* Small icon, no background, dark gray */}
-                <span
-                  className="flex items-center justify-center mr-2"
-                  style={{
-                    width: 18,
-                    height: 18,
-                    minWidth: 18,
-                    minHeight: 18,
-                  }}
-                >
-                  {item.icon}
-                </span>
-                {/* Single-line, ellipsis, no wrap */}
-                <span
-                  className="flex-1 text-gray-900 truncate"
-                  style={{
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    fontSize: 14,
-                    fontWeight: 400,
-                  }}
-                  title={item.label}
-                >
-                  {item.label}
-                </span>
-                <ChevronPlaceholder />
-                <UnreadBadge count={item.unread} />
-              </div>
-            ))}
-          </div>
-        )}
-      </MenuRow>
-      {/* Closed conversations */}
-      <MenuRow
-        icon={<CheckCircle2 className="w-4 h-4" color="#1b8756" />}
-        label="Closed conversations"
-      />
+      {/* Parent items */}
+      {PARENT_ITEMS.map((item) => {
+        if (item.key === "all-inboxes") {
+          return (
+            <MenuRow
+              key={item.key}
+              icon={item.icon}
+              label={item.label}
+              hasChevron={item.hasChevron}
+              open={allInboxesOpen}
+              isExpandable
+              selected={selectedParent === item.key}
+              onClick={() => {
+                handleParentSelect(item.key);
+                setAllInboxesOpen((v) => !v);
+              }}
+              onChevronClick={e => {
+                e.stopPropagation();
+                setAllInboxesOpen((v) => !v);
+              }}
+            >
+              {allInboxesOpen && (
+                <div className="pl-10 pr-2">
+                  {inboxes.map((child) => (
+                    <div
+                      key={child.label}
+                      className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 400,
+                        minHeight: 0,
+                        paddingTop: 4,
+                        paddingBottom: 4,
+                        userSelect: "none",
+                      }}
+                      tabIndex={0}
+                    >
+                      {/* Small icon, no background, dark gray */}
+                      <span
+                        className="flex items-center justify-center mr-2"
+                        style={{
+                          width: 18,
+                          height: 18,
+                          minWidth: 18,
+                          minHeight: 18,
+                        }}
+                      >
+                        {child.icon}
+                      </span>
+                      {/* Single-line, ellipsis, no wrap */}
+                      <span
+                        className="flex-1 text-gray-900 truncate"
+                        style={{
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          fontSize: 14,
+                          fontWeight: 400,
+                        }}
+                        title={child.label}
+                      >
+                        {child.label}
+                      </span>
+                      <ChevronPlaceholder />
+                      <UnreadBadge count={child.unread} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </MenuRow>
+          );
+        }
+        return (
+          <MenuRow
+            key={item.key}
+            icon={item.icon}
+            label={item.label}
+            selected={selectedParent === item.key}
+            onClick={() => handleParentSelect(item.key)}
+          />
+        );
+      })}
       <div className="border-t border-gray-200 my-2" />
-      {/* Campaigns */}
-      <MenuRow
-        icon={<MessageCircle className="w-4 h-4" color="#1b8756" />}
-        label="Campaigns"
-      />
-      <div className="border-t border-gray-200 my-2" />
-      {/* Direct chats */}
-      <MenuRow
-        icon={<Users className="w-4 h-4" color="#1b8756" />}
-        label="Direct chats"
-      />
-      {/* Team chats */}
-      <MenuRow
-        icon={<Users2 className="w-4 h-4" color="#1b8756" />}
-        label="Team chats"
-      />
       {/* Favorites */}
       <MenuRow
-        icon={<Star className="w-4 h-4" color="#1b8756" />}
+        icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
         label="Favorites"
         onClick={() => setFavoritesOpen((v) => !v)}
         open={favoritesOpen}
         hasChevron
         isExpandable
+        selected={false}
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" color="#1b8756" />
+            <Users className="w-10 h-10 mb-2" color={DARK_GREEN} />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
