@@ -65,37 +65,37 @@ export function InboxInspectorPanel() {
   const inboxes = [
     {
       label: "Unassigned",
-      icon: <UserSquare2 className="w-4 h-4" color="#1b8756" />,
+      icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
       label: "Assigned to me",
-      icon: <User className="w-4 h-4" color="#1b8756" />,
+      icon: <User className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
       label: "Assigned to others",
-      icon: <Users2 className="w-4 h-4" color="#1b8756" />,
+      icon: <Users2 className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
       label: "My unreads",
-      icon: <Mail className="w-4 h-4" color="#1b8756" />,
+      icon: <Mail className="w-3.5 h-3.5" color="#222" />,
       unread: 9,
     },
     {
       label: "Campaigns Chat Queue",
-      icon: <MessageSquare className="w-4 h-4" color="#1b8756" />,
+      icon: <MessageSquare className="w-3.5 h-3.5" color="#222" />,
       unread: 3,
     },
     {
       label: "Email Inbox",
-      icon: <InboxIcon className="w-4 h-4" color="#1b8756" />,
+      icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
       unread: 2,
     },
     {
       label: "Héli Chat Queue OLD",
-      icon: <Folder className="w-4 h-4" color="#1b8756" />,
+      icon: <Folder className="w-3.5 h-3.5" color="#222" />,
       unread: 4,
     },
   ];
@@ -215,17 +215,41 @@ export function InboxInspectorPanel() {
                 key={item.label}
                 className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
                 style={{
-                  fontSize: ITEM_FONT_SIZE,
-                  fontWeight: ITEM_FONT_WEIGHT,
+                  fontSize: 14,
+                  fontWeight: 400,
                   minHeight: 0,
-                  paddingTop: ITEM_VERTICAL_PADDING,
-                  paddingBottom: ITEM_VERTICAL_PADDING,
+                  paddingTop: 4,
+                  paddingBottom: 4,
                   userSelect: "none",
                 }}
                 tabIndex={0}
               >
-                <span style={ICON_BOX_STYLE}>{item.icon}</span>
-                <span className="flex-1 text-gray-900">{item.label}</span>
+                {/* Small icon, no background, dark gray */}
+                <span
+                  className="flex items-center justify-center mr-2"
+                  style={{
+                    width: 18,
+                    height: 18,
+                    minWidth: 18,
+                    minHeight: 18,
+                  }}
+                >
+                  {item.icon}
+                </span>
+                {/* Single-line, ellipsis, no wrap */}
+                <span
+                  className="flex-1 text-gray-900 truncate"
+                  style={{
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    fontSize: 14,
+                    fontWeight: 400,
+                  }}
+                  title={item.label}
+                >
+                  {item.label}
+                </span>
                 <ChevronPlaceholder />
                 <UnreadBadge count={item.unread} />
               </div>
