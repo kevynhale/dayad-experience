@@ -76,13 +76,15 @@ const PARENT_ITEMS_TOP = [
     to: "/app/inbox/closed-conversations",
   },
 ];
-const PARENT_ITEMS_BOTTOM = [
+const PARENT_ITEMS_MIDDLE = [
   {
     key: "campaigns",
     label: "Campaigns",
     icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
     to: "/app/inbox/campaigns",
   },
+];
+const PARENT_ITEMS_BOTTOM = [
   {
     key: "direct-chats",
     label: "Direct chats",
@@ -251,7 +253,7 @@ export function InboxInspectorPanel() {
 
   // Determine which parent is selected based on the current route
   function getSelectedParentKey() {
-    const allItems = [...PARENT_ITEMS_TOP, ...PARENT_ITEMS_BOTTOM];
+    const allItems = [...PARENT_ITEMS_TOP, ...PARENT_ITEMS_MIDDLE, ...PARENT_ITEMS_BOTTOM];
     for (const item of allItems) {
       if (item.to && location.pathname.startsWith(item.to)) {
         return item.key;
@@ -400,7 +402,22 @@ export function InboxInspectorPanel() {
       })}
       {/* Divider between Closed conversations and Campaigns */}
       <div className="border-t border-gray-200 my-2" />
-      {/* Bottom parent items */}
+      {/* Middle parent item: Campaigns */}
+      {PARENT_ITEMS_MIDDLE.map((item) => (
+        <MenuRow
+          key={item.key}
+          icon={item.icon}
+          label={item.label}
+          selected={selectedParent === item.key}
+          to={item.to}
+          onClick={() => {
+            if (item.to) navigate(item.to);
+          }}
+        />
+      ))}
+      {/* Divider between Campaigns and Direct chats */}
+      <div className="border-t border-gray-200 my-2" />
+      {/* Bottom parent items: Direct chats, Team chats */}
       {PARENT_ITEMS_BOTTOM.map((item) => (
         <MenuRow
           key={item.key}
