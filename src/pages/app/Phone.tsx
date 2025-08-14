@@ -1,18 +1,11 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import Calls from "./Calls";
 
 function PhoneHome() {
   return (
     <div className="flex items-center justify-center h-full w-full">
       <h1 className="text-4xl font-bold">Phone</h1>
-    </div>
-  );
-}
-
-function Calls() {
-  return (
-    <div className="flex items-center justify-center h-full w-full">
-      <h1 className="text-4xl font-bold">Calls</h1>
     </div>
   );
 }
