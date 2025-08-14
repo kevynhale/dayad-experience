@@ -89,18 +89,18 @@ function CampaignCreateFooter({
 }) {
   return (
     <div
-      className="sticky bottom-0 left-0 right-0 bg-white z-30"
+      className="sticky bottom-0 left-0 right-0 bg-white z-30 w-full"
       style={{
         borderTop: "1px solid #cfd8dc",
         minHeight: 72,
         boxShadow: "0 0.5px 0 0 #e5e7eb",
-        paddingLeft: 24,
-        paddingRight: 24,
+        paddingLeft: 0,
+        paddingRight: 0,
         paddingTop: 18,
         paddingBottom: 18,
       }}
     >
-      <div className="flex items-center justify-between w-full max-w-5xl mx-auto">
+      <div className="flex items-center justify-between w-full px-8">
         {/* Left: Cancel */}
         <div>
           <button
@@ -198,8 +198,11 @@ function CampaignCreateLayout({
   footer: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-full min-h-0 w-full max-w-3xl mx-auto bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
-      <div className="flex-1 min-h-0">{children}</div>
+    <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
+      {/* Header area (if any) can be added here and will fill width */}
+      <div className="flex-1 min-h-0 flex flex-col items-center">
+        <div className="w-full max-w-3xl">{children}</div>
+      </div>
       {footer}
     </div>
   );
@@ -477,7 +480,7 @@ function CampaignsListPage({
     >
       {/* Sticky header area */}
       <div
-        className="z-10"
+        className="z-10 w-full"
         style={{
           position: "sticky",
           top: 0,
@@ -486,7 +489,7 @@ function CampaignsListPage({
         }}
       >
         {/* Header row */}
-        <div className="flex items-center justify-between pt-8 pb-2 px-8 bg-white">
+        <div className="flex items-center justify-between pt-8 pb-2 px-8 bg-white w-full">
           <h1 className="text-2xl font-bold">Campaigns</h1>
           <div className="flex items-center gap-2">
             <Button variant="outline" className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
@@ -514,7 +517,7 @@ function CampaignsListPage({
           </div>
         </div>
         {/* Stats cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white w-full">
           <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
             <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
             <span className="text-3xl font-bold text-black">0</span>
@@ -532,7 +535,7 @@ function CampaignsListPage({
           </div>
         </div>
         {/* Tabs */}
-        <div className="flex items-center border-b border-gray-200 px-8 bg-white">
+        <div className="flex items-center border-b border-gray-200 px-8 bg-white w-full">
           <button
             className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
               tab === "campaigns"
@@ -556,7 +559,7 @@ function CampaignsListPage({
         </div>
         {/* Filters and search */}
         {tab === "campaigns" && (
-          <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white">
+          <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white w-full">
             <div className="relative w-72 flex-shrink-0">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 <Search className="w-5 h-5" />
