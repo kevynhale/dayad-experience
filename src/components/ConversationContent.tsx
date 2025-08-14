@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from "react";
-import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send, MessageSquare, HelpCircle } from "lucide-react";
+import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send, MessageSquare, HelpCircle, Phone, Clock } from "lucide-react";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -125,8 +125,21 @@ export function ConversationContent({
           </div>
         </div>
       </div>
-      {/* Editor */}
-      <div className="px-4 py-4 bg-white">
+      {/* Editor area with "Replying from" and timestamp */}
+      <div className="px-4 pt-4 pb-4 bg-white">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <span>Replying from</span>
+            <span className="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5 font-medium text-gray-900 text-xs">
+              <Phone className="w-4 h-4 mr-1 text-gray-500" />
+              {number}
+            </span>
+          </div>
+          <div className="flex items-center gap-1 text-xs text-gray-500">
+            <Clock className="w-4 h-4 mr-1" />
+            297h 10m
+          </div>
+        </div>
         <div
           className="w-full border border-gray-400 rounded-xl px-4 pt-3 pb-2"
           style={{
@@ -176,6 +189,11 @@ export function ConversationContent({
               <Send className="w-5 h-5" style={{ color: "#1b8756" }} />
             </button>
           </div>
+        </div>
+        <div className="text-xs text-gray-400 mt-2 flex items-center justify-end">
+          <span>
+            <span className="font-semibold text-black">Enter</span> to send. <span className="font-semibold text-black">Shift+Enter</span> for a new line.
+          </span>
         </div>
       </div>
     </div>
