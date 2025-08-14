@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, Filter, ChevronDown, ChevronUp, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Globe } from "lucide-react";
+import { MessageSquare, Filter, ChevronDown, ChevronUp, Users, Search, Mail, MessageCircle, Smartphone, Facebook } from "lucide-react";
 
 export type ConversationListItem = {
   id: string;
@@ -89,7 +89,6 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BORDER = "#1b8756";
   const SELECTED_BG = "#eaf4ef";
-  const CARD_BORDER = "#e5e7eb";
 
   return (
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
@@ -226,45 +225,40 @@ export function ConversationLayout({
                           </div>
                           <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
                             <span className="text-xs text-gray-500">{item.lastTime}</span>
-                            {item.meta && (
-                              <span className="text-xs text-gray-400">{item.meta}</span>
-                            )}
                           </div>
                           {/* Top right: channel and assigned user */}
-                          {(item.channel || item.assignedUser) && (
-                            <div className="absolute top-2 right-3 flex items-center gap-1 z-10">
-                              {item.assignedUser && (
-                                <span
-                                  className="block rounded-full border border-white shadow"
-                                  style={{
-                                    width: 20,
-                                    height: 20,
-                                    overflow: "hidden",
-                                    background: "#eee",
-                                  }}
-                                  title={item.assignedUser.name}
-                                >
-                                  {item.assignedUser.avatar ? (
-                                    <img
-                                      src={item.assignedUser.avatar}
-                                      alt={item.assignedUser.name}
-                                      className="w-full h-full object-cover rounded-full"
-                                    />
-                                  ) : (
-                                    <span className="flex items-center justify-center w-full h-full text-xs text-gray-500 font-bold">
-                                      {item.assignedUser.name
-                                        .split(" ")
-                                        .map((n) => n[0])
-                                        .join("")
-                                        .slice(0, 2)
-                                        .toUpperCase()}
-                                    </span>
-                                  )}
-                                </span>
-                              )}
-                              {item.channel && <ChannelIcon channel={item.channel} />}
-                            </div>
-                          )}
+                          <div className="absolute top-2 right-3 flex items-center gap-1 z-10">
+                            {item.channel && <ChannelIcon channel={item.channel} />}
+                            {item.assignedUser && (
+                              <span
+                                className="block rounded-full border border-white shadow"
+                                style={{
+                                  width: 20,
+                                  height: 20,
+                                  overflow: "hidden",
+                                  background: "#eee",
+                                }}
+                                title={item.assignedUser.name}
+                              >
+                                {item.assignedUser.avatar ? (
+                                  <img
+                                    src={item.assignedUser.avatar}
+                                    alt={item.assignedUser.name}
+                                    className="w-full h-full object-cover rounded-full"
+                                  />
+                                ) : (
+                                  <span className="flex items-center justify-center w-full h-full text-xs text-gray-500 font-bold">
+                                    {item.assignedUser.name
+                                      .split(" ")
+                                      .map((n) => n[0])
+                                      .join("")
+                                      .slice(0, 2)
+                                      .toUpperCase()}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                          </div>
                         </li>
                       );
                     })}
