@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus } from "lucide-react";
+import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
 
 export type ConversationListItem = {
   id: string;
@@ -30,7 +30,6 @@ export type ConversationLayoutProps = {
 };
 
 function ChannelIcon({ channel }: { channel?: string }) {
-  // All icons are gray
   const iconProps = { className: "w-4 h-4 text-gray-400" };
   switch (channel) {
     case "email":
@@ -52,14 +51,12 @@ function ChannelIcon({ channel }: { channel?: string }) {
     case "webchat":
       return <MessageCircle {...iconProps} />;
     default:
-      // Always reserve space for the icon
       return <span style={{ width: 16, height: 16, display: "inline-block" }} />;
   }
 }
 
 function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string; name: string } }) {
   if (!assignedUser) {
-    // Always reserve space for the avatar
     return <span style={{ width: 20, height: 20, display: "inline-block", borderRadius: "50%" }} />;
   }
   return (
@@ -109,6 +106,13 @@ export function ConversationLayout({
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
 
+  // For demo: filter state (not functional, just for reset icon)
+  const [filterState, setFilterState] = React.useState(0);
+  function handleResetFilters() {
+    // Reset all filters to default (for now, just a placeholder)
+    setFilterState(f => f + 1);
+  }
+
   const filteredMap: typeof groupMap = {};
   groups.forEach((g) => {
     filteredMap[g] = (groupMap[g] || []).filter(
@@ -122,15 +126,15 @@ export function ConversationLayout({
 
   const selected = list.find((c) => c.id === selectedId);
 
-  // Colors
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
-  // Filter options
+  // Filter options (add "Assignment" for visual match to screenshot)
   const filterOptions = [
     { label: "All" },
     { label: "Team members" },
     { label: "Inbox" },
+    { label: "Assignment", icon: "assignment" },
     { label: "Filter", plus: true },
   ];
 
@@ -139,10 +143,9 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       <div
         className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full"
-        // Removed borderRight style and border classes
         style={{ background: BG_GRAY }}
       >
-        {/* Cleaned up filter bar */}
+        {/* Filter bar with reset icon */}
         <div
           className="flex flex-wrap items-center gap-2 pt-4 pb-1"
           style={{
@@ -153,10 +156,29 @@ export function ConversationLayout({
             marginBottom: 0,
             border: "none",
             rowGap: 6,
-            paddingLeft: "1rem", // px-4 = 1rem, aligns with cards and group headers
+            paddingLeft: "1rem",
             alignItems: "flex-start",
           }}
         >
+          {/* Reset icon to the left of the first chip */}
+          <button
+            type="button"
+            aria-label="Reset filters"
+            onClick={handleResetFilters}
+            className="flex items-center justify-center rounded-full hover:bg-gray-200 transition p-0.5 mr-1"
+            style={{
+              width: 22,
+              height: 22,
+              minWidth: 22,
+              minHeight: 22,
+              marginRight: 2,
+              color: "#b0b0b0",
+            }}
+            tabIndex={0}
+          >
+            <RotateCcw className="w-5 h-5" />
+          </button>
+          {/* Filter chips */}
           {filterOptions.map((opt, i) => (
             <button
               key={opt.label}
@@ -179,15 +201,22 @@ export function ConversationLayout({
             >
               {opt.plus ? (
                 <Plus className="w-4 h-4 mr-1" />
+              ) : opt.icon === "assignment" ? (
+                // Assignment icon (wrench and user, for demo)
+                <span className="inline-flex items-center justify-center mr-1">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke="#888" strokeWidth="2" strokeLinecap="round"/>
+                    <circle cx="9" cy="7" r="4" stroke="#888" strokeWidth="2"/>
+                    <path d="M22 19.5l-2-2m0 0a2.828 2.828 0 1 0-4 4 2.828 2.828 0 0 0 4-4Z" stroke="#888" strokeWidth="2"/>
+                  </svg>
+                </span>
               ) : null}
               {opt.label}
               <ChevronDown className="w-4 h-4 ml-1" />
             </button>
           ))}
         </div>
-        {/* Add a little vertical spacing below the filter bar */}
         <div style={{ height: 4 }} />
-        {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
           <div className="px-4 pb-2">
             <div className="relative w-full">
@@ -206,12 +235,10 @@ export function ConversationLayout({
             </div>
           </div>
         )}
-        {/* Conversation list */}
         <div className="flex-1 min-h-0 overflow-y-auto px-0 pb-2" style={{ background: BG_GRAY }}>
           {groups.map((group) =>
             filteredMap[group] && filteredMap[group].length > 0 ? (
               <div key={group} className="mb-2">
-                {/* Group label and sort control */}
                 <div className="flex items-center justify-between px-4 pt-4 pb-2">
                   <div className="text-xs text-gray-500 font-semibold">{group}</div>
                   {group === "Today" && (
@@ -260,11 +287,9 @@ export function ConversationLayout({
                           tabIndex={0}
                           onClick={() => onSelect(item.id)}
                         >
-                          {/* Main avatar */}
                           <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
                             <Users className="w-5 h-5" />
                           </span>
-                          {/* Card content */}
                           <div className="flex-1 min-w-0 flex flex-col justify-center">
                             <div className="flex items-center gap-2 mb-0.5">
                               <span className="font-bold text-sm text-black truncate">{item.name}</span>
@@ -295,7 +320,6 @@ export function ConversationLayout({
                               </span>
                             </span>
                           </div>
-                          {/* Top right: assigned user only (no channel icon here) */}
                           <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
                             <AssignedUserAvatar assignedUser={item.assignedUser} />
                           </div>
@@ -311,7 +335,6 @@ export function ConversationLayout({
       {/* Conversation Content Panel (right column) */}
       <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY }}>
         {!selectedId ? (
-          // Empty state
           <div className="flex flex-1 items-center justify-center">
             {emptyState || (
               <div className="flex flex-col items-center">
@@ -322,11 +345,9 @@ export function ConversationLayout({
           </div>
         ) : (
           <div className="flex-1 flex flex-row min-h-0">
-            {/* Main conversation area */}
             <div className={`flex-1 min-w-0 bg-white h-full`}>
               {renderConversation ? renderConversation(selected) : null}
             </div>
-            {/* Contact panel (optional, rightmost) */}
             {showContactPanel && renderContactPanel && (
               <div
                 className="w-[340px] min-w-[280px] max-w-[400px] border-l border-gray-200 bg-white flex flex-col"
