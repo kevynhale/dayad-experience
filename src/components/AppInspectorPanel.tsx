@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronUp } from "lucide-react";
+import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
 type AppInspectorPanelProps = {
@@ -194,7 +194,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           {favoritesOpen ? (
             <ChevronDown className="w-5 h-5 text-gray-700" />
           ) : (
-            <ChevronUp className="w-5 h-5 text-gray-700" style={{ transform: "rotate(180deg)" }} />
+            <ChevronRight className="w-5 h-5 text-gray-700" />
           )}
           <span>Favorites</span>
         </button>
@@ -224,7 +224,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           {recentOpen ? (
             <ChevronDown className="w-5 h-5 text-gray-700" />
           ) : (
-            <ChevronUp className="w-5 h-5 text-gray-700" style={{ transform: "rotate(180deg)" }} />
+            <ChevronRight className="w-5 h-5 text-gray-700" />
           )}
           <span>Recent activity</span>
         </button>
