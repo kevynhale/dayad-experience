@@ -5,78 +5,19 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
-// --- Export campaigns array for use in detail page ---
-export const campaigns = [
-  {
-    id: "1",
-    title: "New Campaign 6/27/2025",
-    message: "kk",
-    date: new Date("2025-06-27T12:03:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  // ... rest unchanged ...
-  {
-    id: "2",
-    title: "Sandeep Campaign 2025-04-02",
-    message: "test 1",
-    date: new Date("2025-04-02T07:47:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  {
-    id: "3",
-    title: "Campaign from recipients",
-    message: "Testing once more",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-  {
-    id: "4",
-    title: "New Campaign 3/12/2025",
-    message: "Hello",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-  {
-    id: "5",
-    title: "Paused Campaign",
-    message: "Paused message",
-    date: new Date("2025-02-10T10:00:00-06:00"),
-    status: "Paused",
-    from: "+14387006367",
-  },
-  {
-    id: "6",
-    title: "Scheduled Campaign",
-    message: "Scheduled message",
-    date: new Date("2025-02-15T10:00:00-06:00"),
-    status: "Scheduled",
-    from: "+14387006367",
-  },
-  {
-    id: "7",
-    title: "Sending Campaign",
-    message: "Sending message",
-    date: new Date("2025-02-16T10:00:00-06:00"),
-    status: "Sending",
-    from: "+14387006367",
-  },
-  {
-    id: "8",
-    title: "Canceled Campaign",
-    message: "Canceled message",
-    date: new Date("2025-02-17T10:00:00-06:00"),
-    status: "Canceled",
-    from: "+14387006367",
-  },
-];
+// --- Campaign type ---
+type Campaign = {
+  id: string;
+  title: string;
+  message: string;
+  date: Date;
+  status: string;
+  from: string;
+};
 
-// Helper to group campaigns by month/year
-function groupCampaignsByMonth(campaigns: typeof campaigns) {
-  const groups: Record<string, typeof campaigns> = {};
+// --- Helper to group campaigns by month/year ---
+function groupCampaignsByMonth(campaigns: Campaign[]) {
+  const groups: Record<string, Campaign[]> = {};
   for (const c of campaigns) {
     const key = c.date.toLocaleString("default", { month: "long", year: "numeric" });
     if (!groups[key]) groups[key] = [];
@@ -256,7 +197,15 @@ function CampaignCreateLayout({
 }
 
 // --- Wizard Step Pages ---
-function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule" | "review" }) {
+function CampaignStepPage({
+  campaigns,
+  setCampaigns,
+  step,
+}: {
+  campaigns: Campaign[];
+  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
+  step: "message" | "recipients" | "schedule" | "review";
+}) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   // Find campaign by id
@@ -308,7 +257,13 @@ function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule
 }
 
 // --- Main Campaigns List Page ---
-function CampaignsListPage() {
+function CampaignsListPage({
+  campaigns,
+  setCampaigns,
+}: {
+  campaigns: Campaign[];
+  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
+}) {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
@@ -350,8 +305,16 @@ function CampaignsListPage() {
   // Handler for "Create campaign" button
   function handleCreateCampaign() {
     // Generate a new ID (incremental for demo)
-    const newId = (Math.max(...campaigns.map(c => Number(c.id)), 0) + 1).toString();
-    // In a real app, you'd update state/server here. For demo, just navigate.
+    const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
+    const newCampaign: Campaign = {
+      id: newId,
+      title: "",
+      message: "",
+      date: new Date(),
+      status: "Draft",
+      from: "",
+    };
+    setCampaigns(prev => [...prev, newCampaign]);
     navigate(`/app/inbox/campaigns/${newId}/message`);
   }
 
@@ -742,13 +705,81 @@ function CampaignsListPage() {
 
 // --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
+  // Initial campaigns (moved from static export)
+  const [campaigns, setCampaigns] = useState<Campaign[]>([
+    {
+      id: "1",
+      title: "New Campaign 6/27/2025",
+      message: "kk",
+      date: new Date("2025-06-27T12:03:00-06:00"),
+      status: "Draft",
+      from: "+14387006367",
+    },
+    {
+      id: "2",
+      title: "Sandeep Campaign 2025-04-02",
+      message: "test 1",
+      date: new Date("2025-04-02T07:47:00-06:00"),
+      status: "Draft",
+      from: "+14387006367",
+    },
+    {
+      id: "3",
+      title: "Campaign from recipients",
+      message: "Testing once more",
+      date: new Date("2025-03-12T12:05:00-06:00"),
+      status: "Sent",
+      from: "+14387006367",
+    },
+    {
+      id: "4",
+      title: "New Campaign 3/12/2025",
+      message: "Hello",
+      date: new Date("2025-03-12T12:05:00-06:00"),
+      status: "Sent",
+      from: "+14387006367",
+    },
+    {
+      id: "5",
+      title: "Paused Campaign",
+      message: "Paused message",
+      date: new Date("2025-02-10T10:00:00-06:00"),
+      status: "Paused",
+      from: "+14387006367",
+    },
+    {
+      id: "6",
+      title: "Scheduled Campaign",
+      message: "Scheduled message",
+      date: new Date("2025-02-15T10:00:00-06:00"),
+      status: "Scheduled",
+      from: "+14387006367",
+    },
+    {
+      id: "7",
+      title: "Sending Campaign",
+      message: "Sending message",
+      date: new Date("2025-02-16T10:00:00-06:00"),
+      status: "Sending",
+      from: "+14387006367",
+    },
+    {
+      id: "8",
+      title: "Canceled Campaign",
+      message: "Canceled message",
+      date: new Date("2025-02-17T10:00:00-06:00"),
+      status: "Canceled",
+      from: "+14387006367",
+    },
+  ]);
+
   return (
     <Routes>
-      <Route path="/" element={<CampaignsListPage />} />
-      <Route path=":id/message" element={<CampaignStepPage step="message" />} />
-      <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
-      <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
-      <Route path=":id/review" element={<CampaignStepPage step="review" />} />
+      <Route path="/" element={<CampaignsListPage campaigns={campaigns} setCampaigns={setCampaigns} />} />
+      <Route path=":id/message" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="message" />} />
+      <Route path=":id/recipients" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="recipients" />} />
+      <Route path=":id/schedule" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="schedule" />} />
+      <Route path=":id/review" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="review" />} />
       {/* Redirects for legacy or mistyped URLs */}
       <Route path="create/message" element={<Navigate to="/" replace />} />
       <Route path="create/recipients" element={<Navigate to="/" replace />} />
