@@ -178,7 +178,7 @@ export function ConversationLayout({
                       return (
                         <li
                           key={item.id}
-                          className={`relative flex items-center gap-3 cursor-pointer transition rounded-md
+                          className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
                             ${isSelected ? "" : "hover:shadow-sm"}
                           `}
                           style={{
@@ -189,27 +189,42 @@ export function ConversationLayout({
                             boxShadow: isSelected
                               ? "0 2px 8px 0 rgba(60,60,60,0.06)"
                               : "none",
-                            minHeight: 72,
+                            minHeight: 76,
                             marginBottom: 0,
-                            padding: "0.75rem 1rem",
+                            padding: "0.7rem 1rem 0.7rem 0.7rem",
+                            alignItems: "flex-start",
                           }}
                           tabIndex={0}
                           onClick={() => onSelect(item.id)}
                         >
                           {/* Main avatar */}
-                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0">
+                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
                             <Users className="w-5 h-5" />
                           </span>
                           {/* Card content */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
+                          <div className="flex-1 min-w-0 flex flex-col justify-center">
+                            <div className="flex items-center gap-2 mb-0.5">
                               <span className="font-semibold text-base text-black truncate">{item.name}</span>
                             </div>
-                            <div className="text-sm text-gray-700 truncate whitespace-normal leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                            <div
+                              className="text-sm text-gray-600"
+                              style={{
+                                lineHeight: 1.35,
+                                fontWeight: 400,
+                                marginBottom: 0,
+                                marginTop: 0,
+                                minHeight: 38,
+                                display: "-webkit-box",
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                                wordBreak: "break-word",
+                              }}
+                            >
                               {item.lastMessage}
                             </div>
                           </div>
-                          <div className="flex flex-col items-end gap-1 min-w-[60px]">
+                          <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
                             <span className="text-xs text-gray-500">{item.lastTime}</span>
                             {item.meta && (
                               <span className="text-xs text-gray-400">{item.meta}</span>
