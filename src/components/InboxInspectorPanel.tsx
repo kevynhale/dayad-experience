@@ -105,6 +105,66 @@ export function InboxInspectorPanel() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
   }
 
+  // Helper: menu row with icon, label, and optional chevron
+  function MenuRow({
+    icon,
+    label,
+    onClick,
+    open,
+    hasChevron,
+    children,
+    unread,
+    isExpandable,
+  }: {
+    icon: React.ReactNode;
+    label: string;
+    onClick?: () => void;
+    open?: boolean;
+    hasChevron?: boolean;
+    children?: React.ReactNode;
+    unread?: number;
+    isExpandable?: boolean;
+  }) {
+    return (
+      <div>
+        <div
+          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            fontWeight: ITEM_FONT_WEIGHT,
+            fontSize: ITEM_FONT_SIZE,
+            textAlign: "left",
+            userSelect: "none",
+          }}
+          tabIndex={0}
+          onClick={onClick}
+          aria-expanded={isExpandable ? open : undefined}
+          role={isExpandable ? "button" : undefined}
+        >
+          <span style={ICON_BOX_STYLE}>{icon}</span>
+          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT, display: "flex", alignItems: "center" }}>
+            {label}
+            {hasChevron ? (
+              <span className="ml-2 flex items-center" style={{ width: CARET_WIDTH, minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
+                {open ? (
+                  <ChevronDown className="w-5 h-5 text-gray-700" />
+                ) : (
+                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                )}
+              </span>
+            ) : (
+              <ChevronPlaceholder />
+            )}
+          </span>
+          {typeof unread === "number" && <UnreadBadge count={unread} />}
+        </div>
+        {open && children}
+      </div>
+    );
+  }
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -140,37 +200,14 @@ export function InboxInspectorPanel() {
         </button>
       </div>
       {/* All inboxes section */}
-      <div>
-        <div
-          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            fontWeight: ITEM_FONT_WEIGHT,
-            fontSize: ITEM_FONT_SIZE,
-            textAlign: "left",
-            userSelect: "none",
-          }}
-          tabIndex={0}
-          onClick={() => setAllInboxesOpen((v) => !v)}
-          aria-expanded={allInboxesOpen}
-          role="button"
-        >
-          <span style={ICON_BOX_STYLE}>
-            <InboxIcon className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
-            All inboxes
-          </span>
-          <span className="ml-2 flex items-center" style={{ minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
-            {allInboxesOpen ? (
-              <ChevronDown className="w-5 h-5 text-gray-700" />
-            ) : (
-              <ChevronRight className="w-5 h-5 text-gray-700" />
-            )}
-          </span>
-        </div>
+      <MenuRow
+        icon={<InboxIcon className="w-4 h-4 text-[#1b8756]" />}
+        label="All inboxes"
+        onClick={() => setAllInboxesOpen((v) => !v)}
+        open={allInboxesOpen}
+        hasChevron
+        isExpandable
+      >
         {allInboxesOpen && (
           <div className="pl-10 pr-2">
             {inboxes.map((item) => (
@@ -195,128 +232,45 @@ export function InboxInspectorPanel() {
             ))}
           </div>
         )}
-      </div>
+      </MenuRow>
       {/* Closed conversations */}
-      <div className="px-4">
-        <div
-          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            fontSize: ITEM_FONT_SIZE,
-            fontWeight: ITEM_FONT_WEIGHT,
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            userSelect: "none",
-          }}
-        >
-          <span style={ICON_BOX_STYLE}>
-            <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1">Closed conversations</span>
-          <ChevronPlaceholder />
-        </div>
-      </div>
+      <MenuRow
+        icon={<CheckCircle2 className="w-4 h-4 text-[#1b8756]" />}
+        label="Closed conversations"
+      />
       <div className="border-t border-gray-200 my-2" />
       {/* Campaigns */}
-      <div className="px-4">
-        <div
-          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            fontSize: ITEM_FONT_SIZE,
-            fontWeight: ITEM_FONT_WEIGHT,
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            userSelect: "none",
-          }}
-        >
-          <span style={ICON_BOX_STYLE}>
-            <MessageCircle className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1">Campaigns</span>
-          <ChevronPlaceholder />
-        </div>
-      </div>
+      <MenuRow
+        icon={<MessageCircle className="w-4 h-4 text-[#1b8756]" />}
+        label="Campaigns"
+      />
       <div className="border-t border-gray-200 my-2" />
       {/* Direct chats */}
-      <div className="px-4">
-        <div
-          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            fontSize: ITEM_FONT_SIZE,
-            fontWeight: ITEM_FONT_WEIGHT,
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            userSelect: "none",
-          }}
-        >
-          <span style={ICON_BOX_STYLE}>
-            <Users className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1">Direct chats</span>
-          <ChevronPlaceholder />
-        </div>
-      </div>
+      <MenuRow
+        icon={<Users className="w-4 h-4 text-[#1b8756]" />}
+        label="Direct chats"
+      />
       {/* Team chats */}
-      <div className="px-4">
-        <div
-          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            fontSize: ITEM_FONT_SIZE,
-            fontWeight: ITEM_FONT_WEIGHT,
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            userSelect: "none",
-          }}
-        >
-          <span style={ICON_BOX_STYLE}>
-            <Users2 className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1">Team chats</span>
-          <ChevronPlaceholder />
-        </div>
-      </div>
+      <MenuRow
+        icon={<Users2 className="w-4 h-4 text-[#1b8756]" />}
+        label="Team chats"
+      />
       {/* Favorites */}
-      <div className="px-0">
-        <div
-          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
-          style={{
-            minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
-            fontWeight: ITEM_FONT_WEIGHT,
-            fontSize: ITEM_FONT_SIZE,
-            textAlign: "left",
-            userSelect: "none",
-          }}
-          tabIndex={0}
-          onClick={() => setFavoritesOpen((v) => !v)}
-          aria-expanded={favoritesOpen}
-          role="button"
-        >
-          <span style={ICON_BOX_STYLE}>
-            <Star className="w-4 h-4 text-[#1b8756]" />
-          </span>
-          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
-            Favorites
-          </span>
-          <span className="ml-2 flex items-center" style={{ minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
-            {favoritesOpen ? (
-              <ChevronDown className="w-5 h-5 text-gray-700" />
-            ) : (
-              <ChevronRight className="w-5 h-5 text-gray-700" />
-            )}
-          </span>
-        </div>
+      <MenuRow
+        icon={<Star className="w-4 h-4 text-[#1b8756]" />}
+        label="Favorites"
+        onClick={() => setFavoritesOpen((v) => !v)}
+        open={favoritesOpen}
+        hasChevron
+        isExpandable
+      >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
             <Users className="w-10 h-10 mb-2" />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
-      </div>
+      </MenuRow>
       {/* Spacer */}
       <div className="flex-1" />
       {/* Footer: Version */}
