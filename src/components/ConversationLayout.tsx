@@ -27,6 +27,11 @@ export type ConversationLayoutProps = {
   filters?: React.ReactNode;
   emptyState?: React.ReactNode;
   showSearch?: boolean;
+  renderListItem?: (
+    item: ConversationListItem,
+    isSelected: boolean,
+    onClick: () => void
+  ) => React.ReactNode;
 };
 
 function ChannelIcon({ channel }: { channel?: string }) {
@@ -102,6 +107,7 @@ export function ConversationLayout({
   filters,
   emptyState,
   showSearch = true,
+  renderListItem,
 }: ConversationLayoutProps) {
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
@@ -266,6 +272,10 @@ export function ConversationLayout({
                     )
                     .map((item) => {
                       const isSelected = selectedId === item.id;
+                      if (renderListItem) {
+                        return renderListItem(item, isSelected, () => onSelect(item.id));
+                      }
+                      // Default rendering if no custom renderListItem
                       return (
                         <li
                           key={item.id}

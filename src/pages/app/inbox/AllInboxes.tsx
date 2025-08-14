@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { User } from "lucide-react";
 
+// Use GoTo green for unread indicator
+const GOTO_GREEN = "#1b8756";
+
 // Mock data for demonstration
 const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
@@ -11,7 +14,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     lastMessage: "We'll get back to you soon.",
     lastTime: "10:12 AM",
     group: "Today",
-    unread: true,
+    unread: true, // This conversation is unread
     meta: "3 members",
     channel: "email",
   },
@@ -116,6 +119,75 @@ export default function AllInboxes() {
     );
   }
 
+  // Custom list item renderer to add green line for unread
+  function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
+    return (
+      <li
+        key={item.id}
+        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
+          ${isSelected ? "" : "hover:shadow-sm"}
+        `}
+        style={{
+          background: isSelected ? "#eaf4ef" : "#fff",
+          borderLeft: "none",
+          boxShadow: isSelected
+            ? "none"
+            : "0 2px 8px 0 rgba(60,60,60,0.06)",
+          minHeight: 76,
+          marginBottom: 0,
+          padding: "0.7rem 1rem 0.7rem 0.7rem",
+          alignItems: "flex-start",
+        }}
+        tabIndex={0}
+        onClick={onClick}
+      >
+        {/* Green line for unread */}
+        {item.unread && (
+          <span
+            className="absolute left-0 top-0"
+            style={{
+              width: 4,
+              height: "100%",
+              background: GOTO_GREEN,
+              borderRadius: 0,
+              zIndex: 2,
+            }}
+          />
+        )}
+        <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
+          <User className="w-5 h-5" />
+        </span>
+        <div className="flex-1 min-w-0 flex flex-col justify-center">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="font-bold text-sm text-black truncate">{item.name}</span>
+          </div>
+          <div
+            className="text-sm text-gray-600"
+            style={{
+              lineHeight: 1.35,
+              fontWeight: 400,
+              marginBottom: 0,
+              marginTop: 0,
+              minHeight: 38,
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+              wordBreak: "break-word",
+            }}
+          >
+            {item.lastMessage}
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+          <span className="text-xs text-gray-500 flex items-center">
+            {item.lastTime}
+          </span>
+        </div>
+      </li>
+    );
+  }
+
   return (
     <ConversationLayout
       list={MOCK_CONVERSATIONS}
@@ -138,6 +210,8 @@ export default function AllInboxes() {
         </div>
       }
       showSearch={false}
+      // Custom prop for list item rendering
+      renderListItem={renderListItem}
     />
   );
 }
