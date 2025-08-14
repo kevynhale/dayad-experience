@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { CampaignCreateHeader } from "@/components/CampaignCreateHeader";
 
 // --- Campaign type ---
 type Campaign = {
@@ -16,8 +15,6 @@ type Campaign = {
   from: string;
   currentStep?: string; // "message" | "recipients" | "schedule" | "review"
   saved?: boolean; // true if user hit Save draft
-  name?: string; // editable campaign name
-  createdAt?: Date; // creation date
 };
 
 // --- Helper to group campaigns by month/year ---
@@ -195,16 +192,14 @@ function CampaignCreateFooter({
 // --- CampaignCreateLayout: sticky footer in view, not window ---
 function CampaignCreateLayout({
   children,
-  header,
   footer,
 }: {
   children: React.ReactNode;
-  header: React.ReactNode;
   footer: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
-      {header}
+      {/* Header area (if any) can be added here and will fill width */}
       <div className="flex-1 min-h-0 flex flex-col items-center">
         <div className="w-full max-w-3xl">{children}</div>
       </div>
@@ -231,22 +226,6 @@ function CampaignStepPage({
   // Step order for navigation
   const steps = ["message", "recipients", "schedule", "review"];
   const stepIdx = steps.indexOf(step);
-
-  // Editable name and createdAt
-  const [name, setName] = useState(campaign?.name || "");
-  const createdAt = campaign?.createdAt || campaign?.date || new Date();
-
-  // Save name to campaign model on change
-  React.useEffect(() => {
-    setCampaigns(prev =>
-      prev.map(c =>
-        c.id === id
-          ? { ...c, name, createdAt }
-          : c
-      )
-    );
-    // eslint-disable-next-line
-  }, [name]);
 
   // Save draft handler
   function handleSaveDraft() {
@@ -308,14 +287,6 @@ function CampaignStepPage({
 
   return (
     <CampaignCreateLayout
-      header={
-        <CampaignCreateHeader
-          name={name}
-          setName={setName}
-          createdAt={createdAt}
-          step={stepIdx}
-        />
-      }
       footer={
         <CampaignCreateFooter
           onCancel={handleCancel}
@@ -384,18 +355,15 @@ function CampaignsListPage({
   function handleCreateCampaign() {
     // Generate a new ID (incremental for demo)
     const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
-    const now = new Date();
     const newCampaign: Campaign = {
       id: newId,
       title: "",
       message: "",
-      date: now,
+      date: new Date(),
       status: "Draft",
       from: "",
       currentStep: "message",
       saved: false,
-      name: "",
-      createdAt: now,
     };
     setCampaigns(prev => [...prev, newCampaign]);
     navigate(`/app/inbox/campaigns/${newId}/message`);
@@ -754,6 +722,33 @@ function CampaignsListPage({
                               </>
                             )}
                           </div>
+                          {/* 3-dot icon, only visible on hover/focus, clickable, top right */}
+                          <span
+                            className={`
+                              absolute top-4 right-6 z-10
+                              opacity-0 group-hover:opacity-100 group-focus:opacity-100
+                              transition-opacity
+                              bg-white
+                              rounded-full
+                              p-1
+                              hover:bg-gray-200
+                              active:bg-gray-300
+                            `}
+                            style={{
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                            tabIndex={0}
+                            onClick={e => {
+                              e.stopPropagation();
+                              // Placeholder for 3-dot menu action
+                            }}
+                            aria-label="More options"
+                          >
+                            <MoreVertical className="w-5 h-5 text-black" />
+                          </span>
                         </button>
                       </div>
                     ))}
@@ -784,8 +779,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "message",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-06-27T12:03:00-06:00"),
     },
     {
       id: "2",
@@ -796,8 +789,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "message",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-04-02T07:47:00-06:00"),
     },
     {
       id: "3",
@@ -808,8 +799,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-03-12T12:05:00-06:00"),
     },
     {
       id: "4",
@@ -820,8 +809,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-03-12T12:05:00-06:00"),
     },
     {
       id: "5",
@@ -832,8 +819,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-02-10T10:00:00-06:00"),
     },
     {
       id: "6",
@@ -844,8 +829,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-02-15T10:00:00-06:00"),
     },
     {
       id: "7",
@@ -856,8 +839,6 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-02-16T10:00:00-06:00"),
     },
     {
       id: "8",
@@ -868,46 +849,7 @@ export default function CampaignsPageRoutes() {
       from: "+14387006367",
       currentStep: "review",
       saved: true,
-      name: "",
-      createdAt: new Date("2025-02-17T10:00:00-06:00"),
     },
-  ]);
-
-  return (
-    <Routes>
-      <Route path="/" element={<CampaignsListPage campaigns={campaigns} setCampaigns={setCampaigns} />} />
-      <Route path=":id/message" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="message" />} />
-      <Route path=":id/recipients" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="recipients" />} />
-      <Route path=":id/schedule" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="schedule" />} />
-      <Route path=":id/review" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="review" />} />
-      {/* Redirects for legacy or mistyped URLs */}
-      <Route path="create/message" element={<Navigate to="/" replace />} />
-      <Route path="create/recipients" element={<Navigate to="/" replace />} />
-      <Route path="create/schedule" element={<Navigate to="/" replace />} />
-      <Route path="createThe error is caused by a stray code fragment (not valid JSX/TS) left in the file. I will remove the fragment so the file ends cleanly with the export.
-
-No logic or UI will be changed—just a cleanup.
-
-<dyad-write path="src/pages/app/inbox/Campaigns.tsx" description="Remove stray code fragment at the end of the file to fix syntax error.">
-// ...[rest of the file remains unchanged, as in previous completion]...
-
-// --- Main Export: Handles routing for campaign wizard steps ---
-export default function CampaignsPageRoutes() {
-  // Initial campaigns (moved from static export)
-  const [campaigns, setCampaigns] = useState<Campaign[]>([
-    {
-      id: "1",
-      title: "New Campaign 6/27/2025",
-      message: "kk",
-      date: new Date("2025-06-27T12:03:00-06:00"),
-      status: "Draft",
-      from: "+14387006367",
-      currentStep: "message",
-      saved: true,
-      name: "",
-      createdAt: new Date("2025-06-27T12:03:00-06:00"),
-    },
-    // ...other campaigns...
   ]);
 
   return (
