@@ -12,6 +12,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     group: "Today",
     unread: true,
     meta: "3 members",
+    channel: "email",
   },
   {
     id: "2",
@@ -21,6 +22,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     group: "Today",
     unread: false,
     meta: "1 member",
+    channel: "sms",
   },
   {
     id: "3",
@@ -30,6 +32,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     group: "This month",
     unread: false,
     meta: "5 members",
+    channel: "webchat",
   },
   {
     id: "4",
@@ -39,6 +42,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     group: "This month",
     unread: false,
     meta: "2 members",
+    channel: "facebook",
   },
   {
     id: "5",
@@ -48,6 +52,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     group: "Last month",
     unread: false,
     meta: "4 members",
+    channel: "whatsapp",
   },
 ];
 
