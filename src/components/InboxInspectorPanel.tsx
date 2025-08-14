@@ -46,6 +46,7 @@ const DARKER_GREEN = "#176e47";
 const LIGHT_GREEN = "rgba(27,135,86,.1)";
 const WHITE = "#fff";
 const GRAY_BG = "#f7f7f7";
+const GRAY_BG_HOVER = "#ececec";
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
@@ -62,7 +63,6 @@ const ITEM_FONT_WEIGHT = 500;
 const ITEM_VERTICAL_PADDING = 6; // px, for compactness
 const CARET_WIDTH = 24; // px, width for chevron placeholder
 
-// We'll split the parent items for divider placement
 const PARENT_ITEMS_TOP = [
   {
     key: "all-inboxes",
@@ -103,7 +103,6 @@ const PARENT_ITEMS_BOTTOM = [
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
-  const [allInboxesHover, setAllInboxesHover] = useState(false);
   const [caretHover, setCaretHover] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const navigate = useNavigate();
@@ -148,12 +147,10 @@ export function InboxInspectorPanel() {
     },
   ];
 
-  // Helper: chevron placeholder for alignment
   function ChevronPlaceholder() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
   }
 
-  // Helper: menu row with icon, label, and optional chevron
   function MenuRow({
     icon,
     label,
@@ -192,9 +189,7 @@ export function InboxInspectorPanel() {
       <div>
         <div
           className={`flex items-center w-full px-4 cursor-pointer transition select-none ${
-            selected
-              ? ""
-              : "hover:bg-gray-100"
+            selected ? "" : "hover:bg-gray-100"
           }`}
           style={{
             minHeight: 0,
@@ -246,7 +241,6 @@ export function InboxInspectorPanel() {
     );
   }
 
-  // Determine which parent is selected based on the current route
   function getSelectedParentKey() {
     const allItems = [...PARENT_ITEMS_TOP, ...PARENT_ITEMS_MIDDLE, ...PARENT_ITEMS_BOTTOM];
     for (const item of allItems) {
@@ -254,13 +248,16 @@ export function InboxInspectorPanel() {
         return item.key;
       }
     }
-    // Default to all-inboxes if no match
     return "all-inboxes";
   }
   const selectedParent = getSelectedParentKey();
 
-  // Custom caret button for All inboxes
+  // Improved caret button: smaller, aligned, gray when not selected, green when selected, hover effect
   function AllInboxesCaretButton() {
+    const isSelected = selectedParent === "all-inboxes";
+    let bg = isSelected ? DARK_GREEN : GRAY_BG;
+    if (caretHover && !isSelected) bg = GRAY_BG_HOVER;
+    if (caretHover && isSelected) bg = DARKER_GREEN;
     return (
       <button
         type="button"
@@ -273,22 +270,27 @@ export function InboxInspectorPanel() {
         onMouseLeave={() => setCaretHover(false)}
         className="ml-2 flex items-center justify-center"
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 6,
-          background: caretHover ? DARKER_GREEN : DARK_GREEN,
+          width: 24,
+          height: 24,
+          minWidth: 24,
+          minHeight: 24,
+          borderRadius: 12,
+          background: bg,
           border: "none",
           outline: "none",
           transition: "background 0.15s",
           cursor: "pointer",
           boxShadow: "none",
+          alignSelf: "center",
+          marginTop: 0,
+          marginBottom: 0,
         }}
         tabIndex={0}
       >
         {allInboxesOpen ? (
-          <ChevronUp className="w-5 h-5 text-white" />
+          <ChevronUp className="w-4 h-4 text-gray-700" style={{ color: isSelected ? "#fff" : "#222" }} />
         ) : (
-          <ChevronDown className="w-5 h-5 text-white" />
+          <ChevronDown className="w-4 h-4 text-gray-700" style={{ color: isSelected ? "#fff" : "#222" }} />
         )}
       </button>
     );
@@ -358,7 +360,6 @@ export function InboxInspectorPanel() {
               selected={isSelected}
               to={item.to}
               onClick={e => {
-                // Navigate to the route
                 if (item.to) navigate(item.to);
               }}
               caretButton={<AllInboxesCaretButton />}
@@ -368,8 +369,6 @@ export function InboxInspectorPanel() {
                 fontWeight: 600,
                 position: "relative",
               }}
-              onRowMouseEnter={() => setAllInboxesHover(true)}
-              onRowMouseLeave={() => setAllInboxesHover(false)}
             >
               {allInboxesOpen && (
                 <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
@@ -387,7 +386,6 @@ export function InboxInspectorPanel() {
                       }}
                       tabIndex={0}
                     >
-                      {/* Small icon, no background, dark gray */}
                       <span
                         className="flex items-center justify-center mr-2"
                         style={{
@@ -399,7 +397,6 @@ export function InboxInspectorPanel() {
                       >
                         {child.icon}
                       </span>
-                      {/* Single-line, ellipsis, no wrap */}
                       <span
                         className="flex-1 text-gray-900 truncate"
                         style={{
@@ -436,9 +433,7 @@ export function InboxInspectorPanel() {
           />
         );
       })}
-      {/* Divider between Closed conversations and Campaigns */}
       <div className="border-t border-gray-200 my-2" />
-      {/* Middle parent item: Campaigns */}
       {PARENT_ITEMS_MIDDLE.map((item) => {
         const isSelected = selectedParent === item.key;
         return (
@@ -454,9 +449,7 @@ export function InboxInspectorPanel() {
           />
         );
       })}
-      {/* Divider between Campaigns and Direct chats */}
       <div className="border-t border-gray-200 my-2" />
-      {/* Bottom parent items: Direct chats, Team chats */}
       {PARENT_ITEMS_BOTTOM.map((item) => {
         const isSelected = selectedParent === item.key;
         return (
@@ -472,9 +465,7 @@ export function InboxInspectorPanel() {
           />
         );
       })}
-      {/* Divider between Team chats and Favorites */}
       <div className="border-t border-gray-200 my-2" />
-      {/* Favorites */}
       <MenuRow
         icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
         label="Favorites"
@@ -491,9 +482,7 @@ export function InboxInspectorPanel() {
           </div>
         )}
       </MenuRow>
-      {/* Spacer */}
       <div className="flex-1" />
-      {/* Footer: Version */}
       <div className="px-4 py-3 text-xs text-gray-400 text-center border-t border-gray-200">
         Inbox v0.668.2
       </div>
