@@ -270,41 +270,43 @@ export function InboxInspectorPanel() {
         background: "#f7f7f7",
       }}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-6 pb-2">
-        <h2 className="font-bold text-lg">Inbox</h2>
-        <button
-          className="p-1 rounded hover:bg-gray-100"
-          aria-label="Settings"
-          type="button"
-        >
-          <Settings className="w-5 h-5 text-gray-700" />
-        </button>
+      {/* Header and new message button with tight padding */}
+      <div className="px-4 pt-6 pb-0 flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-lg">Inbox</h2>
+          <button
+            className="p-1 rounded hover:bg-gray-100"
+            aria-label="Settings"
+            type="button"
+          >
+            <Settings className="w-5 h-5 text-gray-700" />
+          </button>
+        </div>
+        <div className="pl-0 pr-0 pt-1 pb-0">
+          <button
+            className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md"
+            style={{
+              minWidth: 0,
+              height: 32,
+              fontSize: 13,
+              gap: 4,
+              lineHeight: 1.1,
+              borderRadius: 5,
+              paddingLeft: 0,
+              paddingRight: 0,
+              marginBottom: 0,
+              marginTop: 0,
+              boxShadow: "none",
+              transition: "background 0.15s",
+            }}
+            type="button"
+          >
+            <Plus className="w-6 h-6 mr-2" />
+            <span>New message</span>
+          </button>
+        </div>
       </div>
-      {/* New message button */}
-      <div className="pl-2 pr-2 mb-7">
-        <button
-          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md"
-          style={{
-            minWidth: 0,
-            height: 32,
-            fontSize: 13,
-            gap: 4,
-            lineHeight: 1.1,
-            borderRadius: 5,
-            paddingLeft: 0,
-            paddingRight: 0,
-            marginBottom: 0,
-            marginTop: 0,
-            boxShadow: "none",
-            transition: "background 0.15s",
-          }}
-          type="button"
-        >
-          <Plus className="w-6 h-6 mr-2" />
-          <span>New message</span>
-        </button>
-      </div>
+      <div className="mb-7" />
       {/* Parent items */}
       {PARENT_ITEMS.map((item) => {
         if (item.key === "all-inboxes") {
