@@ -15,7 +15,6 @@ import {
   MessageCircle,
   UserSquare2,
   Users2,
-  FolderClosed,
 } from "lucide-react";
 
 function UnreadBadge({ count }: { count: number }) {
@@ -41,8 +40,18 @@ function UnreadBadge({ count }: { count: number }) {
   );
 }
 
+const ICON_BOX_STYLE = {
+  width: 25,
+  height: 25,
+  background: "#e6f4ed",
+  borderRadius: 6,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  marginRight: 10,
+};
+
 export function InboxInspectorPanel() {
-  // Collapsible state
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
 
@@ -128,13 +137,17 @@ export function InboxInspectorPanel() {
           aria-expanded={allInboxesOpen}
           type="button"
         >
-          {allInboxesOpen ? (
-            <ChevronDown className="w-5 h-5 text-gray-700 mr-2" />
-          ) : (
-            <ChevronRight className="w-5 h-5 text-gray-700 mr-2" />
-          )}
-          <InboxIcon className="w-5 h-5 text-[#1b8756] mr-2" />
+          <span style={ICON_BOX_STYLE}>
+            <InboxIcon className="w-4 h-4 text-[#1b8756]" />
+          </span>
           All inboxes
+          <span className="ml-auto">
+            {allInboxesOpen ? (
+              <ChevronDown className="w-5 h-5 text-gray-700" />
+            ) : (
+              <ChevronRight className="w-5 h-5 text-gray-700" />
+            )}
+          </span>
         </button>
         {allInboxesOpen && (
           <div className="pl-10 pr-2">
@@ -145,8 +158,8 @@ export function InboxInspectorPanel() {
                 style={{ fontSize: 15, fontWeight: 500 }}
                 tabIndex={0}
               >
-                {item.icon}
-                <span className="ml-2 flex-1 text-gray-900">{item.label}</span>
+                <span style={ICON_BOX_STYLE}>{item.icon}</span>
+                <span className="flex-1 text-gray-900">{item.label}</span>
                 <UnreadBadge count={item.unread} />
               </div>
             ))}
@@ -156,7 +169,9 @@ export function InboxInspectorPanel() {
       {/* Closed conversations */}
       <div className="px-4 py-2">
         <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
-          <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
+          <span style={ICON_BOX_STYLE}>
+            <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
+          </span>
           Closed conversations
         </div>
       </div>
@@ -164,7 +179,9 @@ export function InboxInspectorPanel() {
       {/* Campaigns */}
       <div className="px-4 py-2">
         <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
-          <MessageCircle className="w-4 h-4 text-[#1b8756]" />
+          <span style={ICON_BOX_STYLE}>
+            <MessageCircle className="w-4 h-4 text-[#1b8756]" />
+          </span>
           Campaigns
         </div>
       </div>
@@ -172,14 +189,18 @@ export function InboxInspectorPanel() {
       {/* Direct chats */}
       <div className="px-4 py-2">
         <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
-          <Users className="w-4 h-4 text-[#1b8756]" />
+          <span style={ICON_BOX_STYLE}>
+            <Users className="w-4 h-4 text-[#1b8756]" />
+          </span>
           Direct chats
         </div>
       </div>
       {/* Team chats */}
       <div className="px-4 py-2">
         <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
-          <Users2 className="w-4 h-4 text-[#1b8756]" />
+          <span style={ICON_BOX_STYLE}>
+            <Users2 className="w-4 h-4 text-[#1b8756]" />
+          </span>
           Team chats
         </div>
       </div>
@@ -199,13 +220,17 @@ export function InboxInspectorPanel() {
           aria-expanded={favoritesOpen}
           type="button"
         >
-          {favoritesOpen ? (
-            <ChevronDown className="w-5 h-5 text-gray-700" />
-          ) : (
-            <ChevronRight className="w-5 h-5 text-gray-700" />
-          )}
-          <Star className="w-5 h-5 text-[#1b8756]" />
+          <span style={ICON_BOX_STYLE}>
+            <Star className="w-4 h-4 text-[#1b8756]" />
+          </span>
           Favorites
+          <span className="ml-auto">
+            {favoritesOpen ? (
+              <ChevronDown className="w-5 h-5 text-gray-700" />
+            ) : (
+              <ChevronRight className="w-5 h-5 text-gray-700" />
+            )}
+          </span>
         </button>
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
