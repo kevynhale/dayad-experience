@@ -12,7 +12,7 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
 
-const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
+const TOPBAR_HEIGHT = 46;
 
 const AppHome = () => (
   <div className="flex-1 p-8">
@@ -22,7 +22,7 @@ const AppHome = () => (
 );
 
 const getAppTabFromPath = (pathname: string) => {
-  if (pathname === "/app" || pathname.startsWith("/app/phone")) return "phone";
+  if (pathname.startsWith("/app/phone")) return "phone";
   if (pathname.startsWith("/app/inbox")) return "inbox";
   if (pathname.startsWith("/app/meetings")) return "meetings";
   if (pathname.startsWith("/app/engage")) return "engage";
@@ -42,7 +42,6 @@ const AppPage = () => {
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        {/* Inspector panel fills vertical height matching side nav */}
         <div
           className="min-h-0 flex flex-col"
           style={{
@@ -55,11 +54,10 @@ const AppPage = () => {
         >
           <AppInspectorPanel tab={tab} />
         </div>
-        {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
             <Routes>
-              <Route index element={<Navigate to="/app/phone" replace />} />
+              <Route path="/" element={<Navigate to="/app/phone" replace />} />
               <Route path="phone/*" element={<Phone />} />
               <Route path="inbox/*" element={<AppInbox />} />
               <Route path="meetings/*" element={<AppMeetings />} />
@@ -68,7 +66,6 @@ const AppPage = () => {
               <Route path="contact-center/*" element={<AppContactCenter />} />
               <Route path="webinars/*" element={<AppWebinars />} />
               <Route path="analytics/*" element={<AppAnalytics />} />
-              {/* fallback */}
               <Route path="*" element={<AppHome />} />
             </Routes>
           </div>
