@@ -63,6 +63,115 @@ const FROM_NUMBER_GROUPS = [
   },
 ];
 
+// --- New CampaignCreateHeader component ---
+const STEPS = [
+  { key: "message", label: "Write your message" },
+  { key: "recipients", label: "Pick your recipients" },
+  { key: "schedule", label: "Finalize your campaign" },
+  { key: "review", label: "Review and send campaign" },
+];
+
+function CampaignCreateHeader({
+  campaign,
+  setCampaigns,
+  currentStep,
+}: {
+  campaign: Campaign;
+  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
+  currentStep: "message" | "recipients" | "schedule" | "review";
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [title, setTitle] = useState(campaign.title);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const currentStepIndex = STEPS.findIndex(s => s.key === currentStep);
+
+  const handleTitleSave = () => {
+    setIsEditing(false);
+    if (title.trim() === "") {
+        // Reset to original if empty
+        setTitle(campaign.title);
+        return;
+    }
+    setCampaigns(prev =>
+      prev.map(c => (c.id === campaign.id ? { ...c, title: title.trim() } : c))
+    );
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleTitleSave();
+    } else if (e.key === "Escape") {
+      setTitle(campaign.title);
+      setIsEditing(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  return (
+    <div className="px-8 pt-8 pb-8 bg-white border-b border-gray-200">
+      <div className="max-w-3xl mx-auto">
+        {isEditing ? (
+          <input
+            ref={inputRef}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onBlur={handleTitleSave}
+            onKeyDown={handleKeyDown}
+            className="text-xl font-semibold border border-gray-300 rounded px-2 py-1 mb-6 w-auto"
+            style={{ minWidth: '300px' }}
+          />
+        ) : (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="text-xl font-semibold border border-gray-300 rounded px-2 py-1 mb-6 hover:bg-gray-50"
+          >
+            {campaign.title}
+          </button>
+        )}
+
+        <div className="w-full">
+          <div className="flex items-center w-full space-x-2">
+            {STEPS.map((_, index) => (
+              <div
+                key={index}
+                className={`h-1 flex-1 rounded-full ${index < currentStepIndex ? 'bg-green-600' : index === currentStepIndex ? 'bg-green-600' : 'bg-gray-200'}`}
+              />
+            ))}
+          </div>
+          <div className="flex w-full mt-2">
+            {STEPS.map((step, index) => (
+              <div key={step.key} className="flex items-center gap-2" style={{ flex: 1 }}>
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                    index <= currentStepIndex
+                      ? "bg-green-600 text-white"
+                      : "bg-gray-200 text-gray-500"
+                  }`}
+                >
+                  {index + 1}
+                </div>
+                <div
+                  className={`text-sm ${
+                    index <= currentStepIndex ? "text-black font-semibold" : "text-gray-500"
+                  }`}
+                >
+                  {step.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // --- CampaignCreateFooter component ---
 function CampaignCreateFooter({
   onCancel,
@@ -275,43 +384,6 @@ function CampaignStepPage({
     );
   }
 
-  // --- HEADER ---
-  const header = (
-    <div className="flex items-center justify-between px-8 pt-8 pb-2 bg-white border-b border-gray-100">
-      <div className="flex items-center gap-3">
-        <Link to="/app/inbox/campaigns" className="text-blue-700 hover:underline text-base font-medium mr-4">
-          &larr; Back to Campaigns
-        </Link>
-        <h1 className="text-2xl font-bold text-black">
-          {campaign.title ? campaign.title : "New Campaign"}
-        </h1>
-        {campaign.status && (
-          <Badge
-            variant={campaign.status === "Draft" ? "secondary" : "default"}
-            className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
-              campaign.status === "Draft"
-                ? "bg-gray-200 text-gray-700 border border-gray-300"
-                : campaign.status === "Sent"
-                ? "bg-green-100 text-green-700 border border-green-200"
-                : campaign.status === "Paused"
-                ? "bg-yellow-100 text-yellow-700 border border-yellow-200"
-                : campaign.status === "Scheduled"
-                ? "bg-blue-100 text-blue-700 border border-blue-200"
-                : campaign.status === "Sending"
-                ? "bg-purple-100 text-purple-700 border border-purple-200"
-                : campaign.status === "Canceled"
-                ? "bg-red-100 text-red-700 border border-red-200"
-                : "bg-gray-100 text-gray-700 border border-gray-200"
-            }`}
-          >
-            {campaign.status}
-          </Badge>
-        )}
-      </div>
-      <div />
-    </div>
-  );
-
   // Placeholder content for each step
   let content = null;
   if (step === "message") {
@@ -326,7 +398,7 @@ function CampaignStepPage({
 
   return (
     <CampaignCreateLayout
-      header={header}
+      header={<CampaignCreateHeader campaign={campaign} setCampaigns={setCampaigns} currentStep={step} />}
       footer={
         <CampaignCreateFooter
           onCancel={handleCancel}
@@ -393,11 +465,13 @@ function CampaignsListPage({
 
   // Handler for "Create campaign" button
   function handleCreateCampaign() {
+    const today = new Date();
+    const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
     // Generate a new ID (incremental for demo)
     const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
     const newCampaign: Campaign = {
       id: newId,
-      title: "",
+      title: `New Campaign ${formattedDate}`,
       message: "",
       date: new Date(),
       status: "Draft",
