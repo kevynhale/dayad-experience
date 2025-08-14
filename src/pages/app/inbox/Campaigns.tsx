@@ -96,115 +96,131 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
+  // Sticky header heights (px): header+stats+tabs+filters
+  // Header: 56, Stats: 88, Tabs: 48, Filters: 56 (approx)
+  // We'll use sticky for each section, stacking them
+  // But for simplicity, wrap all header sections in a single sticky div
+
   return (
     <div className="flex flex-col h-full w-full bg-white">
-      {/* Header row */}
-      <div className="flex items-center justify-between pt-8 pb-2 px-8">
-        <h1 className="text-2xl font-bold">Campaigns</h1>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
-            Create template
-          </Button>
+      {/* Sticky header area */}
+      <div
+        className="z-10"
+        style={{
+          position: "sticky",
+          top: 0,
+          background: "#fff",
+          boxShadow: "0 1px 0 0 #e5e7eb",
+        }}
+      >
+        {/* Header row */}
+        <div className="flex items-center justify-between pt-8 pb-2 px-8 bg-white">
+          <h1 className="text-2xl font-bold">Campaigns</h1>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
+              Create template
+            </Button>
+            <button
+              type="button"
+              className="flex items-center gap-2 px-4 py-2 text-base font-semibold border"
+              style={{
+                borderColor: GREEN,
+                color: GREEN,
+                background: "#fff",
+                borderRadius: 6,
+                fontWeight: 600,
+              }}
+            >
+              <Plus className="w-5 h-5" style={{ color: GREEN }} />
+              Create campaign
+            </button>
+          </div>
+        </div>
+        {/* Stats cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white">
+          <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+            <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
+            <span className="text-3xl font-bold text-black">0</span>
+            <span className="text-xs text-gray-500 mt-1">in next 30 days</span>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+            <span className="text-xs text-gray-500 font-medium mb-1">Recent campaigns</span>
+            <span className="text-3xl font-bold text-black">0</span>
+            <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
+            <span className="text-xs text-gray-500 font-medium mb-1">Conversations started</span>
+            <span className="text-3xl font-bold text-black">0</span>
+            <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
+          </div>
+        </div>
+        {/* Tabs */}
+        <div className="flex items-center border-b border-gray-200 px-8 bg-white">
           <button
-            type="button"
-            className="flex items-center gap-2 px-4 py-2 text-base font-semibold border"
-            style={{
-              borderColor: GREEN,
-              color: GREEN,
-              background: "#fff",
-              borderRadius: 6, // smaller than default
-              fontWeight: 600,
-            }}
+            className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
+              tab === "campaigns"
+                ? "border-black text-black"
+                : "border-transparent text-gray-500"
+            }`}
+            onClick={() => setTab("campaigns")}
           >
-            <Plus className="w-5 h-5" style={{ color: GREEN }} />
-            Create campaign
+            Campaigns
+          </button>
+          <button
+            className={`text-base font-medium px-0 py-3 border-b-2 transition-colors ${
+              tab === "templates"
+                ? "border-black text-black"
+                : "border-transparent text-gray-500"
+            }`}
+            onClick={() => setTab("templates")}
+          >
+            Templates
           </button>
         </div>
-      </div>
-      {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4">
-        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
-          <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
-          <span className="text-3xl font-bold text-black">0</span>
-          <span className="text-xs text-gray-500 mt-1">in next 30 days</span>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
-          <span className="text-xs text-gray-500 font-medium mb-1">Recent campaigns</span>
-          <span className="text-3xl font-bold text-black">0</span>
-          <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
-          <span className="text-xs text-gray-500 font-medium mb-1">Conversations started</span>
-          <span className="text-3xl font-bold text-black">0</span>
-          <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
-        </div>
-      </div>
-      {/* Tabs */}
-      <div className="flex items-center border-b border-gray-200 px-8">
-        <button
-          className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
-            tab === "campaigns"
-              ? "border-black text-black"
-              : "border-transparent text-gray-500"
-          }`}
-          onClick={() => setTab("campaigns")}
-        >
-          Campaigns
-        </button>
-        <button
-          className={`text-base font-medium px-0 py-3 border-b-2 transition-colors ${
-            tab === "templates"
-              ? "border-black text-black"
-              : "border-transparent text-gray-500"
-          }`}
-          onClick={() => setTab("templates")}
-        >
-          Templates
-        </button>
-      </div>
-      {/* Filters and search */}
-      {tab === "campaigns" && (
-        <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200">
-          <div className="relative w-72 flex-shrink-0">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <Search className="w-5 h-5" />
-            </span>
-            <input
-              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-              placeholder="Search campaigns"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              type="text"
-              aria-label="Search"
-              style={{ fontSize: 16 }}
-            />
+        {/* Filters and search */}
+        {tab === "campaigns" && (
+          <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white">
+            <div className="relative w-72 flex-shrink-0">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <Search className="w-5 h-5" />
+              </span>
+              <input
+                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                placeholder="Search campaigns"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                type="text"
+                aria-label="Search"
+                style={{ fontSize: 16 }}
+              />
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+              <span className="text-sm text-gray-700 font-medium">Status</span>
+              <select
+                className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
+                value={status}
+                onChange={e => setStatus(e.target.value)}
+              >
+                {statusOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+              <span className="text-sm text-gray-700 font-medium ml-4">From</span>
+              <select
+                className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
+                value={from}
+                onChange={e => setFrom(e.target.value)}
+              >
+                {fromOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
-            <span className="text-sm text-gray-700 font-medium">Status</span>
-            <select
-              className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-              value={status}
-              onChange={e => setStatus(e.target.value)}
-            >
-              {statusOptions.map(opt => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-            <span className="text-sm text-gray-700 font-medium ml-4">From</span>
-            <select
-              className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-              value={from}
-              onChange={e => setFrom(e.target.value)}
-            >
-              {fromOptions.map(opt => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-      )}
-      {/* Campaigns list */}
-      <div className="flex-1 overflow-y-auto px-8 py-0">
+        )}
+      </div>
+      {/* Campaigns list: sticky/scrollable area */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-0 bg-white">
         {tab === "campaigns" ? (
           grouped.length === 0 ? (
             <div className="py-12 text-center text-gray-500 border-b">
