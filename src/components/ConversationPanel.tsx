@@ -1,44 +1,172 @@
 import React, { useRef, useEffect } from "react";
-import { X, User, ChevronDown, Paperclip, Smile, Image, Send, CheckCircle2, Tag, UserCheck, Clock } from "lucide-react";
+import { X, User, Check, Paperclip, Smile, Image as ImageIcon, ChevronDown } from "lucide-react";
 
-type ConversationPanelProps = {
+// Mock message data for demo
+type Message = {
+  id: string;
+  sender: string;
+  senderAvatar?: string;
+  text?: string;
+  time: string;
+  date: string; // e.g. "Aug 1"
+  mine?: boolean;
+  image?: string;
+  system?: boolean;
+};
+
+const MOCK_MESSAGES: Message[] = [
+  {
+    id: "m1",
+    sender: "test test",
+    text: "yo!",
+    time: "1:13 PM",
+    date: "Aug 1",
+    mine: false,
+  },
+  {
+    id: "m2",
+    sender: "System",
+    text: "This phone number and conversation were moved here from Campaigns Chat Queue",
+    time: "2:34 PM",
+    date: "Aug 8",
+    system: true,
+  },
+  {
+    id: "m3",
+    sender: "Martin Millet",
+    text: "t2",
+    time: "8:32 AM",
+    date: "Jul 29",
+    mine: true,
+  },
+  {
+    id: "m4",
+    sender: "Martin Millet",
+    text: "Hello this is a utility message",
+    time: "9:50 AM",
+    date: "Jul 29",
+    mine: true,
+  },
+  {
+    id: "m5",
+    sender: "Martin Millet",
+    text: "Hello\nHere's your image of the week",
+    time: "12:04 PM",
+    date: "Aug 8",
+    mine: true,
+    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
+  },
+];
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+// Date divider component
+function DateDivider({ date }: { date: string }) {
+  return (
+    <div className="flex items-center my-6">
+      <div className="flex-1 h-px bg-gray-200" />
+      <span className="mx-4 text-gray-500 text-sm font-semibold">{date}</span>
+      <div className="flex-1 h-px bg-gray-200" />
+    </div>
+  );
+}
+
+// Message bubble
+function MessageBubble({ msg }: { msg: Message }) {
+  if (msg.system) {
+    return (
+      <div className="flex items-center justify-center my-4">
+        <span className="text-gray-500 text-sm">
+          {msg.text}
+          {msg.time && (
+            <span className="ml-2 text-xs text-gray-400">{msg.time}</span>
+          )}
+        </span>
+      </div>
+    );
+  }
+  const isMine = !!msg.mine;
+  return (
+    <div className={`flex ${isMine ? "justify-end" : "justify-start"} mb-6`}>
+      {!isMine && (
+        <span className="flex-shrink-0 mr-2">
+          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base">
+            {msg.senderAvatar ? (
+              <img src={msg.senderAvatar} alt={msg.sender} className="w-8 h-8 rounded-full object-cover" />
+            ) : (
+              <User className="w-5 h-5" />
+            )}
+          </span>
+        </span>
+      )}
+      <div className={`max-w-[70%] flex flex-col ${isMine ? "items-end" : "items-start"}`}>
+        <div className="flex items-center mb-1">
+          <span className="text-xs font-semibold text-gray-700">{msg.sender}</span>
+        </div>
+        <div
+          className={`rounded-2xl px-4 py-3 text-base whitespace-pre-line shadow-sm ${
+            isMine
+              ? "bg-[#eaf7f2] text-black"
+              : "bg-white text-black border border-gray-200"
+          }`}
+          style={{
+            ...(msg.image ? { padding: 0, background: "transparent", boxShadow: "none", border: "none" } : {}),
+          }}
+        >
+          {msg.image && (
+            <img
+              src={msg.image}
+              alt="attachment"
+              className="rounded-xl mb-2 max-w-xs max-h-60 object-cover"
+              style={{ background: "#f3f3f3" }}
+            />
+          )}
+          {msg.text && (
+            <span className="block px-4 py-2">{msg.text}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 mt-1">
+          <span className="text-xs text-gray-400">{msg.time}</span>
+          {isMine && (
+            <Check className="w-4 h-4 text-gray-400 ml-1" />
+          )}
+        </div>
+      </div>
+      {isMine && (
+        <span className="flex-shrink-0 ml-2">
+          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base">
+            <User className="w-5 h-5" />
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function ConversationPanel({
+  name,
+  number,
+  onClose,
+}: {
   name: string;
   number?: string;
   onClose?: () => void;
-};
-
-export function ConversationPanel({ name, number, onClose }: ConversationPanelProps) {
-  // Mock thread data for demo
-  const thread = [
-    { type: "divider", label: "Aug 1" },
-    {
-      type: "message",
-      author: name,
-      avatar: null,
-      text: "yo!",
-      time: "1:13 PM",
-    },
-    { type: "divider", label: "Aug 8" },
-    {
-      type: "system",
-      text: (
-        <>
-          This phone number and conversation were moved here from <span className="text-green-700 font-medium">Campaigns Chat Queue</span>
-        </>
-      ),
-      time: "2:34 PM",
-    },
-    { type: "divider", label: "Today" },
-    {
-      type: "system",
-      text: (
-        <>
-          Conversation assigned <span className="font-medium">to you</span>
-        </>
-      ),
-      time: "9:13 PM",
-    },
-  ];
+}) {
+  // Group messages by date for dividers
+  const messages = MOCK_MESSAGES;
+  const grouped: Record<string, Message[]> = {};
+  messages.forEach((msg) => {
+    if (!grouped[msg.date]) grouped[msg.date] = [];
+    grouped[msg.date].push(msg);
+  });
+  const dates = Object.keys(grouped);
 
   // Scroll to bottom on mount
   const threadRef = useRef<HTMLDivElement>(null);
@@ -49,98 +177,56 @@ export function ConversationPanel({ name, number, onClose }: ConversationPanelPr
   }, []);
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#f7f7f7] rounded-2xl border border-gray-200">
+    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 overflow-hidden">
       {/* Header */}
       <div className="flex items-center px-6 py-4 border-b border-gray-200">
-        <span className="flex items-center justify-center rounded-full font-bold text-white bg-gray-400 mr-4" style={{ width: 44, height: 44, fontSize: 20 }}>
-          {name
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase()}
+        <span className="flex items-center justify-center rounded-full bg-gray-200 w-10 h-10 text-gray-700 font-bold text-xl mr-4">
+          {getInitials(name)}
         </span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-lg text-black truncate">{name}</span>
-            <ChevronDown className="w-4 h-4 text-gray-400" />
-          </div>
-          <div className="text-sm text-gray-500 truncate">{number || "+1 385-390-1421"}</div>
+        <div className="flex flex-col flex-1 min-w-0">
+          <span className="font-bold text-lg text-black truncate">{name}</span>
+          {number && (
+            <span className="text-sm text-gray-500">{number}</span>
+          )}
         </div>
-        <div className="flex items-center gap-2 ml-4">
-          <button className="p-1 rounded hover:bg-gray-100" title="Snooze"><Clock className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Tag"><Tag className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Assign"><UserCheck className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Close" onClick={onClose}><X className="w-5 h-5 text-gray-500" /></button>
+        <div className="flex items-center gap-2">
+          <button className="p-1 rounded hover:bg-gray-100" aria-label="Download">
+            <ChevronDown className="w-5 h-5 text-gray-500" />
+          </button>
+          <button className="p-1 rounded hover:bg-gray-100" aria-label="Close" onClick={onClose}>
+            <X className="w-5 h-5 text-gray-500" />
+          </button>
         </div>
       </div>
       {/* Conversation thread */}
-      <div ref={threadRef} className="flex-1 overflow-y-auto px-0 py-0 bg-[#f7f7f7]">
-        <div className="max-w-2xl mx-auto pt-8 pb-4 px-6">
-          {/* Title and intro */}
-          <div className="flex items-center gap-3 mb-2">
-            <span className="flex items-center justify-center rounded-full font-bold text-white bg-gray-400" style={{ width: 44, height: 44, fontSize: 20 }}>
-              {name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </span>
-            <div>
-              <div className="text-2xl font-bold text-black">{name}</div>
-            </div>
-          </div>
-          <div className="text-base text-gray-600 mb-8">
-            This is the start of messages between <span className="font-bold">{name}</span> and <span className="font-bold">+14387006367</span> <span role="img" aria-label="wave">👋</span>
-          </div>
-          {/* Thread */}
-          {thread.map((item, idx) => {
-            if (item.type === "divider") {
-              return (
-                <div key={idx} className="flex items-center my-8">
-                  <div className="flex-1 border-t border-gray-200" />
-                  <span className="mx-4 text-sm text-gray-500 font-medium">{item.label}</span>
-                  <div className="flex-1 border-t border-gray-200" />
-                </div>
-              );
-            }
-            if (item.type === "message") {
-              return (
-                <div key={idx} className="flex items-start gap-3 mb-6">
-                  <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-500 font-bold" style={{ width: 36, height: 36 }}>
-                    <User className="w-6 h-6" />
-                  </span>
-                  <div>
-                    <div className="font-medium text-gray-900 text-sm mb-1">{item.author}</div>
-                    <div className="bg-white rounded-lg px-4 py-2 text-base text-black shadow border border-gray-100 mb-1" style={{ display: "inline-block" }}>
-                      {item.text}
-                    </div>
-                    <div className="text-xs text-gray-500 mt-1">{item.time}</div>
-                  </div>
-                </div>
-              );
-            }
-            if (item.type === "system") {
-              return (
-                <div key={idx} className="flex items-center my-8">
-                  <div className="flex-1 border-t border-gray-200" />
-                  <span className="mx-4 text-sm text-gray-500 font-medium flex items-center gap-1">
-                    {item.text}
-                    {item.time && <span className="ml-2 text-xs text-gray-400">{item.time}</span>}
-                  </span>
-                  <div className="flex-1 border-t border-gray-200" />
-                </div>
-              );
-            }
-            return null;
-          })}
+      <div
+        ref={threadRef}
+        className="flex-1 overflow-y-auto px-8 py-8 bg-white"
+        style={{ minHeight: 0 }}
+      >
+        {/* Conversation intro (optional) */}
+        <div className="flex flex-col items-start mb-8">
+          <span className="text-2xl font-bold text-black mb-1">{name}</span>
+          <span className="text-base text-gray-500">
+            This is the start of messages between <b>{name}</b>
+            {number && <> and <b>{number}</b></>}
+            {" "}👋
+          </span>
         </div>
+        {/* Messages grouped by date */}
+        {dates.map((date, idx) => (
+          <React.Fragment key={date}>
+            <DateDivider date={date} />
+            {grouped[date].map((msg) => (
+              <MessageBubble key={msg.id} msg={msg} />
+            ))}
+          </React.Fragment>
+        ))}
       </div>
       {/* Editor */}
-      <div className="border-t border-gray-200 bg-white px-6 py-4">
-        <div className="mb-2 text-sm text-gray-700">
-          Replying from <span className="inline-flex items-center bg-gray-100 rounded px-2 py-1 ml-2 font-medium text-gray-900"><User className="w-4 h-4 mr-1" /> +14387006367</span>
+      <div className="px-6 py-4 border-t border-gray-200 bg-white">
+        <div className="mb-2 text-xs text-gray-500">
+          Replying from <span className="font-semibold">📞 {number || "N/A"}</span>
         </div>
         <div className="flex items-end gap-2">
           <div className="flex-1 relative">
@@ -151,17 +237,22 @@ export function ConversationPanel({ name, number, onClose }: ConversationPanelPr
               style={{ minHeight: 44, maxHeight: 120 }}
             />
             <div className="flex items-center gap-2 mt-2">
-              <button className="p-1 rounded hover:bg-gray-100" title="Attach image"><Image className="w-5 h-5 text-gray-500" /></button>
-              <button className="p-1 rounded hover:bg-gray-100" title="Attach file"><Paperclip className="w-5 h-5 text-gray-500" /></button>
-              <button className="p-1 rounded hover:bg-gray-100" title="Emoji"><Smile className="w-5 h-5 text-gray-500" /></button>
+              <button className="p-1 rounded hover:bg-gray-100" aria-label="Attach image">
+                <ImageIcon className="w-5 h-5 text-gray-500" />
+              </button>
+              <button className="p-1 rounded hover:bg-gray-100" aria-label="Attach file">
+                <Paperclip className="w-5 h-5 text-gray-500" />
+              </button>
+              <button className="p-1 rounded hover:bg-gray-100" aria-label="Emoji">
+                <Smile className="w-5 h-5 text-gray-500" />
+              </button>
             </div>
           </div>
           <button
-            className="ml-2 bg-black text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-gray-900"
-            title="Send"
+            className="ml-2 px-4 py-2 rounded bg-black text-white font-medium hover:bg-gray-900"
             type="button"
           >
-            <Send className="w-5 h-5" />
+            Send
           </button>
         </div>
         <div className="text-xs text-gray-400 text-right mt-1">

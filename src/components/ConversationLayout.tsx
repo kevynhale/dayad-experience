@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, Search, Users } from "lucide-react";
+import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
 import { ConversationPanel } from "./ConversationPanel";
 
 const BG_GRAY = "#f7f7f7";
@@ -63,6 +63,7 @@ export function ConversationLayout({
           background: "#fff",
         }}
       >
+        {/* Optional search bar */}
         {showSearch && (
           <div className="px-4 pt-6 pb-2">
             <div className="relative">
@@ -72,6 +73,7 @@ export function ConversationLayout({
                 type="text"
                 aria-label="Search"
                 style={{ fontSize: 15 }}
+                // For demo, not wired up
                 readOnly
               />
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -80,7 +82,9 @@ export function ConversationLayout({
             </div>
           </div>
         )}
+        {/* Optional filters */}
         {filters && <div className="px-4">{filters}</div>}
+        {/* Conversation list */}
         <div className="flex-1 min-h-0 overflow-y-auto">
           {groups.map((group) =>
             groupMap[group] && groupMap[group].length > 0 ? (
@@ -133,7 +137,9 @@ export function ConversationLayout({
           <div className="flex-1 flex flex-row min-h-0">
             {/* Main conversation area */}
             <div className={`flex-1 min-w-0 bg-white h-full${noPanelPadding ? "" : " pt-3 pr-3 rounded-t-2xl"}`}>
-              <ConversationPanel name={selected?.name || ""} number={selected?.number} />
+              {renderConversation
+                ? renderConversation(selected)
+                : <ConversationPanel name={selected?.name || ""} number={selected?.number} />}
             </div>
             {showContactPanel && renderContactPanel && (
               <div
