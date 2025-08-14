@@ -15,6 +15,7 @@ import {
   MessageCircle,
   UserSquare2,
   Users2,
+  FolderClosed,
 } from "lucide-react";
 
 function UnreadBadge({ count }: { count: number }) {
@@ -40,13 +41,6 @@ function UnreadBadge({ count }: { count: number }) {
   );
 }
 
-const ICON_BOX_SIZE = 25;
-const ICON_BOX_BG = "#e6f4ed";
-const ICON_BOX_ACTIVE_BG = "#fff";
-const ICON_COLOR = "#1b8756";
-const FONT_SIZE = 15;
-const FONT_WEIGHT = 700;
-
 export function InboxInspectorPanel() {
   // Collapsible state
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
@@ -56,37 +50,37 @@ export function InboxInspectorPanel() {
   const inboxes = [
     {
       label: "Unassigned",
-      icon: UserSquare2,
+      icon: <UserSquare2 className="w-4 h-4 text-[#1b8756]" />,
       unread: 0,
     },
     {
       label: "Assigned to me",
-      icon: User,
+      icon: <User className="w-4 h-4 text-[#1b8756]" />,
       unread: 0,
     },
     {
       label: "Assigned to others",
-      icon: Users2,
+      icon: <Users2 className="w-4 h-4 text-[#1b8756]" />,
       unread: 0,
     },
     {
       label: "My unreads",
-      icon: Mail,
+      icon: <Mail className="w-4 h-4 text-[#1b8756]" />,
       unread: 9,
     },
     {
       label: "Campaigns Chat Queue",
-      icon: MessageSquare,
+      icon: <MessageSquare className="w-4 h-4 text-[#1b8756]" />,
       unread: 3,
     },
     {
       label: "Email Inbox",
-      icon: InboxIcon,
+      icon: <InboxIcon className="w-4 h-4 text-[#1b8756]" />,
       unread: 2,
     },
     {
       label: "Héli Chat Queue OLD",
-      icon: Folder,
+      icon: <Folder className="w-4 h-4 text-[#1b8756]" />,
       unread: 4,
     },
   ];
@@ -128,14 +122,8 @@ export function InboxInspectorPanel() {
       {/* All inboxes section */}
       <div>
         <button
-          className="flex items-center w-full px-4 py-2 font-bold text-black bg-transparent border-0 focus:outline-none"
-          style={{
-            minHeight: 36,
-            fontWeight: FONT_WEIGHT,
-            fontSize: FONT_SIZE,
-            textAlign: "left",
-            cursor: "pointer",
-          }}
+          className="flex items-center w-full px-4 py-2 text-base font-semibold text-black bg-transparent border-0 focus:outline-none"
+          style={{ minHeight: 36, fontWeight: 600, fontSize: 15, textAlign: "left", cursor: "pointer" }}
           onClick={() => setAllInboxesOpen((v) => !v)}
           aria-expanded={allInboxesOpen}
           type="button"
@@ -145,19 +133,8 @@ export function InboxInspectorPanel() {
           ) : (
             <ChevronRight className="w-5 h-5 text-gray-700 mr-2" />
           )}
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-              transition: "background 0.15s",
-            }}
-          >
-            <InboxIcon className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span style={{ fontSize: FONT_SIZE, fontWeight: FONT_WEIGHT }}>All inboxes</span>
+          <InboxIcon className="w-5 h-5 text-[#1b8756] mr-2" />
+          All inboxes
         </button>
         {allInboxesOpen && (
           <div className="pl-10 pr-2">
@@ -165,27 +142,11 @@ export function InboxInspectorPanel() {
               <div
                 key={item.label}
                 className="flex items-center py-1.5 cursor-pointer rounded hover:bg-gray-100 transition"
-                style={{
-                  fontSize: FONT_SIZE,
-                  fontWeight: FONT_WEIGHT,
-                  minHeight: 33,
-                }}
+                style={{ fontSize: 15, fontWeight: 500 }}
                 tabIndex={0}
               >
-                <span
-                  className="flex items-center justify-center rounded"
-                  style={{
-                    width: ICON_BOX_SIZE,
-                    height: ICON_BOX_SIZE,
-                    background: ICON_BOX_BG,
-                    marginRight: 8,
-                  }}
-                >
-                  <item.icon className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-                </span>
-                <span className="flex-1 text-gray-900" style={{ fontSize: FONT_SIZE, fontWeight: FONT_WEIGHT }}>
-                  {item.label}
-                </span>
+                {item.icon}
+                <span className="ml-2 flex-1 text-gray-900">{item.label}</span>
                 <UnreadBadge count={item.unread} />
               </div>
             ))}
@@ -194,100 +155,32 @@ export function InboxInspectorPanel() {
       </div>
       {/* Closed conversations */}
       <div className="px-4 py-2">
-        <div
-          className="flex items-center gap-2 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition"
-          style={{
-            fontSize: FONT_SIZE,
-            fontWeight: FONT_WEIGHT,
-            minHeight: 33,
-          }}
-        >
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-            }}
-          >
-            <CheckCircle2 className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span>Closed conversations</span>
+        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+          <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
+          Closed conversations
         </div>
       </div>
       <div className="border-t border-gray-200 my-2" />
       {/* Campaigns */}
       <div className="px-4 py-2">
-        <div
-          className="flex items-center gap-2 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition"
-          style={{
-            fontSize: FONT_SIZE,
-            fontWeight: FONT_WEIGHT,
-            minHeight: 33,
-          }}
-        >
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-            }}
-          >
-            <MessageCircle className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span>Campaigns</span>
+        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+          <MessageCircle className="w-4 h-4 text-[#1b8756]" />
+          Campaigns
         </div>
       </div>
       <div className="border-t border-gray-200 my-2" />
       {/* Direct chats */}
       <div className="px-4 py-2">
-        <div
-          className="flex items-center gap-2 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition"
-          style={{
-            fontSize: FONT_SIZE,
-            fontWeight: FONT_WEIGHT,
-            minHeight: 33,
-          }}
-        >
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-            }}
-          >
-            <Users className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span>Direct chats</span>
+        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+          <Users className="w-4 h-4 text-[#1b8756]" />
+          Direct chats
         </div>
       </div>
       {/* Team chats */}
       <div className="px-4 py-2">
-        <div
-          className="flex items-center gap-2 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition"
-          style={{
-            fontSize: FONT_SIZE,
-            fontWeight: FONT_WEIGHT,
-            minHeight: 33,
-          }}
-        >
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-            }}
-          >
-            <Users2 className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span>Team chats</span>
+        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+          <Users2 className="w-4 h-4 text-[#1b8756]" />
+          Team chats
         </div>
       </div>
       {/* Favorites */}
@@ -296,8 +189,8 @@ export function InboxInspectorPanel() {
           className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
           style={{
             minHeight: 33,
-            fontWeight: FONT_WEIGHT,
-            fontSize: FONT_SIZE,
+            fontWeight: 700,
+            fontSize: 15,
             textAlign: "left",
             cursor: "pointer",
             background: "none",
@@ -311,18 +204,8 @@ export function InboxInspectorPanel() {
           ) : (
             <ChevronRight className="w-5 h-5 text-gray-700" />
           )}
-          <span
-            className="flex items-center justify-center rounded"
-            style={{
-              width: ICON_BOX_SIZE,
-              height: ICON_BOX_SIZE,
-              background: ICON_BOX_BG,
-              marginRight: 8,
-            }}
-          >
-            <Star className="w-4 h-4" color={ICON_COLOR} strokeWidth={2.2} />
-          </span>
-          <span>Favorites</span>
+          <Star className="w-5 h-5 text-[#1b8756]" />
+          Favorites
         </button>
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
