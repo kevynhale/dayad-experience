@@ -60,6 +60,8 @@ const AppPage = () => {
           <div className="flex-1 min-h-0">
             <Routes>
               <Route index element={<Navigate to="phone" replace />} />
+              {/* --- Fix: render Phone for both /app/phone and /app/phone/* --- */}
+              <Route path="phone" element={<Phone />} />
               <Route path="phone/*" element={<Phone />} />
               <Route path="inbox" element={<AppInbox />} />
               <Route path="meetings" element={<AppMeetings />} />
