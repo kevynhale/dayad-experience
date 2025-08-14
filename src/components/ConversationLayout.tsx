@@ -218,7 +218,6 @@ export function ConversationLayout({
                           `}
                           style={{
                             background: isSelected ? SELECTED_BG : "#fff",
-                            // Remove left border for selected and unselected
                             borderLeft: "none",
                             boxShadow: isSelected
                               ? "0 2px 8px 0 rgba(60,60,60,0.06)"
@@ -238,7 +237,7 @@ export function ConversationLayout({
                           {/* Card content */}
                           <div className="flex-1 min-w-0 flex flex-col justify-center">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <span className="font-semibold text-base text-black truncate">{item.name}</span>
+                              <span className="font-bold text-sm text-black truncate">{item.name}</span>
                             </div>
                             <div
                               className="text-sm text-gray-600"
