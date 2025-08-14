@@ -14,7 +14,7 @@ export type ConversationListItem = {
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
   assignedUser?: { avatar: string; name: string };
-  number?: string; // Added for ConversationViewport
+  number?: string;
 };
 
 export type ConversationLayoutProps = {
@@ -194,7 +194,9 @@ export function ConversationLayout({
               style={{
                 fontSize: 13,
                 fontWeight: 500,
-                padding: "3px 14px",
+                padding: "3px 14px...continued...
+
+,
                 border: "none",
                 minHeight: 0,
                 minWidth: 0,
@@ -344,7 +346,7 @@ export function ConversationLayout({
         </div>
       </div>
       {/* Conversation Content Panel (right column) */}
-      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, paddingTop: 12, paddingRight: 12 }}>
+      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY }}>
         {!selectedId ? (
           <div className="flex flex-1 items-center justify-center">
             {emptyState || (
@@ -356,11 +358,11 @@ export function ConversationLayout({
           </div>
         ) : (
           <div className="flex-1 flex flex-row min-h-0">
-            {/* Main conversation area with top/right padding and top border radius */}
+            {/* Main conversation area with no top or right padding */}
             <div
-              className="flex-1 min-w-0 bg-white h-full pt-3 pr-3 rounded-t-2xl"
+              className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
               style={{
-                // The className above covers the required styles, but style prop is here for any future customizations
+                // Remove any paddingTop or paddingRight here
               }}
             >
               {renderConversation
