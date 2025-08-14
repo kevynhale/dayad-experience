@@ -2,13 +2,14 @@ import React, { useRef, useEffect, useState } from "react";
 import {
   User,
   ChevronDown,
-  Calendar,
   Tag,
   Ban,
   Check,
   Phone,
   User as UserIcon,
   Inbox,
+  Mail,
+  MailOpen,
 } from "lucide-react";
 
 // Helper for initials
@@ -45,6 +46,9 @@ export function ConversationContent({
     name: "Kevyn Hale",
     avatar: "https://randomuser.me/api/portraits/men/32.jpg",
   };
+
+  // Unread state for the header icon
+  const [unread, setUnread] = useState(true);
 
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -102,7 +106,20 @@ export function ConversationContent({
         </div>
         {/* Actions and Close button */}
         <div className="flex items-center gap-0 ml-6">
-          <Calendar className="w-5 h-5 text-gray-500 mx-2" />
+          <button
+            className="p-0 m-0 bg-transparent border-0 flex items-center justify-center"
+            title={unread ? "Mark as read" : "Mark as unread"}
+            aria-label={unread ? "Mark as read" : "Mark as unread"}
+            style={{ width: 32, height: 32 }}
+            type="button"
+            onClick={() => setUnread((v) => !v)}
+          >
+            {unread ? (
+              <Mail className="w-5 h-5 text-gray-500" />
+            ) : (
+              <MailOpen className="w-5 h-5 text-gray-500" />
+            )}
+          </button>
           <Tag className="w-5 h-5 text-gray-500 mx-2" />
           <span className="text-gray-500 text-base mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
           <Ban className="w-5 h-5 text-gray-500 mx-2" />
