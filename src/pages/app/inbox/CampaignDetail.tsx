@@ -79,8 +79,9 @@ const GRAY_HOVER = "#e2e8f0";
 const MSG_BG = "#eaf6f2";
 
 function formatDate(date: Date) {
+  // Example: Tuesday, Jan 21, 1:50 PM MST
   return date.toLocaleString(undefined, {
-    weekday: "short",
+    weekday: "long",
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -162,6 +163,58 @@ function PhoneMockup({ messageLines }: { messageLines: string[] }) {
   );
 }
 
+// Recipients box with horizontal lines and right-aligned values
+function RecipientsBox({
+  recipientsCount,
+  groupName,
+  toValue,
+  fromValue,
+  sentOnValue,
+}: {
+  recipientsCount: number;
+  groupName?: string;
+  toValue: string;
+  fromValue: string;
+  sentOnValue: string;
+}) {
+  return (
+    <div
+      className="bg-white border border-gray-200 rounded-md"
+      style={{
+        minWidth: 0,
+        minHeight: 0,
+        fontSize: 15,
+        boxShadow: "none",
+        padding: 0,
+        margin: 0,
+      }}
+    >
+      <div className="flex items-start justify-between px-4 pt-4 pb-2">
+        <div />
+        <div className="flex flex-col items-end">
+          <span className="text-base font-bold text-black">{recipientsCount} recipient{recipientsCount !== 1 ? "s" : ""}</span>
+          <span className="text-xs text-gray-500">{groupName || "Kevyn Group"}</span>
+        </div>
+      </div>
+      <div className="border-t border-gray-100" />
+      <div className="flex items-center px-4 py-3" style={{ minHeight: 36 }}>
+        <span className="text-sm text-gray-500 flex-1">To</span>
+        <span className="text-base text-black text-right flex-1">{toValue}</span>
+      </div>
+      <div className="border-t border-gray-100" />
+      <div className="flex items-center px-4 py-3" style={{ minHeight: 36 }}>
+        <span className="text-sm text-gray-500 flex-1">From</span>
+        <span className="text-base text-black text-right flex-1">{fromValue}</span>
+      </div>
+      <div className="border-t border-gray-100" />
+      <div className="flex items-center px-4 py-3" style={{ minHeight: 36 }}>
+        <span className="text-sm text-gray-500 flex-1">Sent on</span>
+        <span className="text-base text-black text-right flex-1">{sentOnValue}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function CampaignDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -203,6 +256,13 @@ export default function CampaignDetail() {
       </div>
     );
   }
+
+  // Recipients box values
+  const recipientsCount = allRecipients.length;
+  const groupName = undefined; // Replace with real group if available
+  const toValue = recipientsCount > 0 ? allRecipients[0].number : "-";
+  const fromValue = campaign.from || "-";
+  const sentOnValue = formatDate(campaign.date);
 
   return (
     <div className="flex flex-col min-h-0 w-full bg-white">
@@ -288,19 +348,14 @@ export default function CampaignDetail() {
       </div>
       {/* Details row */}
       <div className="flex flex-col md:flex-row gap-4 px-8 mb-4">
-        <div className="flex-1 bg-white border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-base text-gray-700">{allRecipients.length} recipients</span>
-          </div>
-          <div className="text-sm text-gray-700 mb-1">
-            <span className="font-medium">To</span> <span className="ml-2">{allRecipients.length > 0 ? allRecipients[0].number : "-"}</span>
-          </div>
-          <div className="text-sm text-gray-700 mb-1">
-            <span className="font-medium">From</span> <span className="ml-2">{campaign.from || "-"}</span>
-          </div>
-          <div className="text-sm text-gray-700 mb-1">
-            <span className="font-medium">Sent on</span> <span className="ml-2">{formatDate(campaign.date)}</span>
-          </div>
+        <div className="flex-1 min-w-[260px] max-w-[340px] flex flex-col justify-between">
+          <RecipientsBox
+            recipientsCount={recipientsCount}
+            groupName={groupName}
+            toValue={toValue}
+            fromValue={fromValue}
+            sentOnValue={sentOnValue}
+          />
         </div>
         {/* Message box */}
         <div className="flex-1 min-w-[320px] flex flex-col justify-between">
