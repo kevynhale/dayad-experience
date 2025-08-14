@@ -146,14 +146,13 @@ export default function AllInboxes() {
     );
   }
 
-  // Custom list item renderer to add green line for unread, with left border radius and channel icon
+  // Custom list item renderer to add green line for unread, with all corners rounded
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
     return (
       <li
         key={item.id}
-        className={`relative flex items-stretch gap-2 cursor-pointer transition
+        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
           ${isSelected ? "" : "hover:shadow-sm"}
-          ${item.unread ? "rounded-l-md" : ""}
         `}
         style={{
           background: isSelected ? "#eaf4ef" : "#fff",
@@ -165,8 +164,7 @@ export default function AllInboxes() {
           marginBottom: 0,
           padding: "0.7rem 1rem 0.7rem 0.7rem",
           alignItems: "flex-start",
-          borderTopLeftRadius: item.unread ? 8 : undefined,
-          borderBottomLeftRadius: item.unread ? 8 : undefined,
+          borderRadius: 8,
         }}
         tabIndex={0}
         onClick={onClick}
