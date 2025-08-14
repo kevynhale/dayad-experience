@@ -66,6 +66,7 @@ const AppPage = () => {
               <Route path="contact-center/*" element={<AppContactCenter />} />
               <Route path="webinars/*" element={<AppWebinars />} />
               <Route path="analytics/*" element={<AppAnalytics />} />
+              {/* Fallback: only show AppHome if nothing else matches */}
               <Route path="*" element={<AppHome />} />
             </Routes>
           </div>
