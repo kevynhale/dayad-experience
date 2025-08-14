@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
-import { User } from "lucide-react";
+import { User, Mail, Smartphone, Facebook, MessageCircle } from "lucide-react";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -11,13 +11,13 @@ function ChannelIcon({ channel }: { channel?: string }) {
   const iconProps = { className: "w-4 h-4 text-gray-400" };
   switch (channel) {
     case "email":
-      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
+      return <Mail {...iconProps} />;
     case "sms":
-      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
+      return <Smartphone {...iconProps} />;
     case "webchat":
-      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
+      return <MessageCircle {...iconProps} />;
     case "facebook":
-      return <svg {...iconProps}><circle cx="8" cy="8" r="8" fill="#e5e7eb" /></svg>;
+      return <Facebook {...iconProps} />;
     case "whatsapp":
       return (
         <span className="inline-block" title="WhatsApp">
