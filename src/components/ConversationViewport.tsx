@@ -86,15 +86,13 @@ export function ConversationViewport({
         </button>
       </div>
       {/* Conversation thread (scrollable) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-[#fafbfc]">
-        <div className="px-10 py-8">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#fafbfc]">
+        <div>
           {/* Header */}
-          <div className="flex items-center mb-6">
+          <div className="flex items-center mb-6 px-0 pt-0">
             <span
-              className="flex items-center justify-center rounded-full font-bold text-white bg-[#bdbdbd] mr-4"
+              className="flex items-center justify-center rounded-full bg-gray-200 w-11 h-11 mr-4 text-gray-500 font-bold text-2xl"
               style={{
-                width: 44,
-                height: 44,
                 fontSize: 22,
                 fontFamily: "sans-serif",
                 userSelect: "none",
@@ -106,11 +104,11 @@ export function ConversationViewport({
               <div className="text-3xl font-bold text-black">{name}</div>
             </div>
           </div>
-          <div className="mb-8 text-base text-gray-600">
+          <div className="mb-8 text-base text-gray-600 px-0">
             This is the start of messages between <span className="font-semibold text-black">{name}</span> and <span className="font-semibold text-black">+14387006367</span> <span role="img" aria-label="wave">👋</span>
           </div>
           {/* Thread */}
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-8 px-0">
             {thread.map((item, idx) => {
               if (item.type === "divider") {
                 return (
