@@ -48,7 +48,7 @@ const WHITE = "#fff";
 const GRAY_BG = "#f7f7f7";
 const GRAY_BG_HOVER = "#ececec";
 const ROW_HOVER_BG = "#e9ecef"; // blue-gray as in screenshot
-const ICON_BOX_HOVER_BG = "#dbe6ee"; // slightly darker for icon on hover
+const ICON_BOX_HOVER_BG = "#dbe6ee";
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
@@ -62,8 +62,8 @@ const ICON_BOX_STYLE = {
 };
 const ITEM_FONT_SIZE = 15;
 const ITEM_FONT_WEIGHT = 500;
-const ITEM_VERTICAL_PADDING = 6; // px, for compactness
-const CARET_WIDTH = 24; // px, width for chevron placeholder
+const ITEM_VERTICAL_PADDING = 6;
+const CARET_WIDTH = 24;
 
 const PARENT_ITEMS_TOP = [
   {
@@ -112,7 +112,6 @@ export function InboxInspectorPanel() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Demo unread counts
   const inboxes = [
     {
       label: "Unassigned",
@@ -199,28 +198,34 @@ export function InboxInspectorPanel() {
         : LIGHT_GREEN,
       transition: "background 0.15s",
     };
-    // Row hover color
-    const bgColor = selected
+    // Row hover color and border radius
+    let bgColor = selected
       ? DARK_GREEN
       : isHovered
       ? ROW_HOVER_BG
       : rowStyle?.background ?? GRAY_BG;
-    const textColor = selected ? "#111" : "#222";
+    let borderRadius = selected
+      ? 8
+      : isHovered
+      ? 0
+      : 8;
+    // Font color: always white for selected, otherwise dark
+    const textColor = selected ? "#fff" : "#222";
     return (
       <div>
         <div
           className={`flex items-center w-full px-4 cursor-pointer transition select-none`}
           style={{
             minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
+            paddingTop: ITEM_FONT_WEIGHT,
+            paddingBottom: ITEM_FONT_WEIGHT,
             fontWeight: ITEM_FONT_WEIGHT,
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
             background: bgColor,
             color: textColor,
-            borderRadius: selected ? 0 : 8,
+            borderRadius: borderRadius,
             ...rowStyle,
           }}
           tabIndex={0}
@@ -257,7 +262,6 @@ export function InboxInspectorPanel() {
           >
             {label}
           </span>
-          {/* Caret button floats right, aligned with notification bubbles */}
           {caretButton ? (
             <span style={{ display: "flex", alignItems: "center", marginLeft: 4 }}>
               {caretButton}
@@ -351,7 +355,6 @@ export function InboxInspectorPanel() {
         background: GRAY_BG,
       }}
     >
-      {/* Header and new message button with tight padding */}
       <div className="px-4 pt-6 pb-0 flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-lg">Inbox</h2>
@@ -388,7 +391,6 @@ export function InboxInspectorPanel() {
         </div>
       </div>
       <div className="mb-7" />
-      {/* Top parent items */}
       {PARENT_ITEMS_TOP.map((item) => {
         if (item.key === "all-inboxes") {
           const isSelected = selectedParent === item.key;
@@ -517,7 +519,6 @@ export function InboxInspectorPanel() {
         );
       })}
       <div className="border-t border-gray-200 my-2" />
-      {/* Favorites row with caret, whole row clickable */}
       <MenuRow
         icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
         label="Favorites"
