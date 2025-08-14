@@ -3,7 +3,7 @@ import {
   Settings,
   Plus,
   ChevronDown,
-  ChevronRight,
+  ChevronUp,
   Users,
   User,
   Mail,
@@ -42,6 +42,7 @@ function UnreadBadge({ count }: { count: number }) {
 }
 
 const DARK_GREEN = "#1b8756";
+const DARKER_GREEN = "#176e47";
 const LIGHT_GREEN = "rgba(27,135,86,.1)";
 const WHITE = "#fff";
 const ICON_BOX_STYLE = {
@@ -101,6 +102,8 @@ const PARENT_ITEMS_BOTTOM = [
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
+  const [allInboxesHover, setAllInboxesHover] = useState(false);
+  const [caretHover, setCaretHover] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
@@ -162,6 +165,10 @@ export function InboxInspectorPanel() {
     selected,
     onChevronClick,
     to,
+    caretButton,
+    rowStyle,
+    onRowMouseEnter,
+    onRowMouseLeave,
   }: {
     icon: React.ReactNode;
     label: string;
@@ -174,6 +181,10 @@ export function InboxInspectorPanel() {
     selected?: boolean;
     onChevronClick?: (e: React.MouseEvent) => void;
     to?: string;
+    caretButton?: React.ReactNode;
+    rowStyle?: React.CSSProperties;
+    onRowMouseEnter?: () => void;
+    onRowMouseLeave?: () => void;
   }) {
     const iconBoxStyle = {
       ...ICON_BOX_STYLE,
@@ -192,14 +203,17 @@ export function InboxInspectorPanel() {
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
-            background: selected ? DARK_GREEN : "transparent",
+            background: selected ? DARK_GREEN : rowStyle?.background,
             color: selected ? "#fff" : "#222",
             borderRadius: selected ? 0 : 8,
+            ...rowStyle,
           }}
           tabIndex={0}
           onClick={onClick}
           aria-expanded={isExpandable ? open : undefined}
           role={isExpandable ? "button" : undefined}
+          onMouseEnter={onRowMouseEnter}
+          onMouseLeave={onRowMouseLeave}
         >
           <span style={iconBoxStyle}>
             {React.cloneElement(icon as React.ReactElement, {
@@ -221,29 +235,9 @@ export function InboxInspectorPanel() {
             }}
           >
             {label}
-            {hasChevron ? (
-              <span
-                className="ml-2 flex items-center"
-                style={{
-                  width: CARET_WIDTH,
-                  minWidth: CARET_WIDTH,
-                  justifyContent: "flex-end",
-                  color: selected ? "#fff" : "#222",
-                }}
-                onClick={onChevronClick}
-                tabIndex={-1}
-                role="button"
-              >
-                {open ? (
-                  <ChevronDown className="w-5 h-5" />
-                ) : (
-                  <ChevronRight className="w-5 h-5" />
-                )}
-              </span>
-            ) : (
-              <ChevronPlaceholder />
-            )}
           </span>
+          {/* Caret button floats right */}
+          {caretButton ? caretButton : hasChevron ? <ChevronPlaceholder /> : null}
           {typeof unread === "number" && <UnreadBadge count={unread} />}
         </div>
         {open && children}
@@ -263,6 +257,41 @@ export function InboxInspectorPanel() {
     return "all-inboxes";
   }
   const selectedParent = getSelectedParentKey();
+
+  // Custom caret button for All inboxes
+  function AllInboxesCaretButton() {
+    return (
+      <button
+        type="button"
+        aria-label={allInboxesOpen ? "Collapse" : "Expand"}
+        onClick={e => {
+          e.stopPropagation();
+          setAllInboxesOpen(v => !v);
+        }}
+        onMouseEnter={() => setCaretHover(true)}
+        onMouseLeave={() => setCaretHover(false)}
+        className="ml-2 flex items-center justify-center"
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 6,
+          background: caretHover ? DARKER_GREEN : DARK_GREEN,
+          border: "none",
+          outline: "none",
+          transition: "background 0.15s",
+          cursor: "pointer",
+          boxShadow: "none",
+        }}
+        tabIndex={0}
+      >
+        {allInboxesOpen ? (
+          <ChevronUp className="w-5 h-5 text-white" />
+        ) : (
+          <ChevronDown className="w-5 h-5 text-white" />
+        )}
+      </button>
+    );
+  }
 
   return (
     <aside
@@ -321,7 +350,7 @@ export function InboxInspectorPanel() {
               key={item.key}
               icon={item.icon}
               label={item.label}
-              hasChevron={item.hasChevron}
+              hasChevron={false}
               open={allInboxesOpen}
               isExpandable
               selected={selectedParent === item.key}
@@ -329,15 +358,19 @@ export function InboxInspectorPanel() {
               onClick={e => {
                 // Navigate to the route
                 if (item.to) navigate(item.to);
-                setAllInboxesOpen((v) => !v);
               }}
-              onChevronClick={e => {
-                e.stopPropagation();
-                setAllInboxesOpen((v) => !v);
+              caretButton={<AllInboxesCaretButton />}
+              rowStyle={{
+                background: DARK_GREEN,
+                color: "#fff",
+                fontWeight: 600,
+                position: "relative",
               }}
+              onRowMouseEnter={() => setAllInboxesHover(true)}
+              onRowMouseLeave={() => setAllInboxesHover(false)}
             >
               {allInboxesOpen && (
-                <div className="pl-10 pr-2">
+                <div className="pl-10 pr-2 bg-white">
                   {inboxes.map((child) => (
                     <div
                       key={child.label}
