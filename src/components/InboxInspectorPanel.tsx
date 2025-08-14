@@ -87,15 +87,20 @@ export function InboxInspectorPanel() {
 
   return (
     <aside
-      className="flex flex-col h-full bg-white"
+      className="flex flex-col h-full"
       style={{
         width: "100%",
         maxWidth: 270,
         minWidth: 0,
         borderRight: "1px solid #e5e7eb",
         boxSizing: "border-box",
+        background: "#ffe4e1", // DEBUG: light red background to confirm rendering
       }}
     >
+      {/* DEBUG: Test message */}
+      <div className="px-4 py-2 bg-yellow-200 text-black font-bold text-center mb-2 rounded">
+        InboxInspectorPanel is rendering!
+      </div>
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-6 pb-2">
         <h2 className="font-bold text-lg">Inbox</h2>
