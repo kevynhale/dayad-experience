@@ -47,8 +47,6 @@ const LIGHT_GREEN = "rgba(27,135,86,.1)";
 const WHITE = "#fff";
 const GRAY_BG = "#f7f7f7";
 const GRAY_BG_HOVER = "#ececec";
-const ROW_HOVER_BG = "#e9ecef"; // blue-gray as in screenshot
-const ICON_BOX_HOVER_BG = "#dbe6ee"; // slightly darker for icon on hover
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
@@ -108,7 +106,6 @@ export function InboxInspectorPanel() {
   const [allInboxesCaretHover, setAllInboxesCaretHover] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const [favoritesCaretHover, setFavoritesCaretHover] = useState(false);
-  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -167,7 +164,6 @@ export function InboxInspectorPanel() {
     selected,
     caretButton,
     rowStyle,
-    rowKey,
     onRowMouseEnter,
     onRowMouseLeave,
     caretAlign = "right",
@@ -183,33 +179,21 @@ export function InboxInspectorPanel() {
     selected?: boolean;
     caretButton?: React.ReactNode;
     rowStyle?: React.CSSProperties;
-    rowKey?: string;
     onRowMouseEnter?: () => void;
     onRowMouseLeave?: () => void;
     caretAlign?: "right" | "default";
   }) {
-    const isHovered = hoveredRow === rowKey;
-    // Icon box hover color
     const iconBoxStyle = {
       ...ICON_BOX_STYLE,
-      background: selected
-        ? WHITE
-        : isHovered
-        ? ICON_BOX_HOVER_BG
-        : LIGHT_GREEN,
+      background: selected ? WHITE : LIGHT_GREEN,
       transition: "background 0.15s",
     };
-    // Row hover color
-    const bgColor = selected
-      ? DARK_GREEN
-      : isHovered
-      ? ROW_HOVER_BG
-      : rowStyle?.background ?? GRAY_BG;
-    const textColor = selected ? "#111" : "#222";
     return (
       <div>
         <div
-          className={`flex items-center w-full px-4 cursor-pointer transition select-none`}
+          className={`flex items-center w-full px-4 cursor-pointer transition select-none ${
+            selected ? "" : "hover:bg-gray-100"
+          }`}
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -218,8 +202,8 @@ export function InboxInspectorPanel() {
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
-            background: bgColor,
-            color: textColor,
+            background: selected ? DARK_GREEN : rowStyle?.background ?? GRAY_BG,
+            color: selected ? "#fff" : "#222",
             borderRadius: selected ? 0 : 8,
             ...rowStyle,
           }}
@@ -227,14 +211,8 @@ export function InboxInspectorPanel() {
           onClick={onClick}
           aria-expanded={isExpandable ? open : undefined}
           role={isExpandable ? "button" : undefined}
-          onMouseEnter={() => {
-            setHoveredRow(rowKey || null);
-            if (onRowMouseEnter) onRowMouseEnter();
-          }}
-          onMouseLeave={() => {
-            setHoveredRow(null);
-            if (onRowMouseLeave) onRowMouseLeave();
-          }}
+          onMouseEnter={onRowMouseEnter}
+          onMouseLeave={onRowMouseLeave}
         >
           <span style={iconBoxStyle}>
             {React.cloneElement(icon as React.ReactElement, {
@@ -249,7 +227,7 @@ export function InboxInspectorPanel() {
               fontWeight: ITEM_FONT_WEIGHT,
               display: "flex",
               alignItems: "center",
-              color: textColor,
+              color: selected ? "#fff" : "#222",
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -281,6 +259,7 @@ export function InboxInspectorPanel() {
   }
   const selectedParent = getSelectedParentKey();
 
+  // Boxy caret button for All inboxes and Favorites
   function BoxCaretButton({
     open,
     selected,
@@ -416,7 +395,6 @@ export function InboxInspectorPanel() {
                   aria-label={allInboxesOpen ? "Collapse" : "Expand"}
                 />
               }
-              rowKey={item.key}
             >
               {allInboxesOpen && (
                 <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
@@ -478,7 +456,6 @@ export function InboxInspectorPanel() {
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
-            rowKey={item.key}
           />
         );
       })}
@@ -495,7 +472,6 @@ export function InboxInspectorPanel() {
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
-            rowKey={item.key}
           />
         );
       })}
@@ -512,7 +488,6 @@ export function InboxInspectorPanel() {
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
-            rowKey={item.key}
           />
         );
       })}
@@ -537,7 +512,6 @@ export function InboxInspectorPanel() {
             aria-label={favoritesOpen ? "Collapse" : "Expand"}
           />
         }
-        rowKey="favorites"
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
