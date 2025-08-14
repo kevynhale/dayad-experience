@@ -2,28 +2,17 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
-// Mock campaign data
-type CampaignStatus = "Draft" | "Sent";
-type Campaign = {
-  id: string;
-  title: string;
-  message: string;
-  date: Date;
-  status: CampaignStatus;
-  from?: string;
-  responses?: number;
-  recipients?: number;
-  optOuts?: number;
-};
-
-const campaigns: Campaign[] = [
+// Export campaigns array for use in detail page
+export const campaigns = [
   {
     id: "1",
     title: "New Campaign 6/27/2025",
     message: "kk",
     date: new Date("2025-06-27T12:03:00-06:00"),
     status: "Draft",
+    from: "+14387006367",
   },
   {
     id: "2",
@@ -31,6 +20,7 @@ const campaigns: Campaign[] = [
     message: "test 1",
     date: new Date("2025-04-02T07:47:00-06:00"),
     status: "Draft",
+    from: "+14387006367",
   },
   {
     id: "3",
@@ -38,10 +28,7 @@ const campaigns: Campaign[] = [
     message: "Testing once more",
     date: new Date("2025-03-12T12:05:00-06:00"),
     status: "Sent",
-    from: "+1 438 700 6367",
-    responses: 1,
-    recipients: 1,
-    optOuts: 0,
+    from: "+14387006367",
   },
   {
     id: "4",
@@ -49,16 +36,13 @@ const campaigns: Campaign[] = [
     message: "Hello",
     date: new Date("2025-03-12T12:05:00-06:00"),
     status: "Sent",
-    from: "+1 438 700 6367",
-    responses: 0,
-    recipients: 1,
-    optOuts: 0,
+    from: "+14387006367",
   },
 ];
 
 // Helper to group campaigns by month/year
-function groupCampaignsByMonth(campaigns: Campaign[]) {
-  const groups: Record<string, Campaign[]> = {};
+function groupCampaignsByMonth(campaigns: typeof campaigns) {
+  const groups: Record<string, typeof campaigns> = {};
   for (const c of campaigns) {
     const key = c.date.toLocaleString("default", { month: "long", year: "numeric" });
     if (!groups[key]) groups[key] = [];
@@ -77,11 +61,12 @@ const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
 
-export default function Campaigns() {
+export default function CampaignsPage() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
+  const navigate = useNavigate();
 
   // Filtered campaigns
   let filtered = campaigns;
@@ -272,9 +257,7 @@ export default function Campaigns() {
                             position: "relative",
                           }}
                           tabIndex={0}
-                          onClick={() => {
-                            // Placeholder for row click
-                          }}
+                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}`)}
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span className="font-semibold text-base text-black">{c.title}</span>

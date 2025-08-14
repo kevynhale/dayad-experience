@@ -16,6 +16,7 @@ import React from "react";
 import AllInboxes from "./app/inbox/AllInboxes";
 import ClosedConversations from "./app/inbox/ClosedConversations";
 import Campaigns from "./app/inbox/Campaigns";
+import CampaignDetail from "./app/inbox/CampaignDetail";
 import DirectChats from "./app/inbox/DirectChats";
 import TeamChats from "./app/inbox/TeamChats";
 
@@ -82,6 +83,7 @@ const AppPage = () => (
       <Route path="inbox/all-inboxes" element={<AllInboxes />} />
       <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
       <Route path="inbox/campaigns" element={<Campaigns />} />
+      <Route path="inbox/campaigns/:id" element={<CampaignDetail />} />
       <Route path="inbox/direct-chats" element={<DirectChats />} />
       <Route path="inbox/team-chats" element={<TeamChats />} />
       {/* Fallback: default AppInbox page */}
