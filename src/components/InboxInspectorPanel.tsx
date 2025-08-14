@@ -49,7 +49,12 @@ const ICON_BOX_STYLE = {
   alignItems: "center",
   justifyContent: "center",
   marginRight: 10,
+  flexShrink: 0,
 };
+
+const ITEM_FONT_SIZE = 15;
+const ITEM_FONT_WEIGHT = 500;
+const ITEM_VERTICAL_PADDING = 6; // px, for compactness
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
@@ -131,8 +136,16 @@ export function InboxInspectorPanel() {
       {/* All inboxes section */}
       <div>
         <div
-          className="flex items-center w-full px-4 py-2 text-base font-semibold text-black bg-transparent border-0 focus:outline-none cursor-pointer hover:bg-gray-100 rounded transition"
-          style={{ minHeight: 36, fontWeight: 600, fontSize: 15, textAlign: "left" }}
+          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            fontWeight: ITEM_FONT_WEIGHT,
+            fontSize: ITEM_FONT_SIZE,
+            textAlign: "left",
+            userSelect: "none",
+          }}
           tabIndex={0}
           onClick={() => setAllInboxesOpen((v) => !v)}
           aria-expanded={allInboxesOpen}
@@ -141,20 +154,31 @@ export function InboxInspectorPanel() {
           <span style={ICON_BOX_STYLE}>
             <InboxIcon className="w-4 h-4 text-[#1b8756]" />
           </span>
-          <span className="flex-1 text-gray-900">All inboxes</span>
-          {allInboxesOpen ? (
-            <ChevronDown className="w-5 h-5 text-gray-700" />
-          ) : (
-            <ChevronRight className="w-5 h-5 text-gray-700" />
-          )}
+          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
+            All inboxes
+          </span>
+          <span className="ml-2 flex items-center">
+            {allInboxesOpen ? (
+              <ChevronDown className="w-5 h-5 text-gray-700" />
+            ) : (
+              <ChevronRight className="w-5 h-5 text-gray-700" />
+            )}
+          </span>
         </div>
         {allInboxesOpen && (
           <div className="pl-10 pr-2">
             {inboxes.map((item) => (
               <div
                 key={item.label}
-                className="flex items-center py-1.5 cursor-pointer rounded hover:bg-gray-100 transition"
-                style={{ fontSize: 15, fontWeight: 500 }}
+                className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
+                style={{
+                  fontSize: ITEM_FONT_SIZE,
+                  fontWeight: ITEM_FONT_WEIGHT,
+                  minHeight: 0,
+                  paddingTop: ITEM_VERTICAL_PADDING,
+                  paddingBottom: ITEM_VERTICAL_PADDING,
+                  userSelect: "none",
+                }}
                 tabIndex={0}
               >
                 <span style={ICON_BOX_STYLE}>{item.icon}</span>
@@ -166,8 +190,18 @@ export function InboxInspectorPanel() {
         )}
       </div>
       {/* Closed conversations */}
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+      <div className="px-4">
+        <div
+          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            fontSize: ITEM_FONT_SIZE,
+            fontWeight: ITEM_FONT_WEIGHT,
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            userSelect: "none",
+          }}
+        >
           <span style={ICON_BOX_STYLE}>
             <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
           </span>
@@ -176,8 +210,18 @@ export function InboxInspectorPanel() {
       </div>
       <div className="border-t border-gray-200 my-2" />
       {/* Campaigns */}
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+      <div className="px-4">
+        <div
+          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            fontSize: ITEM_FONT_SIZE,
+            fontWeight: ITEM_FONT_WEIGHT,
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            userSelect: "none",
+          }}
+        >
           <span style={ICON_BOX_STYLE}>
             <MessageCircle className="w-4 h-4 text-[#1b8756]" />
           </span>
@@ -186,8 +230,18 @@ export function InboxInspectorPanel() {
       </div>
       <div className="border-t border-gray-200 my-2" />
       {/* Direct chats */}
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+      <div className="px-4">
+        <div
+          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            fontSize: ITEM_FONT_SIZE,
+            fontWeight: ITEM_FONT_WEIGHT,
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            userSelect: "none",
+          }}
+        >
           <span style={ICON_BOX_STYLE}>
             <Users className="w-4 h-4 text-[#1b8756]" />
           </span>
@@ -195,8 +249,18 @@ export function InboxInspectorPanel() {
         </div>
       </div>
       {/* Team chats */}
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded px-2 py-1 transition" style={{ fontSize: 15 }}>
+      <div className="px-4">
+        <div
+          className="flex items-center gap-2 text-base font-medium text-gray-900 cursor-pointer hover:bg-gray-100 rounded transition select-none"
+          style={{
+            fontSize: ITEM_FONT_SIZE,
+            fontWeight: ITEM_FONT_WEIGHT,
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            userSelect: "none",
+          }}
+        >
           <span style={ICON_BOX_STYLE}>
             <Users2 className="w-4 h-4 text-[#1b8756]" />
           </span>
@@ -204,33 +268,37 @@ export function InboxInspectorPanel() {
         </div>
       </div>
       {/* Favorites */}
-      <div className="px-0 pt-2 pb-2">
-        <button
-          className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
+      <div className="px-0">
+        <div
+          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
           style={{
-            minHeight: 33,
-            fontWeight: 700,
-            fontSize: 15,
+            minHeight: 0,
+            paddingTop: ITEM_VERTICAL_PADDING,
+            paddingBottom: ITEM_VERTICAL_PADDING,
+            fontWeight: ITEM_FONT_WEIGHT,
+            fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
-            cursor: "pointer",
-            background: "none",
+            userSelect: "none",
           }}
+          tabIndex={0}
           onClick={() => setFavoritesOpen((v) => !v)}
           aria-expanded={favoritesOpen}
-          type="button"
+          role="button"
         >
           <span style={ICON_BOX_STYLE}>
             <Star className="w-4 h-4 text-[#1b8756]" />
           </span>
-          Favorites
-          <span className="ml-auto">
+          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
+            Favorites
+          </span>
+          <span className="ml-2 flex items-center">
             {favoritesOpen ? (
               <ChevronDown className="w-5 h-5 text-gray-700" />
             ) : (
               <ChevronRight className="w-5 h-5 text-gray-700" />
             )}
           </span>
-        </button>
+        </div>
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
             <Users className="w-10 h-10 mb-2" />
