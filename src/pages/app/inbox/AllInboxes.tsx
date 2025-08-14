@@ -1,9 +1,36 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
-import { User } from "lucide-react";
+import { User, Mail, Smartphone, MessageCircle, Facebook } from "lucide-react";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
+
+// Helper to render channel icon
+function ChannelIcon({ channel }: { channel?: string }) {
+  const iconProps = { className: "w-4 h-4 text-gray-400" };
+  switch (channel) {
+    case "email":
+      return <Mail {...iconProps} />;
+    case "sms":
+      return <Smartphone {...iconProps} />;
+    case "webchat":
+      return <MessageCircle {...iconProps} />;
+    case "facebook":
+      return <Facebook {...iconProps} />;
+    case "whatsapp":
+      return (
+        <span className="inline-block" title="WhatsApp">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="text-gray-400">
+            <circle cx="12" cy="12" r="10" stroke="#9ca3af" strokeWidth="2" fill="none"/>
+            <path d="M7.5 9.5c.5 2 2.5 4 4.5 4.5" stroke="#9ca3af" strokeWidth="1.5" fill="none"/>
+            <circle cx="16" cy="8" r="1" fill="#9ca3af"/>
+          </svg>
+        </span>
+      );
+    default:
+      return null;
+  }
+}
 
 // Mock data for demonstration
 const MOCK_CONVERSATIONS: ConversationListItem[] = [
@@ -119,7 +146,7 @@ export default function AllInboxes() {
     );
   }
 
-  // Custom list item renderer to add green line for unread, with left border radius
+  // Custom list item renderer to add green line for unread, with left border radius and channel icon
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
     return (
       <li
@@ -187,6 +214,9 @@ export default function AllInboxes() {
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
           <span className="text-xs text-gray-500 flex items-center">
             {item.lastTime}
+            <span className="ml-2 flex items-center" style={{ height: 16 }}>
+              <ChannelIcon channel={item.channel} />
+            </span>
           </span>
         </div>
       </li>
