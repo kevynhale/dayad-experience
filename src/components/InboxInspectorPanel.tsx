@@ -176,7 +176,7 @@ export function InboxInspectorPanel() {
     return (
       <div>
         <div
-          className="flex items-center w-full px-4 cursor-pointer rounded transition select-none"
+          className="flex items-center w-full px-4 cursor-pointer transition select-none"
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -187,6 +187,7 @@ export function InboxInspectorPanel() {
             userSelect: "none",
             background: selected ? DARK_GREEN : "transparent",
             color: selected ? "#fff" : "#222",
+            borderRadius: selected ? 0 : 8,
           }}
           tabIndex={0}
           onClick={onClick}
