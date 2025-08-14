@@ -46,13 +46,22 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   };
   const selectedTab = getSelectedTab(location.pathname);
 
-  // Handler for Dial button popout
+  // Handler for Dial button popout (centered)
   function handleDialPopout(e: React.MouseEvent) {
     e.preventDefault();
+    const width = 340;
+    const height = 600;
+    // Get the current window's position and size
+    const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
+    const dualScreenTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
+    const w = window.innerWidth || document.documentElement.clientWidth || screen.width;
+    const h = window.innerHeight || document.documentElement.clientHeight || screen.height;
+    const left = dualScreenLeft + Math.max(0, (w - width) / 2);
+    const top = dualScreenTop + Math.max(0, (h - height) / 2);
     window.open(
       "/softphone",
       "softphone",
-      "width=340,height=600,menubar=no,toolbar=no,status=no,scrollbars=no,resizable=yes"
+      `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,status=no,scrollbars=no,resizable=yes`
     );
   }
 
