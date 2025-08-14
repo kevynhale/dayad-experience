@@ -54,7 +54,7 @@ export function ConversationViewport({
   ];
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#fafbfc] rounded-2xl border border-gray-200 overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 overflow-hidden">
       {/* Top bar */}
       <div className="flex items-center px-6 py-3 border-b border-gray-200 bg-white" style={{ minHeight: 56 }}>
         {/* Avatar */}
@@ -86,12 +86,12 @@ export function ConversationViewport({
         </button>
       </div>
       {/* Conversation thread (scrollable) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-[#fafbfc]">
+      <div className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-white">
         <div className="px-10 py-8">
           {/* Header */}
           <div className="flex items-center mb-6">
             <span
-              className="flex items-center justify-center rounded-full font-bold text-white bg-[#bdbdbd] mr-4"
+              className="flex items-center justify-center rounded-full bg-gray-200 w-44 h-44 mb-4"
               style={{
                 width: 44,
                 height: 44,
