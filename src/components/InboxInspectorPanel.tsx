@@ -282,14 +282,27 @@ export function InboxInspectorPanel() {
         </button>
       </div>
       {/* New message button */}
-      <div className="px-4 mb-3">
+      <div className="pl-2 pr-2 mb-7">
         <button
-          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md py-2 text-base hover:bg-gray-900 transition"
+          className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md"
+          style={{
+            minWidth: 0,
+            height: 32,
+            fontSize: 13,
+            gap: 4,
+            lineHeight: 1.1,
+            borderRadius: 5,
+            paddingLeft: 0,
+            paddingRight: 0,
+            marginBottom: 0,
+            marginTop: 0,
+            boxShadow: "none",
+            transition: "background 0.15s",
+          }}
           type="button"
         >
-          <Plus className="w-5 h-5 mr-2" />
-          New message
-          <ChevronDown className="w-4 h-4 ml-auto" />
+          <Plus className="w-6 h-6 mr-2" />
+          <span>New message</span>
         </button>
       </div>
       {/* Parent items */}
