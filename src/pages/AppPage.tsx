@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -12,14 +12,7 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
 
-const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
-
-const AppHome = () => (
-  <div className="flex-1 p-8">
-    <h1 className="text-4xl font-bold mb-4">Phone</h1>
-    <p className="text-lg text-gray-600">This is the Phone page under the App section. Here you can manage your phone system features.</p>
-  </div>
-);
+const TOPBAR_HEIGHT = 46;
 
 const getAppTabFromPath = (pathname: string) => {
   if (pathname === "/app" || pathname.startsWith("/app/phone")) return "phone";
@@ -33,16 +26,15 @@ const getAppTabFromPath = (pathname: string) => {
   return "";
 };
 
-const AppPage = () => {
+function AppLayout() {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col h-full min-h-0 bg-white">
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        {/* Inspector panel fills vertical height matching side nav */}
         <div
           className="min-h-0 flex flex-col"
           style={{
@@ -55,26 +47,31 @@ const AppPage = () => {
         >
           <AppInspectorPanel tab={tab} />
         </div>
-        {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
-          <div className="flex-1 min-h-0">
-            <Routes>
-              <Route index element={<Navigate to="phone" replace />} />
-              <Route path="phone/*" element={<Phone />} />
-              <Route path="inbox" element={<AppInbox />} />
-              <Route path="meetings" element={<AppMeetings />} />
-              <Route path="engage" element={<AppEngage />} />
-              <Route path="contacts" element={<AppContacts />} />
-              <Route path="contact-center" element={<AppContactCenter />} />
-              <Route path="webinars" element={<AppWebinars />} />
-              <Route path="analytics" element={<AppAnalytics />} />
-              {/* fallback */}
-              <Route path="*" element={<AppHome />} />
-            </Routes>
+          <div className="flex-1 min-h-0 h-full">
+            <Outlet />
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+const AppPage = () => {
+  return (
+    <Routes>
+      <Route path="/app" element={<AppLayout />}>
+        <Route path="phone" element={<Phone />} />
+        <Route path="inbox" element={<AppInbox />} />
+        <Route path="meetings" element={<AppMeetings />} />
+        <Route path="engage" element={<AppEngage />} />
+        <Route path="contacts" element={<AppContacts />} />
+        <Route path="contact-center" element={<AppContactCenter />} />
+        <Route path="webinars" element={<AppWebinars />} />
+        <Route path="analytics" element={<AppAnalytics />} />
+        <Route path="*" element={<div className="p-8 text-red-600">Not founds</div>} />
+      </Route>
+    </Routes>
   );
 };
 
