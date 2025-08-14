@@ -171,6 +171,10 @@ export default function CampaignsPage() {
                 background: "#fff",
                 borderRadius: 6,
                 fontWeight: 600,
+                height: "40px", // Match Button's height (py-2 + text-base)
+                lineHeight: "24px",
+                paddingTop: "0.5rem",
+                paddingBottom: "0.5rem",
               }}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
