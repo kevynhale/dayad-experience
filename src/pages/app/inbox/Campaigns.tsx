@@ -82,7 +82,6 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Filtered campaigns
   let filtered = campaigns;
@@ -253,21 +252,24 @@ export default function Campaigns() {
                     .map(c => (
                       <div
                         key={c.id}
-                        className={`relative border-b border-transparent transition-colors duration-150`}
+                        className="relative border-b border-transparent transition-colors duration-150"
                         style={{ minHeight: 60 }}
-                        onMouseEnter={() => setHoveredId(c.id)}
-                        onMouseLeave={() => setHoveredId(null)}
                       >
                         <button
-                          className={`w-full text-left rounded-2xl px-8 py-5 flex flex-col gap-1 bg-gray-100 transition-colors duration-150
-                            ${hoveredId === c.id ? "bg-gray-200 cursor-pointer" : ""}
+                          className={`
+                            group w-full text-left rounded-2xl px-8 py-5 flex flex-col gap-1
+                            bg-white
+                            transition-colors duration-150
+                            hover:bg-gray-100
+                            focus:bg-gray-100
+                            relative
                           `}
                           style={{
                             minHeight: 60,
-                            position: "relative",
                             outline: "none",
                             border: "none",
                             boxShadow: "none",
+                            position: "relative",
                           }}
                           tabIndex={0}
                           onClick={() => {
@@ -298,14 +300,23 @@ export default function Campaigns() {
                               </>
                             )}
                           </div>
-                          {/* 3-dot icon, always visible, clickable, top right */}
+                          {/* 3-dot icon, only visible on hover/focus, clickable, top right */}
                           <span
-                            className="absolute top-4 right-6"
+                            className={`
+                              absolute top-4 right-6 z-10
+                              opacity-0 group-hover:opacity-100 group-focus:opacity-100
+                              transition-opacity
+                              bg-white
+                              rounded-full
+                              p-1
+                              hover:bg-gray-200
+                              active:bg-gray-300
+                            `}
                             style={{
-                              zIndex: 10,
                               cursor: "pointer",
-                              opacity: 1,
-                              background: "transparent",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
                             }}
                             tabIndex={0}
                             onClick={e => {
