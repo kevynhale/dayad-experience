@@ -103,8 +103,9 @@ const PARENT_ITEMS_BOTTOM = [
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
-  const [caretHover, setCaretHover] = useState(false);
+  const [allInboxesCaretHover, setAllInboxesCaretHover] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
+  const [favoritesCaretHover, setFavoritesCaretHover] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -165,6 +166,7 @@ export function InboxInspectorPanel() {
     rowStyle,
     onRowMouseEnter,
     onRowMouseLeave,
+    caretAlign = "right",
   }: {
     icon: React.ReactNode;
     label: string;
@@ -179,6 +181,7 @@ export function InboxInspectorPanel() {
     rowStyle?: React.CSSProperties;
     onRowMouseEnter?: () => void;
     onRowMouseLeave?: () => void;
+    caretAlign?: "right" | "default";
   }) {
     const iconBoxStyle = {
       ...ICON_BOX_STYLE,
@@ -232,8 +235,12 @@ export function InboxInspectorPanel() {
           >
             {label}
           </span>
-          {/* Caret button floats right */}
-          {caretButton ? caretButton : hasChevron ? <ChevronPlaceholder /> : null}
+          {/* Caret button floats right, aligned with notification bubbles */}
+          {caretButton ? (
+            <span style={{ display: "flex", alignItems: "center", marginLeft: 4 }}>
+              {caretButton}
+            </span>
+          ) : hasChevron ? <ChevronPlaceholder /> : null}
           {typeof unread === "number" && <UnreadBadge count={unread} />}
         </div>
         {open && children}
@@ -252,29 +259,44 @@ export function InboxInspectorPanel() {
   }
   const selectedParent = getSelectedParentKey();
 
-  // Improved caret button: smaller, aligned, gray when not selected, green when selected, hover effect
-  function AllInboxesCaretButton() {
-    const isSelected = selectedParent === "all-inboxes";
-    let bg = isSelected ? DARK_GREEN : GRAY_BG;
-    if (caretHover && !isSelected) bg = GRAY_BG_HOVER;
-    if (caretHover && isSelected) bg = DARKER_GREEN;
+  // Boxy caret button for All inboxes and Favorites
+  function BoxCaretButton({
+    open,
+    selected,
+    hover,
+    onClick,
+    onMouseEnter,
+    onMouseLeave,
+    "aria-label": ariaLabel,
+  }: {
+    open: boolean;
+    selected: boolean;
+    hover: boolean;
+    onClick: (e: React.MouseEvent) => void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+    "aria-label": string;
+  }) {
+    let bg = selected ? DARK_GREEN : GRAY_BG;
+    if (hover && !selected) bg = GRAY_BG_HOVER;
+    if (hover && selected) bg = DARKER_GREEN;
     return (
       <button
         type="button"
-        aria-label={allInboxesOpen ? "Collapse" : "Expand"}
+        aria-label={ariaLabel}
         onClick={e => {
           e.stopPropagation();
-          setAllInboxesOpen(v => !v);
+          onClick(e);
         }}
-        onMouseEnter={() => setCaretHover(true)}
-        onMouseLeave={() => setCaretHover(false)}
-        className="ml-2 flex items-center justify-center"
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        className="flex items-center justify-center"
         style={{
           width: 24,
           height: 24,
           minWidth: 24,
           minHeight: 24,
-          borderRadius: 12,
+          borderRadius: 4,
           background: bg,
           border: "none",
           outline: "none",
@@ -287,10 +309,10 @@ export function InboxInspectorPanel() {
         }}
         tabIndex={0}
       >
-        {allInboxesOpen ? (
-          <ChevronUp className="w-4 h-4 text-gray-700" style={{ color: isSelected ? "#fff" : "#222" }} />
+        {open ? (
+          <ChevronUp className="w-4 h-4" style={{ color: selected ? "#fff" : "#222" }} />
         ) : (
-          <ChevronDown className="w-4 h-4 text-gray-700" style={{ color: isSelected ? "#fff" : "#222" }} />
+          <ChevronDown className="w-4 h-4" style={{ color: selected ? "#fff" : "#222" }} />
         )}
       </button>
     );
@@ -362,13 +384,17 @@ export function InboxInspectorPanel() {
               onClick={e => {
                 if (item.to) navigate(item.to);
               }}
-              caretButton={<AllInboxesCaretButton />}
-              rowStyle={{
-                background: isSelected ? DARK_GREEN : GRAY_BG,
-                color: isSelected ? "#fff" : "#222",
-                fontWeight: 600,
-                position: "relative",
-              }}
+              caretButton={
+                <BoxCaretButton
+                  open={allInboxesOpen}
+                  selected={isSelected}
+                  hover={allInboxesCaretHover}
+                  onClick={() => setAllInboxesOpen(v => !v)}
+                  onMouseEnter={() => setAllInboxesCaretHover(true)}
+                  onMouseLeave={() => setAllInboxesCaretHover(false)}
+                  aria-label={allInboxesOpen ? "Collapse" : "Expand"}
+                />
+              }
             >
               {allInboxesOpen && (
                 <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
@@ -466,14 +492,26 @@ export function InboxInspectorPanel() {
         );
       })}
       <div className="border-t border-gray-200 my-2" />
+      {/* Favorites row with caret, whole row clickable */}
       <MenuRow
         icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
         label="Favorites"
         onClick={() => setFavoritesOpen((v) => !v)}
         open={favoritesOpen}
-        hasChevron
+        hasChevron={false}
         isExpandable
         selected={false}
+        caretButton={
+          <BoxCaretButton
+            open={favoritesOpen}
+            selected={false}
+            hover={favoritesCaretHover}
+            onClick={() => setFavoritesOpen((v) => !v)}
+            onMouseEnter={() => setFavoritesCaretHover(true)}
+            onMouseLeave={() => setFavoritesCaretHover(false)}
+            aria-label={favoritesOpen ? "Collapse" : "Expand"}
+          />
+        }
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
