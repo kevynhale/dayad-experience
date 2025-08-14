@@ -77,13 +77,16 @@ const AppPage = () => (
       <Route index element={<Navigate to="phone" replace />} />
       <Route path="phone/*" element={<Phone />} />
       {/* App Inbox subpages */}
-      <Route path="inbox/all-inboxes" element={<AllInboxes />} />
-      <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
-      <Route path="inbox/campaigns" element={<Campaigns />} />
-      <Route path="inbox/direct-chats" element={<DirectChats />} />
-      <Route path="inbox/team-chats" element={<TeamChats />} />
-      {/* Fallback: default AppInbox page */}
-      <Route path="inbox/*" element={<AppInbox />} />
+      <Route path="inbox">
+        <Route index element={<Navigate to="all-inboxes" replace />} />
+        <Route path="all-inboxes" element={<AllInboxes />} />
+        <Route path="closed-conversations" element={<ClosedConversations />} />
+        <Route path="campaigns" element={<Campaigns />} />
+        <Route path="direct-chats" element={<DirectChats />} />
+        <Route path="team-chats" element={<TeamChats />} />
+        {/* Fallback: default AppInbox page */}
+        <Route path="*" element={<AppInbox />} />
+      </Route>
       <Route path="meetings/*" element={<AppMeetings />} />
       <Route path="engage/*" element={<AppEngage />} />
       <Route path="contacts/*" element={<AppContacts />} />
