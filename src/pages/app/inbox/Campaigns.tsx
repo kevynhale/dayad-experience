@@ -96,10 +96,13 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
+  // Sticky header heights (px): header+stats+tabs+filters
+  // Header: 56, Stats: 96, Tabs: 48, Filters: 56 (approx)
+  // We'll use sticky + z-index for each section
   return (
     <div className="flex flex-col h-full w-full bg-white">
       {/* Header row */}
-      <div className="flex items-center justify-between pt-8 pb-2 px-8">
+      <div className="flex items-center justify-between pt-8 pb-2 px-8 bg-white sticky top-0 z-30" style={{ boxShadow: "0 1px 0 #f3f4f6" }}>
         <h1 className="text-2xl font-bold">Campaigns</h1>
         <div className="flex items-center gap-2">
           <Button variant="outline" className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded">
@@ -112,7 +115,7 @@ export default function Campaigns() {
               borderColor: GREEN,
               color: GREEN,
               background: "#fff",
-              borderRadius: 6, // smaller than default
+              borderRadius: 6,
               fontWeight: 600,
             }}
           >
@@ -122,7 +125,7 @@ export default function Campaigns() {
         </div>
       </div>
       {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white sticky top-[72px] z-20" style={{ boxShadow: "0 1px 0 #f3f4f6" }}>
         <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
           <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
           <span className="text-3xl font-bold text-black">0</span>
@@ -140,7 +143,7 @@ export default function Campaigns() {
         </div>
       </div>
       {/* Tabs */}
-      <div className="flex items-center border-b border-gray-200 px-8">
+      <div className="flex items-center border-b border-gray-200 px-8 bg-white sticky top-[184px] z-10" style={{ boxShadow: "0 1px 0 #f3f4f6" }}>
         <button
           className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
             tab === "campaigns"
@@ -164,7 +167,7 @@ export default function Campaigns() {
       </div>
       {/* Filters and search */}
       {tab === "campaigns" && (
-        <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200">
+        <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white sticky top-[232px] z-10" style={{ boxShadow: "0 1px 0 #f3f4f6" }}>
           <div className="relative w-72 flex-shrink-0">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
               <Search className="w-5 h-5" />
@@ -204,7 +207,7 @@ export default function Campaigns() {
         </div>
       )}
       {/* Campaigns list */}
-      <div className="flex-1 overflow-y-auto px-8 py-0">
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-0" style={{ background: "#fff" }}>
         {tab === "campaigns" ? (
           grouped.length === 0 ? (
             <div className="py-12 text-center text-gray-500 border-b">
