@@ -1,100 +1,10 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-
-// --- Helper: initial campaigns ---
-const INITIAL_CAMPAIGNS = [
-  {
-    id: "1",
-    title: "New Campaign 6/27/2025",
-    message: "kk",
-    date: new Date("2025-06-27T12:03:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  {
-    id: "2",
-    title: "Sandeep Campaign 2025-04-02",
-    message: "test 1",
-    date: new Date("2025-04-02T07:47:00-06:00"),
-    status: "Draft",
-    from: "+14387006367",
-  },
-  {
-    id: "3",
-    title: "Campaign from recipients",
-    message: "Testing once more",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-  {
-    id: "4",
-    title: "New Campaign 3/12/2025",
-    message: "Hello",
-    date: new Date("2025-03-12T12:05:00-06:00"),
-    status: "Sent",
-    from: "+14387006367",
-  },
-  {
-    id: "5",
-    title: "Paused Campaign",
-    message: "Paused message",
-    date: new Date("2025-02-10T10:00:00-06:00"),
-    status: "Paused",
-    from: "+14387006367",
-  },
-  {
-    id: "6",
-    title: "Scheduled Campaign",
-    message: "Scheduled message",
-    date: new Date("2025-02-15T10:00:00-06:00"),
-    status: "Scheduled",
-    from: "+14387006367",
-  },
-  {
-    id: "7",
-    title: "Sending Campaign",
-    message: "Sending message",
-    date: new Date("2025-02-16T10:00:00-06:00"),
-    status: "Sending",
-    from: "+14387006367",
-  },
-  {
-    id: "8",
-    title: "Canceled Campaign",
-    message: "Canceled message",
-    date: new Date("2025-02-17T10:00:00-06:00"),
-    status: "Canceled",
-    from: "+14387006367",
-  },
-];
-
-// --- Context for campaigns state ---
-type Campaign = typeof INITIAL_CAMPAIGNS[number] & { justCreated?: boolean };
-type CampaignsContextType = {
-  campaigns: Campaign[];
-  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
-};
-const CampaignsContext = React.createContext<CampaignsContextType | undefined>(undefined);
-
-function useCampaigns() {
-  const ctx = React.useContext(CampaignsContext);
-  if (!ctx) throw new Error("useCampaigns must be used within CampaignsProvider");
-  return ctx;
-}
-
-function CampaignsProvider({ children }: { children: React.ReactNode }) {
-  const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS);
-  return (
-    <CampaignsContext.Provider value={{ campaigns, setCampaigns }}>
-      {children}
-    </CampaignsContext.Provider>
-  );
-}
+import { CampaignsProvider, useCampaigns, Campaign } from "./CampaignsContext";
 
 // Helper to group campaigns by month/year
 function groupCampaignsByMonth(campaigns: Campaign[]) {
@@ -125,7 +35,6 @@ const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
 
-// --- CampaignCreateFooter component ---
 function CampaignCreateFooter({
   onCancel,
   onBack,
@@ -163,7 +72,6 @@ function CampaignCreateFooter({
       }}
     >
       <div className="flex items-center justify-between w-full max-w-5xl mx-auto">
-        {/* Left: Cancel */}
         <div>
           <button
             type="button"
@@ -179,7 +87,6 @@ function CampaignCreateFooter({
             Cancel
           </button>
         </div>
-        {/* Right: Save draft, Back, Next/Send */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -251,7 +158,6 @@ function CampaignCreateFooter({
   );
 }
 
-// --- CampaignCreateLayout: sticky footer in view, not window ---
 function CampaignCreateLayout({
   children,
   footer,
@@ -267,20 +173,16 @@ function CampaignCreateLayout({
   );
 }
 
-// --- Wizard Step Pages ---
 function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule" | "review" }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { campaigns, setCampaigns } = useCampaigns();
 
-  // Find campaign by id
   const campaign = campaigns.find(c => c.id === id);
 
-  // Step order for navigation
   const steps = ["message", "recipients", "schedule", "review"];
   const stepIdx = steps.indexOf(step);
 
-  // Save draft: clear justCreated flag
   function handleSaveDraft() {
     setCampaigns(prev =>
       prev.map(c =>
@@ -290,7 +192,6 @@ function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule
     navigate("/app/inbox/campaigns");
   }
 
-  // Cancel: if justCreated, delete; else, just go back
   function handleCancel() {
     if (campaign && campaign.justCreated) {
       setCampaigns(prev => prev.filter(c => c.id !== id));
@@ -308,7 +209,6 @@ function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule
     );
   }
 
-  // Placeholder content for each step
   let content = null;
   if (step === "message") {
     content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">1. Message</h1><div className="text-lg text-gray-700">Edit your campaign message here.</div></div>;
@@ -340,7 +240,6 @@ function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule
   );
 }
 
-// --- Main Campaigns List Page ---
 function CampaignsListPage() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
@@ -350,7 +249,6 @@ function CampaignsListPage() {
   const navigate = useNavigate();
   const { campaigns, setCampaigns } = useCampaigns();
 
-  // Filtered campaigns
   let filtered = campaigns;
   if (status !== "Any") filtered = filtered.filter(c => c.status === status);
   if (from !== "All numbers") filtered = filtered.filter(c => c.from === from);
@@ -364,7 +262,6 @@ function CampaignsListPage() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
-  // Helper: format date for display
   function formatDate(date: Date) {
     return date.toLocaleString(undefined, {
       weekday: "long",
@@ -377,12 +274,9 @@ function CampaignsListPage() {
     });
   }
 
-  // Handler for "Create campaign" button
   function handleCreateCampaign() {
-    // Generate a new ID (incremental for demo)
     const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
     const now = new Date();
-    // Add new campaign to state with justCreated flag
     setCampaigns(prev => [
       ...prev,
       {
@@ -406,7 +300,6 @@ function CampaignsListPage() {
         height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
       }}
     >
-      {/* Sticky header area */}
       <div
         className="z-10"
         style={{
@@ -416,7 +309,6 @@ function CampaignsListPage() {
           boxShadow: "0 1px 0 0 #e5e7eb",
         }}
       >
-        {/* Header row */}
         <div className="flex items-center justify-between pt-8 pb-2 px-8 bg-white">
           <h1 className="text-2xl font-bold">Campaigns</h1>
           <div className="flex items-center gap-2">
@@ -444,7 +336,6 @@ function CampaignsListPage() {
             </button>
           </div>
         </div>
-        {/* Stats cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-8 mb-4 bg-white">
           <div className="bg-white border border-gray-200 rounded-lg px-6 py-4 flex flex-col">
             <span className="text-xs text-gray-500 font-medium mb-1">Scheduled campaigns</span>
@@ -462,7 +353,6 @@ function CampaignsListPage() {
             <span className="text-xs text-gray-500 mt-1">in last 30 days</span>
           </div>
         </div>
-        {/* Tabs */}
         <div className="flex items-center border-b border-gray-200 px-8 bg-white">
           <button
             className={`text-base font-medium px-0 py-3 mr-8 border-b-2 transition-colors ${
@@ -485,7 +375,6 @@ function CampaignsListPage() {
             Templates
           </button>
         </div>
-        {/* Filters and search */}
         {tab === "campaigns" && (
           <div className="flex items-center justify-between gap-4 px-8 py-3 border-b border-gray-200 bg-white">
             <div className="relative w-72 flex-shrink-0">
@@ -504,7 +393,6 @@ function CampaignsListPage() {
             </div>
             <div className="flex items-center gap-2 ml-auto">
               <span className="text-sm text-gray-700 font-medium">Status</span>
-              {/* Custom dropdown */}
               <Popover open={statusOpen} onOpenChange={setStatusOpen}>
                 <PopoverTrigger asChild>
                   <button
@@ -583,7 +471,6 @@ function CampaignsListPage() {
           </div>
         )}
       </div>
-      {/* Campaigns list: sticky/scrollable area */}
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-0 bg-white">
         {tab === "campaigns" ? (
           grouped.length === 0 ? (
@@ -658,7 +545,6 @@ function CampaignsListPage() {
                               </>
                             )}
                           </div>
-                          {/* 3-dot icon, only visible on hover/focus, clickable, top right */}
                           <span
                             className={`
                               absolute top-4 right-6 z-10
@@ -679,7 +565,6 @@ function CampaignsListPage() {
                             tabIndex={0}
                             onClick={e => {
                               e.stopPropagation();
-                              // Placeholder for 3-dot menu action
                             }}
                             aria-label="More options"
                           >
@@ -702,7 +587,6 @@ function CampaignsListPage() {
   );
 }
 
-// --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
   return (
     <CampaignsProvider>
@@ -712,7 +596,6 @@ export default function CampaignsPageRoutes() {
         <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
         <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
         <Route path=":id/review" element={<CampaignStepPage step="review" />} />
-        {/* Redirects for legacy or mistyped URLs */}
         <Route path="create/message" element={<Navigate to="/" replace />} />
         <Route path="create/recipients" element={<Navigate to="/" replace />} />
         <Route path="create/schedule" element={<Navigate to="/" replace />} />
