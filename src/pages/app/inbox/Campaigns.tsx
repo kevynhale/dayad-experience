@@ -376,8 +376,8 @@ function CampaignsListPage({
       const step = c.currentStep || "message";
       navigate(`/app/inbox/campaigns/${c.id}/${step}`);
     } else {
-      // Always go to review page for non-draft
-      navigate(`/app/inbox/campaigns/${c.id}/review`);
+      // Always go to overview page for non-draft
+      navigate(`/app/inbox/campaigns/${c.id}`);
     }
   }
 
