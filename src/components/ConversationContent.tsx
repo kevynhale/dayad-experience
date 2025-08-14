@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from "react";
-import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Send, MessageSquare, HelpCircle } from "lucide-react";
+import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send, MessageSquare, HelpCircle } from "lucide-react";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -128,8 +128,9 @@ export function ConversationContent({
       {/* Editor */}
       <div className="px-4 py-4 bg-white">
         <div
-          className="w-full border border-gray-300 rounded-xl px-4 pt-2 pb-2"
+          className="w-full border border-gray-400 rounded-xl px-4 pt-3 pb-2"
           style={{
+            minHeight: 80,
             background: "#fff",
             boxShadow: "none",
             display: "flex",
@@ -138,7 +139,7 @@ export function ConversationContent({
           }}
         >
           <textarea
-            className="w-full border-0 outline-none resize-none text-base bg-transparent p-0"
+            className="w-full border-0 outline-none resize-none text-base bg-transparent p-0 mb-2"
             rows={2}
             placeholder={`Send message to ${name}`}
             style={{
@@ -147,57 +148,32 @@ export function ConversationContent({
               boxShadow: "none",
               background: "transparent",
               marginBottom: 0,
-              padding: 0,
             }}
             value={input}
             onChange={e => setInput(e.target.value)}
           />
-          <div className="flex items-center justify-between mt-1">
-            <div className="flex items-center gap-2">
-              <button
-                className="p-1 rounded-full hover:bg-gray-100 transition"
-                type="button"
-                title="Message"
-                tabIndex={0}
-              >
+          <div className="flex items-end justify-between mt-2">
+            <div className="flex items-center gap-3">
+              <button className="p-0 bg-transparent border-0" type="button" title="Message">
                 <MessageSquare className="w-5 h-5" style={{ color: "#1b8756" }} />
               </button>
-              <button
-                className="p-1 rounded-full hover:bg-gray-100 transition"
-                type="button"
-                title="Question"
-                tabIndex={0}
-              >
+              <button className="p-0 bg-transparent border-0" type="button" title="Question">
                 <HelpCircle className="w-5 h-5" style={{ color: "#1b8756" }} />
               </button>
-              <button
-                className="p-1 rounded-full hover:bg-gray-100 transition"
-                type="button"
-                title="Attach file"
-                tabIndex={0}
-              >
+              <button className="p-0 bg-transparent border-0" type="button" title="Attach file">
                 <Paperclip className="w-5 h-5" style={{ color: "#1b8756" }} />
               </button>
-              <button
-                className="p-1 rounded-full hover:bg-gray-100 transition"
-                type="button"
-                title="Emoji"
-                tabIndex={0}
-              >
+              <button className="p-0 bg-transparent border-0" type="button" title="Emoji">
                 <Smile className="w-5 h-5" style={{ color: "#1b8756" }} />
               </button>
             </div>
             <button
-              className="ml-2 flex items-center justify-center rounded-full bg-[#1b8756] hover:bg-[#176b44] transition p-2"
+              className="p-0 bg-transparent border-0"
               type="button"
               title="Send"
-              style={{
-                minWidth: 40,
-                minHeight: 40,
-              }}
-              tabIndex={0}
+              style={{ marginLeft: 8 }}
             >
-              <Send className="w-5 h-5 text-white" />
+              <Send className="w-5 h-5" style={{ color: "#1b8756" }} />
             </button>
           </div>
         </div>
