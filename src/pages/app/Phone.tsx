@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate, useLocation, Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { useNavigate, useLocation, Routes, Route, Navigate } from "react-router-dom";
 import { Phone, Voicemail, Printer, User } from "lucide-react";
 import { PhoneTabLayout } from "@/components/PhoneTabLayout";
 
@@ -36,12 +36,14 @@ function PhoneLeftNav({ selectedTab }: { selectedTab: string }) {
     <div className="flex flex-col h-full">
       <div className="pt-6 pb-2 px-6">
         <h2 className="font-bold text-lg mb-5">Phone</h2>
+        {/* Dial button */}
         <button
           className="w-full flex items-center justify-center bg-black text-white font-semibold rounded transition hover:bg-gray-900 h-10 mb-4"
           type="button"
         >
           <span className="text-base">Dial</span>
         </button>
+        {/* Tab buttons as siblings, not nested */}
         <div className="flex flex-col gap-1">
           <button
             type="button"
