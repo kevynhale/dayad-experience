@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CampaignWizardModal } from "@/components/CampaignWizardModal";
 
-// ...rest of the code unchanged...
-
+// Mock campaign data
 type CampaignStatus = "Draft" | "Sent";
 type Campaign = {
   id: string;
@@ -58,6 +56,7 @@ const campaigns: Campaign[] = [
   },
 ];
 
+// Helper to group campaigns by month/year
 function groupCampaignsByMonth(campaigns: Campaign[]) {
   const groups: Record<string, Campaign[]> = {};
   for (const c of campaigns) {
@@ -65,6 +64,7 @@ function groupCampaignsByMonth(campaigns: Campaign[]) {
     if (!groups[key]) groups[key] = [];
     groups[key].push(c);
   }
+  // Sort months descending
   return Object.entries(groups).sort((a, b) => {
     const dA = new Date(a[1][0].date);
     const dB = new Date(b[1][0].date);
@@ -81,8 +81,8 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
-  const [wizardOpen, setWizardOpen] = useState(false);
 
+  // Filtered campaigns
   let filtered = campaigns;
   if (status !== "Any") filtered = filtered.filter(c => c.status === status);
   if (from !== "All numbers") filtered = filtered.filter(c => c.from === from);
@@ -96,14 +96,13 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
+  // Sticky header heights (px): header+stats+tabs+filters
+  // Header: 56, Stats: 88, Tabs: 48, Filters: 56 (approx)
+  // We'll use sticky for each section, stacking them
+  // But for simplicity, wrap all header sections in a single sticky div
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full bg-white relative">
-      {/* The campaign wizard is now absolutely positioned inside this relative container */}
-      {wizardOpen && (
-        <div className="absolute inset-0 z-20">
-          <CampaignWizardModal open={wizardOpen} onClose={() => setWizardOpen(false)} />
-        </div>
-      )}
+    <div className="flex flex-col h-full w-full bg-white">
       {/* Sticky header area */}
       <div
         className="z-10"
@@ -131,7 +130,6 @@ export default function Campaigns() {
                 borderRadius: 6,
                 fontWeight: 600,
               }}
-              onClick={() => setWizardOpen(true)}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
@@ -222,83 +220,81 @@ export default function Campaigns() {
         )}
       </div>
       {/* Campaigns list: sticky/scrollable area */}
-      <div className="flex-1 min-h-0 flex flex-col">
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-0 bg-white">
-          {tab === "campaigns" ? (
-            grouped.length === 0 ? (
-              <div className="py-12 text-center text-gray-500 border-b">
-                You haven't sent any campaigns this month.{" "}
-                <button className="text-black underline font-medium">Create a campaign</button>
-              </div>
-            ) : (
-              grouped.map(([month, items]) => (
-                <div key={month} className="mb-2">
-                  <div className="text-xs text-gray-500 font-semibold mt-8 mb-2">{month}</div>
-                  <div className="flex flex-col gap-0">
-                    {items
-                      .sort((a, b) => b.date.getTime() - a.date.getTime())
-                      .map(c => (
-                        <div
-                          key={c.id}
-                          className="border-b border-gray-200 py-5 flex flex-col gap-1"
-                          style={{ minHeight: 60 }}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-base text-black">{c.title}</span>
-                            <Badge
-                              variant={c.status === "Draft" ? "secondary" : "default"}
-                              className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
-                                c.status === "Draft"
-                                  ? "bg-gray-100 text-gray-700 border border-gray-200"
-                                  : "bg-green-100 text-green-700 border border-green-200"
-                              }`}
-                            >
-                              {c.status}
-                            </Badge>
-                          </div>
-                          <div className="text-sm text-gray-800">{c.message}</div>
-                          <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
-                            <Calendar className="w-4 h-4 mr-1" />
-                            {c.date.toLocaleString(undefined, {
-                              weekday: "long",
-                              month: "short",
-                              day: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                              hour12: true,
-                              timeZoneName: "short",
-                            })}
-                            {c.from && (
-                              <>
-                                <MessageSquare className="w-4 h-4 ml-4 mr-1" />
-                                <span className="font-mono">{c.from}</span>
-                              </>
-                            )}
-                          </div>
-                          {c.status === "Sent" && (
-                            <div className="flex items-center gap-8 mt-2">
-                              <div className="flex items-center gap-1 text-xs text-gray-700">
-                                <span className="font-medium">Responses</span>
-                                <span className="ml-1">{c.responses ?? 0}/{c.recipients ?? 0}</span>
-                              </div>
-                              <div className="flex items-center gap-1 text-xs text-gray-700">
-                                <span className="font-medium">Opt-outs</span>
-                                <span className="ml-1">{c.optOuts ?? 0}</span>
-                              </div>
-                            </div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-0 bg-white">
+        {tab === "campaigns" ? (
+          grouped.length === 0 ? (
+            <div className="py-12 text-center text-gray-500 border-b">
+              You haven't sent any campaigns this month.{" "}
+              <button className="text-black underline font-medium">Create a campaign</button>
+            </div>
+          ) : (
+            grouped.map(([month, items]) => (
+              <div key={month} className="mb-2">
+                <div className="text-xs text-gray-500 font-semibold mt-8 mb-2">{month}</div>
+                <div className="flex flex-col gap-0">
+                  {items
+                    .sort((a, b) => b.date.getTime() - a.date.getTime())
+                    .map(c => (
+                      <div
+                        key={c.id}
+                        className="border-b border-gray-200 py-5 flex flex-col gap-1"
+                        style={{ minHeight: 60 }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-base text-black">{c.title}</span>
+                          <Badge
+                            variant={c.status === "Draft" ? "secondary" : "default"}
+                            className={`ml-2 px-2 py-0.5 text-xs font-semibold rounded-full ${
+                              c.status === "Draft"
+                                ? "bg-gray-100 text-gray-700 border border-gray-200"
+                                : "bg-green-100 text-green-700 border border-green-200"
+                            }`}
+                          >
+                            {c.status}
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-gray-800">{c.message}</div>
+                        <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                          <Calendar className="w-4 h-4 mr-1" />
+                          {c.date.toLocaleString(undefined, {
+                            weekday: "long",
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true,
+                            timeZoneName: "short",
+                          })}
+                          {c.from && (
+                            <>
+                              <MessageSquare className="w-4 h-4 ml-4 mr-1" />
+                              <span className="font-mono">{c.from}</span>
+                            </>
                           )}
                         </div>
-                      ))}
-                  </div>
+                        {c.status === "Sent" && (
+                          <div className="flex items-center gap-8 mt-2">
+                            <div className="flex items-center gap-1 text-xs text-gray-700">
+                              <span className="font-medium">Responses</span>
+                              <span className="ml-1">{c.responses ?? 0}/{c.recipients ?? 0}</span>
+                            </div>
+                            <div className="flex items-center gap-1 text-xs text-gray-700">
+                              <span className="font-medium">Opt-outs</span>
+                              <span className="ml-1">{c.optOuts ?? 0}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
                 </div>
-              ))
-            )
-          ) : (
-            <div className="py-12 text-center text-gray-500">
-              No templates yet.
-            </div>
-          )}
-        </div>
+              </div>
+            ))
+          )
+        ) : (
+          <div className="py-12 text-center text-gray-500">
+            No templates yet.
+          </div>
+        )}
       </div>
     </div>
   );
