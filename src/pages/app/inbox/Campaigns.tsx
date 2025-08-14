@@ -7,6 +7,9 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import CampaignCreateFlow from "./CampaignCreateFlow";
 import { campaigns } from "./campaignsData";
 
+const TOPBAR_HEIGHT = 46; // px, matches AppTopBar height
+const GREEN = "#1b8756";
+
 // ... rest of the file unchanged ...
 
 function CampaignsPage() {
