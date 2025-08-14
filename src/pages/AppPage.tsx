@@ -1,79 +1,10 @@
-import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
-import AppInbox from "./app/Inbox";
-import AppMeetings from "./app/Meetings";
-import AppEngage from "./app/Engage";
-import AppContacts from "./app/Contacts";
-import AppContactCenter from "./app/ContactCenter";
-import AppWebinars from "./app/Webinars";
-import AppAnalytics from "./app/Analytics";
-import Phone from "./app/Phone";
-import { AppTopBar } from "@/components/AppTopBar";
-import { AppSideNav } from "@/components/AppSideNav";
-import { AppInspectorPanel } from "@/components/AppInspectorPanel";
-import React from "react";
-
-const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
-
-const getAppTabFromPath = (pathname: string) => {
-  if (pathname === "/app" || pathname.startsWith("/app/phone")) return "phone";
-  if (pathname.startsWith("/app/inbox")) return "inbox";
-  if (pathname.startsWith("/app/meetings")) return "meetings";
-  if (pathname.startsWith("/app/engage")) return "engage";
-  if (pathname.startsWith("/app/contacts")) return "contacts";
-  if (pathname.startsWith("/app/contact-center")) return "contact-center";
-  if (pathname.startsWith("/app/webinars")) return "webinars";
-  if (pathname.startsWith("/app/analytics")) return "analytics";
-  return "";
-};
-
-function AppLayout() {
-  const location = useLocation();
-  const tab = getAppTabFromPath(location.pathname);
-
-  return (
-    <div className="flex flex-col h-full min-h-0 bg-white">
-      <AppTopBar />
-      <div className="flex flex-1 min-h-0">
-        <AppSideNav />
-        {/* Inspector panel fills vertical height matching side nav */}
-        <div
-          className="min-h-0 flex flex-col"
-          style={{
-            width: "100%",
-            maxWidth: 270,
-            minWidth: 0,
-            flexShrink: 0,
-            height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
-          }}
-        >
-          <AppInspectorPanel tab={tab} />
-        </div>
-        {/* Main content fills the rest */}
-        <div className="flex-1 min-h-0 flex">
-          <div className="flex-1 min-h-0 h-full">
-            <Outlet />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { Routes, Route } from "react-router-dom";
+import AppLayout from "./app/AppLayout";
 
 const AppPage = () => {
   return (
     <Routes>
-      <Route path="/" element={<AppLayout />}>
-        <Route index element={<Navigate to="phone" replace />} />
-        <Route path="phone" element={<Phone />} />
-        <Route path="phone/*" element={<Phone />} />
-        <Route path="inbox" element={<AppInbox />} />
-        <Route path="meetings" element={<AppMeetings />} />
-        <Route path="engage" element={<AppEngage />} />
-        <Route path="contacts" element={<AppContacts />} />
-        <Route path="contact-center" element={<AppContactCenter />} />
-        <Route path="webinars" element={<AppWebinars />} />
-        <Route path="analytics" element={<AppAnalytics />} />
-      </Route>
+      <Route path="*" element={<AppLayout />} />
     </Routes>
   );
 };
