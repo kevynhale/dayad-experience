@@ -76,8 +76,9 @@ const AppPage = () => (
     <Route path="app" element={<AppLayout />}>
       <Route index element={<Navigate to="phone" replace />} />
       <Route path="phone/*" element={<Phone />} />
-      {/* Flattened App Inbox subpages */}
+      {/* Redirect /app/inbox to /app/inbox/all-inboxes */}
       <Route path="inbox" element={<Navigate to="inbox/all-inboxes" replace />} />
+      {/* Flattened App Inbox subpages */}
       <Route path="inbox/all-inboxes" element={<AllInboxes />} />
       <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
       <Route path="inbox/campaigns" element={<Campaigns />} />
