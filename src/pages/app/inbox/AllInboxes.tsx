@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
-import { User, Mail, Smartphone, Facebook, MessageCircle } from "lucide-react";
+import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -291,9 +291,9 @@ export default function AllInboxes() {
                   tabIndex={0}
                 >
                   {item.unread ? (
-                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="2" y="6" width="20" height="12" rx="2" stroke="#222" strokeWidth="2"/></svg>
+                    <Mail className="w-4 h-4 text-gray-700" />
                   ) : (
-                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="2" y="6" width="20" height="12" rx="2" stroke="#222" strokeWidth="2" fill="#e5e7eb"/></svg>
+                    <MailOpen className="w-4 h-4 text-gray-700" />
                   )}
                 </button>
                 <span className="flex items-center" style={{ height: 16 }}>
