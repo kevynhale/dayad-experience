@@ -303,37 +303,39 @@ export default function Phone() {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   return (
-    <PhoneTabLayout
-      leftNav={<PhoneLeftNav selectedTab="calls" onTabChange={() => {}} />}
-      middle={
-        <div className="flex flex-col h-full w-full">
-          <div className="flex items-center justify-between px-8 pt-8 pb-2 border-b border-gray-200">
-            <h1 className="text-2xl font-bold text-black">Calls</h1>
-            <button className="text-sm text-gray-700 font-medium flex items-center gap-1 hover:underline">
-              <span>✓</span> Mark all as seen
-            </button>
+    <div className="h-full min-h-0 flex flex-col">
+      <PhoneTabLayout
+        leftNav={<PhoneLeftNav selectedTab="calls" onTabChange={() => {}} />}
+        middle={
+          <div className="flex flex-col h-full w-full">
+            <div className="flex items-center justify-between px-8 pt-8 pb-2 border-b border-gray-200">
+              <h1 className="text-2xl font-bold text-black">Calls</h1>
+              <button className="text-sm text-gray-700 font-medium flex items-center gap-1 hover:underline">
+                <span>✓</span> Mark all as seen
+              </button>
+            </div>
+            <div className="px-8 py-2 text-xs text-gray-500 font-semibold">Today</div>
+            <div className="flex-1 overflow-y-auto">
+              {CALLS.map(call => (
+                <CallListItem
+                  key={call.id}
+                  call={call}
+                  selected={selectedId === call.id}
+                  hovered={hoveredId === call.id}
+                  onClick={() => setSelectedId(call.id)}
+                  onMouseEnter={() => setHoveredId(call.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                />
+              ))}
+            </div>
           </div>
-          <div className="px-8 py-2 text-xs text-gray-500 font-semibold">Today</div>
-          <div className="flex-1 overflow-y-auto">
-            {CALLS.map(call => (
-              <CallListItem
-                key={call.id}
-                call={call}
-                selected={selectedId === call.id}
-                hovered={hoveredId === call.id}
-                onClick={() => setSelectedId(call.id)}
-                onMouseEnter={() => setHoveredId(call.id)}
-                onMouseLeave={() => setHoveredId(null)}
-              />
-            ))}
-          </div>
-        </div>
-      }
-      rightPanel={
-        selectedId
-          ? <CallDetailsPanel call={CALLS.find(c => c.id === selectedId)!} onClose={() => setSelectedId(null)} />
-          : <EmptyDetailsPanel />
-      }
-    />
+        }
+        rightPanel={
+          selectedId
+            ? <CallDetailsPanel call={CALLS.find(c => c.id === selectedId)!} onClose={() => setSelectedId(null)} />
+            : <EmptyDetailsPanel />
+        }
+      />
+    </div>
   );
 }
