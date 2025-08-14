@@ -1,5 +1,15 @@
 import React, { useRef, useEffect, useState } from "react";
-import { User, ChevronDown, Download, Tag, UserCheck, X, Check, Paperclip, Smile, Image as ImageIcon, Send, MessageSquare, HelpCircle, Phone, Clock } from "lucide-react";
+import {
+  User,
+  ChevronDown,
+  Calendar,
+  Tag,
+  Ban,
+  Check,
+  Phone,
+  User as UserIcon,
+  Inbox,
+} from "lucide-react";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -29,27 +39,78 @@ export function ConversationContent({
   // Editor state for demo
   const [input, setInput] = useState("");
 
+  // Demo queue and assignee
+  const queueName = "Héli Chat Queue OLD";
+  const assignee = {
+    name: "Kevyn Hale",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+  };
+
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center px-6 py-4 border-b border-gray-100">
-        <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-700 font-bold mr-4" style={{ width: 44, height: 44, fontSize: 20 }}>
+      {/* Cleaned up header */}
+      <div className="flex items-center px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
+        {/* Avatar and name/number */}
+        <span
+          className="flex items-center justify-center rounded-full font-bold text-white mr-4"
+          style={{
+            width: 40,
+            height: 40,
+            background: "#a05a2c",
+            fontSize: 18,
+            fontFamily: "sans-serif",
+            userSelect: "none",
+          }}
+        >
           {getInitials(name)}
         </span>
-        <div className="flex flex-col flex-1 min-w-0">
-          <div className="font-semibold text-lg text-black leading-tight">{name}</div>
-          <div className="text-sm text-gray-500 flex items-center">
-            {number}
-            <ChevronDown className="w-4 h-4 ml-1 text-gray-400" />
+        <div className="flex flex-col min-w-0 mr-4">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-base text-black">{name}</span>
+            <Phone className="w-4 h-4 text-black opacity-80" />
+            <UserIcon className="w-4 h-4 text-black opacity-80" />
+            <ChevronDown className="w-4 h-4 text-black opacity-80" />
+          </div>
+          <span className="text-sm text-gray-500">{number}</span>
+        </div>
+        <div className="flex-1" />
+        {/* Queue name and assignee */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1">
+            <Inbox className="w-5 h-5 text-black opacity-80" />
+            <span className="font-medium text-black">{queueName}</span>
+            <ChevronDown className="w-4 h-4 text-black opacity-80" />
+          </div>
+          <div className="flex items-center gap-1">
+            <span
+              className="flex items-center justify-center rounded-full bg-gray-200"
+              style={{
+                width: 28,
+                height: 28,
+                overflow: "hidden",
+              }}
+            >
+              <img
+                src={assignee.avatar}
+                alt={assignee.name}
+                className="w-7 h-7 rounded-full object-cover"
+              />
+            </span>
+            <span className="text-black font-medium text-sm">Assigned to me</span>
+            <ChevronDown className="w-4 h-4 text-black opacity-80" />
           </div>
         </div>
-        <div className="flex items-center gap-2 ml-2">
-          <button className="p-1 rounded hover:bg-gray-100" title="Download"><Download className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Tag"><Tag className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Assign"><UserCheck className="w-5 h-5 text-gray-500" /></button>
-          <button className="p-1 rounded hover:bg-gray-100" title="Close"><X className="w-5 h-5 text-gray-500" /></button>
-          <button className="ml-2 px-3 py-1 rounded border border-green-200 bg-green-50 text-green-700 font-medium text-sm flex items-center gap-1" style={{ fontWeight: 500 }}>
-            <Check className="w-4 h-4" />
+        {/* Actions */}
+        <div className="flex items-center gap-2 ml-6">
+          <Calendar className="w-5 h-5 text-black opacity-80" />
+          <Tag className="w-5 h-5 text-black opacity-80" />
+          <Ban className="w-5 h-5 text-black opacity-80" />
+          <button
+            className="ml-2 px-4 py-1.5 rounded border border-green-200 bg-white text-green-700 font-semibold text-base flex items-center gap-2 hover:bg-green-50 transition"
+            style={{ fontWeight: 600 }}
+            type="button"
+          >
+            <Check className="w-5 h-5" />
             Close
           </button>
         </div>
@@ -136,7 +197,7 @@ export function ConversationContent({
             </span>
           </div>
           <div className="flex items-center gap-1 text-xs text-gray-500">
-            <Clock className="w-4 h-4 mr-1" />
+            <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24"><path d="M12 8v4l3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/></svg>
             297h 10m
           </div>
         </div>
@@ -167,18 +228,7 @@ export function ConversationContent({
           />
           <div className="flex items-end justify-between mt-2">
             <div className="flex items-center gap-3">
-              <button className="p-0 bg-transparent border-0" type="button" title="Message">
-                <MessageSquare className="w-5 h-5" style={{ color: "#1b8756" }} />
-              </button>
-              <button className="p-0 bg-transparent border-0" type="button" title="Question">
-                <HelpCircle className="w-5 h-5" style={{ color: "#1b8756" }} />
-              </button>
-              <button className="p-0 bg-transparent border-0" type="button" title="Attach file">
-                <Paperclip className="w-5 h-5" style={{ color: "#1b8756" }} />
-              </button>
-              <button className="p-0 bg-transparent border-0" type="button" title="Emoji">
-                <Smile className="w-5 h-5" style={{ color: "#1b8756" }} />
-              </button>
+              {/* ...editor action buttons... */}
             </div>
             <button
               className="p-0 bg-transparent border-0"
@@ -186,7 +236,7 @@ export function ConversationContent({
               title="Send"
               style={{ marginLeft: 8 }}
             >
-              <Send className="w-5 h-5" style={{ color: "#1b8756" }} />
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24"><path d="M22 2L11 13" stroke="#1b8756" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="#1b8756" strokeWidth="2" strokeLinejoin="round"/></svg>
             </button>
           </div>
         </div>
