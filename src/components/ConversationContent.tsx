@@ -10,10 +10,6 @@ import {
   Inbox,
   Mail,
   MailOpen,
-  Smile,
-  Paperclip,
-  Image as ImageIcon,
-  Send,
 } from "lucide-react";
 
 // Helper for initials
@@ -257,41 +253,17 @@ export function ConversationContent({
             value={input}
             onChange={e => setInput(e.target.value)}
           />
-          <div className="flex items-center justify-between mt-2">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                title="Emoji"
-                aria-label="Emoji"
-              >
-                <Smile className="w-5 h-5 text-gray-500" />
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                title="Attach file"
-                aria-label="Attach file"
-              >
-                <Paperclip className="w-5 h-5 text-gray-500" />
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                title="Attach image"
-                aria-label="Attach image"
-              >
-                <ImageIcon className="w-5 h-5 text-gray-500" />
-              </button>
+          <div className="flex items-end justify-between mt-2">
+            <div className="flex items-center gap-3">
+              {/* ...editor action buttons... */}
             </div>
             <button
-              className="p-1 rounded bg-black hover:bg-gray-900 transition"
+              className="p-0 bg-transparent border-0"
               type="button"
               title="Send"
-              aria-label="Send"
               style={{ marginLeft: 8 }}
             >
-              <Send className="w-5 h-5 text-white" />
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24"><path d="M22 2L11 13" stroke="#1b8756" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="#1b8756" strokeWidth="2" strokeLinejoin="round"/></svg>
             </button>
           </div>
         </div>
