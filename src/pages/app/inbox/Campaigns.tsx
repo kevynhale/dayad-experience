@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox } from "lucide-react";
+import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox, Phone, Link as LinkIcon, Code, HelpCircle, Paperclip, Smile, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation, Link } from "react-router-dom";
@@ -115,56 +115,141 @@ function CampaignCreateHeader({
 
   return (
     <div className="px-8 pt-8 pb-8 bg-white border-b border-gray-200">
-      {isEditing ? (
-        <input
-          ref={inputRef}
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          onBlur={handleTitleSave}
-          onKeyDown={handleKeyDown}
-          className="text-xl font-semibold border border-gray-300 rounded px-3 py-2 mb-6 w-auto"
-          style={{ minWidth: '300px', minHeight: '44px' }}
-        />
-      ) : (
-        <button
-          onClick={() => setIsEditing(true)}
-          className="text-xl font-semibold border border-gray-300 rounded px-3 py-2 mb-6 hover:bg-gray-50"
-          style={{ minWidth: '300px', minHeight: '44px', textAlign: 'left' }}
-        >
-          {campaign.title}
-        </button>
-      )}
-
       <div className="w-full">
-        <div className="flex items-center w-full space-x-2">
-          {STEPS.map((_, index) => (
-            <div
-              key={index}
-              className={`h-1 flex-1 rounded-full ${index < currentStepIndex ? 'bg-[#1b8756]' : index === currentStepIndex ? 'bg-[#1b8756]' : 'bg-gray-200'}`}
-            />
-          ))}
+        {isEditing ? (
+          <input
+            ref={inputRef}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onBlur={handleTitleSave}
+            onKeyDown={handleKeyDown}
+            className="text-xl font-semibold border border-gray-300 rounded px-3 py-2 mb-6 w-auto"
+            style={{ minWidth: '300px', minHeight: '44px' }}
+          />
+        ) : (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="text-xl font-semibold border border-transparent rounded px-3 py-2 mb-6 hover:bg-gray-50 hover:border-gray-300"
+            style={{ minWidth: '300px', minHeight: '44px', textAlign: 'left' }}
+          >
+            {campaign.title}
+          </button>
+        )}
+
+        <div className="w-full">
+          <div className="flex items-center w-full space-x-2">
+            {STEPS.map((_, index) => (
+              <div
+                key={index}
+                className={`h-1 flex-1 rounded-full ${index < currentStepIndex ? 'bg-[#1b8756]' : index === currentStepIndex ? 'bg-[#1b8756]' : 'bg-gray-200'}`}
+              />
+            ))}
+          </div>
+          <div className="flex w-full mt-2">
+            {STEPS.map((step, index) => (
+              <div key={step.key} className="flex items-center gap-2" style={{ flex: 1 }}>
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                    index <= currentStepIndex
+                      ? "bg-[#1b8756] text-white"
+                      : "bg-gray-200 text-gray-500"
+                  }`}
+                >
+                  {index + 1}
+                </div>
+                <div
+                  className={`text-sm ${
+                    index <= currentStepIndex ? "text-black font-semibold" : "text-gray-500"
+                  }`}
+                >
+                  {step.label}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex w-full mt-2">
-          {STEPS.map((step, index) => (
-            <div key={step.key} className="flex items-center gap-2" style={{ flex: 1 }}>
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                  index <= currentStepIndex
-                    ? "bg-[#1b8756] text-white"
-                    : "bg-gray-200 text-gray-500"
-                }`}
-              >
-                {index + 1}
-              </div>
-              <div
-                className={`text-sm ${
-                  index <= currentStepIndex ? "text-black font-semibold" : "text-gray-500"
-                }`}
-              >
-                {step.label}
-              </div>
+      </div>
+    </div>
+  );
+}
+
+// --- PhoneMockup component ---
+function PhoneMockup({ message }: { message: string }) {
+  const messageLines = [
+    `GoTo: ${message}`,
+    "Reply STOP for opting out",
+  ];
+
+  return (
+    <div className="flex items-center justify-center w-full py-6">
+      <div
+        className="relative"
+        style={{
+          width: 320,
+          height: 540,
+          background: "#000",
+          borderRadius: 28,
+          boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {/* Camera dot */}
+        <div
+          style={{
+            position: "absolute",
+            top: 12,
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: 16,
+            height: 4,
+            borderRadius: 2,
+            background: "#222",
+            opacity: 0.18,
+          }}
+        />
+        {/* Screen */}
+        <div
+          className="absolute"
+          style={{
+            top: 24,
+            left: 12,
+            right: 12,
+            bottom: 16,
+            background: "#fff",
+            borderRadius: 18,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            padding: "24px 16px",
+          }}
+        >
+          {message ? (
+            <div
+              style={{
+                background: "#eaf6f2",
+                borderRadius: 14,
+                padding: "14px 16px",
+                fontSize: 16,
+                color: "#111",
+                marginBottom: 0,
+                minWidth: 0,
+                maxWidth: 240,
+                wordBreak: "break-word",
+                boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+              }}
+            >
+              {messageLines.map((line, i) => (
+                <div key={i} style={{ marginBottom: i < messageLines.length - 1 ? 10 : 0 }}>{line}</div>
+              ))}
             </div>
-          ))}
+          ) : (
+            <div className="text-center w-full text-gray-500 mt-16">
+              Start writing to preview your campaign message here.
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -311,7 +396,7 @@ function CampaignCreateLayout({
     <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
       {header}
       <div className="flex-1 min-h-0 flex flex-col items-center">
-        <div className="w-full max-w-3xl">{children}</div>
+        <div className="w-full">{children}</div>
       </div>
       {footer}
     </div>
@@ -386,7 +471,7 @@ function CampaignStepPage({
   // Placeholder content for each step
   let content = null;
   if (step === "message") {
-    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">1. Message</h1><div className="text-lg text-gray-700">Edit your campaign message here.</div></div>;
+    content = <MessageStep campaign={campaign} setCampaigns={setCampaigns} />;
   } else if (step === "recipients") {
     content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">2. Recipients</h1><div className="text-lg text-gray-700">Select recipients for your campaign.</div></div>;
   } else if (step === "schedule") {
@@ -413,6 +498,127 @@ function CampaignStepPage({
     >
       {content}
     </CampaignCreateLayout>
+  );
+}
+
+// --- Message Step Content ---
+function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>> }) {
+  const [from, setFrom] = useState(campaign.from || FROM_NUMBER_GROUPS[0].numbers[2].value);
+  const [message, setMessage] = useState(campaign.message);
+  const [saveTemplate, setSaveTemplate] = useState(false);
+  const [fromOpen, setFromOpen] = useState(false);
+
+  const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessage(e.target.value);
+    setCampaigns(prev => prev.map(c => c.id === campaign.id ? { ...c, message: e.target.value } : c));
+  };
+
+  const handleFromChange = (value: string) => {
+    setFrom(value);
+    setCampaigns(prev => prev.map(c => c.id === campaign.id ? { ...c, from: value } : c));
+    setFromOpen(false);
+  };
+
+  const selectedNumber = [...FROM_NUMBER_GROUPS[0].numbers, ...FROM_NUMBER_GROUPS[1].numbers].find(n => n.value === from);
+  const selectedInbox = FROM_NUMBER_GROUPS.find(g => g.numbers.some(n => n.value === from));
+
+  return (
+    <div className="grid grid-cols-2 gap-8 items-center justify-center px-8 py-12">
+      {/* Left Column: Editor */}
+      <div className="flex flex-col gap-4">
+        <h2 className="text-2xl font-bold">Write your message</h2>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+          <Popover open={fromOpen} onOpenChange={setFromOpen}>
+            <PopoverTrigger asChild>
+              <button
+                className="w-full flex items-center justify-between border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+              >
+                <span className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-gray-500" />
+                  {selectedInbox?.label} {selectedNumber?.display}
+                </span>
+                {fromOpen ? <ChevronUp className="w-4 h-4 text-gray-500" /> : <ChevronDown className="w-4 h-4 text-gray-500" />}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="p-0 w-[--radix-popover-trigger-width]">
+              {FROM_NUMBER_GROUPS.map(group => (
+                <div key={group.label} className="p-2">
+                  <div className="px-2 py-1 text-xs font-semibold text-gray-500">{group.label}</div>
+                  {group.numbers.map(num => (
+                    <button
+                      key={num.value}
+                      className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100"
+                      onClick={() => handleFromChange(num.value)}
+                    >
+                      <Phone className="w-4 h-4 text-gray-500" />
+                      {num.display}
+                      {num.value === FROM_NUMBER_GROUPS[0].numbers[2].value && <span className="ml-auto text-xs text-gray-500">My default</span>}
+                    </button>
+                  ))}
+                </div>
+              ))}
+              <div className="border-t border-gray-200 p-2">
+                <button className="w-full text-left px-2 py-1.5 text-green-700 hover:bg-gray-100 rounded">Manage numbers</button>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="border border-gray-300 rounded-lg p-3">
+          <textarea
+            className="w-full border-0 outline-none resize-none text-base"
+            rows={5}
+            placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
+            value={message}
+            onChange={handleMessageChange}
+          />
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center gap-2 text-gray-500">
+              <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-5 h-5" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-5 h-5" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><Code className="w-5 h-5" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-5 h-5" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-5 h-5" /></button>
+            </div>
+            <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-5 h-5 text-gray-500" /></button>
+          </div>
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="save-template"
+              checked={saveTemplate}
+              onChange={e => setSaveTemplate(e.target.checked)}
+              className="w-4 h-4"
+            />
+            <label htmlFor="save-template">Save as a campaign template</label>
+          </div>
+          <div className="flex items-center gap-2 text-gray-500">
+            <span>{message.length} characters</span>
+            <span>·</span>
+            <span>1 credit</span>
+            <HelpCircle className="w-4 h-4" />
+            <Badge className="bg-gray-200 text-gray-700">SMS</Badge>
+          </div>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <LinkIcon className="w-4 h-4 text-gray-500" />
+            <span>Insert a link and track to see how often it's visited.</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span>1 of 5</span>
+            <button>&lt;</button>
+            <button>&gt;</button>
+          </div>
+        </div>
+      </div>
+      {/* Right Column: Phone Preview */}
+      <div>
+        <PhoneMockup message={message} />
+      </div>
+    </div>
   );
 }
 
