@@ -6,7 +6,42 @@ import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "re
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { CampaignCreateHeader } from "@/components/CampaignCreateHeader";
 
-// ... (all helper functions and components as before) ...
+// --- Placeholder for CampaignsListPage ---
+function CampaignsListPage({ campaigns, setCampaigns }: { campaigns: any[]; setCampaigns: (c: any[]) => void }) {
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-4">Campaigns List</h1>
+      <div>
+        {campaigns.map((c) => (
+          <div key={c.id} className="mb-2">
+            <span className="font-semibold">{c.title}</span> - <span>{c.status}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// --- Placeholder for CampaignStepPage ---
+function CampaignStepPage({ campaigns, setCampaigns, step }: { campaigns: any[]; setCampaigns: (c: any[]) => void; step: string }) {
+  const { id } = useParams<{ id: string }>();
+  const campaign = campaigns.find((c: any) => c.id === id);
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-4">Campaign Step: {step}</h1>
+      <div>
+        {campaign ? (
+          <div>
+            <div className="font-semibold">{campaign.title}</div>
+            <div>Status: {campaign.status}</div>
+          </div>
+        ) : (
+          <div>Campaign not found.</div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // --- Main Export: Handles routing for campaign wizard steps ---
 function CampaignsPageRoutes() {
