@@ -1,8 +1,27 @@
 import React, { useState } from "react";
-import { Phone, ArrowDownLeft, ArrowUpRight, Voicemail } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft } from "lucide-react";
 
-// Mock data for calls
-const CALLS = [
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export type Call = {
+  id: number;
+  name: string;
+  type: "missed" | "outgoing" | "incoming";
+  time: string;
+  from: string;
+  to: string;
+  unread: boolean;
+  duration: string | null;
+};
+
+const CALLS: Call[] = [
   {
     id: 1,
     name: "Kevyn Hale",
@@ -35,17 +54,12 @@ const CALLS = [
   },
 ];
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
+type CallListProps = {
+  selectedId: number | null;
+  onSelect: (call: Call | null) => void;
+};
 
-export function CallList() {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+export function CallList({ selectedId, onSelect }: CallListProps) {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const [calls, setCalls] = useState(CALLS);
 
@@ -91,7 +105,7 @@ export function CallList() {
                   ].join(" ")}
                   onMouseEnter={() => setHoveredId(call.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  onClick={() => setSelectedId(call.id)}
+                  onClick={() => onSelect(isSelected ? null : call)}
                   tabIndex={0}
                   style={{
                     position: "relative",
