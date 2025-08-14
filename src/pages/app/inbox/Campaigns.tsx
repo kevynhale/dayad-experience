@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
+import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate, Routes, Route, Navigate } from "react-router-dom";
+import { useNavigate, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // --- Export campaigns array for use in detail page ---
@@ -15,6 +15,7 @@ export const campaigns = [
     status: "Draft",
     from: "+14387006367",
   },
+  // ... rest unchanged ...
   {
     id: "2",
     title: "Sandeep Campaign 2025-04-02",
@@ -73,10 +74,6 @@ export const campaigns = [
   },
 ];
 
-// ... rest of the file unchanged ...
-// (all other code remains as in the previous version, including the main export default function)
-
-
 // Helper to group campaigns by month/year
 function groupCampaignsByMonth(campaigns: typeof campaigns) {
   const groups: Record<string, typeof campaigns> = {};
@@ -102,9 +99,26 @@ const statusOptions = [
   "Draft",
   "Canceled",
 ];
-const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
+
+// --- Demo inbox/number data for the custom popover ---
+const FROM_NUMBER_GROUPS = [
+  {
+    label: "Email Inbox",
+    numbers: [
+      { display: "+1 438 700 6361", value: "+14387006361" },
+      { display: "+1 438 700 6362", value: "+14387006362" },
+      { display: "+1 450 500 8371", value: "+14505008371" },
+    ],
+  },
+  {
+    label: "Héli Chat Queue OLD",
+    numbers: [
+      { display: "+1 438 700 6367", value: "+14387006367" },
+    ],
+  },
+];
 
 // --- CampaignCreateFooter component ---
 function CampaignCreateFooter({
@@ -241,85 +255,54 @@ function CampaignCreateLayout({
   );
 }
 
-// --- Blank pages for campaign creation steps ---
-function CreateMessagePage() {
+// --- Wizard Step Pages ---
+function CampaignStepPage({ step }: { step: "message" | "recipients" | "schedule" | "review" }) {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onNext={() => navigate("../recipients")}
-          showBack={false}
-          showNext={true}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateRecipientsPage() {
-  const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../message")}
-          onNext={() => navigate("../schedule")}
-          showBack={true}
-          showNext={true}
-          backDisabled={false}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateSchedulePage() {
-  const navigate = useNavigate();
-  return (
-    <CampaignCreateLayout
-      footer={
-        <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../recipients")}
-          onNext={() => navigate("../review")}
-          showBack={true}
-          showNext={true}
-          backDisabled={false}
-          nextDisabled={false}
-        />
-      }
-    >
-      {/* Blank content for now */}
-    </CampaignCreateLayout>
-  );
-}
-function CreateReviewPage() {
-  const navigate = useNavigate();
-  function handleSend() {
-    // For now, just go back to campaigns list
-    navigate("/app/inbox/campaigns");
+  // Find campaign by id
+  const campaign = campaigns.find(c => c.id === id);
+
+  // Step order for navigation
+  const steps = ["message", "recipients", "schedule", "review"];
+  const stepIdx = steps.indexOf(step);
+
+  if (!campaign) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-12">
+        <h1 className="text-2xl font-bold text-gray-800 mb-2">Campaign not found</h1>
+        <p className="text-gray-500 mb-4">The campaign you are looking for does not exist.</p>
+        <Button onClick={() => navigate("/app/inbox/campaigns")}>Back to Campaigns</Button>
+      </div>
+    );
   }
+
+  // Placeholder content for each step
+  let content = null;
+  if (step === "message") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">1. Message</h1><div className="text-lg text-gray-700">Edit your campaign message here.</div></div>;
+  } else if (step === "recipients") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">2. Recipients</h1><div className="text-lg text-gray-700">Select recipients for your campaign.</div></div>;
+  } else if (step === "schedule") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">3. Schedule</h1><div className="text-lg text-gray-700">Schedule your campaign.</div></div>;
+  } else if (step === "review") {
+    content = <div className="p-8"><h1 className="text-3xl font-bold mb-2">4. Review</h1><div className="text-lg text-gray-700">Review and send your campaign.</div></div>;
+  }
+
   return (
     <CampaignCreateLayout
       footer={
         <CampaignCreateFooter
           onCancel={() => navigate("/app/inbox/campaigns")}
-          onBack={() => navigate("../schedule")}
-          showBack={true}
-          showNext={false}
-          sendButton={true}
-          onSend={handleSend}
+          onBack={stepIdx > 0 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx - 1]}`) : undefined}
+          onNext={stepIdx < steps.length - 1 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx + 1]}`) : undefined}
+          showBack={stepIdx > 0}
+          showNext={stepIdx < steps.length - 1}
+          sendButton={step === "review"}
+          onSend={step === "review" ? () => navigate("/app/inbox/campaigns") : undefined}
         />
       }
     >
-      {/* Blank content for now */}
+      {content}
     </CampaignCreateLayout>
   );
 }
@@ -330,7 +313,11 @@ function CampaignsListPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [statusOpen, setStatusOpen] = useState(false);
+
+  // --- Custom popover state for From filter ---
+  const [fromPopoverOpen, setFromPopoverOpen] = useState(false);
   const [from, setFrom] = useState("All numbers");
+
   const navigate = useNavigate();
 
   // Filtered campaigns
@@ -358,6 +345,103 @@ function CampaignsListPage() {
       hour12: true,
       timeZoneName: "short",
     });
+  }
+
+  // Handler for "Create campaign" button
+  function handleCreateCampaign() {
+    // Generate a new ID (incremental for demo)
+    const newId = (Math.max(...campaigns.map(c => Number(c.id)), 0) + 1).toString();
+    // In a real app, you'd update state/server here. For demo, just navigate.
+    navigate(`/app/inbox/campaigns/${newId}/message`);
+  }
+
+  // --- Custom popover for From filter ---
+  function renderFromPopover() {
+    return (
+      <Popover open={fromPopoverOpen} onOpenChange={setFromPopoverOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className="flex items-center justify-between min-w-[180px] px-3 py-1.5 rounded border border-gray-300 bg-white text-black text-base font-medium focus:outline-none"
+            style={{
+              fontWeight: 500,
+              fontSize: 15,
+              boxShadow: "none",
+              transition: "border-color 0.15s, box-shadow 0.15s",
+              minHeight: 40,
+            }}
+            aria-haspopup="listbox"
+            aria-expanded={fromPopoverOpen}
+          >
+            <span>{from}</span>
+            <ChevronDown className="w-4 h-4 ml-2 text-gray-700" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="p-0 min-w-[320px] rounded-2xl shadow-2xl border border-gray-100 bg-white"
+          style={{
+            marginTop: 4,
+            padding: 0,
+            boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
+            borderRadius: 16,
+            overflow: "hidden",
+          }}
+        >
+          <div className="py-2 px-4 text-base font-semibold text-gray-900">All numbers</div>
+          <div className="border-t border-gray-200 my-1" />
+          {/* First group */}
+          <div className="px-4 py-2">
+            <div className="flex items-center gap-2 mb-1">
+              <Inbox className="w-4 h-4 text-black" />
+              <span className="font-semibold text-black text-base">Email Inbox</span>
+            </div>
+            {FROM_NUMBER_GROUPS[0].numbers.map(num => (
+              <button
+                key={num.value}
+                className="w-full text-left px-0 py-1 text-base text-gray-900 hover:bg-gray-100 rounded transition"
+                style={{ fontWeight: 400, fontSize: 15 }}
+                onClick={() => {
+                  setFrom(num.value);
+                  setFromPopoverOpen(false);
+                }}
+                tabIndex={0}
+                type="button"
+              >
+                <span className="font-mono">{num.display}</span>
+                <span className="mx-1 text-gray-400">·</span>
+                <span className="font-mono text-gray-400">{num.value}</span>
+              </button>
+            ))}
+          </div>
+          <div className="border-t border-gray-200 my-1" />
+          {/* Second group */}
+          <div className="px-4 py-2">
+            <div className="flex items-center gap-2 mb-1">
+              <Inbox className="w-4 h-4 text-black" />
+              <span className="font-semibold text-black text-base">Héli Chat Queue OLD</span>
+            </div>
+            {FROM_NUMBER_GROUPS[1].numbers.map(num => (
+              <button
+                key={num.value}
+                className="w-full text-left px-0 py-1 text-base text-gray-900 hover:bg-gray-100 rounded transition"
+                style={{ fontWeight: 400, fontSize: 15 }}
+                onClick={() => {
+                  setFrom(num.value);
+                  setFromPopoverOpen(false);
+                }}
+                tabIndex={0}
+                type="button"
+              >
+                <span className="font-mono">{num.display}</span>
+                <span className="mx-1 text-gray-400">·</span>
+                <span className="font-mono text-gray-400">{num.value}</span>
+              </button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
   }
 
   return (
@@ -399,7 +483,7 @@ function CampaignsListPage() {
                 paddingTop: "0.5rem",
                 paddingBottom: "0.5rem",
               }}
-              onClick={() => navigate("create/message")}
+              onClick={handleCreateCampaign}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
@@ -532,15 +616,7 @@ function CampaignsListPage() {
                 </PopoverContent>
               </Popover>
               <span className="text-sm text-gray-700 font-medium ml-4">From</span>
-              <select
-                className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-                value={from}
-                onChange={e => setFrom(e.target.value)}
-              >
-                {fromOptions.map(opt => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </select>
+              {renderFromPopover()}
             </div>
           </div>
         )}
@@ -584,7 +660,7 @@ function CampaignsListPage() {
                             position: "relative",
                           }}
                           tabIndex={0}
-                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}`)}
+                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}/message`)}
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span className="font-semibold text-base text-black">{c.title}</span>
@@ -664,19 +740,23 @@ function CampaignsListPage() {
   );
 }
 
-// --- Main Export: Handles routing for campaign creation steps ---
+// --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
   return (
     <Routes>
       <Route path="/" element={<CampaignsListPage />} />
-      <Route path="create/message" element={<CreateMessagePage />} />
-      <Route path="create/recipients" element={<CreateRecipientsPage />} />
-      <Route path="create/schedule" element={<CreateSchedulePage />} />
-      <Route path="create/review" element={<CreateReviewPage />} />
+      <Route path=":id/message" element={<CampaignStepPage step="message" />} />
+      <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
+      <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
+      <Route path=":id/review" element={<CampaignStepPage step="review" />} />
       {/* Redirects for legacy or mistyped URLs */}
-      <Route path="recipients" element={<Navigate to="create/recipients" replace />} />
-      <Route path="schedule" element={<Navigate to="create/schedule" replace />} />
-      <Route path="review" element={<Navigate to="create/review" replace />} />
+      <Route path="create/message" element={<Navigate to="/" replace />} />
+      <Route path="create/recipients" element={<Navigate to="/" replace />} />
+      <Route path="create/schedule" element={<Navigate to="/" replace />} />
+      <Route path="create/review" element={<Navigate to="/" replace />} />
+      <Route path="recipients" element={<Navigate to="/" replace />} />
+      <Route path="schedule" element={<Navigate to="/" replace />} />
+      <Route path="review" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
