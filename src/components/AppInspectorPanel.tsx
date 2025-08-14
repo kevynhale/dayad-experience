@@ -254,7 +254,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </button>
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" color="#1b8756" />
+            <Users className="w-10 h-10 mb-2" style={{ color: "rgba(0,0,0,.3)" }} />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
@@ -284,7 +284,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </button>
         {recentOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" color="#1b8756" />
+            <Users className="w-10 h-10 mb-2" style={{ color: "rgba(0,0,0,.3)" }} />
             <span className="text-base">Your recent activity will appear here</span>
           </div>
         )}
