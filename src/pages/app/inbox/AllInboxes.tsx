@@ -7,6 +7,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "1",
     name: "Support Team",
+    contactName: "Ava Smith",
     lastMessage: "We'll get back to you soon.",
     lastTime: "10:12 AM",
     group: "Today",
@@ -17,6 +18,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "2",
     name: "VIP Client",
+    contactName: "Liam Johnson",
     lastMessage: "Thank you for your help!",
     lastTime: "9:45 AM",
     group: "Today",
@@ -27,6 +29,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "3",
     name: "Sales",
+    contactName: "Olivia Brown",
     lastMessage: "Can we schedule a call?",
     lastTime: "Yesterday",
     group: "This month",
@@ -37,6 +40,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "4",
     name: "Marketing",
+    contactName: "Noah Lee",
     lastMessage: "Campaign launch update.",
     lastTime: "Jul 10",
     group: "This month",
@@ -47,6 +51,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "5",
     name: "General Inquiries",
+    contactName: "Emma Wilson",
     lastMessage: "How do I reset my password?",
     lastTime: "Jun 28",
     group: "Last month",
@@ -83,7 +88,9 @@ export default function AllInboxes() {
           <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
             <User className="w-8 h-8 text-gray-500" />
           </span>
-          <div className="text-2xl font-bold text-black mb-2">{item.name}</div>
+          <div className="text-2xl font-bold text-black mb-2">
+            {item.contactName || item.name}
+          </div>
           <div className="text-base text-gray-600 mb-4">{item.lastMessage}</div>
           <button
             className="text-blue-700 underline text-base"
