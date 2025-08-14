@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, ChevronDown, ChevronRight, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus } from "lucide-react";
+import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus } from "lucide-react";
 
 export type ConversationListItem = {
   id: string;
@@ -108,7 +108,6 @@ export function ConversationLayout({
 }: ConversationLayoutProps) {
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
-  const [selectedFilter, setSelectedFilter] = React.useState("All");
 
   const filteredMap: typeof groupMap = {};
   groups.forEach((g) => {
@@ -144,7 +143,7 @@ export function ConversationLayout({
       >
         {/* Cleaned up filter bar */}
         <div
-          className="flex flex-wrap items-center gap-2 px-4 pt-4 pb-1"
+          className="flex flex-wrap items-center gap-2 pt-4 pb-1"
           style={{
             background: BG_GRAY,
             minHeight: 0,
@@ -153,48 +152,35 @@ export function ConversationLayout({
             marginBottom: 0,
             border: "none",
             rowGap: 6,
+            paddingLeft: "1rem", // px-4 = 1rem, aligns with cards and group headers
           }}
         >
-          {filterOptions.map((opt, i) => {
-            const isSelected = selectedFilter === opt.label;
-            return (
-              <button
-                key={opt.label}
-                className={`flex items-center gap-1 rounded-full transition-colors
-                  ${isSelected
-                    ? "bg-[#316be8] text-white"
-                    : "bg-white text-gray-700 hover:bg-gray-100"
-                  }
-                `}
-                style={{
-                  fontSize: 13,
-                  fontWeight: 500,
-                  padding: "3px 14px",
-                  border: "none",
-                  minHeight: 0,
-                  minWidth: 0,
-                  boxShadow: "none",
-                  marginRight: 0,
-                  outline: "none",
-                  cursor: "pointer",
-                }}
-                type="button"
-                tabIndex={0}
-                onClick={() => setSelectedFilter(opt.label)}
-              >
-                {opt.plus ? (
-                  <Plus className="w-4 h-4 mr-1" />
-                ) : null}
-                {opt.label}
-                {opt.label !== "Filter" && (
-                  isSelected
-                    ? <ChevronDown className="w-4 h-4 ml-1" />
-                    : <ChevronRight className="w-4 h-4 ml-1" />
-                )}
-                {opt.label === "Filter" && null}
-              </button>
-            );
-          })}
+          {filterOptions.map((opt, i) => (
+            <button
+              key={opt.label}
+              className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
+              style={{
+                fontSize: 13,
+                fontWeight: 500,
+                padding: "3px 14px",
+                border: "none",
+                minHeight: 0,
+                minWidth: 0,
+                boxShadow: "none",
+                marginRight: 0,
+                outline: "none",
+                cursor: "pointer",
+              }}
+              type="button"
+              tabIndex={0}
+            >
+              {opt.plus ? (
+                <Plus className="w-4 h-4 mr-1" />
+              ) : null}
+              {opt.label}
+              <ChevronDown className="w-4 h-4 ml-1" />
+            </button>
+          ))}
         </div>
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
@@ -233,7 +219,7 @@ export function ConversationLayout({
                     {sortDesc ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
-                      <ChevronUp className="w-4 h-4" />
+                      <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
                     )}
                     Newest
                   </button>
