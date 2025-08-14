@@ -15,7 +15,6 @@ import {
   MessageCircle,
   UserSquare2,
   Users2,
-  Phone,
 } from "lucide-react";
 
 function UnreadBadge({ count }: { count: number }) {
@@ -66,37 +65,37 @@ export function InboxInspectorPanel() {
   const inboxes = [
     {
       label: "Unassigned",
-      icon: <UserSquare2 className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <UserSquare2 className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "Assigned to me",
-      icon: <Users2 className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <User className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "Assigned to others",
-      icon: <Users2 className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <Users2 className="w-4 h-4" color="#1b8756" />,
       unread: 0,
     },
     {
       label: "My unreads",
-      icon: <Mail className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <Mail className="w-4 h-4" color="#1b8756" />,
       unread: 9,
     },
     {
       label: "Campaigns Chat Queue",
-      icon: <Phone className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <MessageSquare className="w-4 h-4" color="#1b8756" />,
       unread: 3,
     },
     {
       label: "Email Inbox",
-      icon: <Phone className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <InboxIcon className="w-4 h-4" color="#1b8756" />,
       unread: 2,
     },
     {
       label: "Héli Chat Queue OLD",
-      icon: <Folder className="w-4 h-4 text-gray-500" strokeWidth={1.8} />,
+      icon: <Folder className="w-4 h-4" color="#1b8756" />,
       unread: 4,
     },
   ];
@@ -116,11 +115,6 @@ export function InboxInspectorPanel() {
     children,
     unread,
     isExpandable,
-    iconBoxStyle,
-    iconClassName,
-    labelClassName,
-    rowStyle,
-    rowClassName,
   }: {
     icon: React.ReactNode;
     label: string;
@@ -130,16 +124,11 @@ export function InboxInspectorPanel() {
     children?: React.ReactNode;
     unread?: number;
     isExpandable?: boolean;
-    iconBoxStyle?: React.CSSProperties;
-    iconClassName?: string;
-    labelClassName?: string;
-    rowStyle?: React.CSSProperties;
-    rowClassName?: string;
   }) {
     return (
       <div>
         <div
-          className={`flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none ${rowClassName || ""}`}
+          className="flex items-center w-full px-4 cursor-pointer hover:bg-gray-100 rounded transition select-none"
           style={{
             minHeight: 0,
             paddingTop: ITEM_VERTICAL_PADDING,
@@ -148,19 +137,14 @@ export function InboxInspectorPanel() {
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
             userSelect: "none",
-            ...rowStyle,
           }}
           tabIndex={0}
           onClick={onClick}
           aria-expanded={isExpandable ? open : undefined}
           role={isExpandable ? "button" : undefined}
         >
-          {iconBoxStyle ? (
-            <span style={iconBoxStyle}>{icon}</span>
-          ) : (
-            <span className={iconClassName}>{icon}</span>
-          )}
-          <span className={`flex-1 text-gray-900 ${labelClassName || ""}`} style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT, display: "flex", alignItems: "center" }}>
+          <span style={ICON_BOX_STYLE}>{icon}</span>
+          <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT, display: "flex", alignItems: "center" }}>
             {label}
             {hasChevron ? (
               <span className="ml-2 flex items-center" style={{ width: CARET_WIDTH, minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
@@ -217,50 +201,32 @@ export function InboxInspectorPanel() {
       </div>
       {/* All inboxes section */}
       <MenuRow
-        icon={<InboxIcon className="w-5 h-5 text-white" />}
+        icon={<InboxIcon className="w-4 h-4" color="#1b8756" />}
         label="All inboxes"
         onClick={() => setAllInboxesOpen((v) => !v)}
         open={allInboxesOpen}
         hasChevron
         isExpandable
-        iconBoxStyle={{
-          ...ICON_BOX_STYLE,
-          background: "#1b8756",
-          marginRight: 10,
-        }}
-        labelClassName="font-bold"
-        rowClassName="text-white"
-        rowStyle={{
-          background: "#1b8756",
-          color: "#fff",
-          borderRadius: 6,
-          paddingTop: 8,
-          paddingBottom: 8,
-        }}
       >
         {allInboxesOpen && (
-          <div className="pl-0 pr-0">
+          <div className="pl-10 pr-2">
             {inboxes.map((item) => (
               <div
                 key={item.label}
                 className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
                 style={{
-                  fontSize: 15,
-                  fontWeight: 500,
+                  fontSize: ITEM_FONT_SIZE,
+                  fontWeight: ITEM_FONT_WEIGHT,
                   minHeight: 0,
-                  paddingTop: 3,
-                  paddingBottom: 3,
-                  paddingLeft: 36,
-                  paddingRight: 8,
+                  paddingTop: ITEM_VERTICAL_PADDING,
+                  paddingBottom: ITEM_VERTICAL_PADDING,
                   userSelect: "none",
                 }}
                 tabIndex={0}
               >
-                {/* Child icon: small, gray, no background, no margin */}
-                <span className="mr-2 flex items-center">
-                  {item.icon}
-                </span>
-                <span className="flex-1 text-gray-900 truncate">{item.label}</span>
+                <span style={ICON_BOX_STYLE}>{item.icon}</span>
+                <span className="flex-1 text-gray-900">{item.label}</span>
+                <ChevronPlaceholder />
                 <UnreadBadge count={item.unread} />
               </div>
             ))}
@@ -269,29 +235,29 @@ export function InboxInspectorPanel() {
       </MenuRow>
       {/* Closed conversations */}
       <MenuRow
-        icon={<CheckCircle2 className="w-4 h-4 text-gray-500" strokeWidth={1.8} />}
+        icon={<CheckCircle2 className="w-4 h-4" color="#1b8756" />}
         label="Closed conversations"
       />
       <div className="border-t border-gray-200 my-2" />
       {/* Campaigns */}
       <MenuRow
-        icon={<MessageCircle className="w-4 h-4 text-gray-500" strokeWidth={1.8} />}
+        icon={<MessageCircle className="w-4 h-4" color="#1b8756" />}
         label="Campaigns"
       />
       <div className="border-t border-gray-200 my-2" />
       {/* Direct chats */}
       <MenuRow
-        icon={<Users className="w-4 h-4 text-gray-500" strokeWidth={1.8} />}
+        icon={<Users className="w-4 h-4" color="#1b8756" />}
         label="Direct chats"
       />
       {/* Team chats */}
       <MenuRow
-        icon={<Users2 className="w-4 h-4 text-gray-500" strokeWidth={1.8} />}
+        icon={<Users2 className="w-4 h-4" color="#1b8756" />}
         label="Team chats"
       />
       {/* Favorites */}
       <MenuRow
-        icon={<Star className="w-4 h-4 text-gray-500" strokeWidth={1.8} />}
+        icon={<Star className="w-4 h-4" color="#1b8756" />}
         label="Favorites"
         onClick={() => setFavoritesOpen((v) => !v)}
         open={favoritesOpen}
