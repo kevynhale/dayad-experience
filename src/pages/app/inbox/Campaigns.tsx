@@ -5,22 +5,14 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import CampaignCreateFlow from "./CampaignCreateFlow";
-import { campaigns } from "./campaignsData";
-
-const TOPBAR_HEIGHT = 46; // px, matches AppTopBar height
-const GREEN = "#1b8756";
 
 // ... rest of the file unchanged ...
 
-function CampaignsPage() {
-  const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("Any");
-  const [statusOpen, setStatusOpen] = useState(false);
-  const [from, setFrom] = useState("All numbers");
-  const navigate = useNavigate();
+export default function CampaignsPage() {
+  // ...existing code...
+  const [showCreate, setShowCreate] = useState(false);
 
-  // ...filtered, grouped, etc...
+  // ...existing code...
 
   return (
     <Routes>
@@ -34,12 +26,12 @@ function CampaignsPage() {
               height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
             }}
           >
-            {/* ...header, stats, tabs, filters... */}
+            {/* ...existing campaigns list code... */}
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded"
-                onClick={() => {/* future: open template flow */}}
+                onClick={() => setShowCreate(true)}
               >
                 Create template
               </Button>
@@ -53,7 +45,7 @@ function CampaignsPage() {
                   borderRadius: 6,
                   fontWeight: 600,
                 }}
-                onClick={() => navigate("create")}
+                onClick={() => setShowCreate(true)}
               >
                 <Plus className="w-5 h-5" style={{ color: GREEN }} />
                 Create campaign
@@ -67,5 +59,3 @@ function CampaignsPage() {
     </Routes>
   );
 }
-
-export default CampaignsPage;
