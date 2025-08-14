@@ -393,9 +393,9 @@ function CampaignCreateLayout({
   footer: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
+    <div className="flex flex-col h-full min-h-0 w-full bg-white" style={{ height: `calc(100vh - ${TOPBAR_HEIGHT}px)` }}>
       {header}
-      <div className="flex-1 min-h-0 flex flex-col items-center">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="w-full">{children}</div>
       </div>
       {footer}
@@ -523,7 +523,7 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
   const selectedInbox = FROM_NUMBER_GROUPS.find(g => g.numbers.some(n => n.value === from));
 
   return (
-    <div className="grid grid-cols-2 gap-8 items-center justify-center px-8 py-12">
+    <div className="grid grid-cols-2 gap-4 items-center justify-center px-8 py-12">
       {/* Left Column: Editor */}
       <div className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">Write your message</h2>
@@ -564,15 +564,15 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
             </PopoverContent>
           </Popover>
         </div>
-        <div className="border border-gray-300 rounded-lg p-3">
+        <div className="border border-gray-300 rounded-lg p-3 flex flex-col">
           <textarea
-            className="w-full border-0 outline-none resize-none text-base"
+            className="w-full border-0 outline-none resize-none text-base flex-1"
             rows={5}
             placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
             value={message}
             onChange={handleMessageChange}
           />
-          <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200">
             <div className="flex items-center gap-2 text-gray-500">
               <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-5 h-5" /></button>
               <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-5 h-5" /></button>
