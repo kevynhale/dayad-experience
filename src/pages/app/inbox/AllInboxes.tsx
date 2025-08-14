@@ -32,18 +32,18 @@ function ChannelIcon({ channel }: { channel?: string }) {
   }
 }
 
-// Helper to render assigned user avatar
+// Helper to render assigned user avatar (16x16)
 function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string; name: string } }) {
   if (!assignedUser) return null;
   return (
     <span
-      className="ml-2 flex items-center"
+      className="ml-1 flex items-center"
       title={assignedUser.name}
       style={{
-        width: 24,
-        height: 24,
-        minWidth: 24,
-        minHeight: 24,
+        width: 16,
+        height: 16,
+        minWidth: 16,
+        minHeight: 16,
         borderRadius: "50%",
         overflow: "hidden",
         display: "inline-flex",
@@ -57,15 +57,15 @@ function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string;
           src={assignedUser.avatar}
           alt={assignedUser.name}
           style={{
-            width: 24,
-            height: 24,
+            width: 16,
+            height: 16,
             objectFit: "cover",
             borderRadius: "50%",
             display: "block",
           }}
         />
       ) : (
-        <User className="w-5 h-5 text-gray-400" />
+        <User className="w-4 h-4 text-gray-400" />
       )}
     </span>
   );
@@ -237,7 +237,7 @@ export default function AllInboxes() {
         </span>
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="font-bold text-sm text-black truncate">{item.name}</span>
+            <span className="text-sm text-black truncate">{item.name}</span>
           </div>
           <div
             className="text-sm text-gray-600"
@@ -255,7 +255,7 @@ export default function AllInboxes() {
             }}
           >
             {item.contactName ? (
-              <span className="font-medium text-gray-900">{item.contactName}: </span>
+              <span className="text-gray-900">{item.contactName}: </span>
             ) : null}
             {item.lastMessage}
           </div>
