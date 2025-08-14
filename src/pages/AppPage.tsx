@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -26,7 +26,7 @@ const getAppTabFromPath = (pathname: string) => {
   return "";
 };
 
-function AppLayout({ children }: { children: React.ReactNode }) {
+function AppLayout() {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
 
@@ -49,7 +49,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0 h-full">
-            {children}
+            <Outlet />
           </div>
         </div>
       </div>
@@ -59,8 +59,8 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
 const AppPage = () => {
   return (
-    <AppLayout>
-      <Routes>
+    <Routes>
+      <Route path="/" element={<AppLayout />}>
         <Route index element={<Navigate to="phone" replace />} />
         <Route path="phone" element={<Phone />} />
         <Route path="phone/*" element={<Phone />} />
@@ -72,8 +72,8 @@ const AppPage = () => {
         <Route path="webinars" element={<AppWebinars />} />
         <Route path="analytics" element={<AppAnalytics />} />
         <Route path="*" element={<div className="p-8 text-red-600">Not found</div>} />
-      </Routes>
-    </AppLayout>
+      </Route>
+    </Routes>
   );
 };
 
