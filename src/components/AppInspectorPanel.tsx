@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
+import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -51,6 +52,11 @@ function UnreadBadge({ count, selected }: { count: number; selected: boolean }) 
 
 export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 438-700-6367" }: AppInspectorPanelProps) {
   const location = useLocation();
+
+  // Show InboxInspectorPanel for inbox tab
+  if (tab === "inbox") {
+    return <InboxInspectorPanel />;
+  }
 
   // Only show for phone tab
   if (tab !== "phone") {
