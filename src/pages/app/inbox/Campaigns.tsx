@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical } from "lucide-react";
+import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // Export campaigns array for use in detail page
 export const campaigns = [
@@ -105,6 +106,7 @@ export default function CampaignsPage() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
+  const [statusOpen, setStatusOpen] = useState(false);
   const [from, setFrom] = useState("All numbers");
   const navigate = useNavigate();
 
@@ -236,27 +238,71 @@ export default function CampaignsPage() {
             </div>
             <div className="flex items-center gap-2 ml-auto">
               <span className="text-sm text-gray-700 font-medium">Status</span>
-              <div className="relative">
-                <select
-                  className="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  value={status}
-                  onChange={e => setStatus(e.target.value)}
+              {/* Custom dropdown */}
+              <Popover open={statusOpen} onOpenChange={setStatusOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center justify-between min-w-[120px] px-3 py-2 rounded border border-gray-300 bg-[#e3ebf0] text-black text-base font-medium focus:outline-none"
+                    style={{
+                      fontWeight: 500,
+                      fontSize: 15,
+                      boxShadow: "none",
+                      transition: "border-color 0.15s, box-shadow 0.15s",
+                    }}
+                    aria-haspopup="listbox"
+                    aria-expanded={statusOpen}
+                  >
+                    <span>{status}</span>
+                    <ChevronDown className="w-4 h-4 ml-2 text-gray-700" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="p-0 min-w-[180px] rounded-lg shadow-2xl border border-gray-100 bg-white"
                   style={{
-                    minWidth: 120,
-                    fontSize: 15,
-                    fontWeight: 500,
-                    boxShadow: "none",
+                    marginTop: 4,
+                    padding: 0,
+                    boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
                   }}
-                  aria-label="Filter by status"
                 >
-                  {statusOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                  <ChevronDown className="w-4 h-4" />
-                </span>
-              </div>
+                  <ul className="py-1" role="listbox">
+                    {statusOptions.map(opt => (
+                      <li key={opt}>
+                        <button
+                          type="button"
+                          className={`w-full text-left px-5 py-2 text-base font-normal transition-colors ${
+                            status === opt
+                              ? "bg-[#f5fafd] font-semibold"
+                              : "hover:bg-gray-100"
+                          }`}
+                          style={{
+                            fontWeight: status === opt ? 600 : 400,
+                            color: "#111",
+                            fontSize: 15,
+                            border: "none",
+                            outline: "none",
+                            cursor: "pointer",
+                          }}
+                          onClick={() => {
+                            setStatus(opt);
+                            setStatusOpen(false);
+                          }}
+                          role="option"
+                          aria-selected={status === opt}
+                        >
+                          <span className="flex items-center">
+                            {status === opt && (
+                              <Check className="w-4 h-4 text-[#316be8] mr-2" />
+                            )}
+                            {opt}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </PopoverContent>
+              </Popover>
               <span className="text-sm text-gray-700 font-medium ml-4">From</span>
               <select
                 className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
