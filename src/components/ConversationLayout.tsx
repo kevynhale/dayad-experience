@@ -126,6 +126,14 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
+  // Example filter options (replace with your own as needed)
+  const filterOptions = [
+    { label: "All", active: true },
+    { label: "Team members", active: false },
+    { label: "Inbox", active: false },
+    { label: "Filter", active: false, icon: <Filter className="w-4 h-4 mr-1" /> },
+  ];
+
   return (
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
       {/* Conversation List Panel (middle column) */}
@@ -133,47 +141,44 @@ export function ConversationLayout({
         className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full"
         style={{ background: BG_GRAY, borderRight: "1px solid #e5e7eb" }}
       >
-        {/* Filter bar (single line, no wrap, sticky) */}
+        {/* Cleaned up filter bar */}
         <div
-          className="flex items-center gap-2 px-4 pt-4 pb-2 sticky top-0 z-10"
+          className="flex flex-wrap items-center gap-2 px-4 pt-4 pb-1"
           style={{
             background: BG_GRAY,
-            borderBottom: "1px solid #e5e7eb",
-            minHeight: 48,
-            whiteSpace: "nowrap",
-            overflowX: "auto",
-            flexWrap: "nowrap",
+            minHeight: 0,
+            fontSize: 13,
+            lineHeight: 1.2,
+            marginBottom: 0,
+            border: "none",
+            rowGap: 6,
           }}
         >
-          <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
-            All <ChevronDown className="w-4 h-4 ml-1" />
-          </button>
-          <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
-            Team members <ChevronDown className="w-4 h-4 ml-1" />
-          </button>
-          <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
-            Inbox <ChevronDown className="w-4 h-4 ml-1" />
-          </button>
-          <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
-            <Filter className="w-4 h-4 mr-1" /> Filter
-          </button>
-          <div className="flex-1" />
-          {/* Only render sort control ONCE at the top */}
-          <div className="flex items-center gap-1">
-            <span className="text-sm text-gray-500">Newest</span>
+          {filterOptions.map((opt, i) => (
             <button
-              className="p-1 rounded hover:bg-gray-100"
-              onClick={() => setSortDesc((v) => !v)}
-              aria-label="Sort"
+              key={opt.label}
+              className={`flex items-center gap-1 rounded-full ${
+                opt.active
+                  ? "bg-[#316be8] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+              style={{
+                fontSize: 13,
+                fontWeight: 500,
+                padding: "3px 14px",
+                border: "none",
+                minHeight: 0,
+                minWidth: 0,
+                boxShadow: "none",
+                marginRight: 0,
+              }}
               type="button"
+              tabIndex={0}
             >
-              {sortDesc ? (
-                <ChevronDown className="w-5 h-5 text-gray-700" />
-              ) : (
-                <ChevronUp className="w-5 h-5 text-gray-700" />
-              )}
+              {opt.icon}
+              {opt.label}
             </button>
-          </div>
+          ))}
         </div>
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
@@ -199,8 +204,24 @@ export function ConversationLayout({
           {groups.map((group) =>
             filteredMap[group] && filteredMap[group].length > 0 ? (
               <div key={group} className="mb-2">
-                {/* Group label only */}
-                <div className="text-xs text-gray-500 font-semibold px-4 pt-4 pb-2">{group}</div>
+                {/* Group label and sort control */}
+                <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                  <div className="text-xs text-gray-500 font-semibold">{group}</div>
+                  <button
+                    className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
+                    style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
+                    type="button"
+                    tabIndex={0}
+                    onClick={() => setSortDesc((v) => !v)}
+                  >
+                    {sortDesc ? (
+                      <ChevronDown className="w-4 h-4" />
+                    ) : (
+                      <ChevronUp className="w-4 h-4" />
+                    )}
+                    Newest
+                  </button>
+                </div>
                 <ul className="flex flex-col gap-2 px-2">
                   {filteredMap[group]
                     .sort((a, b) =>
@@ -219,7 +240,6 @@ export function ConversationLayout({
                           style={{
                             background: isSelected ? SELECTED_BG : "#fff",
                             borderLeft: "none",
-                            // Remove box shadow for selected
                             boxShadow: isSelected
                               ? "none"
                               : "0 2px 8px 0 rgba(60,60,60,0.06)",
