@@ -1,7 +1,6 @@
 import React from "react";
 import { MessageSquare, Filter, ChevronDown, ChevronUp, ChevronRight, Users, Inbox, Search } from "lucide-react";
 
-// Types for conversation list and messages
 export type ConversationListItem = {
   id: string;
   name: string;
@@ -9,14 +8,14 @@ export type ConversationListItem = {
   lastMessage?: string;
   lastTime?: string;
   unread?: boolean;
-  group?: string; // e.g. "Today", "This month"
+  group?: string;
   meta?: string;
   isSelected?: boolean;
 };
 
 export type ConversationLayoutProps = {
   list: ConversationListItem[];
-  groups: string[]; // e.g. ["Today", "This month", "Last month", "Older"]
+  groups: string[];
   groupMap: Record<string, ConversationListItem[]>;
   selectedId?: string | null;
   onSelect: (id: string) => void;
@@ -25,6 +24,7 @@ export type ConversationLayoutProps = {
   renderContactPanel?: () => React.ReactNode;
   filters?: React.ReactNode;
   emptyState?: React.ReactNode;
+  showSearch?: boolean;
 };
 
 export function ConversationLayout({
@@ -38,22 +38,22 @@ export function ConversationLayout({
   renderContactPanel,
   filters,
   emptyState,
+  showSearch = true,
 }: ConversationLayoutProps) {
-  // Search/filter state
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
 
-  // Filtered and grouped
   const filteredMap: typeof groupMap = {};
   groups.forEach((g) => {
     filteredMap[g] = (groupMap[g] || []).filter(
       (item) =>
+        !showSearch ||
+        search.trim() === "" ||
         item.name.toLowerCase().includes(search.toLowerCase()) ||
         (item.lastMessage && item.lastMessage.toLowerCase().includes(search.toLowerCase()))
     );
   });
 
-  // Find selected conversation
   const selected = list.find((c) => c.id === selectedId);
 
   return (
@@ -92,23 +92,25 @@ export function ConversationLayout({
             </button>
           </div>
         </div>
-        {/* Search bar */}
-        <div className="px-6 pb-2">
-          <div className="relative w-full">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <Search className="w-5 h-5" />
-            </span>
-            <input
-              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-              placeholder="Search"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              type="text"
-              aria-label="Search"
-              style={{ fontSize: 16 }}
-            />
+        {/* Search bar (optional) */}
+        {showSearch && (
+          <div className="px-6 pb-2">
+            <div className="relative w-full">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <Search className="w-5 h-5" />
+              </span>
+              <input
+                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                placeholder="Search"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                type="text"
+                aria-label="Search"
+                style={{ fontSize: 16 }}
+              />
+            </div>
           </div>
-        </div>
+        )}
         {/* Conversation list */}
         <div className="flex-1 min-h-0 overflow-y-auto px-0 pb-2">
           {groups.map((group) =>

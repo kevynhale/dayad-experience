@@ -70,7 +70,6 @@ export default function AllInboxes() {
 
   const groupMap = groupConversations(MOCK_CONVERSATIONS);
 
-  // Simple conversation renderer
   function renderConversation(item?: ConversationListItem) {
     if (!item) return null;
     return (
@@ -93,7 +92,6 @@ export default function AllInboxes() {
     );
   }
 
-  // Placeholder contact panel (can be replaced with your real contact panel)
   function renderContactPanel() {
     return (
       <div className="flex flex-col items-center justify-center h-full px-6">
@@ -127,6 +125,7 @@ export default function AllInboxes() {
           <div className="text-base text-gray-500">Select a conversation to read.</div>
         </div>
       }
+      showSearch={false}
     />
   );
 }
