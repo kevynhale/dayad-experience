@@ -115,57 +115,56 @@ function CampaignCreateHeader({
 
   return (
     <div className="px-8 pt-8 pb-8 bg-white border-b border-gray-200">
-      <div className="max-w-3xl mx-auto">
-        {isEditing ? (
-          <input
-            ref={inputRef}
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-            onBlur={handleTitleSave}
-            onKeyDown={handleKeyDown}
-            className="text-xl font-semibold border border-gray-300 rounded px-2 py-1 mb-6 w-auto"
-            style={{ minWidth: '300px' }}
-          />
-        ) : (
-          <button
-            onClick={() => setIsEditing(true)}
-            className="text-xl font-semibold border border-gray-300 rounded px-2 py-1 mb-6 hover:bg-gray-50"
-          >
-            {campaign.title}
-          </button>
-        )}
+      {isEditing ? (
+        <input
+          ref={inputRef}
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          onBlur={handleTitleSave}
+          onKeyDown={handleKeyDown}
+          className="text-xl font-semibold border border-gray-300 rounded px-3 py-2 mb-6 w-auto"
+          style={{ minWidth: '300px', minHeight: '44px' }}
+        />
+      ) : (
+        <button
+          onClick={() => setIsEditing(true)}
+          className="text-xl font-semibold border border-gray-300 rounded px-3 py-2 mb-6 hover:bg-gray-50"
+          style={{ minWidth: '300px', minHeight: '44px', textAlign: 'left' }}
+        >
+          {campaign.title}
+        </button>
+      )}
 
-        <div className="w-full">
-          <div className="flex items-center w-full space-x-2">
-            {STEPS.map((_, index) => (
+      <div className="w-full">
+        <div className="flex items-center w-full space-x-2">
+          {STEPS.map((_, index) => (
+            <div
+              key={index}
+              className={`h-1 flex-1 rounded-full ${index < currentStepIndex ? 'bg-[#1b8756]' : index === currentStepIndex ? 'bg-[#1b8756]' : 'bg-gray-200'}`}
+            />
+          ))}
+        </div>
+        <div className="flex w-full mt-2">
+          {STEPS.map((step, index) => (
+            <div key={step.key} className="flex items-center gap-2" style={{ flex: 1 }}>
               <div
-                key={index}
-                className={`h-1 flex-1 rounded-full ${index < currentStepIndex ? 'bg-green-600' : index === currentStepIndex ? 'bg-green-600' : 'bg-gray-200'}`}
-              />
-            ))}
-          </div>
-          <div className="flex w-full mt-2">
-            {STEPS.map((step, index) => (
-              <div key={step.key} className="flex items-center gap-2" style={{ flex: 1 }}>
-                <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                    index <= currentStepIndex
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-200 text-gray-500"
-                  }`}
-                >
-                  {index + 1}
-                </div>
-                <div
-                  className={`text-sm ${
-                    index <= currentStepIndex ? "text-black font-semibold" : "text-gray-500"
-                  }`}
-                >
-                  {step.label}
-                </div>
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                  index <= currentStepIndex
+                    ? "bg-[#1b8756] text-white"
+                    : "bg-gray-200 text-gray-500"
+                }`}
+              >
+                {index + 1}
               </div>
-            ))}
-          </div>
+              <div
+                className={`text-sm ${
+                  index <= currentStepIndex ? "text-black font-semibold" : "text-gray-500"
+                }`}
+              >
+                {step.label}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
