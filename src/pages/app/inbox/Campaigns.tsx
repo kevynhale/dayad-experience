@@ -97,8 +97,13 @@ export default function Campaigns() {
   const grouped = groupCampaignsByMonth(filtered);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full bg-white">
-      <CampaignWizardModal open={wizardOpen} onClose={() => setWizardOpen(false)} />
+    <div className="flex flex-col flex-1 min-h-0 w-full bg-white relative">
+      {/* The campaign wizard is now absolutely positioned inside this relative container */}
+      {wizardOpen && (
+        <div className="absolute inset-0 z-20">
+          <CampaignWizardModal open={wizardOpen} onClose={() => setWizardOpen(false)} />
+        </div>
+      )}
       {/* Sticky header area */}
       <div
         className="z-10"
