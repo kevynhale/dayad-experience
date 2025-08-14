@@ -15,7 +15,7 @@ import React from "react";
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
 import ClosedConversations from "./app/inbox/ClosedConversations";
-import Campaigns from "./app/inbox/Campaigns";
+import CampaignsPageRoutes from "./app/inbox/Campaigns";
 import CampaignDetail from "./app/inbox/CampaignDetail";
 import DirectChats from "./app/inbox/DirectChats";
 import TeamChats from "./app/inbox/TeamChats";
@@ -79,11 +79,12 @@ const AppPage = () => (
       <Route path="phone/*" element={<Phone />} />
       {/* Redirect /app/inbox to /app/inbox/all-inboxes (absolute path to avoid double inbox) */}
       <Route path="inbox" element={<Navigate to="/app/inbox/all-inboxes" replace />} />
+      {/* Campaigns and campaign creation subpages */}
+      <Route path="inbox/campaigns/*" element={<CampaignsPageRoutes />} />
+      <Route path="inbox/campaigns/:id" element={<CampaignDetail />} />
       {/* Flattened App Inbox subpages */}
       <Route path="inbox/all-inboxes" element={<AllInboxes />} />
       <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
-      <Route path="inbox/campaigns" element={<Campaigns />} />
-      <Route path="inbox/campaigns/:id" element={<CampaignDetail />} />
       <Route path="inbox/direct-chats" element={<DirectChats />} />
       <Route path="inbox/team-chats" element={<TeamChats />} />
       {/* Fallback: default AppInbox page */}
