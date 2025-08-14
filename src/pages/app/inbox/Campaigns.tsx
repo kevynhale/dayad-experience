@@ -233,7 +233,7 @@ function CampaignStepPage({
           : c
       )
     );
-    // Optionally show a toast here
+    navigate("/app/inbox/campaigns");
   }
 
   // Cancel handler: if campaign is draft and not saved, remove it
