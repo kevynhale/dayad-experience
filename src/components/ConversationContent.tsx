@@ -54,8 +54,7 @@ export function ConversationContent({
       {/* Thread (scrollable) */}
       <div
         ref={threadRef}
-        className="flex-1 min-h-0 overflow-y-auto px-0 py-0"
-        style={{ background: "#f7f7f7" }}
+        className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-white"
       >
         <div className="max-w-2xl mx-auto px-8 py-6">
           {/* Title and intro */}
