@@ -130,25 +130,24 @@ export function InboxInspectorPanel() {
       </div>
       {/* All inboxes section */}
       <div>
-        <button
-          className="flex items-center w-full px-4 py-2 text-base font-semibold text-black bg-transparent border-0 focus:outline-none"
-          style={{ minHeight: 36, fontWeight: 600, fontSize: 15, textAlign: "left", cursor: "pointer" }}
+        <div
+          className="flex items-center w-full px-4 py-2 text-base font-semibold text-black bg-transparent border-0 focus:outline-none cursor-pointer hover:bg-gray-100 rounded transition"
+          style={{ minHeight: 36, fontWeight: 600, fontSize: 15, textAlign: "left" }}
+          tabIndex={0}
           onClick={() => setAllInboxesOpen((v) => !v)}
           aria-expanded={allInboxesOpen}
-          type="button"
+          role="button"
         >
           <span style={ICON_BOX_STYLE}>
             <InboxIcon className="w-4 h-4 text-[#1b8756]" />
           </span>
-          All inboxes
-          <span className="ml-auto">
-            {allInboxesOpen ? (
-              <ChevronDown className="w-5 h-5 text-gray-700" />
-            ) : (
-              <ChevronRight className="w-5 h-5 text-gray-700" />
-            )}
-          </span>
-        </button>
+          <span className="flex-1 text-gray-900">All inboxes</span>
+          {allInboxesOpen ? (
+            <ChevronDown className="w-5 h-5 text-gray-700" />
+          ) : (
+            <ChevronRight className="w-5 h-5 text-gray-700" />
+          )}
+        </div>
         {allInboxesOpen && (
           <div className="pl-10 pr-2">
             {inboxes.map((item) => (
