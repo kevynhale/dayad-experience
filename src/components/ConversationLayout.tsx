@@ -140,7 +140,7 @@ export function ConversationLayout({
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
       {/* Conversation List Panel (middle column) */}
       <div
-        className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full"
+        className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full px-3"
         style={{ background: BG_GRAY }}
       >
         {/* Filter bar with reset icon */}
@@ -154,7 +154,7 @@ export function ConversationLayout({
             marginBottom: 0,
             border: "none",
             rowGap: 6,
-            paddingLeft: "1rem",
+            // Remove paddingLeft, handled by px-3 above
             alignItems: "flex-start",
           }}
         >
@@ -213,7 +213,7 @@ export function ConversationLayout({
         </div>
         <div style={{ height: 4 }} />
         {showSearch && (
-          <div className="px-4 pb-2">
+          <div className="pb-2">
             <div className="relative w-full">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 <Search className="w-5 h-5" />
@@ -230,11 +230,11 @@ export function ConversationLayout({
             </div>
           </div>
         )}
-        <div className="flex-1 min-h-0 overflow-y-auto px-0 pb-2" style={{ background: BG_GRAY }}>
+        <div className="flex-1 min-h-0 overflow-y-auto pb-2" style={{ background: BG_GRAY }}>
           {groups.map((group) =>
             filteredMap[group] && filteredMap[group].length > 0 ? (
               <div key={group} className="mb-2">
-                <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                <div className="flex items-center justify-between px-0 pt-4 pb-2">
                   <div className="text-xs text-gray-500 font-semibold">{group}</div>
                   {group === "Today" && (
                     <button
@@ -253,7 +253,7 @@ export function ConversationLayout({
                     </button>
                   )}
                 </div>
-                <ul className="flex flex-col gap-2 px-2">
+                <ul className="flex flex-col gap-2 px-0">
                   {filteredMap[group]
                     .sort((a, b) =>
                       sortDesc
@@ -328,7 +328,7 @@ export function ConversationLayout({
         </div>
       </div>
       {/* Conversation Content Panel (right column) */}
-      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, paddingTop: 24, paddingRight: 24 }}>
+      <div className="flex-1 min-w-0 flex flex-col h-full" style={{ background: BG_GRAY, paddingTop: 12, paddingRight: 12 }}>
         {!selectedId ? (
           <div className="flex flex-1 items-center justify-center">
             {emptyState || (
@@ -342,7 +342,7 @@ export function ConversationLayout({
           <div className="flex-1 flex flex-row min-h-0">
             {/* Main conversation area with top/right padding and top border radius */}
             <div
-              className="flex-1 min-w-0 bg-white h-full pt-6 pr-6 rounded-t-2xl"
+              className="flex-1 min-w-0 bg-white h-full pt-3 pr-3 rounded-t-2xl"
               style={{
                 // The className above covers the required styles, but style prop is here for any future customizations
               }}
