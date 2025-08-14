@@ -16,6 +16,7 @@ import {
   UserSquare2,
   Users2,
 } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -65,33 +66,39 @@ const PARENT_ITEMS = [
     label: "All inboxes",
     icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
     hasChevron: true,
+    to: "/inbox/all-inboxes",
   },
   {
     key: "closed-conversations",
     label: "Closed conversations",
     icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
+    to: "/inbox/closed-conversations",
   },
   {
     key: "campaigns",
     label: "Campaigns",
     icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
+    to: "/inbox/campaigns",
   },
   {
     key: "direct-chats",
     label: "Direct chats",
     icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
+    to: "/inbox/direct-chats",
   },
   {
     key: "team-chats",
     label: "Team chats",
     icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
+    to: "/inbox/team-chats",
   },
 ];
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
-  const [selectedParent, setSelectedParent] = useState<string>("all-inboxes");
+  const navigate = useNavigate();
+  const location = useLocation();
 
   // Demo unread counts
   const inboxes = [
@@ -137,13 +144,6 @@ export function InboxInspectorPanel() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
   }
 
-  // Handler for parent selection (replace with navigation as needed)
-  function handleParentSelect(key: string) {
-    setSelectedParent(key);
-    // Placeholder: you can add navigation or page loading here
-    // e.g. navigate(`/inbox/${key}`)
-  }
-
   // Helper: menu row with icon, label, and optional chevron
   function MenuRow({
     icon,
@@ -156,6 +156,7 @@ export function InboxInspectorPanel() {
     isExpandable,
     selected,
     onChevronClick,
+    to,
   }: {
     icon: React.ReactNode;
     label: string;
@@ -167,6 +168,7 @@ export function InboxInspectorPanel() {
     isExpandable?: boolean;
     selected?: boolean;
     onChevronClick?: (e: React.MouseEvent) => void;
+    to?: string;
   }) {
     const iconBoxStyle = {
       ...ICON_BOX_STYLE,
@@ -244,6 +246,18 @@ export function InboxInspectorPanel() {
     );
   }
 
+  // Determine which parent is selected based on the current route
+  function getSelectedParentKey() {
+    for (const item of PARENT_ITEMS) {
+      if (item.to && location.pathname.startsWith(item.to)) {
+        return item.key;
+      }
+    }
+    // Default to all-inboxes if no match
+    return "all-inboxes";
+  }
+  const selectedParent = getSelectedParentKey();
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -290,8 +304,10 @@ export function InboxInspectorPanel() {
               open={allInboxesOpen}
               isExpandable
               selected={selectedParent === item.key}
-              onClick={() => {
-                handleParentSelect(item.key);
+              to={item.to}
+              onClick={e => {
+                // Navigate to the route
+                if (item.to) navigate(item.to);
                 setAllInboxesOpen((v) => !v);
               }}
               onChevronClick={e => {
@@ -356,7 +372,10 @@ export function InboxInspectorPanel() {
             icon={item.icon}
             label={item.label}
             selected={selectedParent === item.key}
-            onClick={() => handleParentSelect(item.key)}
+            to={item.to}
+            onClick={() => {
+              if (item.to) navigate(item.to);
+            }}
           />
         );
       })}
