@@ -31,7 +31,7 @@ const AppPage = () => {
   const tab = getAppTabFromPath(location.pathname);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col h-full min-h-0 bg-white">
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
@@ -50,7 +50,7 @@ const AppPage = () => {
         </div>
         {/* Main content fills the rest */}
         <div className="flex-1 min-h-0 flex">
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 h-full">
             <Routes>
               <Route index element={<Navigate to="phone" replace />} />
               <Route path="phone" element={<Phone />} />
@@ -62,7 +62,8 @@ const AppPage = () => {
               <Route path="contact-center" element={<AppContactCenter />} />
               <Route path="webinars" element={<AppWebinars />} />
               <Route path="analytics" element={<AppAnalytics />} />
-              {/* Remove fallback route here */}
+              {/* Catch-all: redirect any unknown subroute (including /app) to /app/phone */}
+              <Route path="*" element={<Navigate to="phone" replace />} />
             </Routes>
           </div>
         </div>
