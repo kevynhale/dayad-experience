@@ -219,9 +219,10 @@ export function ConversationLayout({
                           style={{
                             background: isSelected ? SELECTED_BG : "#fff",
                             borderLeft: "none",
+                            // Remove box shadow for selected
                             boxShadow: isSelected
-                              ? "0 2px 8px 0 rgba(60,60,60,0.06)"
-                              : "none",
+                              ? "none"
+                              : "0 2px 8px 0 rgba(60,60,60,0.06)",
                             minHeight: 76,
                             marginBottom: 0,
                             padding: "0.7rem 1rem 0.7rem 0.7rem",
