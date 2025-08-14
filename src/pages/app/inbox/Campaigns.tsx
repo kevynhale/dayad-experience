@@ -75,6 +75,7 @@ function groupCampaignsByMonth(campaigns: Campaign[]) {
 const statusOptions = ["Any", "Draft", "Sent"];
 const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
+const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
 
 export default function Campaigns() {
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
@@ -96,13 +97,14 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
-  // Sticky header heights (px): header+stats+tabs+filters
-  // Header: 56, Stats: 88, Tabs: 48, Filters: 56 (approx)
-  // We'll use sticky for each section, stacking them
-  // But for simplicity, wrap all header sections in a single sticky div
-
   return (
-    <div className="flex flex-col h-full w-full bg-white">
+    <div
+      className="flex flex-col min-h-0 h-full w-full bg-white"
+      style={{
+        maxHeight: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+        height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+      }}
+    >
       {/* Sticky header area */}
       <div
         className="z-10"
