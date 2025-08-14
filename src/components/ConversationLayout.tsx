@@ -93,6 +93,23 @@ export function ConversationLayout({
           <button className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-200 text-sm font-medium bg-white hover:bg-gray-50">
             <Filter className="w-4 h-4 mr-1" /> Filter
           </button>
+          <div className="flex-1" />
+          {/* Only render sort control ONCE at the top */}
+          <div className="flex items-center gap-1">
+            <span className="text-sm text-gray-500">Newest</span>
+            <button
+              className="p-1 rounded hover:bg-gray-100"
+              onClick={() => setSortDesc((v) => !v)}
+              aria-label="Sort"
+              type="button"
+            >
+              {sortDesc ? (
+                <ChevronDown className="w-5 h-5 text-gray-700" />
+              ) : (
+                <ChevronUp className="w-5 h-5 text-gray-700" />
+              )}
+            </button>
+          </div>
         </div>
         {/* Search bar (optional, not shown in All Inboxes) */}
         {showSearch && (
@@ -118,25 +135,8 @@ export function ConversationLayout({
           {groups.map((group) =>
             filteredMap[group] && filteredMap[group].length > 0 ? (
               <div key={group} className="mb-2">
-                {/* Group label and sort control on same line */}
-                <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                  <div className="text-xs text-gray-500 font-semibold">{group}</div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm text-gray-500">Newest</span>
-                    <button
-                      className="p-1 rounded hover:bg-gray-100"
-                      onClick={() => setSortDesc((v) => !v)}
-                      aria-label="Sort"
-                      type="button"
-                    >
-                      {sortDesc ? (
-                        <ChevronDown className="w-5 h-5 text-gray-700" />
-                      ) : (
-                        <ChevronUp className="w-5 h-5 text-gray-700" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+                {/* Group label only */}
+                <div className="text-xs text-gray-500 font-semibold px-4 pt-4 pb-2">{group}</div>
                 <ul className="flex flex-col gap-2 px-2">
                   {filteredMap[group]
                     .sort((a, b) =>
@@ -149,7 +149,7 @@ export function ConversationLayout({
                       return (
                         <li
                           key={item.id}
-                          className={`flex items-center gap-3 cursor-pointer transition rounded-xl
+                          className={`flex items-center gap-3 cursor-pointer transition rounded-md
                             ${isSelected ? "" : "hover:shadow-sm"}
                           `}
                           style={{
@@ -160,15 +160,15 @@ export function ConversationLayout({
                             boxShadow: isSelected
                               ? "0 2px 8px 0 rgba(60,60,60,0.06)"
                               : "none",
-                            minHeight: 64,
+                            minHeight: 72,
                             marginBottom: 0,
-                            padding: "0.5rem 1rem",
+                            padding: "0.75rem 1rem",
                           }}
                           tabIndex={0}
                           onClick={() => onSelect(item.id)}
                         >
-                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-10 h-10 text-gray-500 font-bold text-lg">
-                            <Users className="w-6 h-6" />
+                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base">
+                            <Users className="w-5 h-5" />
                           </span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
@@ -179,7 +179,9 @@ export function ConversationLayout({
                                 </span>
                               )}
                             </div>
-                            <div className="text-sm text-gray-700 truncate">{item.lastMessage}</div>
+                            <div className="text-sm text-gray-700 truncate whitespace-normal leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                              {item.lastMessage}
+                            </div>
                           </div>
                           <div className="flex flex-col items-end gap-1 min-w-[60px]">
                             <span className="text-xs text-gray-500">{item.lastTime}</span>
