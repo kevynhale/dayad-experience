@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
-import { User, Mail, Smartphone, MessageCircle, Facebook } from "lucide-react";
+import { User, Mail, Smartphone, MessageCircle, Facebook, MailOpen } from "lucide-react";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -107,7 +107,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     lastMessage: "Can we schedule a call?",
     lastTime: "Yesterday",
     group: "This month",
-    unread: false,
+    unread: true,
     meta: "5 members",
     channel: "webchat",
     assignedUser: {
@@ -155,8 +155,12 @@ const GROUPS = ["Today", "This month", "Last month"];
 export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showContactPanel, setShowContactPanel] = useState(false);
+  const [conversations, setConversations] = useState(MOCK_CONVERSATIONS);
 
-  const groupMap = groupConversations(MOCK_CONVERSATIONS);
+  // Track hovered conversation id
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const groupMap = groupConversations(conversations);
 
   function renderConversation(item?: ConversationListItem) {
     if (!item) return null;
@@ -194,16 +198,30 @@ export default function AllInboxes() {
     );
   }
 
-  // Custom list item renderer to add green line for unread, all corners rounded, channel icon, and assigned user avatar
+  // Toggle unread state for a conversation
+  function handleToggleUnread(id: string) {
+    setConversations(prev =>
+      prev.map(conv =>
+        conv.id === id ? { ...conv, unread: !conv.unread } : conv
+      )
+    );
+  }
+
+  // Custom list item renderer to add hover state, action icon, etc.
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
+    const isHovered = hoveredId === item.id;
+    const bgColor = isHovered
+      ? "#e9ecef"
+      : isSelected
+      ? "#eaf4ef"
+      : "#fff";
+
     return (
       <li
         key={item.id}
-        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
-          ${isSelected ? "" : "hover:shadow-sm"}
-        `}
+        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md`}
         style={{
-          background: isSelected ? "#eaf4ef" : "#fff",
+          background: bgColor,
           borderLeft: "none",
           boxShadow: isSelected
             ? "none"
@@ -216,6 +234,8 @@ export default function AllInboxes() {
         }}
         tabIndex={0}
         onClick={onClick}
+        onMouseEnter={() => setHoveredId(item.id)}
+        onMouseLeave={() => setHoveredId(null)}
       >
         {/* Green line for unread, inset so border radius is visible */}
         {item.unread && (
@@ -261,12 +281,41 @@ export default function AllInboxes() {
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
-          <span className="text-xs text-gray-500 flex items-center">
-            {item.lastTime}
-            <span className="ml-2 flex items-center" style={{ height: 16 }}>
-              <ChannelIcon channel={item.channel} />
-              <AssignedUserAvatar assignedUser={item.assignedUser} />
-            </span>
+          <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
+            {isHovered ? (
+              <button
+                type="button"
+                aria-label={item.unread ? "Mark as read" : "Mark as unread"}
+                onClick={e => {
+                  e.stopPropagation();
+                  handleToggleUnread(item.id);
+                }}
+                className="flex items-center justify-center rounded-lg shadow border border-gray-200 bg-white hover:bg-gray-100 transition"
+                style={{
+                  width: 32,
+                  height: 32,
+                  minWidth: 32,
+                  minHeight: 32,
+                  boxShadow: "0 2px 8px 0 rgba(60,60,60,0.10)",
+                  marginRight: -4,
+                }}
+                tabIndex={0}
+              >
+                {item.unread ? (
+                  <MailOpen className="w-5 h-5 text-black" />
+                ) : (
+                  <Mail className="w-5 h-5 text-black" />
+                )}
+              </button>
+            ) : (
+              <>
+                {item.lastTime}
+                <span className="ml-2 flex items-center" style={{ height: 16 }}>
+                  <ChannelIcon channel={item.channel} />
+                  <AssignedUserAvatar assignedUser={item.assignedUser} />
+                </span>
+              </>
+            )}
           </span>
         </div>
       </li>
@@ -275,7 +324,7 @@ export default function AllInboxes() {
 
   return (
     <ConversationLayout
-      list={MOCK_CONVERSATIONS}
+      list={conversations}
       groups={GROUPS}
       groupMap={groupMap}
       selectedId={selectedId}
@@ -295,7 +344,6 @@ export default function AllInboxes() {
         </div>
       }
       showSearch={false}
-      // Custom prop for list item rendering
       renderListItem={renderListItem}
     />
   );
