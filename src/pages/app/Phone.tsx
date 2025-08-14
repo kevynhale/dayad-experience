@@ -297,8 +297,8 @@ function EmptyDetailsPanel() {
   );
 }
 
-// Main Calls tab content
-function CallsTab() {
+// Main Phone tab content (always Calls for now)
+export default function Phone() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
@@ -336,9 +336,4 @@ function CallsTab() {
       }
     />
   );
-}
-
-export default function Phone() {
-  // For now, only implement Calls tab
-  return <CallsTab />;
 }
