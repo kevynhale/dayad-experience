@@ -111,6 +111,8 @@ function CampaignCreateFooter({
   showNext = true,
   nextDisabled = false,
   backDisabled = false,
+  sendButton = false,
+  onSend,
 }: {
   onCancel?: () => void;
   onBack?: () => void;
@@ -119,6 +121,8 @@ function CampaignCreateFooter({
   showNext?: boolean;
   nextDisabled?: boolean;
   backDisabled?: boolean;
+  sendButton?: boolean;
+  onSend?: () => void;
 }) {
   return (
     <div
@@ -133,7 +137,7 @@ function CampaignCreateFooter({
         paddingBottom: 18,
       }}
     >
-      <div className="flex items-center justify-between w-full">
+      <div className="flex items-center justify-between w-full max-w-5xl mx-auto">
         {/* Left: Cancel */}
         <div>
           <button
@@ -150,7 +154,7 @@ function CampaignCreateFooter({
             Cancel
           </button>
         </div>
-        {/* Right: Save draft, Back, Next */}
+        {/* Right: Save draft, Back, Next/Send */}
         <div className="flex items-center gap-2">
           <span className="text-base font-semibold mr-4" style={{ color: "#111" }}>
             Save draft
@@ -174,7 +178,25 @@ function CampaignCreateFooter({
               Back
             </button>
           )}
-          {showNext && (
+          {sendButton ? (
+            <button
+              type="button"
+              className="px-7 py-2 rounded text-[17px] font-semibold"
+              style={{
+                background: "#111",
+                color: "#fff",
+                minWidth: 140,
+                border: "none",
+                cursor: "pointer",
+                transition: "background 0.15s, color 0.15s",
+                fontWeight: 700,
+                fontSize: 18,
+              }}
+              onClick={onSend}
+            >
+              Send campaign
+            </button>
+          ) : showNext ? (
             <button
               type="button"
               className="px-5 py-2 rounded text-[17px] font-semibold"
@@ -192,9 +214,25 @@ function CampaignCreateFooter({
             >
               Next
             </button>
-          )}
+          ) : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+// --- CampaignCreateLayout: sticky footer in view, not window ---
+function CampaignCreateLayout({
+  children,
+  footer,
+}: {
+  children: React.ReactNode;
+  footer: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col h-full min-h-0 w-full max-w-3xl mx-auto bg-white" style={{ minHeight: "calc(100vh - 46px)" }}>
+      <div className="flex-1 min-h-0">{children}</div>
+      {footer}
     </div>
   );
 }
@@ -203,65 +241,82 @@ function CampaignCreateFooter({
 function CreateMessagePage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh]">
-      <div className="flex-1" />
-      <CampaignCreateFooter
-        onCancel={() => navigate("/app/inbox/campaigns")}
-        onNext={() => navigate("../recipients")}
-        showBack={false}
-        showNext={true}
-        nextDisabled={false}
-      />
-    </div>
+    <CampaignCreateLayout
+      footer={
+        <CampaignCreateFooter
+          onCancel={() => navigate("/app/inbox/campaigns")}
+          onNext={() => navigate("../recipients")}
+          showBack={false}
+          showNext={true}
+          nextDisabled={false}
+        />
+      }
+    >
+      {/* Blank content for now */}
+    </CampaignCreateLayout>
   );
 }
 function CreateRecipientsPage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh]">
-      <div className="flex-1" />
-      <CampaignCreateFooter
-        onCancel={() => navigate("/app/inbox/campaigns")}
-        onBack={() => navigate("../message")}
-        onNext={() => navigate("../schedule")}
-        showBack={true}
-        showNext={true}
-        backDisabled={false}
-        nextDisabled={false}
-      />
-    </div>
+    <CampaignCreateLayout
+      footer={
+        <CampaignCreateFooter
+          onCancel={() => navigate("/app/inbox/campaigns")}
+          onBack={() => navigate("../message")}
+          onNext={() => navigate("../schedule")}
+          showBack={true}
+          showNext={true}
+          backDisabled={false}
+          nextDisabled={false}
+        />
+      }
+    >
+      {/* Blank content for now */}
+    </CampaignCreateLayout>
   );
 }
 function CreateSchedulePage() {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col min-h-[60vh]">
-      <div className="flex-1" />
-      <CampaignCreateFooter
-        onCancel={() => navigate("/app/inbox/campaigns")}
-        onBack={() => navigate("../recipients")}
-        onNext={() => navigate("../review")}
-        showBack={true}
-        showNext={true}
-        backDisabled={false}
-        nextDisabled={false}
-      />
-    </div>
+    <CampaignCreateLayout
+      footer={
+        <CampaignCreateFooter
+          onCancel={() => navigate("/app/inbox/campaigns")}
+          onBack={() => navigate("../recipients")}
+          onNext={() => navigate("../review")}
+          showBack={true}
+          showNext={true}
+          backDisabled={false}
+          nextDisabled={false}
+        />
+      }
+    >
+      {/* Blank content for now */}
+    </CampaignCreateLayout>
   );
 }
 function CreateReviewPage() {
   const navigate = useNavigate();
+  function handleSend() {
+    // For now, just go back to campaigns list
+    navigate("/app/inbox/campaigns");
+  }
   return (
-    <div className="flex flex-col min-h-[60vh]">
-      <div className="flex-1" />
-      <CampaignCreateFooter
-        onCancel={() => navigate("/app/inbox/campaigns")}
-        onBack={() => navigate("../schedule")}
-        showBack={true}
-        showNext={false}
-        backDisabled={false}
-      />
-    </div>
+    <CampaignCreateLayout
+      footer={
+        <CampaignCreateFooter
+          onCancel={() => navigate("/app/inbox/campaigns")}
+          onBack={() => navigate("../schedule")}
+          showBack={true}
+          showNext={false}
+          sendButton={true}
+          onSend={handleSend}
+        />
+      }
+    >
+      {/* Blank content for now */}
+    </CampaignCreateLayout>
   );
 }
 
