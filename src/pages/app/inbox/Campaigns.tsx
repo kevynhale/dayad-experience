@@ -9,10 +9,14 @@ import CampaignCreateFlow from "./CampaignCreateFlow";
 // ... rest of the file unchanged ...
 
 export default function CampaignsPage() {
-  // ...existing code...
-  const [showCreate, setShowCreate] = useState(false);
+  const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("Any");
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [from, setFrom] = useState("All numbers");
+  const navigate = useNavigate();
 
-  // ...existing code...
+  // ...filtered, grouped, etc...
 
   return (
     <Routes>
@@ -26,12 +30,12 @@ export default function CampaignsPage() {
               height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
             }}
           >
-            {/* ...existing campaigns list code... */}
+            {/* ...header, stats, tabs, filters... */}
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 className="border-gray-300 text-black font-medium px-4 py-2 text-base rounded"
-                onClick={() => setShowCreate(true)}
+                onClick={() => {/* future: open template flow */}}
               >
                 Create template
               </Button>
@@ -45,7 +49,7 @@ export default function CampaignsPage() {
                   borderRadius: 6,
                   fontWeight: 600,
                 }}
-                onClick={() => setShowCreate(true)}
+                onClick={() => navigate("create")}
               >
                 <Plus className="w-5 h-5" style={{ color: GREEN }} />
                 Create campaign
