@@ -1,6 +1,6 @@
-import React from "react";
-import { Phone, Voicemail, Printer, Users, Grid3x3 } from "lucide-react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronUp } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | string;
@@ -65,6 +65,10 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
     );
   }
 
+  // Collapsible state for Favorites and Recent activity
+  const [favoritesOpen, setFavoritesOpen] = useState(true);
+  const [recentOpen, setRecentOpen] = useState(true);
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -128,7 +132,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   minHeight: 33,
                   height: 33,
                   fontWeight: 700,
-                  fontSize: 13,
+                  fontSize: 15,
                   textDecoration: "none",
                   cursor: "pointer",
                   paddingTop: 0,
@@ -160,7 +164,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   style={{
                     color: (active) ? "#fff" : "#111",
                     fontWeight: 700,
-                    fontSize: 13,
+                    fontSize: 15,
                     letterSpacing: 0,
                   }}
                 >
@@ -172,26 +176,64 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
         </nav>
       </div>
       {/* Favorites */}
-      <div className="px-5 pt-6 pb-2">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-lg font-semibold">▼</span>
-          <span className="text-base font-semibold">Favorites</span>
-        </div>
-        <div className="flex flex-col items-center text-center text-gray-400 py-4">
-          <Users className="w-10 h-10 mb-2" />
-          <span className="text-base">Your favorite contacts will appear here</span>
-        </div>
+      <div className="px-0 pt-6 pb-2">
+        <button
+          className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
+          style={{
+            minHeight: 33,
+            fontWeight: 700,
+            fontSize: 15,
+            textAlign: "left",
+            cursor: "pointer",
+            background: "none",
+          }}
+          onClick={() => setFavoritesOpen((v) => !v)}
+          aria-expanded={favoritesOpen}
+          type="button"
+        >
+          {favoritesOpen ? (
+            <ChevronDown className="w-5 h-5 text-gray-700" />
+          ) : (
+            <ChevronUp className="w-5 h-5 text-gray-700" style={{ transform: "rotate(180deg)" }} />
+          )}
+          <span>Favorites</span>
+        </button>
+        {favoritesOpen && (
+          <div className="flex flex-col items-center text-center text-gray-400 py-4">
+            <Users className="w-10 h-10 mb-2" />
+            <span className="text-base">Your favorite contacts will appear here</span>
+          </div>
+        )}
       </div>
       {/* Recent activity */}
-      <div className="px-5 pt-2 pb-2">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-lg font-semibold">▼</span>
-          <span className="text-base font-semibold">Recent activity</span>
-        </div>
-        <div className="flex flex-col items-center text-center text-gray-400 py-4">
-          <Users className="w-10 h-10 mb-2" />
-          <span className="text-base">Your recent activity will appear here</span>
-        </div>
+      <div className="px-0 pt-2 pb-2">
+        <button
+          className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
+          style={{
+            minHeight: 33,
+            fontWeight: 700,
+            fontSize: 15,
+            textAlign: "left",
+            cursor: "pointer",
+            background: "none",
+          }}
+          onClick={() => setRecentOpen((v) => !v)}
+          aria-expanded={recentOpen}
+          type="button"
+        >
+          {recentOpen ? (
+            <ChevronDown className="w-5 h-5 text-gray-700" />
+          ) : (
+            <ChevronUp className="w-5 h-5 text-gray-700" style={{ transform: "rotate(180deg)" }} />
+          )}
+          <span>Recent activity</span>
+        </button>
+        {recentOpen && (
+          <div className="flex flex-col items-center text-center text-gray-400 py-4">
+            <Users className="w-10 h-10 mb-2" />
+            <span className="text-base">Your recent activity will appear here</span>
+          </div>
+        )}
       </div>
       {/* Spacer */}
       <div className="flex-1" />
