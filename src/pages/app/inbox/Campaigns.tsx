@@ -13,6 +13,8 @@ type Campaign = {
   date: Date;
   status: string;
   from: string;
+  currentStep?: string; // "message" | "recipients" | "schedule" | "review"
+  saved?: boolean; // true if user hit Save draft
 };
 
 // --- Helper to group campaigns by month/year ---
@@ -66,6 +68,7 @@ function CampaignCreateFooter({
   onCancel,
   onBack,
   onNext,
+  onSaveDraft,
   showBack = true,
   showNext = true,
   nextDisabled = false,
@@ -76,6 +79,7 @@ function CampaignCreateFooter({
   onCancel?: () => void;
   onBack?: () => void;
   onNext?: () => void;
+  onSaveDraft?: () => void;
   showBack?: boolean;
   showNext?: boolean;
   nextDisabled?: boolean;
@@ -115,9 +119,14 @@ function CampaignCreateFooter({
         </div>
         {/* Right: Save draft, Back, Next/Send */}
         <div className="flex items-center gap-2">
-          <span className="text-base font-semibold mr-4" style={{ color: "#111" }}>
+          <button
+            className="text-base font-semibold mr-4"
+            style={{ color: "#111" }}
+            type="button"
+            onClick={onSaveDraft}
+          >
             Save draft
-          </span>
+          </button>
           {showBack && (
             <button
               type="button"
@@ -215,6 +224,42 @@ function CampaignStepPage({
   const steps = ["message", "recipients", "schedule", "review"];
   const stepIdx = steps.indexOf(step);
 
+  // Save draft handler
+  function handleSaveDraft() {
+    setCampaigns(prev =>
+      prev.map(c =>
+        c.id === id
+          ? { ...c, status: "Draft", saved: true, currentStep: step }
+          : c
+      )
+    );
+    // Optionally show a toast here
+  }
+
+  // Cancel handler: if campaign is draft and not saved, remove it
+  function handleCancel() {
+    setCampaigns(prev => {
+      const c = prev.find(c => c.id === id);
+      if (c && c.status === "Draft" && !c.saved) {
+        return prev.filter(c => c.id !== id);
+      }
+      return prev;
+    });
+    navigate("/app/inbox/campaigns");
+  }
+
+  // On step change, update currentStep in campaign
+  React.useEffect(() => {
+    setCampaigns(prev =>
+      prev.map(c =>
+        c.id === id
+          ? { ...c, currentStep: step }
+          : c
+      )
+    );
+    // eslint-disable-next-line
+  }, [id, step]);
+
   if (!campaign) {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-12">
@@ -241,9 +286,10 @@ function CampaignStepPage({
     <CampaignCreateLayout
       footer={
         <CampaignCreateFooter
-          onCancel={() => navigate("/app/inbox/campaigns")}
+          onCancel={handleCancel}
           onBack={stepIdx > 0 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx - 1]}`) : undefined}
           onNext={stepIdx < steps.length - 1 ? () => navigate(`/app/inbox/campaigns/${id}/${steps[stepIdx + 1]}`) : undefined}
+          onSaveDraft={handleSaveDraft}
           showBack={stepIdx > 0}
           showNext={stepIdx < steps.length - 1}
           sendButton={step === "review"}
@@ -313,9 +359,23 @@ function CampaignsListPage({
       date: new Date(),
       status: "Draft",
       from: "",
+      currentStep: "message",
+      saved: false,
     };
     setCampaigns(prev => [...prev, newCampaign]);
     navigate(`/app/inbox/campaigns/${newId}/message`);
+  }
+
+  // Handler for clicking a campaign in the list
+  function handleCampaignClick(c: Campaign) {
+    if (c.status === "Draft") {
+      // Go to last incomplete step or first step
+      const step = c.currentStep || "message";
+      navigate(`/app/inbox/campaigns/${c.id}/${step}`);
+    } else {
+      // Go to overview (review) page
+      navigate(`/app/inbox/campaigns/${c.id}/review`);
+    }
   }
 
   // --- Custom popover for From filter ---
@@ -623,7 +683,7 @@ function CampaignsListPage({
                             position: "relative",
                           }}
                           tabIndex={0}
-                          onClick={() => navigate(`/app/inbox/campaigns/${c.id}/message`)}
+                          onClick={() => handleCampaignClick(c)}
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span className="font-semibold text-base text-black">{c.title}</span>
@@ -714,6 +774,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-06-27T12:03:00-06:00"),
       status: "Draft",
       from: "+14387006367",
+      currentStep: "message",
+      saved: true,
     },
     {
       id: "2",
@@ -722,6 +784,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-04-02T07:47:00-06:00"),
       status: "Draft",
       from: "+14387006367",
+      currentStep: "message",
+      saved: true,
     },
     {
       id: "3",
@@ -730,6 +794,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-03-12T12:05:00-06:00"),
       status: "Sent",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
     {
       id: "4",
@@ -738,6 +804,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-03-12T12:05:00-06:00"),
       status: "Sent",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
     {
       id: "5",
@@ -746,6 +814,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-02-10T10:00:00-06:00"),
       status: "Paused",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
     {
       id: "6",
@@ -754,6 +824,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-02-15T10:00:00-06:00"),
       status: "Scheduled",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
     {
       id: "7",
@@ -762,6 +834,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-02-16T10:00:00-06:00"),
       status: "Sending",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
     {
       id: "8",
@@ -770,6 +844,8 @@ export default function CampaignsPageRoutes() {
       date: new Date("2025-02-17T10:00:00-06:00"),
       status: "Canceled",
       from: "+14387006367",
+      currentStep: "review",
+      saved: true,
     },
   ]);
 
