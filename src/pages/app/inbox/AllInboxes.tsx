@@ -167,30 +167,6 @@ export default function AllInboxes() {
 
   const groupMap = groupConversations(conversations);
 
-  function renderConversation(item?: ConversationListItem) {
-    if (!item) return null;
-    return (
-      <div className="flex flex-col h-full w-full items-center justify-center">
-        <div className="flex flex-col items-center mt-24">
-          <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-            <User className="w-8 h-8 text-gray-500" />
-          </span>
-          <div className="text-2xl font-bold text-black mb-2">
-            {item.contactName || item.name}
-          </div>
-          <div className="text-base text-gray-600 mb-4">{item.lastMessage}</div>
-          <button
-            className="text-blue-700 underline text-base"
-            onClick={() => setShowContactPanel((v) => !v)}
-            type="button"
-          >
-            {showContactPanel ? "Hide contact panel" : "Show contact panel"}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   function renderContactPanel() {
     return (
       <div className="flex flex-col items-center justify-center h-full px-6">
@@ -288,7 +264,7 @@ export default function AllInboxes() {
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
           <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
             {/* On hover: hide timestamp, show action icon to the left of channel icon */}
-            {isHovered ? (
+            {hoveredId === item.id ? (
               <>
                 <button
                   type="button"
@@ -348,7 +324,6 @@ export default function AllInboxes() {
         setSelectedId(id);
         setShowContactPanel(false);
       }}
-      // Remove renderConversation to use default ConversationViewport!
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
       emptyState={
