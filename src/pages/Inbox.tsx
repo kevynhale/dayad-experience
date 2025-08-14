@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, Outlet, useParams } from "react-router-dom";
-import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
+import { InboxTertiaryMenu } from "@/components/InboxTertiaryMenu";
 import Inboxes from "./Inbox/Inboxes";
 import InboxDetail from "./Inbox/InboxDetail";
 import EngageSettings from "./Inbox/EngageSettings";
@@ -16,19 +16,7 @@ const InboxLayout = () => {
 
   return (
     <div className="flex h-full min-h-0">
-      <div
-        className="h-full"
-        style={{
-          position: "sticky",
-          top: 0,
-          alignSelf: "flex-start",
-          zIndex: 20,
-          minWidth: 220,
-          maxWidth: 320,
-        }}
-      >
-        <InboxInspectorPanel />
-      </div>
+      <InboxTertiaryMenu />
       <div className="flex-1 min-w-0 h-full bg-white" style={{ overflow: "auto" }}>
         {/* Pass inboxes and setInboxes to all children via context or props */}
         <Outlet context={{ inboxes, setInboxes }} />
