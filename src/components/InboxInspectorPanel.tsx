@@ -66,31 +66,31 @@ const PARENT_ITEMS = [
     label: "All inboxes",
     icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
     hasChevron: true,
-    to: "/inbox/all-inboxes",
+    to: "/app/inbox/all-inboxes",
   },
   {
     key: "closed-conversations",
     label: "Closed conversations",
     icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/inbox/closed-conversations",
+    to: "/app/inbox/closed-conversations",
   },
   {
     key: "campaigns",
     label: "Campaigns",
     icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/inbox/campaigns",
+    to: "/app/inbox/campaigns",
   },
   {
     key: "direct-chats",
     label: "Direct chats",
     icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/inbox/direct-chats",
+    to: "/app/inbox/direct-chats",
   },
   {
     key: "team-chats",
     label: "Team chats",
     icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/inbox/team-chats",
+    to: "/app/inbox/team-chats",
   },
 ];
 
