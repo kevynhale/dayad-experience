@@ -4,7 +4,7 @@ import AppLayout from "./app/AppLayout";
 const AppPage = () => {
   return (
     <Routes>
-      <Route path="*" element={<AppLayout />} />
+      <Route path="/*" element={<AppLayout />} />
     </Routes>
   );
 };

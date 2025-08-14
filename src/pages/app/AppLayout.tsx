@@ -60,6 +60,8 @@ export default function AppLayout() {
               <Route path="contact-center" element={<AppContactCenter />} />
               <Route path="webinars" element={<AppWebinars />} />
               <Route path="analytics" element={<AppAnalytics />} />
+              {/* fallback for unknown subroutes */}
+              <Route path="*" element={<div className="p-8 text-red-600">Not found</div>} />
             </Routes>
           </div>
         </div>
