@@ -141,7 +141,11 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       <div
         className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full px-3"
-        style={{ background: BG_GRAY }}
+        style={{
+          background: BG_GRAY,
+          maxHeight: "calc(100vh - 46px)",
+          height: "calc(100vh - 46px)",
+        }}
       >
         {/* Filter bar with reset icon */}
         <div
