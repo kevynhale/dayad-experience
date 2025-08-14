@@ -45,6 +45,7 @@ const DARK_GREEN = "#1b8756";
 const DARKER_GREEN = "#176e47";
 const LIGHT_GREEN = "rgba(27,135,86,.1)";
 const WHITE = "#fff";
+const GRAY_BG = "#f7f7f7";
 const ICON_BOX_STYLE = {
   width: 25,
   height: 25,
@@ -302,7 +303,7 @@ export function InboxInspectorPanel() {
         minWidth: 0,
         borderRight: "1px solid #e5e7eb",
         boxSizing: "border-box",
-        background: "#f7f7f7",
+        background: GRAY_BG,
       }}
     >
       {/* Header and new message button with tight padding */}
@@ -370,7 +371,7 @@ export function InboxInspectorPanel() {
               onRowMouseLeave={() => setAllInboxesHover(false)}
             >
               {allInboxesOpen && (
-                <div className="pl-10 pr-2 bg-white">
+                <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
                   {inboxes.map((child) => (
                     <div
                       key={child.label}
