@@ -1,4 +1,4 @@
-import { Outlet, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
@@ -33,7 +33,7 @@ const getAppTabFromPath = (pathname: string) => {
   return "";
 };
 
-const AppPage = () => {
+function AppLayout() {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
 
@@ -56,23 +56,29 @@ const AppPage = () => {
         </div>
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
-            <Routes>
-              <Route index element={<Navigate to="phone" replace />} />
-              <Route path="phone/*" element={<Phone />} />
-              <Route path="inbox/*" element={<AppInbox />} />
-              <Route path="meetings/*" element={<AppMeetings />} />
-              <Route path="engage/*" element={<AppEngage />} />
-              <Route path="contacts/*" element={<AppContacts />} />
-              <Route path="contact-center/*" element={<AppContactCenter />} />
-              <Route path="webinars/*" element={<AppWebinars />} />
-              <Route path="analytics/*" element={<AppAnalytics />} />
-              <Route path="*" element={<AppHome />} />
-            </Routes>
+            <Outlet />
           </div>
         </div>
       </div>
     </div>
   );
-};
+}
+
+const AppPage = () => (
+  <Routes>
+    <Route element={<AppLayout />}>
+      <Route index element={<Navigate to="phone" replace />} />
+      <Route path="phone/*" element={<Phone />} />
+      <Route path="inbox/*" element={<AppInbox />} />
+      <Route path="meetings/*" element={<AppMeetings />} />
+      <Route path="engage/*" element={<AppEngage />} />
+      <Route path="contacts/*" element={<AppContacts />} />
+      <Route path="contact-center/*" element={<AppContactCenter />} />
+      <Route path="webinars/*" element={<AppWebinars />} />
+      <Route path="analytics/*" element={<AppAnalytics />} />
+      <Route path="*" element={<AppHome />} />
+    </Route>
+  </Routes>
+);
 
 export default AppPage;
