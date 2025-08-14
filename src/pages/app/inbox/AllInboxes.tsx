@@ -32,18 +32,61 @@ function ChannelIcon({ channel }: { channel?: string }) {
   }
 }
 
+// Helper to render assigned user avatar
+function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string; name: string } }) {
+  if (!assignedUser) return null;
+  return (
+    <span
+      className="ml-2 flex items-center"
+      title={assignedUser.name}
+      style={{
+        width: 24,
+        height: 24,
+        minWidth: 24,
+        minHeight: 24,
+        borderRadius: "50%",
+        overflow: "hidden",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#eee",
+      }}
+    >
+      {assignedUser.avatar ? (
+        <img
+          src={assignedUser.avatar}
+          alt={assignedUser.name}
+          style={{
+            width: 24,
+            height: 24,
+            objectFit: "cover",
+            borderRadius: "50%",
+            display: "block",
+          }}
+        />
+      ) : (
+        <User className="w-5 h-5 text-gray-400" />
+      )}
+    </span>
+  );
+}
+
 // Mock data for demonstration
 const MOCK_CONVERSATIONS: ConversationListItem[] = [
   {
     id: "1",
-    name: "Support Team",
-    contactName: "Ava Smith",
-    lastMessage: "We'll get back to you soon.",
-    lastTime: "10:12 AM",
+    name: "+1 438-816-9322",
+    contactName: "Adolfo Farias",
+    lastMessage: "test",
+    lastTime: "5 days ago",
     group: "Today",
-    unread: true, // This conversation is unread
-    meta: "3 members",
-    channel: "email",
+    unread: false,
+    meta: "1 member",
+    channel: "sms",
+    assignedUser: {
+      name: "Kevyn Hale",
+      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+    },
   },
   {
     id: "2",
@@ -55,6 +98,7 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     unread: false,
     meta: "1 member",
     channel: "sms",
+    // No assigned user
   },
   {
     id: "3",
@@ -66,6 +110,10 @@ const MOCK_CONVERSATIONS: ConversationListItem[] = [
     unread: false,
     meta: "5 members",
     channel: "webchat",
+    assignedUser: {
+      name: "Ava Smith",
+      avatar: "https://randomuser.me/api/portraits/women/44.jpg",
+    },
   },
   {
     id: "4",
@@ -146,7 +194,7 @@ export default function AllInboxes() {
     );
   }
 
-  // Custom list item renderer to add green line for unread, with all corners rounded
+  // Custom list item renderer to add green line for unread, all corners rounded, channel icon, and assigned user avatar
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
     return (
       <li
@@ -206,6 +254,9 @@ export default function AllInboxes() {
               wordBreak: "break-word",
             }}
           >
+            {item.contactName ? (
+              <span className="font-medium text-gray-900">{item.contactName}: </span>
+            ) : null}
             {item.lastMessage}
           </div>
         </div>
@@ -214,6 +265,7 @@ export default function AllInboxes() {
             {item.lastTime}
             <span className="ml-2 flex items-center" style={{ height: 16 }}>
               <ChannelIcon channel={item.channel} />
+              <AssignedUserAvatar assignedUser={item.assignedUser} />
             </span>
           </span>
         </div>
