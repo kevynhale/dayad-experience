@@ -106,19 +106,6 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   const [favoritesOpen, setFavoritesOpen] = useState(true);
   const [recentOpen, setRecentOpen] = useState(true);
 
-  // Icon box style
-  const ICON_BOX_STYLE = {
-    width: 25,
-    height: 25,
-    background: LIGHT_GREEN,
-    borderRadius: 6,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 3,
-    flexShrink: 0,
-  };
-
   return (
     <aside
       className="flex flex-col h-full"
@@ -165,6 +152,19 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
               (tabItem.key === "calls" && selectedTab === "calls" && location.pathname === "/app/phone") ||
               (tabItem.key !== "calls" && location.pathname.startsWith(tabItem.path));
             const unread = UNREAD_COUNTS[tabItem.key as keyof typeof UNREAD_COUNTS] || 0;
+            // Icon box background: white if selected, else green tint
+            const iconBoxStyle = {
+              width: 25,
+              height: 25,
+              background: active ? "#fff" : "rgba(27,135,86,.1)",
+              borderRadius: 6,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 3,
+              flexShrink: 0,
+              transition: "background 0.15s",
+            };
             return (
               <NavLink
                 key={tabItem.key}
@@ -196,12 +196,10 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   transition: "background 0.15s, color 0.15s",
                 }}
               >
-                {/* Icon in larger box */}
+                {/* Icon in box */}
                 <span
                   className="flex items-center justify-center rounded"
-                  style={{
-                    ...ICON_BOX_STYLE,
-                  }}
+                  style={iconBoxStyle}
                 >
                   <tabItem.icon
                     className="w-4 h-4"
