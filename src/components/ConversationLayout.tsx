@@ -2,6 +2,9 @@ import React from "react";
 import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
 import { ConversationPanel } from "./ConversationPanel";
 
+// Add missing BG_GRAY definition
+const BG_GRAY = "#f7f7f7";
+
 // ...rest of imports and types unchanged...
 
 export function ConversationLayout({
