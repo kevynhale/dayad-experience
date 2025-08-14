@@ -62,8 +62,6 @@ const AppPage = () => {
               <Route path="contact-center" element={<AppContactCenter />} />
               <Route path="webinars" element={<AppWebinars />} />
               <Route path="analytics" element={<AppAnalytics />} />
-              {/* Catch-all: redirect any unknown subroute (including /app) to /app/phone */}
-              <Route path="*" element={<Navigate to="phone" replace />} />
             </Routes>
           </div>
         </div>
