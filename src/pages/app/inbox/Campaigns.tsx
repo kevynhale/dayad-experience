@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import CampaignCreate from "./CampaignCreate";
 
 // Mock campaign data
 type CampaignStatus = "Draft" | "Sent";
@@ -81,6 +82,7 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
   const [from, setFrom] = useState("All numbers");
+  const [showCreate, setShowCreate] = useState(false);
 
   // Filtered campaigns
   let filtered = campaigns;
@@ -96,10 +98,15 @@ export default function Campaigns() {
 
   const grouped = groupCampaignsByMonth(filtered);
 
-  // Sticky header heights (px): header+stats+tabs+filters
-  // Header: 56, Stats: 88, Tabs: 48, Filters: 56 (approx)
-  // We'll use sticky for each section, stacking them
-  // But for simplicity, wrap all header sections in a single sticky div
+  // If creating, show the campaign creation flow fullscreen
+  if (showCreate) {
+    return (
+      <CampaignCreate
+        onCancel={() => setShowCreate(false)}
+        onSaveDraft={() => setShowCreate(false)}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col h-full w-full bg-white">
@@ -130,6 +137,7 @@ export default function Campaigns() {
                 borderRadius: 6,
                 fontWeight: 600,
               }}
+              onClick={() => setShowCreate(true)}
             >
               <Plus className="w-5 h-5" style={{ color: GREEN }} />
               Create campaign
@@ -225,7 +233,7 @@ export default function Campaigns() {
           grouped.length === 0 ? (
             <div className="py-12 text-center text-gray-500 border-b">
               You haven't sent any campaigns this month.{" "}
-              <button className="text-black underline font-medium">Create a campaign</button>
+              <button className="text-black underline font-medium" onClick={() => setShowCreate(true)}>Create a campaign</button>
             </div>
           ) : (
             grouped.map(([month, items]) => (

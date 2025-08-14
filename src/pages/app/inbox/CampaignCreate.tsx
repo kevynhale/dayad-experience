@@ -179,7 +179,13 @@ function Stepper({ step, setStep, completed }: { step: number; setStep: (n: numb
 }
 
 // Main Campaign Creation Flow
-export default function CampaignCreate() {
+export default function CampaignCreate({
+  onCancel,
+  onSaveDraft,
+}: {
+  onCancel?: () => void;
+  onSaveDraft?: () => void;
+}) {
   const [step, setStep] = useState(2); // Start at Finalize step for demo
   const [sendOption, setSendOption] = useState("now");
   const [customDate, setCustomDate] = useState("");
@@ -190,8 +196,12 @@ export default function CampaignCreate() {
   const completed = [step > 0, step > 1, step > 2, step > 3];
 
   // Navigation actions
-  function handleCancel() {}
-  function handleSaveDraft() {}
+  function handleCancel() {
+    if (onCancel) onCancel();
+  }
+  function handleSaveDraft() {
+    if (onSaveDraft) onSaveDraft();
+  }
   function handleBack() { setStep(s => Math.max(0, s - 1)); }
   function handleNext() { setStep(s => Math.min(3, s + 1)); }
 
