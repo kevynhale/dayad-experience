@@ -179,8 +179,8 @@ export function InboxInspectorPanel() {
           className="flex items-center w-full px-4 cursor-pointer transition select-none"
           style={{
             minHeight: 0,
-            paddingTop: ITEM_VERTICAL_PADDING,
-            paddingBottom: ITEM_VERTICAL_PADDING,
+            paddingTop: ITEM_FONT_WEIGHT,
+            paddingBottom: ITEM_FONT_WEIGHT,
             fontWeight: ITEM_FONT_WEIGHT,
             fontSize: ITEM_FONT_SIZE,
             textAlign: "left",
@@ -244,6 +244,7 @@ export function InboxInspectorPanel() {
     );
   }
 
+  // Render parent items with dividers only above and below "Campaigns"
   return (
     <aside
       className="flex flex-col h-full"
@@ -278,8 +279,27 @@ export function InboxInspectorPanel() {
           <ChevronDown className="w-4 h-4 ml-auto" />
         </button>
       </div>
-      {/* Parent items */}
-      {PARENT_ITEMS.map((item) => {
+      {/* Parent items with dividers only above and below Campaigns */}
+      {PARENT_ITEMS.map((item, idx) => {
+        // Divider above Campaigns
+        if (item.key === "campaigns") {
+          return (
+            <React.Fragment key={item.key}>
+              <div className="my-2 border-t border-gray-200" />
+              <MenuRow
+                icon={item.icon}
+                label={item.label}
+                hasChevron={item.hasChevron}
+                open={undefined}
+                isExpandable={false}
+                selected={selectedParent === item.key}
+                onClick={() => handleParentSelect(item.key)}
+              />
+              <div className="my-2 border-t border-gray-200" />
+            </React.Fragment>
+          );
+        }
+        // All inboxes (with chevron and children)
         if (item.key === "all-inboxes") {
           return (
             <MenuRow
@@ -350,6 +370,7 @@ export function InboxInspectorPanel() {
             </MenuRow>
           );
         }
+        // Other parent items
         return (
           <MenuRow
             key={item.key}
@@ -360,7 +381,6 @@ export function InboxInspectorPanel() {
           />
         );
       })}
-      <div className="border-t border-gray-200 my-2" />
       {/* Favorites */}
       <MenuRow
         icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
@@ -373,7 +393,7 @@ export function InboxInspectorPanel() {
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
-            <Users className="w-10 h-10 mb-2" color={DARK_GREEN} />
+            <Users className="w-10 h-10 mb-2" style={{ color: "rgba(0,0,0,.3)" }} />
             <span className="text-base">Your favorite contacts will appear here</span>
           </div>
         )}
