@@ -55,6 +55,7 @@ const ICON_BOX_STYLE = {
 const ITEM_FONT_SIZE = 15;
 const ITEM_FONT_WEIGHT = 500;
 const ITEM_VERTICAL_PADDING = 6; // px, for compactness
+const CARET_WIDTH = 24; // px, width for chevron placeholder
 
 export function InboxInspectorPanel() {
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
@@ -98,6 +99,11 @@ export function InboxInspectorPanel() {
       unread: 4,
     },
   ];
+
+  // Helper: chevron placeholder for alignment
+  function ChevronPlaceholder() {
+    return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
+  }
 
   return (
     <aside
@@ -157,7 +163,7 @@ export function InboxInspectorPanel() {
           <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
             All inboxes
           </span>
-          <span className="ml-2 flex items-center">
+          <span className="ml-2 flex items-center" style={{ minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
             {allInboxesOpen ? (
               <ChevronDown className="w-5 h-5 text-gray-700" />
             ) : (
@@ -183,6 +189,7 @@ export function InboxInspectorPanel() {
               >
                 <span style={ICON_BOX_STYLE}>{item.icon}</span>
                 <span className="flex-1 text-gray-900">{item.label}</span>
+                <ChevronPlaceholder />
                 <UnreadBadge count={item.unread} />
               </div>
             ))}
@@ -205,7 +212,8 @@ export function InboxInspectorPanel() {
           <span style={ICON_BOX_STYLE}>
             <CheckCircle2 className="w-4 h-4 text-[#1b8756]" />
           </span>
-          Closed conversations
+          <span className="flex-1">Closed conversations</span>
+          <ChevronPlaceholder />
         </div>
       </div>
       <div className="border-t border-gray-200 my-2" />
@@ -225,7 +233,8 @@ export function InboxInspectorPanel() {
           <span style={ICON_BOX_STYLE}>
             <MessageCircle className="w-4 h-4 text-[#1b8756]" />
           </span>
-          Campaigns
+          <span className="flex-1">Campaigns</span>
+          <ChevronPlaceholder />
         </div>
       </div>
       <div className="border-t border-gray-200 my-2" />
@@ -245,7 +254,8 @@ export function InboxInspectorPanel() {
           <span style={ICON_BOX_STYLE}>
             <Users className="w-4 h-4 text-[#1b8756]" />
           </span>
-          Direct chats
+          <span className="flex-1">Direct chats</span>
+          <ChevronPlaceholder />
         </div>
       </div>
       {/* Team chats */}
@@ -264,7 +274,8 @@ export function InboxInspectorPanel() {
           <span style={ICON_BOX_STYLE}>
             <Users2 className="w-4 h-4 text-[#1b8756]" />
           </span>
-          Team chats
+          <span className="flex-1">Team chats</span>
+          <ChevronPlaceholder />
         </div>
       </div>
       {/* Favorites */}
@@ -291,7 +302,7 @@ export function InboxInspectorPanel() {
           <span className="flex-1 text-gray-900" style={{ fontSize: ITEM_FONT_SIZE, fontWeight: ITEM_FONT_WEIGHT }}>
             Favorites
           </span>
-          <span className="ml-2 flex items-center">
+          <span className="ml-2 flex items-center" style={{ minWidth: CARET_WIDTH, justifyContent: "flex-end" }}>
             {favoritesOpen ? (
               <ChevronDown className="w-5 h-5 text-gray-700" />
             ) : (
