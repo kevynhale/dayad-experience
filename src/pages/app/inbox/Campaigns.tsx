@@ -102,18 +102,167 @@ const fromOptions = ["All numbers", "+1 438 700 6367"];
 const GREEN = "#1b8756";
 const TOPBAR_HEIGHT = 46; // px, matches your layout's top bar
 
+// --- CampaignCreateFooter component ---
+function CampaignCreateFooter({
+  onCancel,
+  onBack,
+  onNext,
+  showBack = true,
+  showNext = true,
+  nextDisabled = false,
+  backDisabled = false,
+}: {
+  onCancel?: () => void;
+  onBack?: () => void;
+  onNext?: () => void;
+  showBack?: boolean;
+  showNext?: boolean;
+  nextDisabled?: boolean;
+  backDisabled?: boolean;
+}) {
+  return (
+    <div
+      className="sticky bottom-0 left-0 right-0 bg-white z-30"
+      style={{
+        borderTop: "1px solid #cfd8dc",
+        minHeight: 72,
+        boxShadow: "0 0.5px 0 0 #e5e7eb",
+        paddingLeft: 24,
+        paddingRight: 24,
+        paddingTop: 18,
+        paddingBottom: 18,
+      }}
+    >
+      <div className="flex items-center justify-between w-full">
+        {/* Left: Cancel */}
+        <div>
+          <button
+            type="button"
+            className="px-5 py-2 rounded border border-gray-300 bg-white text-[17px] font-semibold"
+            style={{
+              color: GREEN,
+              borderColor: "#b2dfdb",
+              minWidth: 100,
+              transition: "background 0.15s, color 0.15s",
+            }}
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+        </div>
+        {/* Right: Save draft, Back, Next */}
+        <div className="flex items-center gap-2">
+          <span className="text-base font-semibold mr-4" style={{ color: "#111" }}>
+            Save draft
+          </span>
+          {showBack && (
+            <button
+              type="button"
+              className="px-5 py-2 rounded border border-gray-300 bg-white text-[17px] font-semibold"
+              style={{
+                color: "#888",
+                background: backDisabled ? "#f5f5f5" : "#fff",
+                cursor: backDisabled ? "not-allowed" : "pointer",
+                opacity: backDisabled ? 0.6 : 1,
+                minWidth: 100,
+                borderColor: "#cfd8dc",
+                transition: "background 0.15s, color 0.15s",
+              }}
+              onClick={onBack}
+              disabled={backDisabled}
+            >
+              Back
+            </button>
+          )}
+          {showNext && (
+            <button
+              type="button"
+              className="px-5 py-2 rounded text-[17px] font-semibold"
+              style={{
+                background: nextDisabled ? "#e0e0e0" : "#111",
+                color: nextDisabled ? "#888" : "#fff",
+                minWidth: 100,
+                border: "none",
+                cursor: nextDisabled ? "not-allowed" : "pointer",
+                opacity: nextDisabled ? 0.7 : 1,
+                transition: "background 0.15s, color 0.15s",
+              }}
+              onClick={onNext}
+              disabled={nextDisabled}
+            >
+              Next
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // --- Blank pages for campaign creation steps ---
 function CreateMessagePage() {
-  return <div className="p-8 text-2xl font-bold">Create Campaign: Message (blank)</div>;
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col min-h-[60vh]">
+      <div className="flex-1" />
+      <CampaignCreateFooter
+        onCancel={() => navigate("/app/inbox/campaigns")}
+        onNext={() => navigate("../recipients")}
+        showBack={false}
+        showNext={true}
+        nextDisabled={false}
+      />
+    </div>
+  );
 }
 function CreateRecipientsPage() {
-  return <div className="p-8 text-2xl font-bold">Create Campaign: Recipients (blank)</div>;
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col min-h-[60vh]">
+      <div className="flex-1" />
+      <CampaignCreateFooter
+        onCancel={() => navigate("/app/inbox/campaigns")}
+        onBack={() => navigate("../message")}
+        onNext={() => navigate("../schedule")}
+        showBack={true}
+        showNext={true}
+        backDisabled={false}
+        nextDisabled={false}
+      />
+    </div>
+  );
 }
 function CreateSchedulePage() {
-  return <div className="p-8 text-2xl font-bold">Create Campaign: Schedule (blank)</div>;
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col min-h-[60vh]">
+      <div className="flex-1" />
+      <CampaignCreateFooter
+        onCancel={() => navigate("/app/inbox/campaigns")}
+        onBack={() => navigate("../recipients")}
+        onNext={() => navigate("../review")}
+        showBack={true}
+        showNext={true}
+        backDisabled={false}
+        nextDisabled={false}
+      />
+    </div>
+  );
 }
 function CreateReviewPage() {
-  return <div className="p-8 text-2xl font-bold">Create Campaign: Review (blank)</div>;
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col min-h-[60vh]">
+      <div className="flex-1" />
+      <CampaignCreateFooter
+        onCancel={() => navigate("/app/inbox/campaigns")}
+        onBack={() => navigate("../schedule")}
+        showBack={true}
+        showNext={false}
+        backDisabled={false}
+      />
+    </div>
+  );
 }
 
 // --- Main Campaigns List Page ---
