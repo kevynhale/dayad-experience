@@ -69,7 +69,7 @@ const AppPage = () => {
         <Route path="contact-center" element={<AppContactCenter />} />
         <Route path="webinars" element={<AppWebinars />} />
         <Route path="analytics" element={<AppAnalytics />} />
-        <Route path="*" element={<div className="p-8 text-red-600">Not found</div>} />
+        <Route path="*" element={<div className="p-8 text-red-600">Not founds</div>} />
       </Route>
     </Routes>
   );
