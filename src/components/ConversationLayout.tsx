@@ -53,7 +53,7 @@ function ChannelIcon({ channel }: { channel?: string }) {
       return <MessageCircle {...iconProps} />;
     default:
       // Always reserve space for the icon
-      return null;
+      return <span style={{ width: 16, height: 16, display: "inline-block" }} />;
   }
 }
 
@@ -242,12 +242,6 @@ export function ConversationLayout({
                             <div className="flex items-center gap-2 mb-0.5">
                               <span className="font-semibold text-base text-black truncate">{item.name}</span>
                             </div>
-                            <div className="flex items-center gap-2 min-h-[20px]">
-                              <span className="text-xs text-gray-500">{item.lastTime}</span>
-                              {item.channel && (
-                                <span className="ml-1 flex items-center">{<ChannelIcon channel={item.channel} />}</span>
-                              )}
-                            </div>
                             <div
                               className="text-sm text-gray-600"
                               style={{
@@ -266,8 +260,12 @@ export function ConversationLayout({
                               {item.lastMessage}
                             </div>
                           </div>
-                          {/* Top right: assigned user avatar only */}
-                          <div className="absolute top-2 right-3 flex items-center z-10" style={{ minWidth: 20 }}>
+                          <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+                            <span className="text-xs text-gray-500">{item.lastTime}</span>
+                          </div>
+                          {/* Top right: channel and assigned user (always reserve space for both) */}
+                          <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
+                            <ChannelIcon channel={item.channel} />
                             <AssignedUserAvatar assignedUser={item.assignedUser} />
                           </div>
                         </li>
