@@ -109,7 +109,6 @@ export function ConversationLayout({
   // For demo: filter state (not functional, just for reset icon)
   const [filterState, setFilterState] = React.useState(0);
   function handleResetFilters() {
-    // Reset all filters to default (for now, just a placeholder)
     setFilterState(f => f + 1);
   }
 
@@ -129,7 +128,6 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
-  // Filter options (add "Assignment" for visual match to screenshot)
   const filterOptions = [
     { label: "All" },
     { label: "Team members" },
@@ -160,7 +158,6 @@ export function ConversationLayout({
             alignItems: "flex-start",
           }}
         >
-          {/* Reset icon to the left of the first chip */}
           <button
             type="button"
             aria-label="Reset filters"
@@ -178,7 +175,6 @@ export function ConversationLayout({
           >
             <RotateCcw className="w-5 h-5" />
           </button>
-          {/* Filter chips */}
           {filterOptions.map((opt, i) => (
             <button
               key={opt.label}
@@ -202,7 +198,6 @@ export function ConversationLayout({
               {opt.plus ? (
                 <Plus className="w-4 h-4 mr-1" />
               ) : opt.icon === "assignment" ? (
-                // Assignment icon (wrench and user, for demo)
                 <span className="inline-flex items-center justify-center mr-1">
                   <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke="#888" strokeWidth="2" strokeLinecap="round"/>
@@ -345,7 +340,13 @@ export function ConversationLayout({
           </div>
         ) : (
           <div className="flex-1 flex flex-row min-h-0">
-            <div className={`flex-1 min-w-0 bg-white h-full`}>
+            {/* Main conversation area with top/right padding and top border radius */}
+            <div
+              className="flex-1 min-w-0 bg-white h-full pt-6 pr-6 rounded-t-2xl"
+              style={{
+                // The className above covers the required styles, but style prop is here for any future customizations
+              }}
+            >
               {renderConversation ? renderConversation(selected) : null}
             </div>
             {showContactPanel && renderContactPanel && (
