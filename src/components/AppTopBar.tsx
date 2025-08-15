@@ -5,6 +5,7 @@ import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { Link } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
+import { ActiveCallChip } from "./ActiveCallChip";
 
 function ProfileDropdown({
   open,
@@ -261,6 +262,7 @@ export function AppTopBar() {
         </div>
       </div>
       <div className="flex items-center gap-4 ml-2">
+        <ActiveCallChip />
         <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
           <Calendar className="w-4 h-4 text-black" />
         </button>
