@@ -1,10 +1,12 @@
 import React from "react";
 import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw, Image as ImageIcon } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export type ConversationListItem = {
   id: string;
   name: string;
+  number: string;
   avatar?: string;
   lastMessage?: string;
   lastTime?: string;
@@ -24,7 +26,7 @@ export type ConversationLayoutProps = {
   groups: string[];
   groupMap: Record<string, ConversationListItem[]>;
   selectedId?: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
   renderConversation?: (item: ConversationListItem | undefined) => React.ReactNode;
   showContactPanel?: boolean;
   renderContactPanel?: () => React.ReactNode;
@@ -116,6 +118,7 @@ export function ConversationLayout({
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
   const { status, team, inbox, resetFilters } = useInboxFilter();
+  const isMobile = useIsMobile();
 
   const isFiltered = status !== 'all' || team.length > 0 || inbox.length > 0;
 
@@ -135,217 +138,224 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
+  const showConversation = isMobile ? !!selectedId : true;
+  const showList = isMobile ? !selectedId : true;
+
   return (
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
       {/* Conversation List Panel (middle column) */}
-      <div
-        className="flex flex-col min-w-[340px] max-w-[400px] w-[380px] h-full px-3"
-        style={{
-          background: BG_GRAY,
-          maxHeight: "calc(100vh - 46px)",
-          height: "calc(100vh - 46px)",
-        }}
-      >
-        {/* Filter bar with reset icon */}
+      {showList && (
         <div
-          className="flex flex-wrap items-center gap-2 pt-4 pb-1"
+          className="flex flex-col min-w-[340px] max-w-[400px] w-full md:w-[380px] h-full px-3"
           style={{
             background: BG_GRAY,
-            minHeight: 0,
-            fontSize: 13,
-            lineHeight: 1.2,
-            marginBottom: 0,
-            border: "none",
-            rowGap: 6,
-            // Remove paddingLeft, handled by px-3 above
-            alignItems: "flex-start",
+            maxHeight: "calc(100vh - 46px)",
+            height: "calc(100vh - 46px)",
           }}
         >
-          <button
-            type="button"
-            aria-label="Reset filters"
-            onClick={resetFilters}
-            className={`flex items-center justify-center rounded-full hover:bg-gray-200 transition p-0.5 mr-1 ${isFiltered ? 'text-black' : 'text-gray-300 cursor-not-allowed'}`}
+          {/* Filter bar with reset icon */}
+          <div
+            className="flex flex-wrap items-center gap-2 pt-4 pb-1"
             style={{
-              width: 22,
-              height: 22,
-              minWidth: 22,
-              minHeight: 22,
-              marginRight: 2,
+              background: BG_GRAY,
+              minHeight: 0,
+              fontSize: 13,
+              lineHeight: 1.2,
+              marginBottom: 0,
+              border: "none",
+              rowGap: 6,
+              // Remove paddingLeft, handled by px-3 above
+              alignItems: "flex-start",
             }}
-            tabIndex={0}
-            disabled={!isFiltered}
           >
-            <RotateCcw className="w-5 h-5" />
-          </button>
-          {filters}
-        </div>
-        <div style={{ height: 4 }} />
-        {showSearch && (
-          <div className="pb-2">
-            <div className="relative w-full">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <Search className="w-5 h-5" />
-              </span>
-              <input
-                className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-                placeholder="Search"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                type="text"
-                aria-label="Search"
-                style={{ fontSize: 16 }}
-              />
-            </div>
+            <button
+              type="button"
+              aria-label="Reset filters"
+              onClick={resetFilters}
+              className={`flex items-center justify-center rounded-full hover:bg-gray-200 transition p-0.5 mr-1 ${isFiltered ? 'text-black' : 'text-gray-300 cursor-not-allowed'}`}
+              style={{
+                width: 22,
+                height: 22,
+                minWidth: 22,
+                minHeight: 22,
+                marginRight: 2,
+              }}
+              tabIndex={0}
+              disabled={!isFiltered}
+            >
+              <RotateCcw className="w-5 h-5" />
+            </button>
+            {filters}
           </div>
-        )}
-        <div className="flex-1 min-h-0 overflow-y-auto pb-2" style={{ background: BG_GRAY }}>
-          {groups.map((group) =>
-            filteredMap[group] && filteredMap[group].length > 0 ? (
-              <div key={group} className="mb-2">
-                <div className="flex items-center justify-between px-0 pt-4 pb-2">
-                  <div className="text-xs text-gray-500 font-semibold">{group}</div>
-                  {group === "Today" && (
-                    <button
-                      className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
-                      style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
-                      type="button"
-                      tabIndex={0}
-                      onClick={() => setSortDesc((v) => !v)}
-                    >
-                      {sortDesc ? (
-                        <ChevronDown className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
-                      )}
-                      Newest
-                    </button>
-                  )}
-                </div>
-                <ul className="flex flex-col gap-2 px-0">
-                  {filteredMap[group]
-                    .sort((a, b) =>
-                      sortDesc
-                        ? (b.lastTime || "").localeCompare(a.lastTime || "")
-                        : (a.lastTime || "").localeCompare(b.lastTime || "")
-                    )
-                    .map((item) => {
-                      const isSelected = selectedId === item.id;
-                      if (renderListItem) {
-                        return renderListItem(item, isSelected, () => onSelect(item.id));
-                      }
-                      // Default rendering if no custom renderListItem
-                      return (
-                        <li
-                          key={item.id}
-                          className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
-                            ${isSelected ? "" : "hover:shadow-sm"}
-                          `}
-                          style={{
-                            background: isSelected ? SELECTED_BG : "#fff",
-                            borderLeft: "none",
-                            boxShadow: isSelected
-                              ? "none"
-                              : "0 2px 8px 0 rgba(60,60,60,0.06)",
-                            minHeight: 76,
-                            marginBottom: 0,
-                            padding: "0.7rem 1rem 0.7rem 0.7rem",
-                            alignItems: "flex-start",
-                          }}
-                          tabIndex={0}
-                          onClick={() => onSelect(item.id)}
-                        >
-                          <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
-                            <Users className="w-5 h-5" />
-                          </span>
-                          <div className="flex-1 min-w-0 flex flex-col justify-center">
-                            <div className="flex items-center gap-2 mb-0.5">
-                              <span className="font-bold text-sm text-black truncate">{item.name}</span>
-                            </div>
-                            <div
-                              className="text-xs text-gray-600"
-                              style={{
-                                lineHeight: 1.35,
-                                fontWeight: 400,
-                                marginBottom: 0,
-                                marginTop: 0,
-                                minHeight: 38,
-                                display: "-webkit-box",
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: "vertical",
-                                overflow: "hidden",
-                                wordBreak: "break-word",
-                              }}
-                            >
-                              {item.attachment === 'image' ? (
-                                <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
-                              ) : (
-                                <>
-                                  {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
-                                  {item.lastMessage}
-                                </>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
-                            <span className="text-xs text-gray-500 flex items-center">
-                              {item.lastTime}
-                              <span className="ml-2 flex items-center" style={{ height: 16 }}>
-                                <ChannelIcon channel={item.channel} />
-                              </span>
-                            </span>
-                          </div>
-                          <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
-                            <AssignedUserAvatar assignedUser={item.assignedUser} />
-                          </div>
-                        </li>
-                      );
-                    })}
-                </ul>
+          <div style={{ height: 4 }} />
+          {showSearch && (
+            <div className="pb-2">
+              <div className="relative w-full">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <Search className="w-5 h-5" />
+                </span>
+                <input
+                  className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+                  placeholder="Search"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  type="text"
+                  aria-label="Search"
+                  style={{ fontSize: 16 }}
+                />
               </div>
-            ) : null
+            </div>
+          )}
+          <div className="flex-1 min-h-0 overflow-y-auto pb-2" style={{ background: BG_GRAY }}>
+            {groups.map((group) =>
+              filteredMap[group] && filteredMap[group].length > 0 ? (
+                <div key={group} className="mb-2">
+                  <div className="flex items-center justify-between px-0 pt-4 pb-2">
+                    <div className="text-xs text-gray-500 font-semibold">{group}</div>
+                    {group === "Today" && (
+                      <button
+                        className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
+                        style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => setSortDesc((v) => !v)}
+                      >
+                        {sortDesc ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
+                        )}
+                        Newest
+                      </button>
+                    )}
+                  </div>
+                  <ul className="flex flex-col gap-2 px-0">
+                    {filteredMap[group]
+                      .sort((a, b) =>
+                        sortDesc
+                          ? (b.lastTime || "").localeCompare(a.lastTime || "")
+                          : (a.lastTime || "").localeCompare(b.lastTime || "")
+                      )
+                      .map((item) => {
+                        const isSelected = selectedId === item.id;
+                        if (renderListItem) {
+                          return renderListItem(item, isSelected, () => onSelect(item.id));
+                        }
+                        // Default rendering if no custom renderListItem
+                        return (
+                          <li
+                            key={item.id}
+                            className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
+                              ${isSelected ? "" : "hover:shadow-sm"}
+                            `}
+                            style={{
+                              background: isSelected ? SELECTED_BG : "#fff",
+                              borderLeft: "none",
+                              boxShadow: isSelected
+                                ? "none"
+                                : "0 2px 8px 0 rgba(60,60,60,0.06)",
+                              minHeight: 76,
+                              marginBottom: 0,
+                              padding: "0.7rem 1rem 0.7rem 0.7rem",
+                              alignItems: "flex-start",
+                            }}
+                            tabIndex={0}
+                            onClick={() => onSelect(item.id)}
+                          >
+                            <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
+                              <Users className="w-5 h-5" />
+                            </span>
+                            <div className="flex-1 min-w-0 flex flex-col justify-center">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className="font-bold text-sm text-black truncate">{item.name}</span>
+                              </div>
+                              <div
+                                className="text-xs text-gray-600"
+                                style={{
+                                  lineHeight: 1.35,
+                                  fontWeight: 400,
+                                  marginBottom: 0,
+                                  marginTop: 0,
+                                  minHeight: 38,
+                                  display: "-webkit-box",
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: "vertical",
+                                  overflow: "hidden",
+                                  wordBreak: "break-word",
+                                }}
+                              >
+                                {item.attachment === 'image' ? (
+                                  <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
+                                ) : (
+                                  <>
+                                    {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
+                                    {item.lastMessage}
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+                              <span className="text-xs text-gray-500 flex items-center">
+                                {item.lastTime}
+                                <span className="ml-2 flex items-center" style={{ height: 16 }}>
+                                  <ChannelIcon channel={item.channel} />
+                                </span>
+                              </span>
+                            </div>
+                            <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
+                              <AssignedUserAvatar assignedUser={item.assignedUser} />
+                            </div>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </div>
+              ) : null
+            )}
+          </div>
+        </div>
+      )}
+      {/* Conversation Content Panel (right column) */}
+      {showConversation && (
+        <div
+          className="flex-1 min-w-0 flex flex-col h-full"
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 12 : 0, paddingLeft: 12 }}
+        >
+          {!selectedId ? (
+            <div className="flex flex-1 items-center justify-center">
+              {emptyState || (
+                <div className="flex flex-col items-center">
+                  <MessageSquare className="w-12 h-12 text-gray-400 mb-4" />
+                  <div className="text-base text-gray-500">Select a conversation to read.</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-row min-h-0">
+              {/* Main conversation area with top/right padding and top border radius */}
+              <div
+                className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
+              >
+                {renderConversation ? renderConversation(selected) : null}
+              </div>
+              {showContactPanel && renderContactPanel && (
+                <div
+                  className="w-[340px] min-w-[280px] max-w-[400px] border-l border-gray-200 bg-white flex flex-col"
+                  style={{
+                    position: "sticky",
+                    top: 0,
+                    height: "100%",
+                    maxHeight: "100%",
+                    overflowY: "auto",
+                  }}
+                >
+                  {renderContactPanel()}
+                </div>
+              )}
+            </div>
           )}
         </div>
-      </div>
-      {/* Conversation Content Panel (right column) */}
-      <div
-        className="flex-1 min-w-0 flex flex-col h-full"
-        style={{ background: BG_GRAY, paddingTop: 12, paddingRight: 12 }}
-      >
-        {!selectedId ? (
-          <div className="flex flex-1 items-center justify-center">
-            {emptyState || (
-              <div className="flex flex-col items-center">
-                <MessageSquare className="w-12 h-12 text-gray-400 mb-4" />
-                <div className="text-base text-gray-500">Select a conversation to read.</div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex-1 flex flex-row min-h-0">
-            {/* Main conversation area with top/right padding and top border radius */}
-            <div
-              className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
-            >
-              {renderConversation ? renderConversation(selected) : null}
-            </div>
-            {showContactPanel && renderContactPanel && (
-              <div
-                className="w-[340px] min-w-[280px] max-w-[400px] border-l border-gray-200 bg-white flex flex-col"
-                style={{
-                  position: "sticky",
-                  top: 0,
-                  height: "100%",
-                  maxHeight: "100%",
-                  overflowY: "auto",
-                }}
-              >
-                {renderContactPanel()}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

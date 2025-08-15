@@ -118,7 +118,13 @@ export default function AllInboxes() {
   // Use ConversationContent for the selected conversation
   function renderConversation(item?: ConversationListItem) {
     if (!item) return null;
-    return <ConversationContent name={item.name} number="+1 385-390-1421" />;
+    return <ConversationContent 
+      name={item.name} 
+      number={item.number} 
+      inboxId={item.inboxId}
+      assignedUserId={item.assignedUser?.id}
+      onBack={() => setSelectedId(null)}
+    />;
   }
 
   function renderContactPanel() {
