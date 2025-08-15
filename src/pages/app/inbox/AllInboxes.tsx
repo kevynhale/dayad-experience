@@ -274,16 +274,23 @@ export default function AllInboxes() {
     );
   }
 
+  const handleSelect = (id: string | null) => {
+    if (id) {
+      setConversations(prev =>
+        prev.map(c => (c.id === id ? { ...c, unread: false } : c))
+      );
+    }
+    setSelectedId(id);
+    setShowContactPanel(false);
+  };
+
   return (
     <ConversationLayout
       list={filteredConversations}
       groups={GROUPS}
       groupMap={groupMap}
       selectedId={selectedId}
-      onSelect={id => {
-        setSelectedId(id);
-        setShowContactPanel(false);
-      }}
+      onSelect={handleSelect}
       renderConversation={renderConversation}
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
