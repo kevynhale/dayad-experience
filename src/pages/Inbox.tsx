@@ -7,7 +7,7 @@ import ChatAssistants from "./Inbox/ChatAssistants";
 import React, { useState } from "react";
 import { useAccount } from "@/context/AccountContext";
 import CampaignsPageRoutes from "./app/inbox/Campaigns";
-import { useCampaigns } from "@/context/CampaignContext";
+import { CampaignProvider, useCampaigns } from "@/context/CampaignContext";
 
 // Shared stateful layout for inboxes and detail
 const InboxLayout = () => {
@@ -44,24 +44,26 @@ export function useInboxState() {
 }
 
 const Inbox = () => (
-  <Routes>
-    <Route element={<InboxLayout />}>
-      <Route
-        index
-        element={<Navigate to="inboxes" replace />}
-      />
-      <Route
-        path="inboxes"
-        element={<Inboxes />}
-      />
-      <Route
-        path="inboxes/:id"
-        element={<InboxDetail />}
-      />
-      <Route path="engage-settings" element={<EngageSettings />} />
-      <Route path="chat-assistants" element={<ChatAssistants />} />
-    </Route>
-  </Routes>
+  <CampaignProvider>
+    <Routes>
+      <Route element={<InboxLayout />}>
+        <Route
+          index
+          element={<Navigate to="inboxes" replace />}
+        />
+        <Route
+          path="inboxes"
+          element={<Inboxes />}
+        />
+        <Route
+          path="inboxes/:id"
+          element={<InboxDetail />}
+        />
+        <Route path="engage-settings" element={<EngageSettings />} />
+        <Route path="chat-assistants" element={<ChatAssistants />} />
+      </Route>
+    </Routes>
+  </CampaignProvider>
 );
 
 export default Inbox;
