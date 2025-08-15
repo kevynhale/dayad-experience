@@ -44,6 +44,7 @@ type AccountContextType = {
   resetAccountData: () => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
   switchIndustry: (industry: string) => void;
+  currentRegion: string;
 };
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
@@ -166,6 +167,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
         resetAccountData,
         switchRegion,
         switchIndustry,
+        currentRegion: currentRegion.value,
       }}
     >
       {children}

@@ -86,13 +86,13 @@ function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSes
 
 export default function DemoData() {
   const navigate = useNavigate();
-  const { data, resetAccountData, switchRegion, switchIndustry } = useAccount();
+  const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
   const { currentUser, switchUser } = useUser();
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
-  const [region, setRegion] = useState('us');
+  const [region, setRegion] = useState(currentRegion);
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
