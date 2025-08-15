@@ -10,11 +10,32 @@ import remarkGfm from 'remark-gfm';
 
 const AI_SETTINGS_KEY = 'aiApiSettings';
 
+function ScoreCard({ title, value, description }: { title: string; value: number; description: string }) {
+  const getColor = (score: number) => {
+    if (score >= 85) return { text: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200' };
+    if (score >= 60) return { text: 'text-yellow-600', bg: 'bg-yellow-50', border: 'border-yellow-200' };
+    return { text: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200' };
+  };
+
+  const { text, bg, border } = getColor(value);
+
+  return (
+    <div className={`p-3 rounded-lg border ${bg} ${border}`}>
+      <div className="flex justify-between items-baseline">
+        <h4 className="font-semibold text-gray-800 text-sm">{title}</h4>
+        <p className={`text-2xl font-bold ${text}`}>{value} <span className="text-base font-medium text-gray-500">/ 100</span></p>
+      </div>
+      <p className="text-xs text-gray-500 mt-1">{description}</p>
+    </div>
+  );
+}
+
 export function SessionPlayer() {
   const { isPlaying, eventsToPlay, closePlayer } = useSessionRecording();
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<any>(null);
   const [analysis, setAnalysis] = useState<string | null>(null);
+  const [scores, setScores] = useState<Record<string, number> | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
@@ -62,8 +83,9 @@ export function SessionPlayer() {
             setIsAnalyzing(true);
             setAiError(null);
             const analysisResult = await analyzeSession(settings, eventsToPlay);
-            if (analysisResult.success) {
-              setAnalysis(analysisResult.message);
+            if (analysisResult.success && analysisResult.data) {
+              setScores(analysisResult.data.scores || null);
+              setAnalysis(analysisResult.data.analysis || "No analysis text provided.");
             } else {
               setAiError(`Analysis failed: ${analysisResult.message}`);
             }
@@ -86,6 +108,7 @@ export function SessionPlayer() {
         playerInstance.current = null;
       }
       setAnalysis(null);
+      setScores(null);
       setIsAnalyzing(false);
       setAiError(null);
     };
@@ -114,24 +137,32 @@ export function SessionPlayer() {
         {aiAvailable && (
           <div className="w-1/3 h-full flex flex-col border-l border-gray-200 pl-4">
             <h2 className="text-lg font-bold mb-2 flex-shrink-0">AI Session Analysis</h2>
+            {isAnalyzing && (
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center text-gray-500">
+                  <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
+                  <p>Analyzing session...</p>
+                </div>
+              </div>
+            )}
+            {aiError && (
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center text-red-600 bg-red-50 p-4 rounded-lg">
+                  <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
+                  <p className="font-semibold">Error</p>
+                  <p className="text-xs">{aiError}</p>
+                </div>
+              </div>
+            )}
+            {scores && (
+              <div className="grid grid-cols-2 gap-3 mb-4 flex-shrink-0">
+                <ScoreCard title="Usability Score" value={scores.usability} description="Overall ease of use" />
+                <ScoreCard title="Task Completion" value={scores.taskCompletion} description="Goal achievement" />
+                <ScoreCard title="Efficiency Score" value={scores.efficiency} description="Steps/time vs. ideal" />
+                <ScoreCard title="Error Score" value={scores.error} description="Friction/issues" />
+              </div>
+            )}
             <div className="flex-1 overflow-y-auto prose prose-sm max-w-none">
-              {isAnalyzing && (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center text-gray-500">
-                    <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
-                    <p>Analyzing session...</p>
-                  </div>
-                </div>
-              )}
-              {aiError && (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center text-red-600 bg-red-50 p-4 rounded-lg">
-                    <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
-                    <p className="font-semibold">Error</p>
-                    <p className="text-xs">{aiError}</p>
-                  </div>
-                </div>
-              )}
               {analysis && (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {analysis}
