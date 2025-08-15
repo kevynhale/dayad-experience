@@ -20,6 +20,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "@/pages/Inbox";
 import { formatPhoneNumber } from "@/lib/utils";
+import { useContainerWidth } from "@/hooks/use-container-width";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -47,6 +48,7 @@ export function ConversationContent({
   const isMobile = useIsMobile();
   const { data } = useAccount();
   const { inboxes } = useInboxState();
+  const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
 
   // Scroll to bottom on mount (for demo)
   const threadRef = useRef<HTMLDivElement>(null);
@@ -68,10 +70,14 @@ export function ConversationContent({
 
   const formattedNumber = formatPhoneNumber(number);
 
+  const showAssigneeName = headerWidth > 860;
+  const showInboxName = headerWidth > 860;
+  const showFullActions = headerWidth > 630;
+
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Cleaned up header */}
-      <div className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
+      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
           <button onClick={onBack} className="mr-2 p-1">
             <ArrowLeft className="w-5 h-5" />
@@ -107,7 +113,7 @@ export function ConversationContent({
         <div className="hidden lg:flex items-center gap-4">
           <div className="flex items-center gap-1 min-w-0">
             <Inbox className="w-4 h-4 text-black opacity-80 flex-shrink-0" />
-            <span className="font-medium text-sm text-black truncate max-w-[120px]">{queueName}</span>
+            {showInboxName && <span className="font-medium text-sm text-black truncate max-w-[120px]">{queueName}</span>}
             <ChevronDown className="w-4 h-4 text-black opacity-80" />
           </div>
           {assignee && (
@@ -126,36 +132,42 @@ export function ConversationContent({
                   className="w-7 h-7 rounded-full object-cover"
                 />
               </span>
-              <span className="text-black font-medium text-sm truncate max-w-[150px]">Assigned to {assignee.name.split(' ')[0]}</span>
+              {showAssigneeName && <span className="text-black font-medium text-sm truncate max-w-[150px]">Assigned to {assignee.name.split(' ')[0]}</span>}
               <ChevronDown className="w-4 h-4 text-black opacity-80" />
             </div>
           )}
         </div>
         {/* Actions and Close button */}
         <div className="hidden sm:flex items-center gap-0 ml-2 md:ml-4">
-          <button
-            className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7"
-            title={unread ? "Mark as read" : "Mark as unread"}
-            aria-label={unread ? "Mark as read" : "Mark as unread"}
-            type="button"
-            onClick={() => setUnread((v) => !v)}
-          >
-            {unread ? (
-              <Mail className="w-4 h-4 text-gray-500" />
-            ) : (
-              <MailOpen className="w-4 h-4 text-gray-500" />
-            )}
-          </button>
-          <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
-            <Tag className="w-4 h-4 text-gray-500" />
-          </button>
-          <span className="text-gray-500 text-sm mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
-          <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
-            <Ban className="w-4 h-4 text-gray-500" />
-          </button>
-          {/* Divider */}
-          <div className="h-6 w-px bg-gray-200 mx-2 md:mx-3" />
-          {/* Close button */}
+          {showFullActions ? (
+            <>
+              <button
+                className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7"
+                title={unread ? "Mark as read" : "Mark as unread"}
+                aria-label={unread ? "Mark as read" : "Mark as unread"}
+                type="button"
+                onClick={() => setUnread((v) => !v)}
+              >
+                {unread ? (
+                  <Mail className="w-4 h-4 text-gray-500" />
+                ) : (
+                  <MailOpen className="w-4 h-4 text-gray-500" />
+                )}
+              </button>
+              <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
+                <Tag className="w-4 h-4 text-gray-500" />
+              </button>
+              <span className="text-gray-500 text-sm mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
+              <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
+                <Ban className="w-4 h-4 text-gray-500" />
+              </button>
+              <div className="h-6 w-px bg-gray-200 mx-2 md:mx-3" />
+            </>
+          ) : (
+            <button className="p-1 mr-2">
+              <MoreVertical className="w-5 h-5" />
+            </button>
+          )}
           <button
             className="flex items-center gap-1 px-3 py-1 border border-green-600 text-green-700 font-semibold text-sm rounded bg-white hover:bg-green-50 transition"
             style={{

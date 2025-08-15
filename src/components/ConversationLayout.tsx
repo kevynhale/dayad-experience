@@ -19,7 +19,7 @@ export type ConversationListItem = {
   id: string;
   name: string;
   number: string;
-  avatar?: string;
+  contactName: string;
   lastMessage?: string;
   lastTime?: string;
   unread?: boolean;
@@ -153,20 +153,22 @@ export function ConversationLayout({
   const showConversation = isMobile ? !!selectedId : true;
   const showList = isMobile ? !selectedId : true;
 
+  const listPanelStyle: React.CSSProperties = {
+    background: BG_GRAY,
+    maxHeight: "calc(100vh - 46px)",
+    height: "calc(100vh - 46px)",
+    flex: "1 1 325px",
+    minWidth: "250px",
+    maxWidth: isMobile ? "100%" : "325px",
+  };
+
   return (
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
       {/* Conversation List Panel (middle column) */}
       {showList && (
         <div
           className="flex flex-col h-full pl-1.5 pr-1.5"
-          style={{
-            background: BG_GRAY,
-            maxHeight: "calc(100vh - 46px)",
-            height: "calc(100vh - 46px)",
-            flex: "1 1 325px",
-            minWidth: "250px",
-            maxWidth: "325px",
-          }}
+          style={listPanelStyle}
         >
           {/* Filter bar with reset icon */}
           <div
