@@ -11,7 +11,7 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
-import { CampaignProvider } from "@/context/CampaignProvider";
+import { CampaignProvider } from "@/context/CampaignContext";
 import { InboxFilterProvider } from "@/context/InboxFilterContext";
 
 // New imports for inbox subpages
