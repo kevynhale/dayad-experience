@@ -81,7 +81,7 @@ const UserMessage = ({ message, currentUser }: { message: Message; currentUser: 
     <div className="flex items-start gap-3 mb-2 justify-end">
       <div className="flex flex-col items-end">
         <div className="font-medium text-gray-900 text-sm mb-0.5 text-right">{displayName}</div>
-        <div className="bg-green-100 rounded-xl px-4 py-2 text-base text-black shadow border border-green-200 mb-1" style={{ maxWidth: 340 }}>
+        <div className="rounded-xl px-4 py-2 text-base text-black shadow border border-gray-200 mb-1" style={{ maxWidth: 340, backgroundColor: 'rgb(234, 244, 239)' }}>
           {message.text}
         </div>
         <div className="text-xs text-gray-500 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
@@ -92,20 +92,6 @@ const UserMessage = ({ message, currentUser }: { message: Message; currentUser: 
     </div>
   );
 };
-
-const SystemMessage = ({ message }: { message: Message }) => (
-  <div className="flex items-center justify-center my-4">
-    <div 
-      className="rounded-lg px-3 py-2 text-sm text-center shadow-sm border border-gray-200"
-      style={{ backgroundColor: 'rgb(234, 244, 239)', color: '#1f2937', maxWidth: '80%' }}
-    >
-      <div className="font-semibold text-xs mb-1 text-gray-600">{message.userName} left a note</div>
-      {message.text}
-      <div className="text-xs text-gray-500 mt-1 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-    </div>
-  </div>
-);
-
 
 export function ConversationContent({
   name = "test test",
@@ -301,7 +287,7 @@ export function ConversationContent({
               </div>
               {groupedMessages[label].map(message => {
                 if (message.type === 'internal_note') {
-                  return <SystemMessage key={message.id} message={message} />;
+                  return null;
                 }
                 if (message.sender === 'contact') {
                   return <ContactMessage key={message.id} message={message} contactName={name} />;

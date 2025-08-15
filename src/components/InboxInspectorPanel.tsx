@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import {
   Settings,
   Plus,
@@ -24,6 +24,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { useCampaigns } from "@/context/CampaignContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { generateConversations } from "@/data/conversationModel";
+import { CampaignsIcon } from "./icons/CampaignsIcon";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -89,7 +90,7 @@ const PARENT_ITEMS_MIDDLE = [
   {
     key: "campaigns",
     label: "Campaigns",
-    icon: <MessageCircle className="w-4 h-4" color={DARK_GREEN} />,
+    icon: <CampaignsIcon className="w-4 h-4" color={DARK_GREEN} />,
     to: "/app/inbox/campaigns",
   },
 ];
@@ -399,7 +400,7 @@ export function InboxInspectorPanel() {
             }}
             type="button"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-5 h-5 mr-1" />
             <span>New message</span>
           </button>
           <Popover>
