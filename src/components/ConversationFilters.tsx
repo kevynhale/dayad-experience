@@ -35,7 +35,7 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
     padding: "3px 14px",
     border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
-    color: isSet ? "#374151" : "#4b5563",
+    color: isSet ? "#374151" : "#111827",
   };
 
   return (
@@ -97,7 +97,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
     padding: "3px 14px",
     border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
-    color: isSet ? "#374151" : "#4b5563",
+    color: isSet ? "#374151" : "#111827",
   };
 
   const label = value.length > 0 ? `Team members (${value.length})` : "Team members";
@@ -177,7 +177,7 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
     padding: "3px 14px",
     border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
-    color: isSet ? "#374151" : "#4b5563",
+    color: isSet ? "#374151" : "#111827",
   };
 
   const selectedInbox = value.length === 1 ? inboxes.find((i: any) => i.id.toString() === value[0]) : null;
@@ -252,10 +252,21 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
   );
 }
 
-export function ConversationFilters() {
-  const [status, setStatus] = useState("unread");
-  const [team, setTeam] = useState(['1', '2', '3']);
-  const [inbox, setInbox] = useState(['3']);
+export function ConversationFilters({
+  status,
+  setStatus,
+  team,
+  setTeam,
+  inbox,
+  setInbox,
+}: {
+  status: string;
+  setStatus: (s: string) => void;
+  team: string[];
+  setTeam: (t: string[]) => void;
+  inbox: string[];
+  setInbox: (i: string[]) => void;
+}) {
   const [availableFilters, setAvailableFilters] = useState(['status', 'team', 'inbox']);
 
   const addFilter = (filter: string) => {
@@ -272,7 +283,7 @@ export function ConversationFilters() {
       <Popover>
         <PopoverTrigger asChild>
           <button
-            className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-1 rounded-full bg-white text-black hover:bg-gray-100 transition-colors"
             style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "1px solid #d1d5db" }}
           >
             <Plus className="w-4 h-4" />

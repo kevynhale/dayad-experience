@@ -27,7 +27,7 @@ function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span
-      className="ml-2 flex items-center justify-center rounded-full font-semibold"
+      className={`ml-2 flex items-center justify-center rounded-full font-semibold`}
       style={{
         minWidth: 22,
         height: 22,

@@ -3,6 +3,7 @@ import { ConversationLayout, ConversationListItem } from "@/components/Conversat
 import { ConversationContent } from "@/components/ConversationContent";
 import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
 import { ConversationFilters } from "@/components/ConversationFilters";
+import { useUser } from "@/context/UserContext";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -158,6 +159,12 @@ export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showContactPanel, setShowContactPanel] = useState(false);
   const [conversations, setConversations] = useState(MOCK_CONVERSATIONS);
+  const { currentUser } = useUser();
+
+  // Filter state
+  const [status, setStatus] = useState("all");
+  const [team, setTeam] = useState<string[]>([]);
+  const [inbox, setInbox] = useState<string[]>([]);
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -317,6 +324,15 @@ export default function AllInboxes() {
     );
   }
 
+  const handleSetStatus = (newStatus: string) => {
+    if (newStatus === 'unread' && currentUser) {
+      setStatus('unread');
+      setTeam([currentUser.id.toString()]);
+    } else {
+      setStatus(newStatus);
+    }
+  };
+
   return (
     <ConversationLayout
       list={conversations}
@@ -330,7 +346,7 @@ export default function AllInboxes() {
       renderConversation={renderConversation}
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
-      filters={<ConversationFilters />}
+      filters={<ConversationFilters status={status} setStatus={handleSetStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
       emptyState={
         <div className="flex flex-col items-center">
           <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
