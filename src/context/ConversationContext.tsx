@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { useUser } from "./UserContext";
 import { useAccount } from "./AccountContext";
 import { generateConversations } from "@/data/conversationModel";
@@ -12,11 +12,17 @@ type ConversationContextType = {
 
 const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
 
+const ENGINES_CONFIG = [
+  { key: 'inbox', defaultInterval: 5000 },
+  { key: 'calls', defaultInterval: 15000 },
+  { key: 'user_status', defaultInterval: 2000 },
+];
+
 export function ConversationProvider({ children }: { children: React.ReactNode }) {
   const { currentUser } = useUser();
   const { data } = useAccount();
-
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Generate conversations when user or account data changes.
   useEffect(() => {
@@ -25,59 +31,72 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
     }
   }, [currentUser, data.inboxes]);
 
-  // Inbox Engine Simulation
+  // Initialize localStorage on first load if it doesn't exist
   useEffect(() => {
-    let intervalId: NodeJS.Timeout | null = null;
+    const savedStates = localStorage.getItem('demoEngineStates');
+    if (!savedStates) {
+      const initialState: Record<string, { enabled: boolean; interval: number }> = {};
+      ENGINES_CONFIG.forEach(engine => {
+        initialState[engine.key] = { enabled: true, interval: engine.defaultInterval };
+      });
+      localStorage.setItem('demoEngineStates', JSON.stringify(initialState));
+    }
+  }, []);
 
-    const runInboxEngine = () => {
-      try {
-        const savedStates = localStorage.getItem('demoEngineStates');
-        if (savedStates) {
-          const states = JSON.parse(savedStates);
-          if (states.inbox && states.inbox.enabled) {
-            if (intervalId) clearInterval(intervalId); // Clear previous interval
-            intervalId = setInterval(() => {
-              setConversations(prev => {
-                if (prev.length === 0) return prev;
-                const openConversations = prev.filter(c => c.status === 'open');
-                if (openConversations.length === 0) return prev;
+  // Inbox Engine Simulation
+  const runInboxEngine = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
 
-                const randomIndex = Math.floor(Math.random() * openConversations.length);
-                const targetConv = openConversations[randomIndex];
-                
-                const newMessage: Message = {
-                  id: faker.string.uuid(),
-                  text: faker.lorem.sentence(),
-                  timestamp: new Date(),
-                  sender: 'contact',
-                  type: 'incoming',
-                };
+    try {
+      const savedStates = localStorage.getItem('demoEngineStates');
+      if (savedStates) {
+        const states = JSON.parse(savedStates);
+        if (states.inbox && states.inbox.enabled) {
+          intervalRef.current = setInterval(() => {
+            setConversations(prev => {
+              if (prev.length === 0) return prev;
+              const openConversations = prev.filter(c => c.status === 'open');
+              if (openConversations.length === 0) return prev;
 
-                return prev.map(conv => 
-                  conv.id === targetConv.id 
-                    ? { 
-                        ...conv, 
-                        messages: [...conv.messages, newMessage],
-                        lastMessage: newMessage.text,
-                        lastTime: newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        lastMessageFrom: 'contact',
-                        unread: true,
-                      } 
-                    : conv
-                );
-              });
-            }, states.inbox.interval || 5000);
-          } else {
-            if (intervalId) clearInterval(intervalId);
-          }
+              const randomIndex = Math.floor(Math.random() * openConversations.length);
+              const targetConv = openConversations[randomIndex];
+              
+              const newMessage: Message = {
+                id: faker.string.uuid(),
+                text: faker.lorem.sentence(),
+                timestamp: new Date(),
+                sender: 'contact',
+                type: 'incoming',
+              };
+
+              return prev.map(conv => 
+                conv.id === targetConv.id 
+                  ? { 
+                      ...conv, 
+                      messages: [...conv.messages, newMessage],
+                      lastMessage: newMessage.text,
+                      lastTime: newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                      lastMessageFrom: 'contact',
+                      unread: true,
+                    } 
+                  : conv
+              );
+            });
+          }, states.inbox.interval || 5000);
         }
-      } catch (error) {
-        console.error("Failed to run inbox engine:", error);
-        if (intervalId) clearInterval(intervalId);
       }
-    };
+    } catch (error) {
+      console.error("Failed to run inbox engine:", error);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    }
+  }, [setConversations]);
 
-    runInboxEngine(); // Run on mount
+  useEffect(() => {
+    runInboxEngine();
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'demoEngineStates') {
@@ -88,10 +107,12 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
-      if (intervalId) clearInterval(intervalId);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [setConversations]);
+  }, [runInboxEngine]);
 
   return (
     <ConversationContext.Provider value={{ conversations, setConversations }}>
