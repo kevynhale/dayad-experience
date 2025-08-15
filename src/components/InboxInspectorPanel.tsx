@@ -23,7 +23,7 @@ import { useAccount } from "@/context/AccountContext";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useCampaigns } from "@/context/CampaignContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { generateConversations } from "@/data/conversationModel";
+import { useConversations } from "@/context/ConversationContext";
 import { CampaignsIcon } from "./icons/CampaignsIcon";
 import { useTranslation } from "react-i18next";
 
@@ -84,8 +84,7 @@ export function InboxInspectorPanel() {
   const { data } = useAccount();
   const { campaigns, setCampaigns } = useCampaigns();
   const { resetFilters, setMyUnreadsFilter, setInbox, setTeam } = useInboxFilter();
-
-  const allConversations = React.useMemo(() => generateConversations(currentUser, data.inboxes), [currentUser, data.inboxes]);
+  const { conversations: allConversations } = useConversations();
 
   const myUnreadsCount = allConversations.filter(c =>
     c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
