@@ -5,6 +5,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import translationEN from './locales/en/translation.json';
 import translationES from './locales/es/translation.json';
 import translationPT from './locales/pt/translation.json';
+import translationFR from './locales/fr/translation.json';
 
 const resources = {
   en: {
@@ -16,6 +17,9 @@ const resources = {
   pt: {
     translation: translationPT,
   },
+  fr: {
+    translation: translationFR,
+  },
 };
 
 i18n
@@ -23,7 +27,7 @@ i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
     resources,
-    supportedLngs: ['en', 'es', 'pt'],
+    supportedLngs: ['en', 'es', 'pt', 'fr'],
     fallbackLng: 'en',
     detection: {
       order: ['localStorage', 'navigator'],

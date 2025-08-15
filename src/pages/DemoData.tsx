@@ -28,7 +28,7 @@ export const REGIONS = [
   { value: 'us', label: 'United States (us)', lang: 'en', fakerLocale: 'en' },
   { value: 'es', label: 'Spain (es)', lang: 'es', fakerLocale: 'es' },
   { value: 'br', label: 'Brazil (br)', lang: 'pt', fakerLocale: 'pt_BR' },
-  { value: 'fr', label: 'France (fr)', lang: 'en', fakerLocale: 'fr' },
+  { value: 'fr', label: 'France (fr)', lang: 'fr', fakerLocale: 'fr' },
   { value: 'de', label: 'Germany (de)', lang: 'en', fakerLocale: 'de' },
 ];
 
