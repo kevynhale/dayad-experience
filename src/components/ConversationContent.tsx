@@ -154,7 +154,7 @@ export function ConversationContent({
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-t-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Header */}
-      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white flex-shrink-0 rounded-t-2xl" style={{ borderBottom: "1px solid #ececec" }}>
+      <div ref={headerRef} className="flex-shrink-0 flex items-center px-4 md:px-6 py-3 bg-white rounded-t-2xl" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
           <button onClick={onBack} className="mr-2 p-1">
             <ArrowLeft className="w-5 h-5" />
@@ -299,7 +299,7 @@ export function ConversationContent({
         </div>
       </div>
       {/* Editor */}
-      <div className="px-4 pt-4 pb-4 bg-white flex-shrink-0">
+      <div className="flex-shrink-0 px-4 pt-4 pb-4 bg-white">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <span>Replying from</span>
