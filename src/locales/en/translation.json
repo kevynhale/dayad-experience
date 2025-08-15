@@ -221,5 +221,44 @@
       { "name": "Customer Service", "system": false, "description": "Handles customer support." },
       { "name": "QA Tester", "system": false, "description": "Quality assurance and testing." }
     ]
+  },
+  "inbox": {
+    "inboxes": "Inboxes",
+    "createInbox": "Create inbox",
+    "search": "Search",
+    "selectAll": "Select all {{count}}",
+    "selected": "{{count}} selected",
+    "clear": "Clear",
+    "name": "Name",
+    "channels": "Channels",
+    "inboxTeam": "Inbox team",
+    "noItems": "-",
+    "phoneNumbersCount": "{{count}} phone numbers",
+    "noInboxesFound": "No inboxes found.",
+    "rowsPerPage": "Rows per page",
+    "pageRange": "{{start}} - {{end}} of {{total}}",
+    "pageInfo": "Page {{page}} / {{pageCount}}",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "awaitingTeam": "Awaiting team reply",
+      "awaitingContact": "Awaiting contact reply",
+      "status": "Status",
+      "teamMembers": "Team members",
+      "teamMembersCount": "Team members ({{count}})",
+      "filteringByTeam": "Filtering by team members",
+      "filteringByTeamDesc": "See someone's workload, including conversations they've replied to and any waiting to be picked up.",
+      "anyTeamMember": "Any team member",
+      "enterName": "Enter a name",
+      "showSelectedOnly": "Show selected only",
+      "inbox": "Inbox",
+      "inboxCount": "Inbox ({{count}})",
+      "anyInbox": "Any inbox or channel",
+      "searchInboxes": "Search inboxes",
+      "inboxes": "Inboxes",
+      "hideChannels": "Hide channels",
+      "showChannels": "Show channels",
+      "filter": "Filter"
+    }
   }
 }

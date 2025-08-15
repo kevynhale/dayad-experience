@@ -4,6 +4,7 @@ import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, Mes
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
+import { useTranslation } from "react-i18next";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -15,17 +16,17 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-// --- Status Filter ---
-const STATUS_OPTIONS = [
-  { key: "all", label: "All" },
-  { key: "unread", label: "Unread", unread: 8 },
-  { key: "awaiting-team", label: "Awaiting team reply" },
-  { key: "awaiting-contact", label: "Awaiting contact reply" },
-];
-
 function StatusFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation();
+  const STATUS_OPTIONS = [
+    { key: "all", label: t('inbox.filters.all') },
+    { key: "unread", label: t('inbox.filters.unread'), unread: 8 },
+    { key: "awaiting-team", label: t('inbox.filters.awaitingTeam') },
+    { key: "awaiting-contact", label: t('inbox.filters.awaitingContact') },
+  ];
+
   const selectedOption = STATUS_OPTIONS.find(o => o.key === value);
-  const selectedLabel = selectedOption?.label || "All";
+  const selectedLabel = selectedOption?.label || t('inbox.filters.all');
   const unreadCount = selectedOption?.unread;
   const isSet = value !== 'all';
 
@@ -60,7 +61,7 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
       </PopoverTrigger>
       <PopoverContent align="start" className="p-0 w-64">
         <div className="py-1">
-          <div className="px-4 py-2 text-sm font-semibold">Status</div>
+          <div className="px-4 py-2 text-sm font-semibold">{t('inbox.filters.status')}</div>
           {STATUS_OPTIONS.map(opt => (
             <button
               key={opt.key}
@@ -82,6 +83,7 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
 
 // --- Team Filter ---
 function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { t } = useTranslation();
   const { currentUser } = useUser();
   const { data } = useAccount();
   
@@ -100,7 +102,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
     color: isSet ? "#374151" : "#111827",
   };
 
-  const label = value.length > 0 ? `Team members (${value.length})` : "Team members";
+  const label = value.length > 0 ? t('inbox.filters.teamMembersCount', { count: value.length }) : t('inbox.filters.teamMembers');
 
   return (
     <Popover>
@@ -118,19 +120,19 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
           <div className="flex items-center gap-2 bg-green-50 p-3 rounded-md mb-4">
             <Users className="w-6 h-6 text-green-700" />
             <div>
-              <h4 className="font-semibold">Filtering by team members</h4>
-              <p className="text-sm text-gray-600">See someone's workload, including conversations they've replied to and any waiting to be picked up.</p>
+              <h4 className="font-semibold">{t('inbox.filters.filteringByTeam')}</h4>
+              <p className="text-sm text-gray-600">{t('inbox.filters.filteringByTeamDesc')}</p>
             </div>
           </div>
           <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => onChange([])}>
             <span className="w-6">{value.length === 0 && <Check className="w-4 h-4" />}</span>
-            Any team member
+            {t('inbox.filters.anyTeamMember')}
           </button>
         </div>
         <div className="border-t border-gray-200 p-4">
           <div className="relative mb-2">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input placeholder="Enter a name" className="w-full pl-8 pr-2 py-1 border border-gray-300 rounded" />
+            <input placeholder={t('inbox.filters.enterName')} className="w-full pl-8 pr-2 py-1 border border-gray-300 rounded" />
           </div>
           <div className="max-h-60 overflow-y-auto">
             {teamMembers.map((member: any) => (
@@ -153,7 +155,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
         <div className="border-t border-gray-200 p-4 flex items-center justify-between">
           <label htmlFor="show-selected-team" className="flex items-center gap-2 text-sm">
             <input type="checkbox" id="show-selected-team" className="w-4 h-4" />
-            Show selected only
+            {t('inbox.filters.showSelectedOnly')}
           </label>
         </div>
       </PopoverContent>
@@ -163,6 +165,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
 
 // --- Inbox Filter ---
 function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { t } = useTranslation();
   const { currentUser } = useUser();
   const { data } = useAccount();
   const inboxes = data.inboxes.filter((inbox: any) => 
@@ -181,7 +184,7 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
   };
 
   const selectedInbox = value.length === 1 ? inboxes.find((i: any) => i.id.toString() === value[0]) : null;
-  const label = selectedInbox ? selectedInbox.name : (value.length > 0 ? `Inbox (${value.length})` : "Inbox");
+  const label = selectedInbox ? selectedInbox.name : (value.length > 0 ? t('inbox.filters.inboxCount', { count: value.length }) : t('inbox.filters.inbox'));
 
   return (
     <Popover>
@@ -199,21 +202,21 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
         <div className="p-4">
           <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => onChange([])}>
             <span className="w-6">{value.length === 0 && <Check className="w-4 h-4" />}</span>
-            Any inbox or channel
+            {t('inbox.filters.anyInbox')}
           </button>
         </div>
         <div className="border-t border-gray-200 p-4">
           <div className="relative mb-2">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input placeholder="Search inboxes" className="w-full pl-8 pr-2 py-1 border border-gray-300 rounded" />
+            <input placeholder={t('inbox.filters.searchInboxes')} className="w-full pl-8 pr-2 py-1 border border-gray-300 rounded" />
           </div>
           <div className="flex items-center justify-between mb-2">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="w-4 h-4" />
-              Inboxes
+              {t('inbox.filters.inboxes')}
             </label>
             <button className="text-sm text-green-600" onClick={() => setShowChannels(s => !s)}>
-              {showChannels ? 'Hide channels' : 'Show channels'}
+              {showChannels ? t('inbox.filters.hideChannels') : t('inbox.filters.showChannels')}
             </button>
           </div>
           <div className="max-h-60 overflow-y-auto">
@@ -244,7 +247,7 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
         <div className="border-t border-gray-200 p-4 flex items-center justify-between">
           <label htmlFor="show-selected-inbox" className="flex items-center gap-2 text-sm">
             <input type="checkbox" id="show-selected-inbox" className="w-4 h-4" />
-            Show selected only
+            {t('inbox.filters.showSelectedOnly')}
           </label>
         </div>
       </PopoverContent>
@@ -271,6 +274,7 @@ export function ConversationFilters({
   showStatusFilter?: boolean;
   showAddFilter?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       {showStatusFilter && <StatusFilter value={status} onChange={setStatus} />}
@@ -284,11 +288,11 @@ export function ConversationFilters({
               style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
             >
               <Plus className="w-4 h-4" />
-              Filter
+              {t('inbox.filters.filter')}
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="p-1 w-48">
-            {!showStatusFilter && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => {}}>Status</button>}
+            {!showStatusFilter && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => {}}>{t('inbox.filters.status')}</button>}
           </PopoverContent>
         </Popover>
       )}

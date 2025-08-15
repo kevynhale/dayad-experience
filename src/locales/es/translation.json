@@ -221,5 +221,44 @@
       { "name": "Servicio al cliente", "system": false, "description": "Maneja el soporte al cliente." },
       { "name": "Probador de control de calidad", "system": false, "description": "Aseguramiento de la calidad y pruebas." }
     ]
+  },
+  "inbox": {
+    "inboxes": "Bandejas de entrada",
+    "createInbox": "Crear bandeja de entrada",
+    "search": "Buscar",
+    "selectAll": "Seleccionar todos los {{count}}",
+    "selected": "{{count}} seleccionados",
+    "clear": "Limpiar",
+    "name": "Nombre",
+    "channels": "Canales",
+    "inboxTeam": "Equipo de la bandeja de entrada",
+    "noItems": "-",
+    "phoneNumbersCount": "{{count}} números de teléfono",
+    "noInboxesFound": "No se encontraron bandejas de entrada.",
+    "rowsPerPage": "Filas por página",
+    "pageRange": "{{start}} - {{end}} de {{total}}",
+    "pageInfo": "Página {{page}} / {{pageCount}}",
+    "filters": {
+      "all": "Todos",
+      "unread": "No leído",
+      "awaitingTeam": "Esperando respuesta del equipo",
+      "awaitingContact": "Esperando respuesta del contacto",
+      "status": "Estado",
+      "teamMembers": "Miembros del equipo",
+      "teamMembersCount": "Miembros del equipo ({{count}})",
+      "filteringByTeam": "Filtrando por miembros del equipo",
+      "filteringByTeamDesc": "Vea la carga de trabajo de alguien, incluidas las conversaciones a las que ha respondido y las que están pendientes de ser atendidas.",
+      "anyTeamMember": "Cualquier miembro del equipo",
+      "enterName": "Introduzca un nombre",
+      "showSelectedOnly": "Mostrar solo seleccionados",
+      "inbox": "Bandeja de entrada",
+      "inboxCount": "Bandeja de entrada ({{count}})",
+      "anyInbox": "Cualquier bandeja de entrada o canal",
+      "searchInboxes": "Buscar bandejas de entrada",
+      "inboxes": "Bandejas de entrada",
+      "hideChannels": "Ocultar canales",
+      "showChannels": "Mostrar canales",
+      "filter": "Filtrar"
+    }
   }
 }
