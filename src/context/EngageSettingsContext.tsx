@@ -56,7 +56,7 @@ const industryMessages: Record<string, { optOut: string; confirmation: string }>
   }
 };
 
-const getInitialSettings = (industry: string): EngageSettingsType => {
+const getInitialSettings = (industry: string, accountName: string): EngageSettingsType => {
   const messages = industryMessages[industry] || industryMessages.Default;
   return {
     includeCompany: true,
@@ -66,7 +66,7 @@ const getInitialSettings = (industry: string): EngageSettingsType => {
     confirmationMessage: messages.confirmation,
     messageAssistant: true,
     accountVariables: {
-      companyName: "This is the name",
+      companyName: accountName,
       companyAddress: "",
       companyEmail: "",
       companyPhoneNumber: "",
@@ -87,12 +87,12 @@ type EngageSettingsContextType = {
 const EngageSettingsContext = createContext<EngageSettingsContextType | undefined>(undefined);
 
 export function EngageSettingsProvider({ children }: { children: ReactNode }) {
-  const { data } = useAccount();
-  const [settings, setSettings] = useState<EngageSettingsType>(() => getInitialSettings(data.industry));
+  const { data, currentAccount } = useAccount();
+  const [settings, setSettings] = useState<EngageSettingsType>(() => getInitialSettings(data.industry, currentAccount));
 
   useEffect(() => {
-    setSettings(getInitialSettings(data.industry));
-  }, [data.industry]);
+    setSettings(getInitialSettings(data.industry, currentAccount));
+  }, [data.industry, currentAccount]);
 
   return (
     <EngageSettingsContext.Provider value={{ settings, setSettings }}>

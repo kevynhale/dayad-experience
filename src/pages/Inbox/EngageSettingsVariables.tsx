@@ -45,7 +45,7 @@ const EngageSettingsVariables = () => {
 
   return (
     <div className="relative flex-1 flex flex-col">
-      <div className="flex-1 overflow-y-auto px-8 pt-6 pb-8">
+      <div className="flex-1 overflow-y-auto px-8 pt-4 pb-8">
         <div className="max-w-4xl">
           {/* Account Variables */}
           <section>

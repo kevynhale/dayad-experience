@@ -175,8 +175,7 @@
       "messageAssistantLabel": "Habilitar el Asistente de mensajes para campañas",
       "messageAssistantDescription": "Reciba una advertencia si su mensaje de campaña corre el riesgo de ser bloqueado por los operadores. Sujeto a los",
       "goToAiTerms": "Términos de IA de GoTo",
-      "baseMessage": "Gracias por su reciente compra. Use el código de promoción para obtener un 25% de descuento en su próximo pedido. ABC123.",
-      "companyNamePrefix": "Este es el nombre: "
+      "baseMessage": "Gracias por su reciente compra. Use el código de promoción para obtener un 25% de descuento en su próximo pedido. ABC123."
     },
     "variables": {
       "title": "Variables",

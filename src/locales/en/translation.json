@@ -175,8 +175,7 @@
       "messageAssistantLabel": "Enable Message assistant for campaigns",
       "messageAssistantDescription": "Receive a warning if your campaign message risks being blocked by carriers. Subject to",
       "goToAiTerms": "GoTo AI Terms",
-      "baseMessage": "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123.",
-      "companyNamePrefix": "This is the name : "
+      "baseMessage": "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123."
     },
     "variables": {
       "title": "Variables",

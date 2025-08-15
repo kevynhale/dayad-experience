@@ -35,8 +35,8 @@ const EngageSettingsGeneral = () => {
   const baseMessage = t('engageSettings.general.baseMessage');
   
   let finalMessage = baseMessage;
-  if (draftSettings.includeCompany) {
-    finalMessage = `${t('engageSettings.general.companyNamePrefix')}${finalMessage}`;
+  if (draftSettings.includeCompany && draftSettings.accountVariables.companyName) {
+    finalMessage = `${draftSettings.accountVariables.companyName}: ${finalMessage}`;
   }
   if (draftSettings.includeOptOut && draftSettings.optOutMessage) {
     finalMessage = `${finalMessage}\n${draftSettings.optOutMessage}`;
