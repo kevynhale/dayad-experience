@@ -1,35 +1,37 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import { Home, Bot, BookText, FileText } from "lucide-react";
-
-const mainItems = [
-  {
-    label: "Getting started guide",
-    icon: Home,
-    to: "/digital-workforce/getting-started",
-  },
-  {
-    label: "AI receptionists",
-    icon: Bot,
-    to: "/digital-workforce/ai-receptionists",
-  },
-];
-
-const resourceItems = [
-  {
-    label: "Knowledge",
-    icon: BookText,
-    to: "/digital-workforce/knowledge",
-  },
-  {
-    label: "Info capture",
-    icon: FileText,
-    to: "/digital-workforce/info-capture",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function DigitalWorkforceTertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const mainItems = [
+    {
+      label: t('digitalWorkforceTertiary.gettingStartedGuide'),
+      icon: Home,
+      to: "/digital-workforce/getting-started",
+    },
+    {
+      label: t('digitalWorkforceTertiary.aiReceptionists'),
+      icon: Bot,
+      to: "/digital-workforce/ai-receptionists",
+    },
+  ];
+
+  const resourceItems = [
+    {
+      label: t('digitalWorkforceTertiary.knowledge'),
+      icon: BookText,
+      to: "/digital-workforce/knowledge",
+    },
+    {
+      label: t('digitalWorkforceTertiary.infoCapture'),
+      icon: FileText,
+      to: "/digital-workforce/info-capture",
+    },
+  ];
 
   // Helper to check if a route is active
   const isActive = (to: string) => location.pathname.startsWith(to);
@@ -37,7 +39,7 @@ export function DigitalWorkforceTertiaryMenu() {
   return (
     <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px]">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black">Digital Workforce</h2>
+        <h2 className="text-2xl font-bold text-black">{t('digitalWorkforceTertiary.digitalWorkforce')}</h2>
       </div>
       <nav className="flex flex-col gap-0">
         {mainItems.map((item) => {
@@ -69,7 +71,7 @@ export function DigitalWorkforceTertiaryMenu() {
       <div className="my-2 border-t border-gray-200" />
       <div className="px-6 mb-2">
         <span className="text-xs font-semibold text-gray-600 tracking-wide">
-          Resources
+          {t('digitalWorkforceTertiary.resources')}
         </span>
       </div>
       <nav className="flex flex-col gap-0">

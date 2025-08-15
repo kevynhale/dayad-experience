@@ -7,45 +7,47 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
-
-const mainItems = [
-  {
-    label: "Users",
-    icon: User,
-    to: "/people/users",
-  },
-  {
-    label: "User groups",
-    icon: Users,
-    to: "/people/groups",
-  },
-  {
-    label: "Roles & permissions",
-    icon: Lock,
-    to: "/people/roles",
-  },
-];
-
-const contactItems = [
-  {
-    label: "Contacts",
-    icon: UserRound,
-    to: "/people/contacts",
-  },
-  {
-    label: "Contact groups",
-    icon: UsersRound,
-    to: "/people/contact-groups",
-  },
-  {
-    label: "Custom fields",
-    icon: null, // We'll render a styled "Aa" box
-    to: "/people/custom-fields",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function TertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const mainItems = [
+    {
+      label: t('peopleTertiary.users'),
+      icon: User,
+      to: "/people/users",
+    },
+    {
+      label: t('peopleTertiary.userGroups'),
+      icon: Users,
+      to: "/people/groups",
+    },
+    {
+      label: t('peopleTertiary.rolesAndPermissions'),
+      icon: Lock,
+      to: "/people/roles",
+    },
+  ];
+
+  const contactItems = [
+    {
+      label: t('peopleTertiary.contacts'),
+      icon: UserRound,
+      to: "/people/contacts",
+    },
+    {
+      label: t('peopleTertiary.contactGroups'),
+      icon: UsersRound,
+      to: "/people/contact-groups",
+    },
+    {
+      label: t('peopleTertiary.customFields'),
+      icon: null, // We'll render a styled "Aa" box
+      to: "/people/custom-fields",
+    },
+  ];
 
   // Helper to check if a route is active
   const isActive = (to: string) => location.pathname.startsWith(to);
@@ -53,7 +55,7 @@ export function TertiaryMenu() {
   return (
     <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px]">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black dark:text-white">People</h2>
+        <h2 className="text-2xl font-bold text-black dark:text-white">{t('peopleTertiary.people')}</h2>
       </div>
       <nav className="flex flex-col gap-1">
         {mainItems.map((item) => {
@@ -85,7 +87,7 @@ export function TertiaryMenu() {
       <div className="my-5 border-t border-gray-200 dark:border-[#23272c]" />
       <div className="px-6 mb-2">
         <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 tracking-wide">
-          Contacts
+          {t('peopleTertiary.contacts')}
         </span>
       </div>
       <nav className="flex flex-col gap-1">

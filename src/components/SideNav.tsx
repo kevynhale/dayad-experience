@@ -22,67 +22,8 @@ import {
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
-const navItems = [
-  {
-    label: "Home",
-    icon: Home,
-    solidIcon: HomeIcon,
-    to: "/",
-  },
-  {
-    label: "People",
-    icon: User,
-    solidIcon: UserIcon,
-    to: "/people",
-  },
-  {
-    label: "Inbox",
-    icon: Inbox,
-    solidIcon: InboxIcon,
-    to: "/inbox",
-  },
-  {
-    label: "Digital Workforce",
-    icon: Bot,
-    solidIcon: BotIcon,
-    to: "/digital-workforce",
-    new: true,
-    multiline: true,
-  },
-  {
-    label: "Devices",
-    icon: MonitorSmartphone,
-    solidIcon: MonitorSmartphoneIcon,
-    to: "/devices",
-  },
-  {
-    label: "Locations",
-    icon: Building2,
-    solidIcon: Building2Icon,
-    to: "/locations",
-  },
-  {
-    label: "Phone system",
-    icon: Phone,
-    solidIcon: PhoneIcon,
-    to: "/phone-system",
-  },
-  {
-    label: "Jive Billing",
-    icon: CreditCard,
-    solidIcon: CreditCardIcon,
-    to: "/jive-billing",
-  },
-  {
-    label: "Settings",
-    icon: SettingsIcon,
-    solidIcon: Settings2,
-    to: "/settings",
-  },
-];
-
-// Remove the old TOPBAR_HEIGHT and use the new value
 const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
 
 type SideNavProps = {
@@ -92,6 +33,66 @@ type SideNavProps = {
 
 export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const navItems = [
+    {
+      label: t('nav.home'),
+      icon: Home,
+      solidIcon: HomeIcon,
+      to: "/",
+    },
+    {
+      label: t('nav.people'),
+      icon: User,
+      solidIcon: UserIcon,
+      to: "/people",
+    },
+    {
+      label: t('nav.inbox'),
+      icon: Inbox,
+      solidIcon: InboxIcon,
+      to: "/inbox",
+    },
+    {
+      label: t('nav.digitalWorkforce'),
+      icon: Bot,
+      solidIcon: BotIcon,
+      to: "/digital-workforce",
+      new: true,
+      multiline: true,
+    },
+    {
+      label: t('nav.devices'),
+      icon: MonitorSmartphone,
+      solidIcon: MonitorSmartphoneIcon,
+      to: "/devices",
+    },
+    {
+      label: t('nav.locations'),
+      icon: Building2,
+      solidIcon: Building2Icon,
+      to: "/locations",
+    },
+    {
+      label: t('nav.phoneSystem'),
+      icon: Phone,
+      solidIcon: PhoneIcon,
+      to: "/phone-system",
+    },
+    {
+      label: t('nav.jiveBilling'),
+      icon: CreditCard,
+      solidIcon: CreditCardIcon,
+      to: "/jive-billing",
+    },
+    {
+      label: t('nav.settings'),
+      icon: SettingsIcon,
+      solidIcon: Settings2,
+      to: "/settings",
+    },
+  ];
 
   return (
     <nav
@@ -205,7 +206,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
         </span>
         {expanded && (
           <span className="ml-2 text-white font-medium text-base">
-            Collapse
+            {t('nav.collapse')}
           </span>
         )}
       </button>

@@ -1,23 +1,26 @@
 import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Calendar, Eye, Clock, Command, Languages, Inbox, Video, LineChart, Phone, ChevronDown, ChevronUp } from "lucide-react";
-
-const generalItems = [
-  { to: "/app/settings/calendar", label: "Calendar", icon: Calendar },
-  { to: "/app/settings/appearance", label: "Appearance", icon: Eye },
-  { to: "/app/settings/schedule", label: "Schedule", icon: Clock },
-  { to: "/app/settings/keyboard-shortcuts", label: "Keyboard shortcuts", icon: Command },
-  { to: "/app/settings/language", label: "Language", icon: Languages },
-];
-
-const capabilitiesItems = [
-  { key: "inbox", label: "Inbox", icon: Inbox, to: "/app/settings/inbox" },
-  { key: "meetings", label: "Meetings", icon: Video, to: "/app/settings/meetings" },
-  { key: "analytics", label: "Analytics", icon: LineChart, to: "/app/settings/analytics" },
-  { key: "phone", label: "Phone", icon: Phone, to: "/app/settings/phone" },
-];
+import { useTranslation } from "react-i18next";
 
 export function AppSettingsInspectorPanel() {
+  const { t } = useTranslation();
+
+  const generalItems = [
+    { to: "/app/settings/calendar", label: t('settings.inspector.calendar'), icon: Calendar },
+    { to: "/app/settings/appearance", label: t('settings.inspector.appearance'), icon: Eye },
+    { to: "/app/settings/schedule", label: t('settings.inspector.schedule'), icon: Clock },
+    { to: "/app/settings/keyboard-shortcuts", label: t('settings.inspector.keyboardShortcuts'), icon: Command },
+    { to: "/app/settings/language", label: t('settings.inspector.language'), icon: Languages },
+  ];
+
+  const capabilitiesItems = [
+    { key: "inbox", label: t('settings.inspector.inbox'), icon: Inbox, to: "/app/settings/inbox" },
+    { key: "meetings", label: t('settings.inspector.meetings'), icon: Video, to: "/app/settings/meetings" },
+    { key: "analytics", label: t('settings.inspector.analytics'), icon: LineChart, to: "/app/settings/analytics" },
+    { key: "phone", label: t('settings.inspector.phone'), icon: Phone, to: "/app/settings/phone" },
+  ];
+
   return (
     <aside
       className="flex flex-col h-full"
@@ -31,10 +34,10 @@ export function AppSettingsInspectorPanel() {
       }}
     >
       <div className="pt-6 pb-2 px-4">
-        <h2 className="font-bold text-lg mb-5">Settings</h2>
+        <h2 className="font-bold text-lg mb-5">{t('settings.title')}</h2>
       </div>
       <nav className="flex flex-col">
-        <div className="px-4 py-2 text-xs font-semibold text-gray-500">General</div>
+        <div className="px-4 py-2 text-xs font-semibold text-gray-500">{t('settings.general')}</div>
         {generalItems.map(item => (
           <NavLink
             key={item.to}
@@ -49,7 +52,7 @@ export function AppSettingsInspectorPanel() {
             <span>{item.label}</span>
           </NavLink>
         ))}
-        <div className="px-4 py-2 text-xs font-semibold text-gray-500 mt-4">Capabilities</div>
+        <div className="px-4 py-2 text-xs font-semibold text-gray-500 mt-4">{t('settings.capabilities')}</div>
         {capabilitiesItems.map(item => (
           <div key={item.key}>
             <NavLink

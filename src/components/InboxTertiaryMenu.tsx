@@ -1,32 +1,34 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import { Inbox, Settings, MessageSquare } from "lucide-react";
-
-const items = [
-  {
-    label: "Inboxes",
-    icon: Inbox,
-    to: "/inbox/inboxes",
-  },
-  {
-    label: "Engage settings",
-    icon: Settings,
-    to: "/inbox/engage-settings",
-  },
-  {
-    label: "Chat Assistants",
-    icon: MessageSquare,
-    to: "/inbox/chat-assistants",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function InboxTertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const items = [
+    {
+      label: t('inboxTertiary.inboxes'),
+      icon: Inbox,
+      to: "/inbox/inboxes",
+    },
+    {
+      label: t('inboxTertiary.engageSettings'),
+      icon: Settings,
+      to: "/inbox/engage-settings",
+    },
+    {
+      label: t('inboxTertiary.chatAssistants'),
+      icon: MessageSquare,
+      to: "/inbox/chat-assistants",
+    },
+  ];
 
   return (
     <aside className="bg-[#f7f7f7] border-r border-gray-200 flex flex-col h-full min-h-0 w-64 min-w-[220px]">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black">Inbox</h2>
+        <h2 className="text-2xl font-bold text-black">{t('inboxTertiary.inbox')}</h2>
       </div>
       <nav className="flex flex-col gap-0">
         {items.map((item) => {

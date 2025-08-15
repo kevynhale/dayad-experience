@@ -10,53 +10,55 @@ import {
   Settings,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
-
-const mainItems = [
-  {
-    label: "Products",
-    icon: Box,
-    to: "/",
-  },
-  {
-    label: "Phone system orders",
-    icon: ShoppingCart,
-    to: "/orders",
-  },
-  {
-    label: "System health",
-    icon: Activity,
-    to: "/system-health",
-  },
-  {
-    label: "Reports",
-    icon: BarChart2,
-    to: "/reports",
-  },
-  {
-    label: "Activity",
-    icon: RefreshCw,
-    to: "/activity",
-  },
-  {
-    label: "Integrations",
-    icon: Package,
-    to: "/integrations",
-  },
-  {
-    label: "Network",
-    icon: Network,
-    to: "/network",
-  },
-];
-
-const addOnItem = {
-  label: "Add-ons",
-  icon: Settings,
-  to: "/addons",
-};
+import { useTranslation } from "react-i18next";
 
 export function HomeTertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const mainItems = [
+    {
+      label: t('homeTertiary.products'),
+      icon: Box,
+      to: "/",
+    },
+    {
+      label: t('homeTertiary.phoneSystemOrders'),
+      icon: ShoppingCart,
+      to: "/orders",
+    },
+    {
+      label: t('homeTertiary.systemHealth'),
+      icon: Activity,
+      to: "/system-health",
+    },
+    {
+      label: t('homeTertiary.reports'),
+      icon: BarChart2,
+      to: "/reports",
+    },
+    {
+      label: t('homeTertiary.activity'),
+      icon: RefreshCw,
+      to: "/activity",
+    },
+    {
+      label: t('homeTertiary.integrations'),
+      icon: Package,
+      to: "/integrations",
+    },
+    {
+      label: t('homeTertiary.network'),
+      icon: Network,
+      to: "/network",
+    },
+  ];
+
+  const addOnItem = {
+    label: t('homeTertiary.addOns'),
+    icon: Settings,
+    to: "/addons",
+  };
 
   // Helper to check if a route is active
   const isActive = (to: string) => {
@@ -77,7 +79,7 @@ export function HomeTertiaryMenu() {
       className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col w-64 min-w-[220px] h-full min-h-0"
     >
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black dark:text-white">Home</h2>
+        <h2 className="text-2xl font-bold text-black dark:text-white">{t('homeTertiary.home')}</h2>
       </div>
       <nav className="flex flex-col gap-0">
         {mainItems.map((item, idx) => {

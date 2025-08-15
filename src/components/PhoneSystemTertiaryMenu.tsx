@@ -31,174 +31,176 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
-
-const topItems = [
-  {
-    label: "Phone numbers",
-    icon: Phone,
-    to: "/phone-system/phone-numbers",
-    activeMatch: "/phone-system/phone-numbers",
-  },
-  {
-    label: "Extensions overview",
-    icon: List,
-    to: "/phone-system/extensions-overview",
-    activeMatch: "/phone-system/extensions-overview",
-  },
-  {
-    label: "Call reports",
-    icon: BarChart2,
-    to: "/phone-system/call-reports",
-    external: true,
-    activeMatch: "/phone-system/call-reports",
-  },
-];
-
-const callRoutes = [
-  {
-    label: "Direct extensions",
-    icon: ArrowRightLeft,
-    to: "/phone-system/direct-extensions",
-  },
-  {
-    label: "Dial plans",
-    icon: Share2,
-    to: "/phone-system/dial-plans",
-  },
-  {
-    label: "Ring groups",
-    icon: Users,
-    to: "/phone-system/ring-groups",
-  },
-  {
-    label: "Virtual fax",
-    icon: Voicemail,
-    to: "/phone-system/virtual-fax",
-  },
-  {
-    label: "Shared voicemail",
-    icon: SharedVoicemail,
-    to: "/phone-system/shared-voicemail",
-  },
-  {
-    label: "Conference bridges",
-    icon: PhoneForwarded,
-    to: "/phone-system/conference-bridges",
-  },
-];
-
-const utilities = [
-  {
-    label: "Call filters",
-    icon: Filter,
-    to: "/phone-system/call-filters",
-  },
-  {
-    label: "Schedules",
-    icon: Calendar,
-    to: "/phone-system/schedules",
-  },
-  {
-    label: "Audio library",
-    icon: Music,
-    to: "/phone-system/audio-library",
-  },
-  {
-    label: "Directories",
-    icon: BookText,
-    to: "/phone-system/directories",
-  },
-  {
-    label: "Paging",
-    icon: MessageCircle,
-    to: "/phone-system/paging",
-  },
-  {
-    label: "SMS compliance",
-    icon: SquareDashedBottom,
-    to: "/phone-system/sms-compliance",
-  },
-];
-
-const contactCenter = [
-  {
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    to: "/phone-system/dashboard",
-  },
-  {
-    label: "Call queues",
-    icon: ListOrdered,
-    to: "/phone-system/call-queues",
-  },
-  {
-    label: "Inboxes",
-    icon: Inbox,
-    to: "/phone-system/inboxes",
-  },
-  {
-    label: "Outbound queues",
-    icon: MessageSquare,
-    to: "/phone-system/outbound-queues",
-  },
-  {
-    label: "Chat Assistants",
-    icon: MessageSquare,
-    to: "/phone-system/chat-assistants",
-  },
-  {
-    label: "Flags",
-    icon: Flag,
-    to: "/phone-system/flags",
-  },
-  {
-    label: "Surveys",
-    icon: HelpCircle,
-    to: "/phone-system/surveys",
-    badge: "New",
-  },
-  {
-    label: "Users",
-    icon: User,
-    to: "/phone-system/users",
-  },
-  {
-    label: "General settings",
-    icon: Settings,
-    to: "/phone-system/general-settings",
-  },
-];
-
-const advanced = [
-  {
-    label: "Extension mappings",
-    icon: Map,
-    to: "/phone-system/extension-mappings",
-  },
-  {
-    label: "Network access",
-    icon: Globe,
-    to: "/phone-system/network-access",
-  },
-  {
-    label: "Outbound proxies",
-    icon: Share,
-    to: "/phone-system/outbound-proxies",
-  },
-  {
-    label: "Registration proxies",
-    icon: Server,
-    to: "/phone-system/registration-proxies",
-  },
-  {
-    label: "SIP trunks",
-    icon: Network,
-    to: "/phone-system/sip-trunks",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function PhoneSystemTertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const topItems = [
+    {
+      label: t('phoneSystemTertiary.phoneNumbers'),
+      icon: Phone,
+      to: "/phone-system/phone-numbers",
+      activeMatch: "/phone-system/phone-numbers",
+    },
+    {
+      label: t('phoneSystemTertiary.extensionsOverview'),
+      icon: List,
+      to: "/phone-system/extensions-overview",
+      activeMatch: "/phone-system/extensions-overview",
+    },
+    {
+      label: t('phoneSystemTertiary.callReports'),
+      icon: BarChart2,
+      to: "/phone-system/call-reports",
+      external: true,
+      activeMatch: "/phone-system/call-reports",
+    },
+  ];
+
+  const callRoutes = [
+    {
+      label: t('phoneSystemTertiary.directExtensions'),
+      icon: ArrowRightLeft,
+      to: "/phone-system/direct-extensions",
+    },
+    {
+      label: t('phoneSystemTertiary.dialPlans'),
+      icon: Share2,
+      to: "/phone-system/dial-plans",
+    },
+    {
+      label: t('phoneSystemTertiary.ringGroups'),
+      icon: Users,
+      to: "/phone-system/ring-groups",
+    },
+    {
+      label: t('phoneSystemTertiary.virtualFax'),
+      icon: Voicemail,
+      to: "/phone-system/virtual-fax",
+    },
+    {
+      label: t('phoneSystemTertiary.sharedVoicemail'),
+      icon: SharedVoicemail,
+      to: "/phone-system/shared-voicemail",
+    },
+    {
+      label: t('phoneSystemTertiary.conferenceBridges'),
+      icon: PhoneForwarded,
+      to: "/phone-system/conference-bridges",
+    },
+  ];
+
+  const utilities = [
+    {
+      label: t('phoneSystemTertiary.callFilters'),
+      icon: Filter,
+      to: "/phone-system/call-filters",
+    },
+    {
+      label: t('phoneSystemTertiary.schedules'),
+      icon: Calendar,
+      to: "/phone-system/schedules",
+    },
+    {
+      label: t('phoneSystemTertiary.audioLibrary'),
+      icon: Music,
+      to: "/phone-system/audio-library",
+    },
+    {
+      label: t('phoneSystemTertiary.directories'),
+      icon: BookText,
+      to: "/phone-system/directories",
+    },
+    {
+      label: t('phoneSystemTertiary.paging'),
+      icon: MessageCircle,
+      to: "/phone-system/paging",
+    },
+    {
+      label: t('phoneSystemTertiary.smsCompliance'),
+      icon: SquareDashedBottom,
+      to: "/phone-system/sms-compliance",
+    },
+  ];
+
+  const contactCenter = [
+    {
+      label: t('phoneSystemTertiary.dashboard'),
+      icon: LayoutDashboard,
+      to: "/phone-system/dashboard",
+    },
+    {
+      label: t('phoneSystemTertiary.callQueues'),
+      icon: ListOrdered,
+      to: "/phone-system/call-queues",
+    },
+    {
+      label: t('phoneSystemTertiary.inboxes'),
+      icon: Inbox,
+      to: "/phone-system/inboxes",
+    },
+    {
+      label: t('phoneSystemTertiary.outboundQueues'),
+      icon: MessageSquare,
+      to: "/phone-system/outbound-queues",
+    },
+    {
+      label: t('phoneSystemTertiary.chatAssistants'),
+      icon: MessageSquare,
+      to: "/phone-system/chat-assistants",
+    },
+    {
+      label: t('phoneSystemTertiary.flags'),
+      icon: Flag,
+      to: "/phone-system/flags",
+    },
+    {
+      label: t('phoneSystemTertiary.surveys'),
+      icon: HelpCircle,
+      to: "/phone-system/surveys",
+      badge: "New",
+    },
+    {
+      label: t('phoneSystemTertiary.users'),
+      icon: User,
+      to: "/phone-system/users",
+    },
+    {
+      label: t('phoneSystemTertiary.generalSettings'),
+      icon: Settings,
+      to: "/phone-system/general-settings",
+    },
+  ];
+
+  const advanced = [
+    {
+      label: t('phoneSystemTertiary.extensionMappings'),
+      icon: Map,
+      to: "/phone-system/extension-mappings",
+    },
+    {
+      label: t('phoneSystemTertiary.networkAccess'),
+      icon: Globe,
+      to: "/phone-system/network-access",
+    },
+    {
+      label: t('phoneSystemTertiary.outboundProxies'),
+      icon: Share,
+      to: "/phone-system/outbound-proxies",
+    },
+    {
+      label: t('phoneSystemTertiary.registrationProxies'),
+      icon: Server,
+      to: "/phone-system/registration-proxies",
+    },
+    {
+      label: t('phoneSystemTertiary.sipTrunks'),
+      icon: Network,
+      to: "/phone-system/sip-trunks",
+    },
+  ];
 
   // Helper to check if a route is active
   const isActive = (to: string) =>
@@ -213,7 +215,7 @@ export function PhoneSystemTertiaryMenu() {
   return (
     <aside className="bg-[#f7f7f7] dark:bg-[#181c20] border-r border-gray-200 dark:border-[#23272c] flex flex-col h-full min-h-0 w-64 min-w-[220px] overflow-y-auto">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black dark:text-white">Phone system</h2>
+        <h2 className="text-2xl font-bold text-black dark:text-white">{t('phoneSystemTertiary.phoneSystem')}</h2>
       </div>
       {/* Top group */}
       <nav className="flex flex-col gap-0 mb-2">
@@ -245,7 +247,7 @@ export function PhoneSystemTertiaryMenu() {
       </nav>
       <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Call routes */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Call routes</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">{t('phoneSystemTertiary.callRoutes')}</div>
       <nav className="flex flex-col gap-0 mb-2">
         {callRoutes.map((item) => {
           const active = isActive(item.to);
@@ -266,7 +268,7 @@ export function PhoneSystemTertiaryMenu() {
       </nav>
       <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Utilities */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Utilities</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">{t('phoneSystemTertiary.utilities')}</div>
       <nav className="flex flex-col gap-0 mb-2">
         {utilities.map((item) => {
           const active = isActive(item.to);
@@ -287,7 +289,7 @@ export function PhoneSystemTertiaryMenu() {
       </nav>
       <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Contact center */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Contact center</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">{t('phoneSystemTertiary.contactCenter')}</div>
       <nav className="flex flex-col gap-0 mb-2">
         {contactCenter.map((item) => {
           const active = isActive(item.to);
@@ -313,7 +315,7 @@ export function PhoneSystemTertiaryMenu() {
       </nav>
       <div className="my-2 border-t border-gray-200 dark:border-[#23272c]" />
       {/* Advanced */}
-      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">Advanced</div>
+      <div className="px-6 mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">{t('phoneSystemTertiary.advanced')}</div>
       <nav className="flex flex-col gap-0 mb-2">
         {advanced.map((item) => {
           const active = isActive(item.to);

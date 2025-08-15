@@ -1,27 +1,29 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import { FileText, CreditCard } from "lucide-react";
-
-const items = [
-  {
-    label: "Invoices",
-    icon: FileText,
-    to: "/jive-billing/invoices",
-  },
-  {
-    label: "Payment options",
-    icon: CreditCard,
-    to: "/jive-billing/payment-options",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function JiveBillingTertiaryMenu() {
   const location = useLocation();
+  const { t } = useTranslation();
+
+  const items = [
+    {
+      label: t('jiveBillingTertiary.invoices'),
+      icon: FileText,
+      to: "/jive-billing/invoices",
+    },
+    {
+      label: t('jiveBillingTertiary.paymentOptions'),
+      icon: CreditCard,
+      to: "/jive-billing/payment-options",
+    },
+  ];
 
   return (
     <aside className="bg-[#f7f7f7] flex flex-col h-full min-h-0 w-64 min-w-[220px] border-r border-gray-200">
       <div className="px-6 mb-6 pt-6">
-        <h2 className="text-2xl font-bold text-black">Billing</h2>
+        <h2 className="text-2xl font-bold text-black">{t('jiveBillingTertiary.billing')}</h2>
       </div>
       <nav className="flex flex-col gap-0">
         {items.map((item) => {

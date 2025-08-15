@@ -18,67 +18,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const GOTO_GREEN = "#1b8756";
-
-const NAV_ITEMS = [
-  {
-    label: "Phone",
-    icon: Phone,
-    solidIcon: PhoneIcon,
-    key: "phone",
-    to: "/app/phone",
-    match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
-  },
-  {
-    label: "Inbox",
-    icon: Inbox,
-    solidIcon: InboxIcon,
-    key: "inbox",
-    to: "/app/inbox",
-    match: /^\/app\/inbox/,
-  },
-  {
-    label: "Meetings",
-    icon: Video,
-    solidIcon: VideoIcon,
-    key: "meetings",
-    to: "/app/meetings",
-    match: /^\/app\/meetings/,
-  },
-  {
-    label: "Contacts",
-    icon: Users,
-    solidIcon: UsersIcon,
-    key: "contacts",
-    to: "/app/contacts",
-    match: /^\/app\/contacts/,
-  },
-  {
-    label: "Contact Center",
-    icon: Headphones,
-    solidIcon: HeadphonesIcon,
-    key: "contact-center",
-    to: "/app/contact-center",
-    match: /^\/app\/contact-center/,
-  },
-  {
-    label: "Webinars",
-    icon: Megaphone,
-    solidIcon: MegaphoneIcon,
-    key: "webinars",
-    to: "/app/webinars",
-    match: /^\/app\/webinars/,
-  },
-  {
-    label: "Analytics",
-    icon: LineChart,
-    solidIcon: LineChartIcon,
-    key: "analytics",
-    to: "/app/analytics",
-    match: /^\/app\/analytics/,
-  },
-];
 
 function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -98,22 +40,82 @@ function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-const NINE_DOT_MENU_ITEMS = [
-  { label: "Administration", href: "/" },
-  { label: "Analytics", href: "#" },
-  { label: "Web", href: "/app" },
-  { label: "Billing", href: "#" },
-  { label: "GoToMeeting", href: "#" },
-  { label: "Integrations", href: "#" },
-  { label: "GoToWebinar", href: "#" },
-];
-
 export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
+  const { t } = useTranslation();
+
+  const NAV_ITEMS = [
+    {
+      label: t('appNav.phone'),
+      icon: Phone,
+      solidIcon: PhoneIcon,
+      key: "phone",
+      to: "/app/phone",
+      match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
+    },
+    {
+      label: t('appNav.inbox'),
+      icon: Inbox,
+      solidIcon: InboxIcon,
+      key: "inbox",
+      to: "/app/inbox",
+      match: /^\/app\/inbox/,
+    },
+    {
+      label: t('appNav.meetings'),
+      icon: Video,
+      solidIcon: VideoIcon,
+      key: "meetings",
+      to: "/app/meetings",
+      match: /^\/app\/meetings/,
+    },
+    {
+      label: t('appNav.contacts'),
+      icon: Users,
+      solidIcon: UsersIcon,
+      key: "contacts",
+      to: "/app/contacts",
+      match: /^\/app\/contacts/,
+    },
+    {
+      label: t('appNav.contactCenter'),
+      icon: Headphones,
+      solidIcon: HeadphonesIcon,
+      key: "contact-center",
+      to: "/app/contact-center",
+      match: /^\/app\/contact-center/,
+    },
+    {
+      label: t('appNav.webinars'),
+      icon: Megaphone,
+      solidIcon: MegaphoneIcon,
+      key: "webinars",
+      to: "/app/webinars",
+      match: /^\/app\/webinars/,
+    },
+    {
+      label: t('appNav.analytics'),
+      icon: LineChart,
+      solidIcon: LineChartIcon,
+      key: "analytics",
+      to: "/app/analytics",
+      match: /^\/app\/analytics/,
+    },
+  ];
+
+  const NINE_DOT_MENU_ITEMS = [
+    { label: t('appNav.administration'), href: "/" },
+    { label: t('appNav.analytics'), href: "#" },
+    { label: t('appNav.web'), href: "/app" },
+    { label: t('appNav.billing'), href: "#" },
+    { label: t('appNav.goToMeeting'), href: "#" },
+    { label: t('appNav.integrations'), href: "#" },
+    { label: t('appNav.goToWebinar'), href: "#" },
+  ];
 
   function isActive(item: typeof NAV_ITEMS[number]) {
     return item.match.test(location.pathname);
@@ -431,7 +433,7 @@ export function AppSideNav() {
                 letterSpacing: "-0.01em",
               }}
             >
-              Collapse
+              {t('appNav.collapse')}
             </span>
           )}
         </button>
