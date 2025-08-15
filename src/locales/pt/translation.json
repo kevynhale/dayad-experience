@@ -169,5 +169,30 @@
     "rowsPerPage": "Linhas por página",
     "pageRange": "{{start}} - {{end}} de {{total}}",
     "pageInfo": "Página {{page}} de {{pageCount}}"
+  },
+  "inboxApp": {
+    "inspector": {
+      "inbox": "Caixa de Entrada",
+      "settings": "Configurações",
+      "newMessage": "Nova mensagem",
+      "moreNewMessageOptions": "Mais opções de nova mensagem",
+      "newCampaign": "Nova campanha",
+      "directChat": "Chat direto",
+      "teamChat": "Chat de equipe",
+      "allInboxes": "Todas as caixas de entrada",
+      "closedConversations": "Conversas fechadas",
+      "campaigns": "Campanhas",
+      "directChats": "Chats diretos",
+      "teamChats": "Chats de equipe",
+      "unassigned": "Não atribuído",
+      "assignedToMe": "Atribuído a mim",
+      "assignedToOthers": "Atribuído a outros",
+      "myUnreads": "Meus não lidos",
+      "favorites": "Favoritos",
+      "favoritesPlaceholder": "Seus contatos favoritos aparecerão aqui",
+      "version": "Caixa de Entrada v0.668.2",
+      "collapse": "Recolher",
+      "expand": "Expandir"
+    }
   }
 }

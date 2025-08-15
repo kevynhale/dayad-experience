@@ -25,6 +25,7 @@ import { useCampaigns } from "@/context/CampaignContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { generateConversations } from "@/data/conversationModel";
 import { CampaignsIcon } from "./icons/CampaignsIcon";
+import { useTranslation } from "react-i18next";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -71,45 +72,8 @@ const ITEM_FONT_WEIGHT = 500;
 const ITEM_VERTICAL_PADDING = 6; // px, for compactness
 const CARET_WIDTH = 24; // px, width for chevron placeholder
 
-const PARENT_ITEMS_TOP = [
-  {
-    key: "all-inboxes",
-    label: "All inboxes",
-    icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
-    hasChevron: true,
-    to: "/app/inbox/all-inboxes",
-  },
-  {
-    key: "closed-conversations",
-    label: "Closed conversations",
-    icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/app/inbox/closed-conversations",
-  },
-];
-const PARENT_ITEMS_MIDDLE = [
-  {
-    key: "campaigns",
-    label: "Campaigns",
-    icon: <CampaignsIcon className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/app/inbox/campaigns",
-  },
-];
-const PARENT_ITEMS_BOTTOM = [
-  {
-    key: "direct-chats",
-    label: "Direct chats",
-    icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/app/inbox/direct-chats",
-  },
-  {
-    key: "team-chats",
-    label: "Team chats",
-    icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
-    to: "/app/inbox/team-chats",
-  },
-];
-
 export function InboxInspectorPanel() {
+  const { t } = useTranslation();
   const [allInboxesOpen, setAllInboxesOpen] = useState(true);
   const [allInboxesCaretHover, setAllInboxesCaretHover] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(true);
@@ -127,10 +91,48 @@ export function InboxInspectorPanel() {
     c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
   ).length;
 
+  const PARENT_ITEMS_TOP = [
+    {
+      key: "all-inboxes",
+      label: t('inboxApp.inspector.allInboxes'),
+      icon: <InboxIcon className="w-4 h-4" color={DARK_GREEN} />,
+      hasChevron: true,
+      to: "/app/inbox/all-inboxes",
+    },
+    {
+      key: "closed-conversations",
+      label: t('inboxApp.inspector.closedConversations'),
+      icon: <CheckCircle2 className="w-4 h-4" color={DARK_GREEN} />,
+      to: "/app/inbox/closed-conversations",
+    },
+  ];
+  const PARENT_ITEMS_MIDDLE = [
+    {
+      key: "campaigns",
+      label: t('inboxApp.inspector.campaigns'),
+      icon: <CampaignsIcon className="w-4 h-4" color={DARK_GREEN} />,
+      to: "/app/inbox/campaigns",
+    },
+  ];
+  const PARENT_ITEMS_BOTTOM = [
+    {
+      key: "direct-chats",
+      label: t('inboxApp.inspector.directChats'),
+      icon: <Users className="w-4 h-4" color={DARK_GREEN} />,
+      to: "/app/inbox/direct-chats",
+    },
+    {
+      key: "team-chats",
+      label: t('inboxApp.inspector.teamChats'),
+      icon: <Users2 className="w-4 h-4" color={DARK_GREEN} />,
+      to: "/app/inbox/team-chats",
+    },
+  ];
+
   const staticFilters = [
     {
       key: "unassigned",
-      label: "Unassigned",
+      label: t('inboxApp.inspector.unassigned'),
       icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
       action: () => {
         resetFilters();
@@ -139,7 +141,7 @@ export function InboxInspectorPanel() {
     },
     {
       key: "assigned-to-me",
-      label: "Assigned to me",
+      label: t('inboxApp.inspector.assignedToMe'),
       icon: <User className="w-3.5 h-3.5" color="#222" />,
       action: () => {
         resetFilters();
@@ -148,7 +150,7 @@ export function InboxInspectorPanel() {
     },
     {
       key: "assigned-to-others",
-      label: "Assigned to others",
+      label: t('inboxApp.inspector.assignedToOthers'),
       icon: <Users2 className="w-3.5 h-3.5" color="#222" />,
       action: () => {
         resetFilters();
@@ -160,7 +162,7 @@ export function InboxInspectorPanel() {
     },
     {
       key: "my-unreads",
-      label: "My unreads",
+      label: t('inboxApp.inspector.myUnreads'),
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
       unread: myUnreadsCount,
       action: setMyUnreadsFilter,
@@ -393,10 +395,10 @@ export function InboxInspectorPanel() {
       {/* Header and new message button with tight padding */}
       <div className="px-4 pt-6 pb-4 flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-lg">Inbox</h2>
+          <h2 className="font-bold text-lg">{t('inboxApp.inspector.inbox')}</h2>
           <button
             className="p-1 rounded hover:bg-gray-100"
-            aria-label="Settings"
+            aria-label={t('inboxApp.inspector.settings')}
             type="button"
           >
             <Settings className="w-5 h-5 text-gray-700" />
@@ -413,14 +415,14 @@ export function InboxInspectorPanel() {
             type="button"
           >
             <Plus className="w-5 h-5 mr-1" />
-            <span>New message</span>
+            <span>{t('inboxApp.inspector.newMessage')}</span>
           </button>
           <Popover>
             <PopoverTrigger asChild>
               <button
                 className="px-2 bg-black text-white rounded-r-md hover:bg-gray-800 transition-colors border-l border-white/20"
                 style={{ height: 36 }}
-                aria-label="More new message options"
+                aria-label={t('inboxApp.inspector.moreNewMessageOptions')}
               >
                 <ChevronDown className="w-5 h-5" />
               </button>
@@ -431,15 +433,15 @@ export function InboxInspectorPanel() {
                 onClick={handleCreateCampaign}
               >
                 <Megaphone className="w-4 h-4" />
-                New campaign
+                {t('inboxApp.inspector.newCampaign')}
               </button>
               <button className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100">
                 <MessageSquare className="w-4 h-4" />
-                Direct chat
+                {t('inboxApp.inspector.directChat')}
               </button>
               <button className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100">
                 <Users className="w-4 h-4" />
-                Team chat
+                {t('inboxApp.inspector.teamChat')}
               </button>
             </PopoverContent>
           </Popover>
@@ -474,7 +476,7 @@ export function InboxInspectorPanel() {
                   onClick={() => setAllInboxesOpen(v => !v)}
                   onMouseEnter={() => setAllInboxesCaretHover(true)}
                   onMouseLeave={() => setAllInboxesCaretHover(false)}
-                  aria-label={allInboxesOpen ? "Collapse" : "Expand"}
+                  aria-label={allInboxesOpen ? t('inboxApp.inspector.collapse') : t('inboxApp.inspector.expand')}
                 />
               }
             >
@@ -597,7 +599,7 @@ export function InboxInspectorPanel() {
       {/* Favorites row with caret, whole row clickable */}
       <MenuRow
         icon={<Star className="w-4 h-4" color={DARK_GREEN} />}
-        label="Favorites"
+        label={t('inboxApp.inspector.favorites')}
         onClick={() => setFavoritesOpen((v) => !v)}
         open={favoritesOpen}
         hasChevron={false}
@@ -611,20 +613,20 @@ export function InboxInspectorPanel() {
             onClick={() => setFavoritesOpen((v) => !v)}
             onMouseEnter={() => setFavoritesCaretHover(true)}
             onMouseLeave={() => setFavoritesCaretHover(false)}
-            aria-label={favoritesOpen ? "Collapse" : "Expand"}
+            aria-label={favoritesOpen ? t('inboxApp.inspector.collapse') : t('inboxApp.inspector.expand')}
           />
         }
       >
         {favoritesOpen && (
           <div className="flex flex-col items-center text-center text-gray-400 py-4">
             <Users className="w-10 h-10 mb-2" style={{ color: "rgba(0,0,0,.3)" }} />
-            <span className="text-base">Your favorite contacts will appear here</span>
+            <span className="text-base">{t('inboxApp.inspector.favoritesPlaceholder')}</span>
           </div>
         )}
       </MenuRow>
       <div className="flex-1" />
       <div className="px-4 py-3 text-xs text-gray-400 text-center border-t border-gray-200">
-        Inbox v0.668.2
+        {t('inboxApp.inspector.version')}
       </div>
     </aside>
   );
