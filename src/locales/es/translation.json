@@ -180,7 +180,25 @@
     },
     "variables": {
       "title": "Variables",
-      "description": "Esta es la página de Variables."
+      "description": "Esta es la página de Variables.",
+      "accountTitle": "Variables de la cuenta",
+      "accountDescription": "Cuéntenos un poco sobre su empresa. Usted y su equipo podrán utilizar esta información como variables en las campañas y los mensajes de la bandeja de entrada.",
+      "variable": "Variable",
+      "value": "Valor",
+      "companyName": "Nombre de la empresa",
+      "companyAddress": "Dirección de la empresa",
+      "companyAddressPlaceholder": "Añada su dirección",
+      "companyEmail": "Correo electrónico de la empresa",
+      "companyEmailPlaceholder": "Añada el correo electrónico de su empresa",
+      "companyPhone": "Número de teléfono de la empresa",
+      "companyPhonePlaceholder": "Añada o seleccione un número de teléfono",
+      "contactTitle": "Variables de contacto",
+      "contactDescription": "Utilice variables de contacto para personalizar sus mensajes de campaña. Añada un valor de reserva para usar si un contacto no tiene un valor para una variable.",
+      "searchPlaceholder": "Buscar",
+      "defaultValue": "Valor predeterminado",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "fullName": "Nombre completo"
     },
     "usersRoles": {
       "title": "Usuarios y roles",

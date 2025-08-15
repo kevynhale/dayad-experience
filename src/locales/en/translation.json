@@ -180,7 +180,25 @@
     },
     "variables": {
       "title": "Variables",
-      "description": "This is the Variables page."
+      "description": "This is the Variables page.",
+      "accountTitle": "Account variables",
+      "accountDescription": "Tell us a bit about your company. You and your team will be able to use this information as variables in campaign and inbox messages.",
+      "variable": "Variable",
+      "value": "Value",
+      "companyName": "Company name",
+      "companyAddress": "Company address",
+      "companyAddressPlaceholder": "Add your address",
+      "companyEmail": "Company email",
+      "companyEmailPlaceholder": "Add your company email",
+      "companyPhone": "Company phone number",
+      "companyPhonePlaceholder": "Please add or select a phone number",
+      "contactTitle": "Contact variables",
+      "contactDescription": "Use contact variables to personalize your campaign messages. Add a fallback value to use if a contact doesn't have a value for a variable.",
+      "searchPlaceholder": "Search",
+      "defaultValue": "Default value",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "fullName": "Full name"
     },
     "usersRoles": {
       "title": "Users & roles",

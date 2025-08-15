@@ -8,6 +8,17 @@ export type EngageSettingsType = {
   sendConfirmation: boolean;
   confirmationMessage: string;
   messageAssistant: boolean;
+  accountVariables: {
+    companyName: string;
+    companyAddress: string;
+    companyEmail: string;
+    companyPhoneNumber: string;
+  };
+  contactVariables: {
+    firstName: string;
+    lastName: string;
+    fullName: string;
+  };
 };
 
 const industryMessages: Record<string, { optOut: string; confirmation: string }> = {
@@ -51,8 +62,20 @@ const getInitialSettings = (industry: string): EngageSettingsType => {
     includeCompany: true,
     includeOptOut: true,
     optOutMessage: messages.optOut,
+    sendConfirmation: true,
     confirmationMessage: messages.confirmation,
     messageAssistant: true,
+    accountVariables: {
+      companyName: "This is the name",
+      companyAddress: "",
+      companyEmail: "",
+      companyPhoneNumber: "",
+    },
+    contactVariables: {
+      firstName: "there",
+      lastName: "there",
+      fullName: "there",
+    },
   };
 };
 

@@ -7,6 +7,7 @@ import { PhoneMockup } from "@/components/PhoneMockup";
 import { useEngageSettings, EngageSettingsType } from "@/context/EngageSettingsContext";
 import { SaveChangesFooter } from "@/components/SaveChangesFooter";
 import { useTranslation } from "react-i18next";
+import EngageSettingsVariables from "./EngageSettingsVariables";
 
 const EngageSettingsGeneral = () => {
   const { settings, setSettings } = useEngageSettings();
@@ -134,16 +135,6 @@ const EngageSettingsGeneral = () => {
   );
 };
 
-const EngageSettingsVariables = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="p-8">
-      <h2 className="text-2xl font-bold">{t('engageSettings.variables.title')}</h2>
-      <p className="text-gray-600 dark:text-gray-400 mt-2">{t('engageSettings.variables.description')}</p>
-    </div>
-  );
-};
-
 const EngageSettingsUsersRoles = () => {
   const { t } = useTranslation();
   return (
@@ -172,7 +163,7 @@ const EngageSettings = () => {
         <TabsContent value="general" className="flex-1 flex flex-col">
           <EngageSettingsGeneral />
         </TabsContent>
-        <TabsContent value="variables">
+        <TabsContent value="variables" className="flex-1 flex flex-col">
           <EngageSettingsVariables />
         </TabsContent>
         <TabsContent value="users-roles">
