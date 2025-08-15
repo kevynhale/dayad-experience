@@ -20,7 +20,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-const REGIONS = [
+export const REGIONS = [
   { value: 'us', label: 'United States (us)', lang: 'en', fakerLocale: 'en' },
   { value: 'es', label: 'Spain (es)', lang: 'es', fakerLocale: 'es' },
   { value: 'br', label: 'Brazil (br)', lang: 'pt', fakerLocale: 'pt_BR' },
