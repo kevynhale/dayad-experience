@@ -1,12 +1,4 @@
 import {
-  Home,
-  HomeIcon,
-  User,
-  UserIcon,
-  Inbox,
-  InboxIcon,
-  Bot,
-  BotIcon,
   MonitorSmartphone,
   MonitorSmartphoneIcon,
   Building2,
@@ -23,6 +15,14 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { HomeIconUnselected } from "./icons/HomeIconUnselected";
+import { HomeIconSelected } from "./icons/HomeIconSelected";
+import { PeopleIconUnselected } from "./icons/PeopleIconUnselected";
+import { PeopleIconSelected } from "./icons/PeopleIconSelected";
+import { InboxIcon } from "./icons/InboxIcon";
+import { InboxSolidIcon } from "./icons/InboxSolidIcon";
+import { DigitalWorkforceIconUnselected } from "./icons/DigitalWorkforceIconUnselected";
+import { DigitalWorkforceIconSelected } from "./icons/DigitalWorkforceIconSelected";
 
 const TOPBAR_HEIGHT = 46; // px, matches TopBar h-12
 
@@ -38,26 +38,26 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const navItems = [
     {
       label: t('nav.home'),
-      icon: Home,
-      solidIcon: HomeIcon,
+      icon: HomeIconUnselected,
+      solidIcon: HomeIconSelected,
       to: "/",
     },
     {
       label: t('nav.people'),
-      icon: User,
-      solidIcon: UserIcon,
+      icon: PeopleIconUnselected,
+      solidIcon: PeopleIconSelected,
       to: "/people",
     },
     {
       label: t('nav.inbox'),
-      icon: Inbox,
-      solidIcon: InboxIcon,
+      icon: InboxIcon,
+      solidIcon: InboxSolidIcon,
       to: "/inbox",
     },
     {
       label: t('nav.digitalWorkforce'),
-      icon: Bot,
-      solidIcon: BotIcon,
+      icon: DigitalWorkforceIconUnselected,
+      solidIcon: DigitalWorkforceIconSelected,
       to: "/digital-workforce",
       new: true,
       multiline: true,
