@@ -21,11 +21,15 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
   const [isTestingAudio, setIsTestingAudio] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'no_signal' | null>(null);
   const animationFrameId = useRef<number>();
+  const confirmedRef = useRef(false);
 
   useEffect(() => {
     if (open && audioEnabled) {
       const getAudioPermission = async () => {
         try {
+          if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+          }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: selectedDevice || undefined } });
           streamRef.current = stream;
           setPermissionGranted(true);
@@ -41,20 +45,19 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
         }
       };
       getAudioPermission();
-    } else if (!audioEnabled && streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setPermissionGranted(null);
-      setDevices([]);
-      setSelectedDevice('');
     }
+
+    return () => {
+      if (streamRef.current && !confirmedRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+      confirmedRef.current = false;
+    };
   }, [open, audioEnabled, selectedDevice]);
 
   useEffect(() => {
     return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
@@ -80,7 +83,7 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
       analyser.getByteFrequencyData(dataArray);
       const sum = dataArray.reduce((a, b) => a + b, 0);
 
-      if (sum > 10) { // Threshold for detecting sound
+      if (sum > 10) {
         signalDetected = true;
         setTestResult('success');
         setIsTestingAudio(false);
@@ -88,7 +91,7 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
         return;
       }
 
-      if (Date.now() - testStartTime > 3000) { // 3 second timeout
+      if (Date.now() - testStartTime > 3000) {
         if (!signalDetected) {
           setTestResult('no_signal');
         }
@@ -107,6 +110,7 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
       setCountdown(c => {
         if (c === null || c <= 1) {
           clearInterval(timer);
+          confirmedRef.current = true;
           onConfirm(audioEnabled ? streamRef.current : null);
           onOpenChange(false);
           setCountdown(null);

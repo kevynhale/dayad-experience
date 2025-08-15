@@ -50,6 +50,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       },
       recordCanvas: true,
       ...(audioStream && { mediaStream: audioStream }),
+      ignoreClass: 'rr-ignore',
     });
   }, []);
 
