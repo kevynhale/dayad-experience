@@ -25,6 +25,7 @@ const REGIONS = [
   { value: 'es', label: 'Spain (es)', lang: 'es' },
   { value: 'fr', label: 'France (fr)', lang: 'fr' },
   { value: 'de', label: 'Germany (de)', lang: 'de' },
+  { value: 'br', label: 'Brazil (br)', lang: 'pt' },
 ];
 
 const ENGINES = [

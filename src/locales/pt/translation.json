@@ -1,0 +1,173 @@
+{
+  "nav": {
+    "home": "Início",
+    "people": "Pessoas",
+    "inbox": "Caixa de Entrada",
+    "digitalWorkforce": "Força de Trabalho Digital",
+    "devices": "Dispositivos",
+    "locations": "Locais",
+    "phoneSystem": "Sistema Telefônico",
+    "jiveBilling": "Faturamento Jive",
+    "settings": "Configurações",
+    "collapse": "Recolher"
+  },
+  "appNav": {
+    "phone": "Telefone",
+    "inbox": "Caixa de Entrada",
+    "meetings": "Reuniões",
+    "contacts": "Contatos",
+    "contactCenter": "Central de Contato",
+    "webinars": "Webinars",
+    "analytics": "Análises",
+    "administration": "Administração",
+    "web": "Web",
+    "billing": "Faturamento",
+    "goToMeeting": "GoTo Meeting",
+    "integrations": "Integrações",
+    "goToWebinar": "GoTo Webinar",
+    "collapse": "Recolher"
+  },
+  "settings": {
+    "title": "Configurações",
+    "general": "Geral",
+    "capabilities": "Capacidades",
+    "inspector": {
+      "calendar": "Calendário",
+      "appearance": "Aparência",
+      "schedule": "Agenda",
+      "keyboardShortcuts": "Atalhos de Teclado",
+      "language": "Idioma",
+      "inbox": "Caixa de Entrada",
+      "meetings": "Reuniões",
+      "analytics": "Análises",
+      "phone": "Telefone"
+    },
+    "calendar": {
+      "title": "Calendário",
+      "description": "Sincronize seu calendário para ver as próximas reuniões e receber notificações.",
+      "office365Title": "Office 365 Calendar",
+      "office365Description": "Conectado como kevyn.hale@goto.com",
+      "googleTitle": "Google Calendar",
+      "googleDescription": "Sincronize seu Google Calendar",
+      "disconnect": "Desconectar",
+      "connect": "Conectar"
+    },
+    "appearance": {
+      "title": "Aparência",
+      "description": "Personalize a aparência do aplicativo. Será aplicado em todas as suas contas.",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "language": {
+      "title": "Idioma e Região",
+      "description": "Escolha o idioma e a região para o aplicativo.",
+      "selectPlaceholder": "Selecione o idioma",
+      "en-us": "Inglês (EUA)",
+      "es-es": "Espanhol (Espanha)",
+      "pt-br": "Português (Brasil)"
+    }
+  },
+  "homeTertiary": {
+    "home": "Início",
+    "products": "Produtos",
+    "phoneSystemOrders": "Pedidos do Sistema Telefônico",
+    "systemHealth": "Saúde do Sistema",
+    "reports": "Relatórios",
+    "activity": "Atividade",
+    "integrations": "Integrações",
+    "network": "Rede",
+    "addOns": "Complementos"
+  },
+  "peopleTertiary": {
+    "people": "Pessoas",
+    "users": "Usuários",
+    "userGroups": "Grupos de Usuários",
+    "rolesAndPermissions": "Funções e Permissões",
+    "contacts": "Contatos"
+  },
+  "inboxTertiary": {
+    "inbox": "Caixa de Entrada",
+    "inboxes": "Caixas de Entrada",
+    "engageSettings": "Configurações do Engage",
+    "chatAssistants": "Assistentes de Chat"
+  },
+  "digitalWorkforceTertiary": {
+    "digitalWorkforce": "Força de Trabalho Digital",
+    "gettingStartedGuide": "Guia de Início",
+    "aiReceptionists": "Recepcionistas de IA",
+    "resources": "Recursos",
+    "knowledge": "Conhecimento",
+    "infoCapture": "Captura de Informações"
+  },
+  "jiveBillingTertiary": {
+    "billing": "Faturamento",
+    "invoices": "Faturas",
+    "paymentOptions": "Opções de Pagamento"
+  },
+  "settingsTertiary": {
+    "settings": "Configurações",
+    "settingsTemplates": "Modelos de Configuração",
+    "capabilities": "Capacidades",
+    "phones": "Telefones",
+    "meetings": "Reuniões",
+    "rooms": "Salas",
+    "engage": "Engage",
+    "account": "Conta",
+    "accountSettings": "Configurações da Conta"
+  },
+  "phoneSystemTertiary": {
+    "phoneSystem": "Sistema Telefônico",
+    "phoneNumbers": "Números de Telefone",
+    "extensionsOverview": "Visão Geral de Ramais",
+    "callReports": "Relatórios de Chamadas",
+    "callRoutes": "Rotas de Chamada",
+    "directExtensions": "Ramais Diretos",
+    "dialPlans": "Planos de Discagem",
+    "ringGroups": "Grupos de Toque",
+    "virtualFax": "Fax Virtual",
+    "sharedVoicemail": "Correio de Voz Compartilhado",
+    "conferenceBridges": "Pontes de Conferência",
+    "utilities": "Utilitários",
+    "callFilters": "Filtros de Chamada",
+    "schedules": "Agendas",
+    "audioLibrary": "Biblioteca de Áudio",
+    "directories": "Diretórios",
+    "paging": "Paging",
+    "smsCompliance": "Conformidade SMS",
+    "contactCenter": "Central de Contato",
+    "dashboard": "Painel",
+    "callQueues": "Filas de Chamada",
+    "inboxes": "Caixas de Entrada",
+    "outboundQueues": "Filas de Saída",
+    "chatAssistants": "Assistentes de Chat",
+    "flags": "Sinalizadores",
+    "surveys": "Pesquisas",
+    "users": "Usuários",
+    "generalSettings": "Configurações Gerais",
+    "advanced": "Avançado",
+    "extensionMappings": "Mapeamentos de Ramal",
+    "networkAccess": "Acesso à Rede",
+    "outboundProxies": "Proxies de Saída",
+    "registrationProxies": "Proxies de Registro",
+    "sipTrunks": "Troncos SIP"
+  },
+  "inbox": {
+    "search": "Pesquisar",
+    "selected": "{{count}} selecionado",
+    "selected_plural": "{{count}} selecionados",
+    "selectAll": "Selecionar todos os {{count}}",
+    "clear": "Limpar",
+    "inboxes": "Caixas de Entrada",
+    "createInbox": "Criar Caixa de Entrada",
+    "name": "Nome",
+    "channels": "Canais",
+    "inboxTeam": "Equipe da Caixa de Entrada",
+    "noItems": "-",
+    "phoneNumbersCount": "{{count}} números de telefone",
+    "noInboxesFound": "Nenhuma caixa de entrada encontrada.",
+    "rowsPerPage": "Linhas por página",
+    "pageRange": "{{start}} - {{end}} de {{total}}",
+    "pageInfo": "Página {{page}} / {{pageCount}}"
+  }
+}

@@ -49,7 +49,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     // A more complex implementation might use different seeds per region
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + region),
+      [currentAccount]: generateDemoData(currentAccount + region, lang),
     }));
     i18n.changeLanguage(lang);
     setKey(k => k + 1);

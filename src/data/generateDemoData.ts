@@ -33,7 +33,10 @@ function getInitials(name: string) {
       .toUpperCase();
 }
 
-export function generateDemoData(accountName: string): DemoData {
+export function generateDemoData(accountName: string, locale: string = 'en'): DemoData {
+  // Set faker locale for generated data
+  faker.setLocale(locale as any);
+  
   // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
 
