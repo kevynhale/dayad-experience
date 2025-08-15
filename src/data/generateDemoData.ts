@@ -54,11 +54,11 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   const selectedIndustry = industry || faker.helpers.arrayElement(INDUSTRIES);
 
   const industryData = {
-    Tech: { inboxNames: ['Tech Support', 'Engineering', 'Product Feedback', 'Sales Inquiries'] },
-    Healthcare: { inboxNames: ['Patient Support', 'Appointments', 'Billing', 'Pharmacy'] },
-    Finance: { inboxNames: ['Client Services', 'Wealth Management', 'Accounting', 'Compliance'] },
-    Retail: { inboxNames: ['Customer Service', 'Online Orders', 'Returns', 'Store Inquiries'] },
-    Manufacturing: { inboxNames: ['Logistics', 'Quality Assurance', 'Order Fulfillment', 'Supplier Relations'] }
+    Tech: { inboxNames: ['Tech Support', 'Engineering', 'Product Feedback', 'Sales Inquiries', 'DevOps Alerts', 'API Support', 'Beta Program'] },
+    Healthcare: { inboxNames: ['Patient Support', 'Appointments', 'Billing', 'Pharmacy', 'New Patient Registration', 'Medical Records', 'Referrals'] },
+    Finance: { inboxNames: ['Client Services', 'Wealth Management', 'Accounting', 'Compliance', 'Loan Applications', 'Fraud Alerts', 'New Accounts'] },
+    Retail: { inboxNames: ['Customer Service', 'Online Orders', 'Returns', 'Store Inquiries', 'Loyalty Program', 'Product Stock', 'Feedback'] },
+    Manufacturing: { inboxNames: ['Logistics', 'Quality Assurance', 'Order Fulfillment', 'Supplier Relations', 'Maintenance Requests', 'Safety Reports', 'Shipping'] }
   };
   const currentIndustryData = industryData[selectedIndustry as keyof typeof industryData] || industryData.Tech;
 
@@ -155,7 +155,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     };
   });
 
-  const inboxCount = faker.number.int({ min: 5, max: 15 });
+  const inboxCount = faker.number.int({ min: 3, max: currentIndustryData.inboxNames.length });
   const usedNames = new Set();
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
   let phoneIdx = 0;
