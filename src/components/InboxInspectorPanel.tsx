@@ -119,21 +119,25 @@ export function InboxInspectorPanel() {
 
   const staticFilters = [
     {
+      key: "unassigned",
       label: "Unassigned",
       icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
+      key: "assigned-to-me",
       label: "Assigned to me",
       icon: <User className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
+      key: "assigned-to-others",
       label: "Assigned to others",
       icon: <Users2 className="w-3.5 h-3.5" color="#222" />,
       unread: 0,
     },
     {
+      key: "my-unreads",
       label: "My unreads",
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
       unread: 9, // Mock count
@@ -147,6 +151,7 @@ export function InboxInspectorPanel() {
             inbox.team.some((member: any) => member.id === currentUser.id)
           )
           .map((inbox: any) => ({
+            key: `inbox-${inbox.id}`,
             label: inbox.name,
             icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
             unread: Math.floor(Math.random() * 5), // Mock unread count
@@ -273,6 +278,8 @@ export function InboxInspectorPanel() {
     );
   }
 
+  const [selectedSubItem, setSelectedSubItem] = useState<string | null>(null);
+
   function getSelectedParentKey() {
     const allItems = [...PARENT_ITEMS_TOP, ...PARENT_ITEMS_MIDDLE, ...PARENT_ITEMS_BOTTOM];
     for (const item of allItems) {
@@ -280,6 +287,7 @@ export function InboxInspectorPanel() {
         return item.key;
       }
     }
+    if (selectedSubItem) return "all-inboxes";
     return "all-inboxes";
   }
   const selectedParent = getSelectedParentKey();
@@ -425,7 +433,10 @@ export function InboxInspectorPanel() {
               isExpandable
               selected={isSelected}
               onClick={e => {
-                if (item.to) navigate(item.to);
+                if (item.to) {
+                  navigate(item.to);
+                  setSelectedSubItem(null);
+                }
               }}
               caretButton={
                 <BoxCaretButton
@@ -441,48 +452,55 @@ export function InboxInspectorPanel() {
             >
               {allInboxesOpen && (
                 <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
-                  {displayedInboxes.map((child) => (
-                    <div
-                      key={child.label}
-                      className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 400,
-                        minHeight: 0,
-                        paddingTop: 4,
-                        paddingBottom: 4,
-                        userSelect: "none",
-                      }}
-                      tabIndex={0}
-                    >
-                      <span
-                        className="flex items-center justify-center mr-2"
+                  {displayedInboxes.map((child) => {
+                    const isChildSelected = selectedSubItem === child.key;
+                    return (
+                      <div
+                        key={child.label}
+                        className={`flex items-center cursor-pointer rounded transition ${isChildSelected ? 'bg-gray-200' : 'hover:bg-gray-100'}`}
                         style={{
-                          width: 18,
-                          height: 18,
-                          minWidth: 18,
-                          minHeight: 18,
-                        }}
-                      >
-                        {child.icon}
-                      </span>
-                      <span
-                        className="flex-1 text-gray-900 truncate"
-                        style={{
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
                           fontSize: 14,
                           fontWeight: 400,
+                          minHeight: 0,
+                          paddingTop: 4,
+                          paddingBottom: 4,
+                          userSelect: "none",
                         }}
-                        title={child.label}
+                        tabIndex={0}
+                        onClick={() => {
+                          setSelectedSubItem(child.key);
+                          navigate('/app/inbox/all-inboxes');
+                        }}
                       >
-                        {child.label}
-                      </span>
-                      <ChevronPlaceholder />
-                      <UnreadBadge count={child.unread} />
-                    </div>
-                  ))}
+                        <span
+                          className="flex items-center justify-center mr-2"
+                          style={{
+                            width: 18,
+                            height: 18,
+                            minWidth: 18,
+                            minHeight: 18,
+                          }}
+                        >
+                          {child.icon}
+                        </span>
+                        <span
+                          className="flex-1 text-gray-900 truncate"
+                          style={{
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            fontSize: 14,
+                            fontWeight: 400,
+                          }}
+                          title={child.label}
+                        >
+                          {child.label}
+                        </span>
+                        <ChevronPlaceholder />
+                        <UnreadBadge count={child.unread} />
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </MenuRow>
@@ -496,7 +514,10 @@ export function InboxInspectorPanel() {
             label={item.label}
             selected={isSelected}
             onClick={() => {
-              if (item.to) navigate(item.to);
+              if (item.to) {
+                navigate(item.to);
+                setSelectedSubItem(null);
+              }
             }}
           />
         );
@@ -511,7 +532,10 @@ export function InboxInspectorPanel() {
             label={item.label}
             selected={isSelected}
             onClick={() => {
-              if (item.to) navigate(item.to);
+              if (item.to) {
+                navigate(item.to);
+                setSelectedSubItem(null);
+              }
             }}
           />
         );
@@ -526,7 +550,10 @@ export function InboxInspectorPanel() {
             label={item.label}
             selected={isSelected}
             onClick={() => {
-              if (item.to) navigate(item.to);
+              if (item.to) {
+                navigate(item.to);
+                setSelectedSubItem(null);
+              }
             }}
           />
         );
