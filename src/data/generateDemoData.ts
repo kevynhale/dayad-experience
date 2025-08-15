@@ -1,7 +1,10 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
 
+export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing'];
+
 export type DemoData = {
+  industry: string;
   users: any[];
   userGroups: any[];
   inboxes: any[];
@@ -42,28 +45,33 @@ function getInitials(name: string) {
       .toUpperCase();
 }
 
-export function generateDemoData(accountName: string, fakerLocale: string = 'en'): DemoData {
-  // Create a new Faker instance with the specified locale
+export function generateDemoData(accountName: string, fakerLocale: string = 'en', industry?: string): DemoData {
   const faker = new Faker({
     locale: [localeMap[fakerLocale as keyof typeof localeMap] || en],
   });
-
-  // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
 
-  // Get translated data from i18n resources
+  const selectedIndustry = industry || faker.helpers.arrayElement(INDUSTRIES);
+
+  const industryData = {
+    Tech: { inboxNames: ['Tech Support', 'Engineering', 'Product Feedback', 'Sales Inquiries'] },
+    Healthcare: { inboxNames: ['Patient Support', 'Appointments', 'Billing', 'Pharmacy'] },
+    Finance: { inboxNames: ['Client Services', 'Wealth Management', 'Accounting', 'Compliance'] },
+    Retail: { inboxNames: ['Customer Service', 'Online Orders', 'Returns', 'Store Inquiries'] },
+    Manufacturing: { inboxNames: ['Logistics', 'Quality Assurance', 'Order Fulfillment', 'Supplier Relations'] }
+  };
+  const currentIndustryData = industryData[selectedIndustry as keyof typeof industryData] || industryData.Tech;
+
   const lang = i18n.language;
   const groupNames = i18n.t('demoData.groupNames', { lng: lang, returnObjects: true }) as string[];
   const rolesData = i18n.t('demoData.roles', { lng: lang, returnObjects: true }) as { name: string; system: boolean; description: string }[];
-  const INBOX_NAMES = i18n.t('demoData.inboxNames', { lng: lang, returnObjects: true }) as string[];
-
-  // Users
+  
   const users = Array.from({ length: faker.number.int({ min: 30, max: 60 }) }).map((_, i) => ({
     id: i + 1,
     name: faker.person.fullName(),
     email: faker.internet.email(),
     status: faker.helpers.arrayElement(["Active", "Inactive", "Invite sent", "No products"]),
-    role: faker.helpers.arrayElement(rolesData.map(r => r.name)), // Use translated role names
+    role: faker.helpers.arrayElement(rolesData.map(r => r.name)),
     userGroups: [],
     products: [],
     capabilities: [],
@@ -71,7 +79,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     avatar: faker.image.avatar(),
   }));
 
-  // User groups
   const userGroups = groupNames.map((name, i) => ({
     id: i + 1,
     name,
@@ -80,7 +87,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     managers: [],
   }));
 
-  // Extensions
   const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
     extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
     name: faker.company.name(),
@@ -88,11 +94,9 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     omitFromDirectory: faker.datatype.boolean(),
   }));
 
-  // Ensure current user has a direct extension
   const currentUserExtension = users.find(u => u.id === CURRENT_USER_ID)?.extension;
   if (currentUserExtension) {
-      const hasExtension = extensions.some(ext => ext.extension === currentUserExtension && ext.type === "Direct extension");
-      if (!hasExtension) {
+      if (!extensions.some(ext => ext.extension === currentUserExtension && ext.type === "Direct extension")) {
           extensions.push({
               extension: currentUserExtension,
               name: users.find(u => u.id === CURRENT_USER_ID)?.name || 'Current User',
@@ -102,7 +106,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       }
   }
 
-  // Dial plans (subset of extensions)
   const dialPlans = extensions
     .filter((ext) => ext.type === "Dial plan")
     .map((ext) => ({
@@ -111,31 +114,19 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       callVolume: faker.number.int({ min: 0, max: 100 }),
     }));
 
-  // Roles
   const roles = rolesData;
 
-  // Assign userGroups to users
   users.forEach(user => {
     user.userGroups = faker.helpers.shuffle(userGroups.map(g => g.name)).slice(0, faker.number.int({ min: 0, max: 2 }));
   });
 
-  // Assign managers to groups
   userGroups.forEach(group => {
     group.managers = faker.helpers.shuffle(group.members).slice(0, faker.number.int({ min: 1, max: 3 }));
   });
 
-  // --- Phone numbers: generate and assign to dial plans/extensions ---
   const allExtensions: { type: string; extension: string; name: string }[] = [
-    ...dialPlans.map((p) => ({
-      type: "Dial plan",
-      extension: p.extension,
-      name: p.name,
-    })),
-    ...extensions.map((e) => ({
-      type: e.type || "Extension",
-      extension: e.extension,
-      name: e.name,
-    })),
+    ...dialPlans.map((p) => ({ type: "Dial plan", extension: p.extension, name: p.name })),
+    ...extensions.map((e) => ({ type: e.type || "Extension", extension: e.extension, name: e.name })),
   ];
 
   const count = Math.floor(10 + Math.random() * 11);
@@ -164,7 +155,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     };
   });
 
-  // Inboxes
   const inboxCount = faker.number.int({ min: 5, max: 15 });
   const usedNames = new Set();
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
@@ -173,7 +163,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
     let name = "";
     do {
-      name = faker.helpers.arrayElement(INBOX_NAMES);
+      name = faker.helpers.arrayElement(currentIndustryData.inboxNames);
     } while (usedNames.has(name));
     usedNames.add(name);
 
@@ -205,7 +195,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     };
   });
 
-  // Ensure current user is in the first inbox's team
   const currentUser = users.find(u => u.id === CURRENT_USER_ID);
   if (currentUser && inboxes.length > 0) {
       if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
@@ -215,6 +204,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   }
 
   return {
+    industry: selectedIndustry,
     users,
     userGroups,
     inboxes,

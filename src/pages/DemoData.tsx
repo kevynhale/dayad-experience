@@ -12,6 +12,7 @@ import { showSuccess } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
 import { AiSettings } from '@/components/AiSettings';
+import { INDUSTRIES } from '@/data/generateDemoData';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -85,11 +86,12 @@ function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSes
 
 export default function DemoData() {
   const navigate = useNavigate();
-  const { data, resetAccountData, switchRegion } = useAccount();
+  const { data, resetAccountData, switchRegion, switchIndustry } = useAccount();
   const { currentUser, switchUser } = useUser();
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
+  const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState('us');
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -133,6 +135,10 @@ export default function DemoData() {
       setRegion(newRegion.value);
       switchRegion(newRegion.value, newRegion.lang, newRegion.fakerLocale);
     }
+  };
+
+  const handleIndustryChange = (newIndustry: string) => {
+    switchIndustry(newIndustry);
   };
 
   const handleEngineToggle = (key: string) => {
@@ -280,7 +286,7 @@ export default function DemoData() {
           {/* --- User & Region Section --- */}
           <section>
             <h2 className="text-xl font-semibold mb-3">Context Simulation</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Current User</h3>
                 <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
@@ -373,6 +379,45 @@ export default function DemoData() {
                         >
                           <Check className={`w-4 h-4 ${region === r.value ? 'opacity-100' : 'opacity-0'}`} />
                           <span>{r.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <h3 className="font-medium mb-2">Industry</h3>
+                <p className="text-sm text-gray-500 mb-3">Regenerate data for the current account based on an industry.</p>
+                <Popover open={industryOpen} onOpenChange={setIndustryOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={industryOpen}
+                      className="w-full justify-between h-11"
+                    >
+                      {data.industry || "Select industry..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    onPointerDownOutside={(e) => e.preventDefault()}
+                    className="w-[--radix-popover-trigger-width] p-0 z-[210]"
+                    side="bottom"
+                    align="start"
+                  >
+                    <div className="max-h-60 overflow-y-auto">
+                      {INDUSTRIES.map(industry => (
+                        <button
+                          key={industry}
+                          onClick={() => {
+                            handleIndustryChange(industry);
+                            setIndustryOpen(false);
+                          }}
+                          className="w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-gray-100"
+                        >
+                          <Check className={`w-4 h-4 ${data.industry === industry ? 'opacity-100' : 'opacity-0'}`} />
+                          <span>{industry}</span>
                         </button>
                       ))}
                     </div>
