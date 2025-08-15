@@ -3,7 +3,6 @@ import {
   Phone,
   PhoneIcon,
   Inbox,
-  InboxIcon,
   Video,
   VideoIcon,
   Users,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { InboxSolidIcon } from "@/components/icons/InboxSolidIcon";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -60,7 +60,7 @@ export function AppSideNav() {
     {
       label: t('appNav.inbox'),
       icon: Inbox,
-      solidIcon: InboxIcon,
+      solidIcon: InboxSolidIcon,
       key: "inbox",
       to: "/app/inbox",
       match: /^\/app\/inbox/,
