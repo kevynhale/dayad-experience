@@ -1,4 +1,5 @@
 import { eventWithTime } from '@rrweb/types';
+import { Message } from '@/data/conversationModel';
 
 type AiSettings = {
   apiKey: string;
@@ -98,6 +99,50 @@ export async function generateConversationWithAI(
   return replies[Math.floor(Math.random() * replies.length)];
 }
 
+export async function generateNextMessageWithAI(
+  conversationHistory: Message[],
+  inboxName: string,
+  accountName: string,
+  industry: string,
+  settings: AiSettings
+): Promise<string> {
+  const lastMessage = conversationHistory[conversationHistory.length - 1];
+  const nextSender = lastMessage.sender === 'contact' ? 'an agent' : 'the contact';
+
+  const prompt = `
+You are an AI simulating a conversation for a demo application.
+The conversation is taking place in an inbox named "${inboxName}" for a company named "${accountName}" which is in the "${industry}" industry.
+
+Here is the recent conversation history (latest message last):
+${conversationHistory.slice(-5).map(m => `${m.sender === 'contact' ? 'Contact' : 'Agent'}: ${m.text}`).join('\n')}
+
+Based on this context, generate the *next* message in the conversation.
+The next message should be from ${nextSender}.
+The message should be a single, short, and realistic sentence. Do not add any prefixes like "Agent:" or "Contact:".
+`;
+
+  const response = await fetch(settings.apiUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${settings.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: settings.modelName,
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 50,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+    throw new Error(`AI API request failed with status ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0]?.message?.content.trim() || "I'm not sure how to respond to that.";
+}
+
 /**
  * Performs a real API call to test the AI provider connection.
  */
@@ -129,7 +174,7 @@ export async function testAiConnection(settings: AiSettings): Promise<boolean> {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ message: response.statusText }));
-      throw new Error(`API request failed with status ${response.status}: ${errorData.message || 'Unknown error'}`);
+      throw new Error(`API request failed with status ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
     }
 
     // We don't need to do anything with the response, just that it was successful.

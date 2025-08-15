@@ -4,15 +4,23 @@ import { generateDemoData, DemoData } from "@/data/generateDemoData";
 import i18n from "@/i18n";
 import { REGIONS } from "@/pages/DemoData";
 
-// Generate 5 random account names
-function generateAccountNames() {
-  return Array.from({ length: 5 }).map(() => faker.company.name());
+export type Account = {
+  name: string;
+  industry: string;
+};
+
+// Generate 5 random accounts with names and industries
+function generateAccounts(): Account[] {
+  return Array.from({ length: 5 }).map(() => ({
+    name: faker.company.name(),
+    industry: faker.commerce.department(),
+  }));
 }
 
 type AccountContextType = {
-  accounts: string[];
-  currentAccount: string;
-  setCurrentAccount: (name: string) => void;
+  accounts: Account[];
+  currentAccount: Account;
+  setCurrentAccount: (account: Account) => void;
    DemoData;
   resetAccountData: () => Promise<void>;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
@@ -29,8 +37,8 @@ const getInitialRegion = () => {
 };
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-  const [accounts] = useState<string[]>(generateAccountNames());
-  const [currentAccount, setCurrentAccount] = useState<string>(accounts[0]);
+  const [accounts] = useState<Account[]>(generateAccounts());
+  const [currentAccount, setCurrentAccount] = useState<Account>(accounts[0]);
   const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
   
   const [dataMap, setDataMap] = useState<Record<string, DemoData>>({});
@@ -42,8 +50,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     
     const loadInitialData = async () => {
       const map: Record<string, DemoData> = {};
-      for (const name of accounts) {
-        map[name] = await generateDemoData(name, initialRegion.fakerLocale);
+      for (const account of accounts) {
+        map[account.name] = await generateDemoData(account.name, initialRegion.fakerLocale);
       }
       setDataMap(map);
       setIsLoading(false);
@@ -52,14 +60,14 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   }, [accounts]);
 
   const data = useMemo(() => {
-    return dataMap[currentAccount] || { users: [], userGroups: [], inboxes: [], phoneNumbers: [], extensions: [], roles: [], dialPlans: [] };
+    return dataMap[currentAccount.name] || { users: [], userGroups: [], inboxes: [], phoneNumbers: [], extensions: [], roles: [], dialPlans: [] };
   }, [currentAccount, dataMap]);
 
   const resetAccountData = useCallback(async () => {
-    const newData = await generateDemoData(currentAccount + Date.now(), currentRegion.fakerLocale);
+    const newData = await generateDemoData(currentAccount.name + Date.now(), currentRegion.fakerLocale);
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: newData,
+      [currentAccount.name]: newData,
     }));
   }, [currentAccount, currentRegion.fakerLocale]);
 
@@ -70,8 +78,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       i18n.changeLanguage(lang);
       setIsLoading(true);
       const newMap: Record<string, DemoData> = {};
-      for (const name of accounts) {
-        newMap[name] = await generateDemoData(name + regionValue, fakerLocale);
+      for (const account of accounts) {
+        newMap[account.name] = await generateDemoData(account.name + regionValue, fakerLocale);
       }
       setDataMap(newMap);
       setIsLoading(false);
