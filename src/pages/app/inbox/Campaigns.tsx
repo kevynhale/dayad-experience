@@ -523,104 +523,106 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
   const selectedInbox = FROM_NUMBER_GROUPS.find(g => g.numbers.some(n => n.value === from));
 
   return (
-    <div className="flex items-center justify-center px-8 py-12" style={{ gap: '15px' }}>
-      {/* Left Column: Editor */}
-      <div className="flex flex-col gap-4 max-w-lg">
-        <h2 className="text-2xl font-bold">Write your message</h2>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
-          <Popover open={fromOpen} onOpenChange={setFromOpen}>
-            <PopoverTrigger asChild>
-              <button
-                className="w-full flex items-center justify-between border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-              >
-                <span className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-gray-500" />
-                  {selectedInbox?.label} {selectedNumber?.display}
-                </span>
-                {fromOpen ? <ChevronUp className="w-4 h-4 text-gray-500" /> : <ChevronDown className="w-4 h-4 text-gray-500" />}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="p-0 w-[--radix-popover-trigger-width]">
-              {FROM_NUMBER_GROUPS.map(group => (
-                <div key={group.label} className="p-2">
-                  <div className="px-2 py-1 text-xs font-semibold text-gray-500">{group.label}</div>
-                  {group.numbers.map(num => (
-                    <button
-                      key={num.value}
-                      className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100"
-                      onClick={() => handleFromChange(num.value)}
-                    >
-                      <Phone className="w-4 h-4 text-gray-500" />
-                      {num.display}
-                      {num.value === FROM_NUMBER_GROUPS[0].numbers[2].value && <span className="ml-auto text-xs text-gray-500">My default</span>}
-                    </button>
-                  ))}
+    <div className="flex items-center justify-center px-8 py-12">
+      <div className="flex items-start gap-4">
+        {/* Left Column: Editor */}
+        <div className="flex flex-col gap-4">
+          <h2 className="text-2xl font-bold">Write your message</h2>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+            <Popover open={fromOpen} onOpenChange={setFromOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  className="w-full flex items-center justify-between border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                >
+                  <span className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-gray-500" />
+                    {selectedInbox?.label} {selectedNumber?.display}
+                  </span>
+                  {fromOpen ? <ChevronUp className="w-4 h-4 text-gray-500" /> : <ChevronDown className="w-4 h-4 text-gray-500" />}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="p-0 w-[--radix-popover-trigger-width]">
+                {FROM_NUMBER_GROUPS.map(group => (
+                  <div key={group.label} className="p-2">
+                    <div className="px-2 py-1 text-xs font-semibold text-gray-500">{group.label}</div>
+                    {group.numbers.map(num => (
+                      <button
+                        key={num.value}
+                        className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100"
+                        onClick={() => handleFromChange(num.value)}
+                      >
+                        <Phone className="w-4 h-4 text-gray-500" />
+                        {num.display}
+                        {num.value === FROM_NUMBER_GROUPS[0].numbers[2].value && <span className="ml-auto text-xs text-gray-500">My default</span>}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+                <div className="border-t border-gray-200 p-2">
+                  <button className="w-full text-left px-2 py-1.5 text-green-700 hover:bg-gray-100 rounded">Manage numbers</button>
                 </div>
-              ))}
-              <div className="border-t border-gray-200 p-2">
-                <button className="w-full text-left px-2 py-1.5 text-green-700 hover:bg-gray-100 rounded">Manage numbers</button>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-        <div className="border border-gray-300 rounded-lg flex flex-col">
-          <div className="p-3">
-            <textarea
-              className="w-full border-0 outline-none resize-none text-base flex-1"
-              rows={5}
-              placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
-              value={message}
-              onChange={handleMessageChange}
-            />
-            <div className="flex items-center justify-between mt-2">
-              <div className="flex items-center gap-2 text-gray-500">
-                <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-4 h-4 text-green-700" /></button>
-                <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-4 h-4 text-green-700" /></button>
-                <button className="p-1 rounded hover:bg-gray-100"><Code className="w-4 h-4 text-green-700" /></button>
-                <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-4 h-4 text-green-700" /></button>
-                <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-4 h-4 text-green-700" /></button>
-              </div>
-              <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-4 h-4 text-green-700" /></button>
-            </div>
+              </PopoverContent>
+            </Popover>
           </div>
-          <div className="bg-gray-50 p-3 rounded-b-lg border-t border-gray-300">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="save-template"
-                  checked={saveTemplate}
-                  onChange={e => setSaveTemplate(e.target.checked)}
-                  className="w-4 h-4 accent-green-600"
-                />
-                <label htmlFor="save-template">Save as a campaign template</label>
+          <div className="border border-gray-300 rounded-lg flex flex-col">
+            <div className="p-3">
+              <textarea
+                className="w-full border-0 outline-none resize-none text-base flex-1"
+                rows={5}
+                placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
+                value={message}
+                onChange={handleMessageChange}
+              />
+              <div className="flex items-center justify-between mt-2">
+                <div className="flex items-center gap-2 text-gray-500">
+                  <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-4 h-4 text-green-700" /></button>
+                  <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-4 h-4 text-green-700" /></button>
+                  <button className="p-1 rounded hover:bg-gray-100"><Code className="w-4 h-4 text-green-700" /></button>
+                  <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-4 h-4 text-green-700" /></button>
+                  <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-4 h-4 text-green-700" /></button>
+                </div>
+                <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-5 h-5 text-gray-500" /></button>
               </div>
-              <div className="flex items-center gap-2 text-gray-500">
-                <span>{message.length} characters</span>
-                <span>·</span>
-                <span>1 credit</span>
-                <HelpCircle className="w-4 h-4" />
-                <Badge className="bg-green-100 text-green-700 border border-green-200">SMS</Badge>
+            </div>
+            <div className="bg-gray-50 p-3 rounded-b-lg border-t border-gray-300">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="save-template"
+                    checked={saveTemplate}
+                    onChange={e => setSaveTemplate(e.target.checked)}
+                    className="w-4 h-4 accent-green-600"
+                  />
+                  <label htmlFor="save-template">Save as a campaign template</label>
+                </div>
+                <div className="flex items-center gap-2 text-gray-500">
+                  <span>{message.length} characters</span>
+                  <span>·</span>
+                  <span>1 credit</span>
+                  <HelpCircle className="w-4 h-4" />
+                  <Badge className="bg-green-100 text-green-700 border border-green-200">SMS</Badge>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2">
-            <LinkIcon className="w-4 h-4 text-gray-500" />
-            <span>Insert a link and track to see how often it's visited.</span>
+          <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between text-sm">
+            <div className="flex items-center gap-2">
+              <LinkIcon className="w-4 h-4 text-gray-500" />
+              <span>Insert a link and track to see how often it's visited.</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span>1 of 5</span>
+              <button>&lt;</button>
+              <button>&gt;</button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span>1 of 5</span>
-            <button>&lt;</button>
-            <button>&gt;</button>
-          </div>
         </div>
-      </div>
-      {/* Right Column: Phone Preview */}
-      <div>
-        <PhoneMockup message={message} />
+        {/* Right Column: Phone Preview */}
+        <div className="ml-4">
+          <PhoneMockup message={message} />
+        </div>
       </div>
     </div>
   );
