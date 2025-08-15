@@ -2,14 +2,23 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { record, pack } from 'rrweb';
 import { eventWithTime } from '@rrweb/types';
 
+export type RecordedSession = {
+  id: string;
+  events: eventWithTime[];
+  startTime: number;
+  endTime: number;
+};
+
 type SessionRecordingContextType = {
   isRecording: boolean;
   startRecording: () => void;
-  stopRecording: () => eventWithTime[];
+  stopRecording: () => void;
+  recordedSessions: RecordedSession[];
   playRecording: (events: eventWithTime[]) => void;
   isPlaying: boolean;
   eventsToPlay: eventWithTime[];
   closePlayer: () => void;
+  clearRecordings: () => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -17,6 +26,8 @@ const SessionRecordingContext = createContext<SessionRecordingContextType | unde
 export function SessionRecordingProvider({ children }: { children: React.ReactNode }) {
   const [isRecording, setIsRecording] = useState(false);
   const [events, setEvents] = useState<eventWithTime[]>([]);
+  const [startTime, setStartTime] = useState<number>(0);
+  const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [eventsToPlay, setEventsToPlay] = useState<eventWithTime[]>([]);
 
@@ -24,6 +35,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
   const startRecording = useCallback(() => {
     setEvents([]);
+    setStartTime(Date.now());
     setIsRecording(true);
     stopFn.current = record({
       emit(event) {
@@ -38,8 +50,16 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       stopFn.current();
     }
     setIsRecording(false);
-    return events;
-  }, [events]);
+    
+    const newSession: RecordedSession = {
+      id: `session-${Date.now()}`,
+      events,
+      startTime,
+      endTime: Date.now(),
+    };
+    setRecordedSessions(prev => [newSession, ...prev]);
+    setEvents([]);
+  }, [events, startTime]);
 
   const playRecording = useCallback((eventsToPlay: eventWithTime[]) => {
     setEventsToPlay(eventsToPlay);
@@ -51,8 +71,12 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setEventsToPlay([]);
   }, []);
 
+  const clearRecordings = useCallback(() => {
+    setRecordedSessions([]);
+  }, []);
+
   return (
-    <SessionRecordingContext.Provider value={{ isRecording, startRecording, stopRecording, playRecording, isPlaying, eventsToPlay, closePlayer }}>
+    <SessionRecordingContext.Provider value={{ isRecording, startRecording, stopRecording, recordedSessions, playRecording, isPlaying, eventsToPlay, closePlayer, clearRecordings }}>
       {children}
     </SessionRecordingContext.Provider>
   );

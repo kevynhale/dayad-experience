@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { X, Search, Check, ChevronsUpDown } from 'lucide-react';
+import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -10,6 +10,7 @@ import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { showSuccess } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
+import { RecordedSession } from '@/context/SessionRecordingContext';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -50,6 +51,37 @@ const ENGINES = [
   },
 ];
 
+function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; }) {
+  const duration = (session.endTime - session.startTime) / 1000;
+  const formattedDuration = new Date(duration * 1000).toISOString().slice(14, 19);
+  const formattedStartTime = new Date(session.startTime).toLocaleString();
+
+  return (
+    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+      <div className="flex items-center gap-4">
+        <div className="w-24 h-16 bg-gray-200 rounded flex items-center justify-center">
+          <Play className="w-8 h-8 text-gray-400" />
+        </div>
+        <div>
+          <p className="font-semibold">Session Recording</p>
+          <p className="text-sm text-gray-500">Started: {formattedStartTime}</p>
+          <p className="text-sm text-gray-500">Duration: {formattedDuration}</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={onPlay}>
+          <Play className="w-4 h-4 mr-2" />
+          Replay
+        </Button>
+        <Button variant="outline" size="sm" onClick={onDownload}>
+          <DownloadIcon className="w-4 h-4 mr-2" />
+          Download
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function DemoData() {
   const navigate = useNavigate();
   const { data, resetAccountData, switchRegion } = useAccount();
@@ -58,8 +90,7 @@ export default function DemoData() {
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
   const [region, setRegion] = useState('us');
-  const { isRecording, startRecording, stopRecording, playRecording } = useSessionRecording();
-  const [lastRecording, setLastRecording] = useState<any[] | null>(null);
+  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
@@ -141,20 +172,14 @@ export default function DemoData() {
     setEngineStates(initialEngineStates);
   };
 
-  const handleStopRecording = () => {
-    const events = stopRecording();
-    setLastRecording(events);
-    showSuccess(`Session stopped with ${events.length} events.`);
-  };
-
-  const handleDownload = () => {
-    if (!lastRecording) return;
-    const json = JSON.stringify(lastRecording);
+  const handleDownload = (session: RecordedSession) => {
+    if (!session || !session.events) return;
+    const json = JSON.stringify(session.events);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `session-${Date.now()}.json`;
+    a.download = `session-${session.id}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -202,15 +227,39 @@ export default function DemoData() {
                   <p className="text-sm text-gray-500">Capture user interactions and replay them for debugging or demos.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button onClick={startRecording} disabled={isRecording}>Start Session</Button>
-                  <Button onClick={handleStopRecording} disabled={!isRecording} variant="outline">Stop Session</Button>
-                  <Button onClick={handleDownload} disabled={!lastRecording} variant="outline">Download</Button>
-                  <Button onClick={() => fileInputRef.current?.click()} variant="outline">Upload</Button>
+                  {isRecording ? (
+                    <Button onClick={stopRecording} variant="destructive">Stop Session</Button>
+                  ) : (
+                    <Button onClick={startRecording}>Start Session</Button>
+                  )}
+                  <Button onClick={() => fileInputRef.current?.click()} variant="outline">Upload & Replay</Button>
                   <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />
                 </div>
               </div>
               {isRecording && <p className="text-sm text-green-600 mt-2">Recording in progress...</p>}
             </div>
+            
+            {recordedSessions.length > 0 && (
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-lg font-medium">Recorded Sessions</h3>
+                    <Button variant="ghost" size="sm" onClick={clearRecordings}>
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Clear All
+                    </Button>
+                </div>
+                <div className="space-y-3">
+                  {recordedSessions.map(session => (
+                    <SessionListItem 
+                      key={session.id} 
+                      session={session} 
+                      onPlay={() => playRecording(session.events)}
+                      onDownload={() => handleDownload(session)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* --- Reset Section --- */}
