@@ -23,8 +23,9 @@ function getInitials(name: string) {
 const REGIONS = [
   { value: 'us', label: 'United States (us)', lang: 'en' },
   { value: 'es', label: 'Spain (es)', lang: 'es' },
-  { value: 'fr', label: 'France (fr)', lang: 'fr' },
-  { value: 'de', label: 'Germany (de)', lang: 'de' },
+  { value: 'br', label: 'Brazil (br)', lang: 'pt' },
+  { value: 'fr', label: 'France (fr)', lang: 'en' },
+  { value: 'de', label: 'Germany (de)', lang: 'en' },
 ];
 
 const ENGINES = [

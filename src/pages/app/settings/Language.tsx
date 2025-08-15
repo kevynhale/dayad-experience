@@ -20,6 +20,7 @@ const LanguageSettings = () => {
         <SelectContent>
           <SelectItem value="en">{t('settings.language.en-us')}</SelectItem>
           <SelectItem value="es">{t('settings.language.es-es')}</SelectItem>
+          <SelectItem value="pt">{t('settings.language.pt-br')}</SelectItem>
         </SelectContent>
       </Select>
     </div>
