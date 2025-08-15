@@ -255,7 +255,6 @@ export function AppSideNav() {
                 style={{
                   minHeight: 40,
                   height: 40,
-                  width: 40,
                   borderRadius: 8,
                   boxShadow: "none",
                   textDecoration: "none",
