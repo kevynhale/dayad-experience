@@ -1,24 +1,14 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
-import {
-  Phone,
-  PhoneIcon,
-  Inbox,
-  InboxIcon,
-  Video,
-  VideoIcon,
-  Users,
-  UsersIcon,
-  Headphones,
-  HeadphonesIcon,
-  Megaphone,
-  MegaphoneIcon,
-  LineChart,
-  LineChartIcon,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PhoneNavIcon } from "./nav-icons/PhoneNavIcon";
+import { InboxNavIcon } from "./nav-icons/InboxNavIcon";
+import { MeetingsNavIcon } from "./nav-icons/MeetingsNavIcon";
+import { ContactsNavIcon } from "./nav-icons/ContactsNavIcon";
+import { ContactCenterNavIcon } from "./nav-icons/ContactCenterNavIcon";
+import { WebinarsNavIcon } from "./nav-icons/WebinarsNavIcon";
+import { AnalyticsNavIcon } from "./nav-icons/AnalyticsNavIcon";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -51,56 +41,51 @@ export function AppSideNav() {
   const NAV_ITEMS = [
     {
       label: t('appNav.phone'),
-      icon: Phone,
-      solidIcon: PhoneIcon,
+      icon: PhoneNavIcon,
       key: "phone",
       to: "/app/phone",
-      match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
+      match: /^\/app(\/phone.*)?$/,
+      unread: 1,
     },
     {
       label: t('appNav.inbox'),
-      icon: Inbox,
-      solidIcon: InboxIcon,
+      icon: InboxNavIcon,
       key: "inbox",
       to: "/app/inbox",
       match: /^\/app\/inbox/,
+      unread: 8,
     },
     {
       label: t('appNav.meetings'),
-      icon: Video,
-      solidIcon: VideoIcon,
+      icon: MeetingsNavIcon,
       key: "meetings",
       to: "/app/meetings",
       match: /^\/app\/meetings/,
     },
     {
       label: t('appNav.contacts'),
-      icon: Users,
-      solidIcon: UsersIcon,
+      icon: ContactsNavIcon,
       key: "contacts",
       to: "/app/contacts",
       match: /^\/app\/contacts/,
     },
     {
       label: t('appNav.contactCenter'),
-      icon: Headphones,
-      solidIcon: HeadphonesIcon,
+      icon: ContactCenterNavIcon,
       key: "contact-center",
       to: "/app/contact-center",
       match: /^\/app\/contact-center/,
     },
     {
       label: t('appNav.webinars'),
-      icon: Megaphone,
-      solidIcon: MegaphoneIcon,
+      icon: WebinarsNavIcon,
       key: "webinars",
       to: "/app/webinars",
       match: /^\/app\/webinars/,
     },
     {
       label: t('appNav.analytics'),
-      icon: LineChart,
-      solidIcon: LineChartIcon,
+      icon: AnalyticsNavIcon,
       key: "analytics",
       to: "/app/analytics",
       match: /^\/app\/analytics/,
@@ -175,89 +160,63 @@ export function AppSideNav() {
       <div className="flex flex-col flex-1 gap-0 mt-2">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
-          const Icon = active ? item.solidIcon : item.icon;
-          if (expanded) {
-            return (
-              <NavLink
-                key={item.key}
-                to={item.to}
-                end={item.key === "phone"}
-                className={({ isActive: navActive }) =>
-                  [
-                    "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white" : "hover:bg-white/10",
-                  ].join(" ")
-                }
-                style={{
-                  minHeight: 40,
-                  height: 40,
-                  borderRadius: 8,
-                  boxShadow: "none",
-                  textDecoration: "none",
-                  ...(active ? { background: "#fff" } : {}),
-                }}
-                tabIndex={0}
-              >
-                <span className="flex items-center justify-center mr-4">
-                  <Icon
-                    className="w-6 h-6"
-                    color={active ? GOTO_GREEN : "#fff"}
-                    strokeWidth={active ? 2.2 : 1.7}
-                    fill={active ? GOTO_GREEN : "none"}
-                  />
-                </span>
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.key}
+              to={item.to}
+              end={item.key === "phone"}
+              className={({ isActive: navActive }) =>
+                [
+                  "flex items-center mx-1.5 my-0.5 px-2 transition-colors cursor-pointer",
+                  (active || navActive) ? (expanded ? "bg-white" : "bg-white/10") : "hover:bg-white/10",
+                ].join(" ")
+              }
+              style={{
+                minHeight: 40,
+                height: 40,
+                borderRadius: 8,
+                boxShadow: "none",
+                textDecoration: "none",
+                justifyContent: expanded ? 'flex-start' : 'center',
+                paddingLeft: expanded ? '0.5rem' : '0',
+                paddingRight: expanded ? '0.5rem' : '0',
+              }}
+              tabIndex={0}
+            >
+              <span className="flex items-center justify-center" style={{width: '24px', height: '24px', marginRight: expanded ? '0.75rem' : '0'}}>
+                <Icon selected={active} />
+              </span>
+              {expanded && (
                 <span
-                  className={`pr-2 font-normal tracking-tight ${
+                  className={`pr-2 font-normal tracking-tight flex-1 ${
                     active ? "text-[#1b8756]" : "text-white"
                   }`}
                   style={{
-                    fontWeight: 400,
+                    fontWeight: 500,
                     letterSpacing: "-0.01em",
-                    maxWidth: 90,
                     lineHeight: "1.2",
                     display: "block",
-                    fontSize: "11px",
+                    fontSize: "14px",
                   }}
                 >
                   {item.label}
                 </span>
-              </NavLink>
-            );
-          } else {
-            return (
-              <NavLink
-                key={item.key}
-                to={item.to}
-                end={item.key === "phone"}
-                className={({ isActive: navActive }) =>
-                  [
-                    "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
-                    (active || navActive) ? "bg-white" : "hover:bg-white/10",
-                  ].join(" ")
-                }
-                style={{
-                  minHeight: 40,
-                  height: 40,
-                  width: 40,
-                  borderRadius: 8,
-                  boxShadow: "none",
-                  textDecoration: "none",
-                  ...(active ? { background: "#fff" } : {}),
-                }}
-                title={item.label}
-                tabIndex={0}
-              >
-                <span className="flex items-center justify-center">
-                  <Icon
-                    className="w-6 h-6"
-                    color={active ? GOTO_GREEN : "#fff"}
-                    strokeWidth={active ? 2.2 : 1.7}
-                    fill={active ? GOTO_GREEN : "none"}
-                  />
+              )}
+              {item.unread && (
+                <span className="flex items-center justify-center rounded-full text-white text-xs font-bold"
+                  style={{
+                    minWidth: 20,
+                    height: 20,
+                    padding: '0 6px',
+                    backgroundColor: active ? '#dc2626' : 'rgba(220, 38, 38, 0.8)',
+                  }}
+                >
+                  {item.unread}
                 </span>
-              </NavLink>
-            );
-          }
+              )}
+            </NavLink>
+          );
         })}
         <div className="flex-1" />
         {/* 9-dot menu */}
