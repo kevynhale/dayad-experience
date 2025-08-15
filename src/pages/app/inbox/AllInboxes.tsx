@@ -242,7 +242,7 @@ export default function AllInboxes() {
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end justify-between min-w-[60px] pt-0.5 h-full">
+        <div className="flex flex-col items-end min-w-[60px] pt-0.5">
           <div className="flex items-center" style={{ minHeight: 24 }}>
             {isHovered ? (
               <button
