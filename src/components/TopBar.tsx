@@ -157,7 +157,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const isGoPilotSelected = activePanel === "gopilot";
 
   const filteredAccounts = accounts.filter(a =>
-    a.toLowerCase().includes(accountSearch.toLowerCase())
+    a.name.toLowerCase().includes(accountSearch.toLowerCase())
   );
 
   useEffect(() => {
@@ -217,7 +217,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
                 aria-label="Select account"
               >
-                <span className="truncate max-w-[180px]">{currentAccount}</span>
+                <span className="truncate max-w-[180px]">{currentAccount.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
@@ -243,9 +243,9 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 ) : (
                   filteredAccounts.map((account) => (
                     <button
-                      key={account}
+                      key={account.name}
                       className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
-                        currentAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
+                        currentAccount.name === account.name ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
                       }`}
                       onClick={() => {
                         setCurrentAccount(account);
@@ -253,7 +253,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                         setAccountSearch("");
                       }}
                     >
-                      {account}
+                      {account.name}
                     </button>
                   ))
                 )}
