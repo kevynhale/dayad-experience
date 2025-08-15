@@ -91,7 +91,7 @@ export function ConversationContent({
         <div className="flex flex-col min-w-0 mr-4">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-base text-black truncate">{name}</span>
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2">
               <Phone className="w-4 h-4 text-black opacity-80" />
               <UserIcon className="w-4 h-4 text-black opacity-80" />
               <ChevronDown className="w-4 h-4 text-black opacity-80" />
