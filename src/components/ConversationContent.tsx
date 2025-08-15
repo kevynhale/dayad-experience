@@ -21,6 +21,7 @@ import {
   Code,
   ChevronUp,
   Clock,
+  Plus,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
@@ -31,6 +32,8 @@ import { Message } from "@/data/conversationModel";
 import { useUser } from "@/context/UserContext";
 import { UserType } from "@/data/initialModel";
 import { ConversationListItem } from "./ConversationLayout";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -103,6 +106,33 @@ const SystemCloseMessage = ({ message }: { message: Message }) => (
     </span>
   </div>
 );
+
+function ClosedConversationFooter({ channelNumber, closedAt }: { channelNumber: string, closedAt?: Date }) {
+  const timeAgoDisplay = "3m"; // Hardcoded as per screenshot
+
+  return (
+    <div className="flex-shrink-0 px-6 py-4 bg-white border-t border-gray-200">
+      <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
+        <span>Replied from</span>
+        <span className="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5 font-medium text-gray-900 text-xs">
+          <Phone className="w-4 h-4 mr-1 text-gray-500" />
+          {formatPhoneNumber(channelNumber)}
+        </span>
+        <div className="flex items-center gap-1">
+          <Clock className="w-4 h-4" />
+          <span>{timeAgoDisplay}</span>
+        </div>
+      </div>
+      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+        <span className="font-medium">Start a new conversation with this contact</span>
+        <Button variant="outline">
+          <Plus className="w-4 h-4 mr-2" />
+          Create conversation
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function ConversationContent({
   item,
@@ -194,11 +224,16 @@ export function ConversationContent({
         <div className="flex-1" />
         {isClosed ? (
           <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Clock className="w-5 h-5 text-yellow-600" />
+            <Avatar className="w-6 h-6">
+              <AvatarImage src={item.closedByUser?.avatar} />
+              <AvatarFallback>{getInitials(item.closedBy || '?')}</AvatarFallback>
+            </Avatar>
             <span>Closed by <strong>{item.closedBy}</strong></span>
-            <div className="h-4 w-px bg-gray-300 mx-1" />
-            <Tag className="w-4 h-4" />
-            <span>0</span>
+            <div className="flex-1" />
+            <div className="flex items-center gap-1">
+              <Tag className="w-4 h-4" />
+              <span>0</span>
+            </div>
           </div>
         ) : (
           <>
@@ -320,8 +355,10 @@ export function ConversationContent({
           ))}
         </div>
       </div>
-      {/* Editor */}
-      {!isClosed && (
+      {/* Editor or Closed Footer */}
+      {isClosed ? (
+        <ClosedConversationFooter channelNumber={channelNumber} closedAt={item.closedAt} />
+      ) : (
         <div className="flex-shrink-0 px-4 pt-4 pb-4 bg-white">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 text-sm text-gray-600">

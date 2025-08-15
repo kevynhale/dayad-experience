@@ -33,6 +33,7 @@ export type ConversationListItem = {
   status: 'open' | 'closed';
   closedBy?: string;
   closedAt?: Date;
+  closedByUser?: { name: string; avatar: string };
 };
 
 const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
@@ -239,6 +240,7 @@ export function generateConversations(
           const team = inbox ? inbox.team : [currentUser];
           const closedByUser = faker.helpers.arrayElement(team);
           conv.closedBy = closedByUser.name;
+          conv.closedByUser = { name: closedByUser.name, avatar: closedByUser.avatar };
           
           const lastMessageTimestamp = conv.messages[conv.messages.length - 1].timestamp;
           const closedAtDate = new Date(lastMessageTimestamp.getTime() + faker.number.int({ min: 1, max: 10 }) * 60000); // 1-10 mins after last message
