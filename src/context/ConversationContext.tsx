@@ -78,6 +78,7 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
                       messages: [...conv.messages, newMessage],
                       lastMessage: newMessage.text,
                       lastTime: newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                      date: newMessage.timestamp, // Update the main date for sorting
                       lastMessageFrom: 'contact',
                       unread: true,
                     } 
