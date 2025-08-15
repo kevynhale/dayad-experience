@@ -191,6 +191,44 @@ export function ConversationContent({
 
   const isClosed = item.status === 'closed';
 
+  const handleSendMessage = () => {
+    if (!input.trim() || !currentUser) return;
+
+    const newMessage: Message = {
+      id: faker.string.uuid(),
+      text: input.trim(),
+      timestamp: new Date(),
+      sender: 'user',
+      userName: currentUser.name,
+      userAvatar: currentUser.avatar,
+      type: 'outgoing',
+    };
+
+    setConversations(prev =>
+      prev.map(conv =>
+        conv.id === item.id
+          ? {
+              ...conv,
+              messages: [...conv.messages, newMessage],
+              lastMessage: newMessage.text,
+              lastTime: newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              lastMessageFrom: 'user',
+              lastMessageUser: 'You',
+            }
+          : conv
+      )
+    );
+
+    setInput("");
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
   const handleCloseConversation = ({ reason, details }: { reason: string; details: string }) => {
     if (!currentUser) return;
   
@@ -444,6 +482,7 @@ export function ConversationContent({
               }}
               value={input}
               onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
             />
             <div className="flex items-center justify-between mt-2">
               <div className="flex items-center gap-2 text-gray-500">
@@ -456,6 +495,8 @@ export function ConversationContent({
                 className="p-0 bg-transparent border-0 ml-2"
                 type="button"
                 title="Send"
+                onClick={handleSendMessage}
+                disabled={!input.trim()}
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24"><path d="M22 2L11 13" stroke="#1b8756" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="#1b8756" strokeWidth="2" strokeLinejoin="round"/></svg>
               </button>
