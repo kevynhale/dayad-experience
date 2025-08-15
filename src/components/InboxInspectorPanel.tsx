@@ -17,6 +17,8 @@ import {
   Users2,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useUser } from "@/context/UserContext";
+import { useAccount } from "@/context/AccountContext";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -108,9 +110,10 @@ export function InboxInspectorPanel() {
   const [favoritesCaretHover, setFavoritesCaretHover] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { currentUser } = useUser();
+  const { data } = useAccount();
 
-  // Demo unread counts
-  const inboxes = [
+  const staticFilters = [
     {
       label: "Unassigned",
       icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
@@ -129,24 +132,24 @@ export function InboxInspectorPanel() {
     {
       label: "My unreads",
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
-      unread: 9,
-    },
-    {
-      label: "Campaigns Chat Queue",
-      icon: <MessageSquare className="w-3.5 h-3.5" color="#222" />,
-      unread: 3,
-    },
-    {
-      label: "Email Inbox",
-      icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
-      unread: 2,
-    },
-    {
-      label: "Héli Chat Queue OLD",
-      icon: <Folder className="w-3.5 h-3.5" color="#222" />,
-      unread: 4,
+      unread: 9, // Mock count
     },
   ];
+
+  const userInboxes =
+    currentUser && data.inboxes
+      ? data.inboxes
+          .filter((inbox: any) =>
+            inbox.team.some((member: any) => member.id === currentUser.id)
+          )
+          .map((inbox: any) => ({
+            label: inbox.name,
+            icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
+            unread: Math.floor(Math.random() * 5), // Mock unread count
+          }))
+      : [];
+
+  const displayedInboxes = [...staticFilters, ...userInboxes];
 
   function ChevronPlaceholder() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
@@ -380,7 +383,6 @@ export function InboxInspectorPanel() {
               open={allInboxesOpen}
               isExpandable
               selected={isSelected}
-              to={item.to}
               onClick={e => {
                 if (item.to) navigate(item.to);
               }}
@@ -398,7 +400,7 @@ export function InboxInspectorPanel() {
             >
               {allInboxesOpen && (
                 <div className="pl-10 pr-2" style={{ background: GRAY_BG }}>
-                  {inboxes.map((child) => (
+                  {displayedInboxes.map((child) => (
                     <div
                       key={child.label}
                       className="flex items-center cursor-pointer rounded hover:bg-gray-100 transition"
@@ -452,7 +454,6 @@ export function InboxInspectorPanel() {
             icon={item.icon}
             label={item.label}
             selected={isSelected}
-            to={item.to}
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
@@ -468,7 +469,6 @@ export function InboxInspectorPanel() {
             icon={item.icon}
             label={item.label}
             selected={isSelected}
-            to={item.to}
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
@@ -484,7 +484,6 @@ export function InboxInspectorPanel() {
             icon={item.icon}
             label={item.label}
             selected={isSelected}
-            to={item.to}
             onClick={() => {
               if (item.to) navigate(item.to);
             }}
