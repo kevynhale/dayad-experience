@@ -4,6 +4,7 @@ import { useAccount } from "./AccountContext";
 import { generateConversations } from "@/data/conversationModel";
 import { ConversationListItem, Message } from "@/components/ConversationLayout";
 import { faker } from "@faker-js/faker";
+import { showError } from "@/utils/toast";
 
 type ConversationContextType = {
   conversations: ConversationListItem[];
@@ -27,7 +28,13 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
   // Generate conversations when user or account data changes.
   useEffect(() => {
     if (currentUser && data.inboxes) {
-      generateConversations(currentUser, data.inboxes).then(setConversations);
+      generateConversations(currentUser, data.inboxes)
+        .then(setConversations)
+        .catch(error => {
+          console.error("Failed to generate conversations:", error);
+          showError("Could not load conversations. Please try again.");
+          setConversations([]); // Ensure it's an empty array on failure
+        });
     }
   }, [currentUser, data.inboxes]);
 

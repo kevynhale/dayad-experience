@@ -169,8 +169,12 @@ async function generateMessageThread(inboxName: string, team: UserType[], curren
     if (aiSettings && faker.datatype.boolean(0.5)) { // 50% chance to use AI if configured
       try {
         const aiResponse = await generateConversationWithAI(topicKey, aiSettings);
-        question = aiResponse.question;
-        answer = aiResponse.answer;
+        if (aiResponse && typeof aiResponse.question === 'string' && typeof aiResponse.answer === 'string') {
+          question = aiResponse.question;
+          answer = aiResponse.answer;
+        } else {
+          console.warn("AI response was not in the expected format, falling back to default.");
+        }
       } catch (e) {
         console.warn("AI conversation generation failed, falling back to default.", e);
       }
