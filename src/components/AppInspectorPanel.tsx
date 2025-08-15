@@ -3,9 +3,10 @@ import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } 
 import { NavLink, useLocation } from "react-router-dom";
 import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
 import { ContactsInspectorPanel } from "@/components/ContactsInspectorPanel";
+import { MeetingsInspectorPanel } from "@/components/MeetingsInspectorPanel";
 
 type AppInspectorPanelProps = {
-  tab?: "phone" | "inbox" | "contacts" | string;
+  tab?: "phone" | "inbox" | "contacts" | "meetings" | string;
   ext?: string;
   number?: string;
 };
@@ -62,6 +63,11 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   // Show ContactsInspectorPanel for contacts tab
   if (tab === "contacts") {
     return <ContactsInspectorPanel />;
+  }
+
+  // Show MeetingsInspectorPanel for meetings tab
+  if (tab === "meetings") {
+    return <MeetingsInspectorPanel />;
   }
 
   // Only show for phone tab
