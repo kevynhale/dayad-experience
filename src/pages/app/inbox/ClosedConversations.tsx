@@ -227,7 +227,7 @@ export default function ClosedConversations() {
       renderConversation={renderConversation}
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
-      filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
+      filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} showStatusFilter={false} showAddFilter={false} />}
       emptyState={
         <div className="flex flex-col items-center">
           <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">

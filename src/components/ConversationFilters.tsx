@@ -259,6 +259,8 @@ export function ConversationFilters({
   setTeam,
   inbox,
   setInbox,
+  showStatusFilter = true,
+  showAddFilter = true,
 }: {
   status: string;
   setStatus: (s: string) => void;
@@ -266,36 +268,30 @@ export function ConversationFilters({
   setTeam: (t: string[]) => void;
   inbox: string[];
   setInbox: (i: string[]) => void;
+  showStatusFilter?: boolean;
+  showAddFilter?: boolean;
 }) {
-  const [availableFilters, setAvailableFilters] = useState(['status', 'team', 'inbox']);
-
-  const addFilter = (filter: string) => {
-    if (!availableFilters.includes(filter)) {
-      setAvailableFilters([...availableFilters, filter]);
-    }
-  };
-
   return (
     <>
-      {availableFilters.includes('status') && <StatusFilter value={status} onChange={setStatus} />}
-      {availableFilters.includes('team') && <TeamFilter value={team} onChange={setTeam} />}
-      {availableFilters.includes('inbox') && <InboxFilter value={inbox} onChange={setInbox} />}
-      <Popover>
-        <PopoverTrigger asChild>
-          <button
-            className="flex items-center gap-1 rounded-full bg-white text-black hover:bg-gray-100 transition-colors"
-            style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
-          >
-            <Plus className="w-4 h-4" />
-            Filter
-          </button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="p-1 w-48">
-          {!availableFilters.includes('status') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('status')}>Status</button>}
-          {!availableFilters.includes('team') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('team')}>Team members</button>}
-          {!availableFilters.includes('inbox') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('inbox')}>Inbox</button>}
-        </PopoverContent>
-      </Popover>
+      {showStatusFilter && <StatusFilter value={status} onChange={setStatus} />}
+      <TeamFilter value={team} onChange={setTeam} />
+      <InboxFilter value={inbox} onChange={setInbox} />
+      {showAddFilter && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              className="flex items-center gap-1 rounded-full bg-white text-black hover:bg-gray-100 transition-colors"
+              style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
+            >
+              <Plus className="w-4 h-4" />
+              Filter
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="p-1 w-48">
+            {!showStatusFilter && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => {}}>Status</button>}
+          </PopoverContent>
+        </Popover>
+      )}
     </>
   );
 }
