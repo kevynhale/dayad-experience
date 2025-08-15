@@ -14,7 +14,7 @@ type AccountContextType = {
   setCurrentAccount: (name: string) => void;
    DemoData;
   resetAccountData: () => void;
-  switchRegion: (region: string, lang: string) => void;
+  switchRegion: (region: string, lang: string, fakerLocale: string) => void;
 };
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
@@ -44,12 +44,11 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     setKey(k => k + 1); // Force re-render
   }, [currentAccount]);
 
-  const switchRegion = useCallback((region: string, lang: string) => {
-    // For simplicity, we'll just regenerate data for the current account with a new seed
-    // A more complex implementation might use different seeds per region
+  const switchRegion = useCallback((region: string, lang: string, fakerLocale: string) => {
+    // Regenerate data for the current account with a new seed and locale
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + region),
+      [currentAccount]: generateDemoData(currentAccount + region, fakerLocale),
     }));
     i18n.changeLanguage(lang);
     setKey(k => k + 1);

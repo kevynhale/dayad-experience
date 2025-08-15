@@ -21,11 +21,11 @@ function getInitials(name: string) {
 }
 
 const REGIONS = [
-  { value: 'us', label: 'United States (us)', lang: 'en' },
-  { value: 'es', label: 'Spain (es)', lang: 'es' },
-  { value: 'br', label: 'Brazil (br)', lang: 'pt' },
-  { value: 'fr', label: 'France (fr)', lang: 'en' },
-  { value: 'de', label: 'Germany (de)', lang: 'en' },
+  { value: 'us', label: 'United States (us)', lang: 'en', fakerLocale: 'en' },
+  { value: 'es', label: 'Spain (es)', lang: 'es', fakerLocale: 'es' },
+  { value: 'br', label: 'Brazil (br)', lang: 'pt', fakerLocale: 'pt_BR' },
+  { value: 'fr', label: 'France (fr)', lang: 'en', fakerLocale: 'fr' },
+  { value: 'de', label: 'Germany (de)', lang: 'en', fakerLocale: 'de' },
 ];
 
 const ENGINES = [
@@ -95,7 +95,7 @@ export default function DemoData() {
     const newRegion = REGIONS.find(r => r.value === newRegionValue);
     if (newRegion) {
       setRegion(newRegion.value);
-      switchRegion(newRegion.value, newRegion.lang);
+      switchRegion(newRegion.value, newRegion.lang, newRegion.fakerLocale);
     }
   };
 
