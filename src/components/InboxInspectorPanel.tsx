@@ -15,10 +15,13 @@ import {
   MessageCircle,
   UserSquare2,
   Users2,
+  Megaphone,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { useInboxState } from "@/pages/Inbox";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -112,6 +115,7 @@ export function InboxInspectorPanel() {
   const location = useLocation();
   const { currentUser } = useUser();
   const { data } = useAccount();
+  const { campaigns, setCampaigns } = useInboxState();
 
   const staticFilters = [
     {
@@ -150,6 +154,24 @@ export function InboxInspectorPanel() {
       : [];
 
   const displayedInboxes = [...staticFilters, ...userInboxes];
+
+  function handleCreateCampaign() {
+    const today = new Date();
+    const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+    const newId = (Math.max(0, ...campaigns.map(c => Number(c.id) || 0)) + 1).toString();
+    const newCampaign = {
+      id: newId,
+      title: `New Campaign ${formattedDate}`,
+      message: "",
+      date: new Date(),
+      status: "Draft",
+      from: "",
+      currentStep: "message",
+      saved: false,
+    };
+    setCampaigns(prev => [...prev, newCampaign]);
+    navigate(`/app/inbox/campaigns/${newId}/message`);
+  }
 
   function ChevronPlaceholder() {
     return <span style={{ display: "inline-block", width: CARET_WIDTH, minWidth: CARET_WIDTH, height: 1 }} />;
@@ -358,13 +380,34 @@ export function InboxInspectorPanel() {
             <Plus className="w-5 h-5" />
             <span>New message</span>
           </button>
-          <button
-            className="px-2 bg-black text-white rounded-r-md hover:bg-gray-800 transition-colors border-l border-white/20"
-            style={{ height: 36 }}
-            aria-label="More new message options"
-          >
-            <ChevronDown className="w-5 h-5" />
-          </button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                className="px-2 bg-black text-white rounded-r-md hover:bg-gray-800 transition-colors border-l border-white/20"
+                style={{ height: 36 }}
+                aria-label="More new message options"
+              >
+                <ChevronDown className="w-5 h-5" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="p-1 w-48">
+              <button
+                className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100"
+                onClick={handleCreateCampaign}
+              >
+                <Megaphone className="w-4 h-4" />
+                New campaign
+              </button>
+              <button className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100">
+                <MessageSquare className="w-4 h-4" />
+                Direct chat
+              </button>
+              <button className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-100">
+                <Users className="w-4 h-4" />
+                Team chat
+              </button>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
       <div className="mb-2" />

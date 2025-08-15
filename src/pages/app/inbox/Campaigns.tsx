@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox, Phone, Link as LinkIcon, Code, HelpCircle, Paperclip, Smile, ChevronUp } from "lucide-react";
+import { Plus, FileText, Search, ChevronDown, Calendar, MessageSquare, MoreVertical, Check, Inbox, Phone, Link as LinkIcon, Code, HelpCircle, Paperclip, Smile, ChevronUp, Megaphone, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation, Link } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { useInboxState } from "../../Inbox";
 
 // --- Campaign type ---
 type Campaign = {
@@ -405,16 +406,13 @@ function CampaignCreateLayout({
 
 // --- Wizard Step Pages ---
 function CampaignStepPage({
-  campaigns,
-  setCampaigns,
   step,
 }: {
-  campaigns: Campaign[];
-  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
   step: "message" | "recipients" | "schedule" | "review";
 }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { campaigns, setCampaigns } = useInboxState();
   // Find campaign by id
   const campaign = campaigns.find(c => c.id === id);
 
@@ -629,13 +627,8 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
 }
 
 // --- Main Campaigns List Page ---
-function CampaignsListPage({
-  campaigns,
-  setCampaigns,
-}: {
-  campaigns: Campaign[];
-  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>;
-}) {
+function CampaignsListPage() {
+  const { campaigns, setCampaigns } = useInboxState();
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
@@ -1093,97 +1086,15 @@ function CampaignsListPage({
 
 // --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
-  // Initial campaigns (moved from static export)
-  const [campaigns, setCampaigns] = useState<Campaign[]>([
-    {
-      id: "1",
-      title: "New Campaign 6/27/2025",
-      message: "kk",
-      date: new Date("2025-06-27T12:03:00-06:00"),
-      status: "Draft",
-      from: "+14387006367",
-      currentStep: "message",
-      saved: true,
-    },
-    {
-      id: "2",
-      title: "Sandeep Campaign 2025-04-02",
-      message: "test 1",
-      date: new Date("2025-04-02T07:47:00-06:00"),
-      status: "Draft",
-      from: "+14387006367",
-      currentStep: "message",
-      saved: true,
-    },
-    {
-      id: "3",
-      title: "Campaign from recipients",
-      message: "Testing once more",
-      date: new Date("2025-03-12T12:05:00-06:00"),
-      status: "Sent",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-    {
-      id: "4",
-      title: "New Campaign 3/12/2025",
-      message: "Hello",
-      date: new Date("2025-03-12T12:05:00-06:00"),
-      status: "Sent",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-    {
-      id: "5",
-      title: "Paused Campaign",
-      message: "Paused message",
-      date: new Date("2025-02-10T10:00:00-06:00"),
-      status: "Paused",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-    {
-      id: "6",
-      title: "Scheduled Campaign",
-      message: "Scheduled message",
-      date: new Date("2025-02-15T10:00:00-06:00"),
-      status: "Scheduled",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-    {
-      id: "7",
-      title: "Sending Campaign",
-      message: "Sending message",
-      date: new Date("2025-02-16T10:00:00-06:00"),
-      status: "Sending",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-    {
-      id: "8",
-      title: "Canceled Campaign",
-      message: "Canceled message",
-      date: new Date("2025-02-17T10:00:00-06:00"),
-      status: "Canceled",
-      from: "+14387006367",
-      currentStep: "review",
-      saved: true,
-    },
-  ]);
+  const { campaigns, setCampaigns } = useInboxState();
 
   return (
     <Routes>
       <Route path="/" element={<CampaignsListPage campaigns={campaigns} setCampaigns={setCampaigns} />} />
-      <Route path=":id/message" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="message" />} />
-      <Route path=":id/recipients" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="recipients" />} />
-      <Route path=":id/schedule" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="schedule" />} />
-      <Route path=":id/review" element={<CampaignStepPage campaigns={campaigns} setCampaigns={setCampaigns} step="review" />} />
+      <Route path=":id/message" element={<CampaignStepPage step="message" />} />
+      <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
+      <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
+      <Route path=":id/review" element={<CampaignStepPage step="review" />} />
       {/* Redirects for legacy or mistyped URLs */}
       <Route path="create/message" element={<Navigate to="/" replace />} />
       <Route path="create/recipients" element={<Navigate to="/" replace />} />
