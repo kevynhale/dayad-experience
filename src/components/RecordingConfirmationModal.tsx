@@ -21,7 +21,6 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
   const [isTestingAudio, setIsTestingAudio] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'no_signal' | null>(null);
   const animationFrameId = useRef<number>();
-  const confirmedRef = useRef(false);
 
   useEffect(() => {
     if (open && audioEnabled) {
@@ -45,19 +44,18 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
         }
       };
       getAudioPermission();
+    } else if (!audioEnabled && streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      setPermissionGranted(null);
     }
-
-    return () => {
-      if (streamRef.current && !confirmedRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-        streamRef.current = null;
-      }
-      confirmedRef.current = false;
-    };
   }, [open, audioEnabled, selectedDevice]);
 
   useEffect(() => {
     return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
@@ -110,8 +108,8 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
       setCountdown(c => {
         if (c === null || c <= 1) {
           clearInterval(timer);
-          confirmedRef.current = true;
           onConfirm(audioEnabled ? streamRef.current : null);
+          streamRef.current = null; // Context now owns the stream
           onOpenChange(false);
           setCountdown(null);
           return null;
