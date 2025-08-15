@@ -97,6 +97,7 @@ export default function AllInboxes() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
+  const [generatorOn, setGeneratorOn] = useState(false); // Control for the generator
 
   const [conversations, setConversations] = useState<ConversationListItem[]>(() => 
     generateConversations(currentUser, data.inboxes)
@@ -104,6 +105,10 @@ export default function AllInboxes() {
 
   // Inbox Generator Process
   useEffect(() => {
+    if (!generatorOn) {
+      return; // Do nothing if the generator is off
+    }
+
     const interval = setInterval(() => {
       setConversations(prev => {
         const action = Math.random();
@@ -189,7 +194,7 @@ export default function AllInboxes() {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [data.inboxes, currentUser]);
+  }, [generatorOn, data.inboxes, currentUser]);
 
 
   // Track hovered conversation id
