@@ -33,6 +33,7 @@ import AppPage from "./pages/AppPage";
 import Softphone from "./pages/Softphone";
 import { AccountProvider } from "./context/AccountContext";
 import { UserProvider } from "./context/UserContext";
+import DemoData from "./pages/DemoData";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -192,7 +193,8 @@ function AppInner() {
         <Sonner />
         <Routes>
           <Route path="/app/*" element={<AppPage />} />
-          <Route path="/*" element={<AdminLayout />} />
+          <Route path="/demo-data" element={<DemoData />} />
+          <Route path="*" element={<AdminLayout />} />
         </Routes>
       </TooltipProvider>
     </QueryClientProvider>
@@ -317,23 +319,23 @@ function AdminLayout() {
           }}
         >
           <Routes>
-            <Route path="/" element={<Products />} />
-            <Route path="/orders" element={<PhoneSystemOrders />} />
-            <Route path="/system-health" element={<SystemHealth />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/activity" element={<Activity />} />
-            <Route path="/integrations" element={<Integrations />} />
-            <Route path="/network" element={<Network />} />
-            <Route path="/addons" element={<Addons />} />
-            <Route path="/inbox/*" element={<Inbox />} />
-            <Route path="/digital-workforce/*" element={<DigitalWorkforce />} />
-            <Route path="/devices" element={<Devices />} />
-            <Route path="/locations" element={<Locations />} />
-            <Route path="/phone-system/*" element={<PhoneSystem />} />
-            <Route path="/jive-billing/*" element={<JiveBilling />} />
-            <Route path="/settings/*" element={<Settings />} />
+            <Route index element={<Products />} />
+            <Route path="orders" element={<PhoneSystemOrders />} />
+            <Route path="system-health" element={<SystemHealth />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="activity" element={<Activity />} />
+            <Route path="integrations" element={<Integrations />} />
+            <Route path="network" element={<Network />} />
+            <Route path="addons" element={<Addons />} />
+            <Route path="inbox/*" element={<Inbox />} />
+            <Route path="digital-workforce/*" element={<DigitalWorkforce />} />
+            <Route path="devices" element={<Devices />} />
+            <Route path="locations" element={<Locations />} />
+            <Route path="phone-system/*" element={<PhoneSystem />} />
+            <Route path="jive-billing/*" element={<JiveBilling />} />
+            <Route path="settings/*" element={<Settings />} />
             <Route
-              path="/people/*"
+              path="people/*"
               element={
                 <People
                   sideNavExpanded={sideNavExpanded}
