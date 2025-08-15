@@ -13,7 +13,7 @@ type ConversationContextType = {
 const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
 
 const ENGINES_CONFIG = [
-  { key: 'inbox', defaultInterval: 5000 },
+  { key: 'inbox', defaultInterval: 10000 },
   { key: 'calls', defaultInterval: 15000 },
   { key: 'user_status', defaultInterval: 2000 },
 ];
@@ -63,13 +63,36 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
               const randomIndex = Math.floor(Math.random() * openConversations.length);
               const targetConv = openConversations[randomIndex];
               
-              const newMessage: Message = {
-                id: faker.string.uuid(),
-                text: faker.lorem.sentence(),
-                timestamp: new Date(),
-                sender: 'contact',
-                type: 'incoming',
-              };
+              const senderType = faker.helpers.arrayElement(['contact', 'user']);
+              let newMessage: Message;
+              let lastMessageFrom: 'contact' | 'user' | 'team';
+              let lastMessageUser: string | undefined;
+
+              if (senderType === 'user' && targetConv.assignedUser) {
+                // Simulate a message from the assigned user
+                newMessage = {
+                  id: faker.string.uuid(),
+                  text: faker.lorem.sentence(),
+                  timestamp: new Date(),
+                  sender: 'user',
+                  type: 'outgoing',
+                  userName: targetConv.assignedUser.name,
+                  userAvatar: targetConv.assignedUser.avatar,
+                };
+                lastMessageFrom = targetConv.assignedUser.id === currentUser?.id ? 'user' : 'team';
+                lastMessageUser = lastMessageFrom === 'user' ? 'You' : targetConv.assignedUser.name;
+              } else {
+                // Default to a message from the contact
+                newMessage = {
+                  id: faker.string.uuid(),
+                  text: faker.lorem.sentence(),
+                  timestamp: new Date(),
+                  sender: 'contact',
+                  type: 'incoming',
+                };
+                lastMessageFrom = 'contact';
+                lastMessageUser = undefined;
+              }
 
               return prev.map(conv => 
                 conv.id === targetConv.id 
@@ -79,13 +102,14 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
                       lastMessage: newMessage.text,
                       lastTime: newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                       date: newMessage.timestamp, // Update the main date for sorting
-                      lastMessageFrom: 'contact',
-                      unread: true,
+                      lastMessageFrom: lastMessageFrom,
+                      lastMessageUser: lastMessageUser,
+                      unread: lastMessageFrom === 'contact', // Only mark as unread if contact sent it
                     } 
                   : conv
               );
             });
-          }, states.inbox.interval || 5000);
+          }, states.inbox.interval || 10000);
         }
       }
     } catch (error) {
@@ -94,7 +118,7 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
         clearInterval(intervalRef.current);
       }
     }
-  }, [setConversations]);
+  }, [setConversations, currentUser]);
 
   useEffect(() => {
     runInboxEngine();
