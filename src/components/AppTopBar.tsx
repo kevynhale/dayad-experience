@@ -272,7 +272,9 @@ export function AppTopBar() {
         </div>
       </div>
       <div className="flex items-center gap-4 ml-2">
-        <ActiveCallChip />
+        <div className="flex justify-end items-center" style={{ width: 180, height: 32 }}>
+          <ActiveCallChip />
+        </div>
         <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
           <Calendar className="w-4 h-4 text-black" />
         </button>
