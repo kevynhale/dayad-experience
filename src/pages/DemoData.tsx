@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2, SlidersHorizontal, BrainCircuit, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import React, { useState, useMemo, useRef } from 'react';
+import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -8,10 +8,9 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { showSuccess, showError } from '@/utils/toast';
+import { showSuccess } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
-import { analyzeSessionWithAI, testAiConnection } from '@/utils/ai';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -52,7 +51,7 @@ const ENGINES = [
   },
 ];
 
-function SessionListItem({ session, onPlay, onDownload, onAnalyze }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; onAnalyze: () => void; }) {
+function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; }) {
   const duration = (session.endTime - session.startTime) / 1000;
   const formattedDuration = new Date(duration * 1000).toISOString().slice(14, 19);
   const formattedStartTime = new Date(session.startTime).toLocaleString();
@@ -70,10 +69,6 @@ function SessionListItem({ session, onPlay, onDownload, onAnalyze }: { session: 
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onAnalyze}>
-          <BrainCircuit className="w-4 h-4 mr-2" />
-          Analyze
-        </Button>
         <Button variant="outline" size="sm" onClick={onPlay}>
           <Play className="w-4 h-4 mr-2" />
           Replay
@@ -97,7 +92,6 @@ export default function DemoData() {
   const [region, setRegion] = useState('us');
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isResetting, setIsResetting] = useState(false);
 
   const [engineStates, setEngineStates] = useState(() => {
     try {
@@ -131,76 +125,6 @@ export default function DemoData() {
   const filteredUsers = sortedUsers.filter(user =>
     user.name.toLowerCase().includes(userSearch.toLowerCase())
   );
-
-  // AI Settings State
-  const [apiKey, setApiKey] = useState('');
-  const [apiUrl, setApiUrl] = useState('');
-  const [modelName, setModelName] = useState('');
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<string | null>(null);
-  const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
-  const [testMessage, setTestMessage] = useState('');
-
-  useEffect(() => {
-    const savedSettings = sessionStorage.getItem('aiSettings');
-    if (savedSettings) {
-      try {
-        const { key, url, model } = JSON.parse(savedSettings);
-        setApiKey(key);
-        setApiUrl(url);
-        setModelName(model);
-      } catch (e) {
-        console.error("Could not parse AI settings from session storage", e);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    setTestStatus('idle');
-    setTestMessage('');
-  }, [apiKey, apiUrl, modelName]);
-
-  const handleSaveAiSettings = async () => {
-    setTestStatus('testing');
-    setTestMessage('');
-    try {
-      await testAiConnection({ apiKey, apiUrl, modelName });
-      setTestStatus('success');
-      const settings = { key: apiKey, url: apiUrl, model: modelName };
-      sessionStorage.setItem('aiSettings', JSON.stringify(settings));
-      showSuccess("AI settings saved and connection verified!");
-    } catch (error: any) {
-      setTestStatus('error');
-      setTestMessage(error.message);
-      showError(`Connection failed: ${error.message}`);
-    }
-  };
-
-  const handleResetAiSettings = () => {
-    sessionStorage.removeItem('aiSettings');
-    setApiKey('');
-    setApiUrl('');
-    setModelName('');
-    showSuccess("AI settings cleared.");
-  };
-
-  const handleAnalyze = async (session: RecordedSession) => {
-    if (!apiKey || !apiUrl || !modelName) {
-      showError("Please configure and save your AI settings first.");
-      return;
-    }
-    setIsAnalyzing(true);
-    setAnalysisResult(null);
-    try {
-      const result = await analyzeSessionWithAI(session.events, { apiKey, apiUrl, modelName });
-      setAnalysisResult(result);
-    } catch (error: any) {
-      setAnalysisResult(`Error: ${error.message}`);
-      showError(`Analysis failed: ${error.message}`);
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
 
   const handleRegionChange = (newRegionValue: string) => {
     const newRegion = REGIONS.find(r => r.value === newRegionValue);
@@ -282,19 +206,6 @@ export default function DemoData() {
     reader.readAsText(file);
   };
 
-  const handleResetData = async () => {
-    setIsResetting(true);
-    try {
-      await resetAccountData();
-      showSuccess("Demo data has been reset.");
-    } catch (error) {
-      showError("Failed to reset demo data.");
-      console.error(error);
-    } finally {
-      setIsResetting(false);
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
@@ -306,39 +217,6 @@ export default function DemoData() {
         </header>
 
         <main className="flex-1 p-8 overflow-y-auto space-y-10">
-          {/* --- AI Analysis Section --- */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3">AI Analysis Settings</h2>
-            <div className="p-4 border border-gray-200 rounded-lg space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="api-key" className="text-sm font-medium">API Key</label>
-                  <Input id="api-key" type="password" placeholder="Enter your API key" value={apiKey} onChange={e => setApiKey(e.target.value)} />
-                </div>
-                <div>
-                  <label htmlFor="api-url" className="text-sm font-medium">API Endpoint URL</label>
-                  <Input id="api-url" placeholder="https://api.example.com/v1/analyze" value={apiUrl} onChange={e => setApiUrl(e.target.value)} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="model-name" className="text-sm font-medium">Model Name</label>
-                <Input id="model-name" placeholder="gpt-4o" value={modelName} onChange={e => setModelName(e.target.value)} />
-              </div>
-              <div className="flex items-center justify-end gap-2">
-                <div className="flex items-center gap-2 mr-auto">
-                  {testStatus === 'testing' && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {testStatus === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}
-                  {testStatus === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
-                  {testMessage && <span className="text-sm text-red-500">{testMessage}</span>}
-                </div>
-                <Button variant="outline" onClick={handleResetAiSettings}>Reset</Button>
-                <Button onClick={handleSaveAiSettings} disabled={testStatus === 'testing'}>
-                  {testStatus === 'testing' ? 'Saving...' : 'Save Settings'}
-                </Button>
-              </div>
-            </div>
-          </section>
-
           {/* --- Session Recording Section --- */}
           <section>
             <h2 className="text-xl font-semibold mb-3">Session Recording</h2>
@@ -377,28 +255,9 @@ export default function DemoData() {
                       session={session} 
                       onPlay={() => playRecording(session.events)}
                       onDownload={() => handleDownload(session)}
-                      onAnalyze={() => handleAnalyze(session)}
                     />
                   ))}
                 </div>
-              </div>
-            )}
-
-            {isAnalyzing && (
-              <div className="mt-6 p-4 border border-dashed border-blue-300 bg-blue-50 rounded-lg">
-                <h3 className="text-lg font-medium text-blue-800 mb-2">Analysis in Progress...</h3>
-                <p className="text-sm text-blue-700">Please wait while the AI analyzes the session. This may take a moment.</p>
-              </div>
-            )}
-            {analysisResult && (
-              <div className="mt-6 p-4 border border-gray-200 rounded-lg">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-lg font-medium">AI Analysis Result</h3>
-                  <Button variant="ghost" size="icon" onClick={() => setAnalysisResult(null)}>
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-                <pre className="bg-gray-50 p-3 rounded text-sm whitespace-pre-wrap font-mono">{analysisResult}</pre>
               </div>
             )}
           </section>
@@ -411,9 +270,7 @@ export default function DemoData() {
                 <h3 className="font-medium">Reset All Data</h3>
                 <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
               </div>
-              <Button variant="destructive" onClick={handleResetData} disabled={isResetting}>
-                {isResetting ? 'Resetting...' : 'Reset Data'}
-              </Button>
+              <Button variant="destructive" onClick={resetAccountData}>Reset Data</Button>
             </div>
           </section>
 

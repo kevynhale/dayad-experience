@@ -1,6 +1,5 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
-import { generateConversationWithAI } from "@/utils/ai";
 
 export type DemoData = {
   users: any[];
@@ -43,7 +42,7 @@ function getInitials(name: string) {
       .toUpperCase();
 }
 
-export async function generateDemoData(accountName: string, fakerLocale: string = 'en'): Promise<DemoData> {
+export function generateDemoData(accountName: string, fakerLocale: string = 'en'): DemoData {
   // Create a new Faker instance with the specified locale
   const faker = new Faker({
     locale: [localeMap[fakerLocale as keyof typeof localeMap] || en],

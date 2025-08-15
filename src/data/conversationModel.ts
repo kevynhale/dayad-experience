@@ -1,6 +1,5 @@
 import { faker } from "@faker-js/faker";
 import { UserType } from "./initialModel";
-import { generateConversationWithAI } from "@/utils/ai";
 
 export type Message = {
   id: string;
@@ -101,27 +100,13 @@ const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
   }
 };
 
-async function generateMessageThread(inboxName: string, team: UserType[], currentUser: UserType): Promise<Message[]> {
+function generateMessageThread(inboxName: string, team: UserType[], currentUser: UserType): Message[] {
   const topicKey = Object.keys(TOPICS).find(key => inboxName.toLowerCase().includes(key.toLowerCase())) || "Default";
   const topic = TOPICS[topicKey];
   
   const messages: Message[] = [];
   const messageCount = faker.number.int({ min: 3, max: 20 });
   let lastSender: 'contact' | 'user' = faker.helpers.arrayElement(['contact', 'user']);
-
-  // Check for AI settings
-  const aiSettingsString = sessionStorage.getItem('aiSettings');
-  let aiSettings = null;
-  if (aiSettingsString) {
-    try {
-      const parsed = JSON.parse(aiSettingsString);
-      if (parsed.key && parsed.url && parsed.model) {
-        aiSettings = { apiKey: parsed.key, apiUrl: parsed.url, modelName: parsed.model };
-      }
-    } catch (e) {
-      console.error("Could not parse AI settings for conversation generation.");
-    }
-  }
 
   for (let i = 0; i < messageCount; i++) {
     const timestamp = faker.date.recent({ days: 30 - (messageCount - i) / 2 });
@@ -163,27 +148,10 @@ async function generateMessageThread(inboxName: string, team: UserType[], curren
       continue; // Skip normal text message generation
     }
 
-    let question = faker.helpers.arrayElement(topic.questions);
-    let answer = faker.helpers.arrayElement(topic.answers);
-
-    if (aiSettings && faker.datatype.boolean(0.5)) { // 50% chance to use AI if configured
-      try {
-        const aiResponse = await generateConversationWithAI(topicKey, aiSettings);
-        if (aiResponse && typeof aiResponse.question === 'string' && typeof aiResponse.answer === 'string') {
-          question = aiResponse.question;
-          answer = aiResponse.answer;
-        } else {
-          console.warn("AI response was not in the expected format, falling back to default.");
-        }
-      } catch (e) {
-        console.warn("AI conversation generation failed, falling back to default.", e);
-      }
-    }
-
     if (senderType === 'contact') {
       messages.push({
         id: faker.string.uuid(),
-        text: question,
+        text: faker.helpers.arrayElement(topic.questions),
         timestamp,
         sender: 'contact',
         type: 'incoming',
@@ -193,7 +161,7 @@ async function generateMessageThread(inboxName: string, team: UserType[], curren
       const teamMember = faker.helpers.arrayElement(team.length > 0 ? team : [currentUser]);
       messages.push({
         id: faker.string.uuid(),
-        text: answer,
+        text: faker.helpers.arrayElement(topic.answers),
         timestamp,
         sender: 'user',
         userName: teamMember.name,
@@ -207,10 +175,10 @@ async function generateMessageThread(inboxName: string, team: UserType[], curren
   return messages;
 }
 
-export async function generateConversations(
+export function generateConversations(
   currentUser: UserType | null,
   allInboxes: any[]
-): Promise<ConversationListItem[]> {
+): ConversationListItem[] {
   if (!currentUser) return [];
 
   const userInboxes = allInboxes.filter(inbox => 
@@ -230,9 +198,7 @@ export async function generateConversations(
       ? faker.helpers.arrayElement(inbox.team)
       : undefined;
 
-    const messages = await generateMessageThread(inbox.name, inbox.team, currentUser);
-    if (messages.length === 0) continue;
-    
+    const messages = generateMessageThread(inbox.name, inbox.team, currentUser);
     const lastMessage = messages[messages.length - 1];
     const date = lastMessage.timestamp;
 
