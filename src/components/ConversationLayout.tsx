@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export type ConversationListItem = {
   id: string;
@@ -334,7 +334,7 @@ export function ConversationLayout({
       {showConversation && (
         <div
           className="flex-1 min-w-0 flex flex-col h-full"
-          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 0, paddingLeft: 6 }}
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 0, paddingLeft: 3 }}
         >
           {!selectedId ? (
             <div className="flex flex-1 items-center justify-center">
