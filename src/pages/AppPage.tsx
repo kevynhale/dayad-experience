@@ -12,7 +12,7 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React, { useState, useEffect } from "react";
 import { CampaignProvider, useCampaigns } from "@/context/CampaignContext";
-import { InboxFilterProvider } from "@/context/InboxFilterProvider";
+import { InboxFilterProvider } from "@/context/InboxFilterContext";
 import { useAccount } from "@/context/AccountContext";
 
 // New imports for inbox subpages
