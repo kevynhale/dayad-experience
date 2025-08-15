@@ -81,7 +81,7 @@ const UserMessage = ({ message, currentUser }: { message: Message; currentUser: 
     <div className="flex items-start gap-3 mb-2 justify-end">
       <div className="flex flex-col items-end">
         <div className="font-medium text-gray-900 text-sm mb-0.5 text-right">{displayName}</div>
-        <div className="bg-[#1b8756] text-white rounded-xl px-4 py-2 text-base shadow mb-1" style={{ maxWidth: 340 }}>
+        <div className="bg-green-100 rounded-xl px-4 py-2 text-base text-black shadow border border-green-200 mb-1" style={{ maxWidth: 340 }}>
           {message.text}
         </div>
         <div className="text-xs text-gray-500 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
@@ -162,7 +162,7 @@ export function ConversationContent({
   const dateLabels = Object.keys(groupedMessages);
 
   return (
-    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm">
+    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Header */}
       <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
