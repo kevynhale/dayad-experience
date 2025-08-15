@@ -9,7 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { InboxSolidIcon } from "@/components/icons/InboxSolidIcon";
 import { PhoneIcon } from "@/components/icons/PhoneIcon";
@@ -44,6 +44,7 @@ export function AppSideNav() {
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
   const { t } = useTranslation();
@@ -358,7 +359,7 @@ export function AppSideNav() {
                           onClick={e => {
                             e.preventDefault();
                             setMenuOpen(false);
-                            window.location.href = item.href;
+                            navigate(item.href);
                           }}
                         >
                           {item.label}
