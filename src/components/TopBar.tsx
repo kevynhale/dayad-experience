@@ -166,7 +166,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const appMenuItems = [
     { label: "GoTo Meeting", href: "#" },
     { label: "GoTo Webinar", href: "#" },
-    { label: "Administration", href: "#" },
+    { label: "Administration", href: "/" },
     { label: "Analytics", href: "#" },
     { label: "Integrations", href: "#" },
     { label: "Web", href: "/app" }, // <-- updated to link to /app
@@ -176,7 +176,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     <>
       <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
         <div className="flex items-center h-[46px] px-4 gap-4" style={{ minHeight: 46 }}>
-          <GoToLogo />
+          <GoToLogo width="64" />
           <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
           <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
           <select

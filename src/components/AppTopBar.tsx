@@ -200,7 +200,7 @@ export function AppTopBar() {
   return (
     <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
       {/* Logo */}
-      <GoToLogo />
+      <GoToLogo width="64" />
       {/* Divider */}
       <div className="mx-4 h-8 border-l border-gray-300" />
       {/* Account name with dropdown */}
