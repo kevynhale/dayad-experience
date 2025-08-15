@@ -7,7 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import "./i18n"; // Import the i18n configuration
 
 createRoot(document.getElementById("root")!).render(
-  <React.Suspense fallback="Loading...">
+  <React.StrictMode>
     <BrowserRouter>
       <AccountProvider>
         <div className="h-screen">
@@ -15,5 +15,5 @@ createRoot(document.getElementById("root")!).render(
         </div>
       </AccountProvider>
     </BrowserRouter>
-  </React.Suspense>
+  </React.StrictMode>
 );
