@@ -331,67 +331,50 @@ export function AppSideNav() {
                   width: 240,
                 }}
               >
-                {NINE_DOT_MENU_ITEMS.map((item, idx) =>
-                  item.href && item.href.startsWith("/")
-                      ? (
-                        <a
-                          key={item.label}
-                          href={item.href}
-                          className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
-                        ${hoveredIdx === idx ? "bg-gray-100" : ""}
-                      `}
-                          style={{
-                            background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
-                            border: "none",
-                            outline: "none",
-                            cursor: "pointer",
-                            fontSize: 17,
-                            fontWeight: 400,
-                            letterSpacing: 0,
-                            borderRadius: 0,
-                            textDecoration: "none",
-                            display: "block",
-                            minHeight: 44,
-                          }}
-                          tabIndex={0}
-                          onMouseEnter={() => setHoveredIdx(idx)}
-                          onMouseLeave={() => setHoveredIdx(null)}
-                          onClick={e => {
-                            e.preventDefault();
-                            setMenuOpen(false);
-                            navigate(item.href);
-                          }}
-                        >
-                          {item.label}
-                        </a>
-                      )
-                      : (
-                        <button
-                          key={item.label}
-                          className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
-                        ${hoveredIdx === idx ? "bg-gray-100" : ""}
-                      `}
-                          style={{
-                            background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
-                            border: "none",
-                            outline: "none",
-                            cursor: "pointer",
-                            fontSize: 17,
-                            fontWeight: 400,
-                            letterSpacing: 0,
-                            borderRadius: 0,
-                            display: "block",
-                            minHeight: 44,
-                          }}
-                          tabIndex={0}
-                          onMouseEnter={() => setHoveredIdx(idx)}
-                          onMouseLeave={() => setHoveredIdx(null)}
-                          onClick={() => setMenuOpen(false)}
-                        >
-                          {item.label}
-                        </button>
-                      )
-                )}
+                {NINE_DOT_MENU_ITEMS.map((item, idx) => {
+                  const commonProps = {
+                    key: item.label,
+                    className: `block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors ${hoveredIdx === idx ? "bg-gray-100" : ""}`,
+                    style: {
+                      background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
+                      border: "none",
+                      outline: "none",
+                      cursor: "pointer",
+                      fontSize: 17,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      borderRadius: 0,
+                      textDecoration: "none",
+                      display: "block",
+                      minHeight: 44,
+                    },
+                    tabIndex: 0,
+                    onMouseEnter: () => setHoveredIdx(idx),
+                    onMouseLeave: () => setHoveredIdx(null),
+                  };
+
+                  if (item.href === "/") {
+                    return (
+                      <a {...commonProps} href={item.href} onClick={() => setMenuOpen(false)}>
+                        {item.label}
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <button
+                      {...commonProps}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        if (item.href !== "#") {
+                          navigate(item.href);
+                        }
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
