@@ -119,7 +119,7 @@ export function InboxInspectorPanel() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { campaigns, setCampaigns } = useCampaigns();
-  const { resetFilters, setMyUnreadsFilter, setInbox } = useInboxFilter();
+  const { resetFilters, setMyUnreadsFilter, setInbox, setTeam } = useInboxFilter();
 
   const allConversations = React.useMemo(() => generateConversations(currentUser, data.inboxes), [currentUser, data.inboxes]);
 
@@ -132,19 +132,31 @@ export function InboxInspectorPanel() {
       key: "unassigned",
       label: "Unassigned",
       icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
-      unread: allConversations.filter(c => c.unread && !c.assignedUser).length,
+      action: () => {
+        resetFilters();
+        setTeam(['unassigned']);
+      }
     },
     {
       key: "assigned-to-me",
       label: "Assigned to me",
       icon: <User className="w-3.5 h-3.5" color="#222" />,
-      unread: allConversations.filter(c => c.unread && c.assignedUser?.id === currentUser?.id).length,
+      action: () => {
+        resetFilters();
+        if (currentUser) setTeam([currentUser.id.toString()]);
+      }
     },
     {
       key: "assigned-to-others",
       label: "Assigned to others",
       icon: <Users2 className="w-3.5 h-3.5" color="#222" />,
-      unread: allConversations.filter(c => c.unread && c.assignedUser && c.assignedUser.id !== currentUser?.id).length,
+      action: () => {
+        resetFilters();
+        const otherTeamIds = data.users
+          .filter((u: any) => u.id !== currentUser?.id)
+          .map((u: any) => u.id.toString());
+        setTeam(otherTeamIds);
+      }
     },
     {
       key: "my-unreads",
@@ -520,7 +532,7 @@ export function InboxInspectorPanel() {
                           {child.label}
                         </span>
                         <ChevronPlaceholder />
-                        <UnreadBadge count={child.unread} />
+                        {child.key === 'my-unreads' && <UnreadBadge count={child.unread || 0} />}
                       </div>
                     );
                   })}

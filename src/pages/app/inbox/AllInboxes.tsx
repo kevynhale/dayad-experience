@@ -95,6 +95,7 @@ export default function AllInboxes() {
   const [showContactPanel, setShowContactPanel] = useState(false);
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
   const { conversations, setConversations } = useConversations();
+  const { currentUser } = useUser();
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -104,7 +105,10 @@ export default function AllInboxes() {
       .filter(c => c.status === 'open')
       .filter(c => {
         if (status === 'unread' && !c.unread) return false;
-        if (team.length > 0 && (!c.assignedUser || !team.includes(c.assignedUser.id.toString()))) return false;
+        if (team.length > 0) {
+          if (team.includes('unassigned') && c.assignedUser) return false;
+          if (!team.includes('unassigned') && (!c.assignedUser || !team.includes(c.assignedUser.id.toString()))) return false;
+        }
         if (inbox.length > 0 && !inbox.includes(c.inboxId.toString())) return false;
         return true;
       });
@@ -150,6 +154,8 @@ export default function AllInboxes() {
       : isSelected
       ? "#eaf4ef"
       : "#fff";
+    
+    const canToggleUnread = !item.assignedUser || item.assignedUser.id === currentUser?.id;
 
     return (
       <li
@@ -227,7 +233,7 @@ export default function AllInboxes() {
                     e.stopPropagation();
                     handleToggleUnread(item.id);
                   }}
-                  className="flex items-center justify-center transition"
+                  className={`flex items-center justify-center transition ${!canToggleUnread ? 'opacity-50 cursor-not-allowed' : ''}`}
                   style={{
                     width: 24,
                     height: 24,
@@ -241,6 +247,7 @@ export default function AllInboxes() {
                     padding: 0,
                   }}
                   tabIndex={0}
+                  disabled={!canToggleUnread}
                 >
                   {item.unread ? (
                     <Mail className="w-4 h-4 text-gray-700" />

@@ -207,6 +207,11 @@ export function generateConversations(
     const attachment = faker.datatype.boolean(0.1) ? 'image' : undefined;
     const lastMessageFrom = lastMessage.sender === 'contact' ? 'contact' : (lastMessage.userName === currentUser.name ? 'user' : 'team');
 
+    let unread = faker.datatype.boolean(0.3);
+    if (assignedUser && assignedUser.id !== currentUser.id) {
+      unread = false; // Conversations assigned to others are not unread for the current user
+    }
+
     conversations.push({
       id: faker.string.uuid(),
       name: contactName,
@@ -214,7 +219,7 @@ export function generateConversations(
       contactName: contactName,
       lastMessage: attachment ? undefined : lastMessage.text,
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      unread: faker.datatype.boolean(0.3),
+      unread,
       group,
       channel,
       assignedUser,
