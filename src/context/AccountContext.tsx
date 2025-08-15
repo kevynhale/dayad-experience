@@ -1,10 +1,9 @@
 import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
-import { Faker, en } from "@faker-js/faker";
+import { faker } from "@faker-js/faker";
 import { generateDemoData, DemoData } from "@/data/generateDemoData";
 import i18n from "@/i18n";
 
-const faker = new Faker({ locale: en });
-
+// Generate 5 random account names
 function generateAccountNames() {
   return Array.from({ length: 5 }).map(() => faker.company.name());
 }
@@ -30,24 +29,27 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     });
     return map;
   });
-  const [key, setKey] = useState(0);
+  const [key, setKey] = useState(0); // A key to force re-renders
 
   const data = useMemo(() => {
     return dataMap[currentAccount] || generateDemoData(currentAccount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentAccount, dataMap, key]);
 
   const resetAccountData = useCallback(() => {
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + Date.now()),
+      [currentAccount]: generateDemoData(currentAccount + Date.now()), // Use a new seed
     }));
-    setKey(k => k + 1);
+    setKey(k => k + 1); // Force re-render
   }, [currentAccount]);
 
   const switchRegion = useCallback((region: string, lang: string) => {
+    // For simplicity, we'll just regenerate data for the current account with a new seed
+    // A more complex implementation might use different seeds per region
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + region, lang),
+      [currentAccount]: generateDemoData(currentAccount + region),
     }));
     i18n.changeLanguage(lang);
     setKey(k => k + 1);

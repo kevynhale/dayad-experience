@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Info, Lock, ChevronDown, RefreshCw } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -152,7 +153,7 @@ export default function RoleDetail() {
   const { data } = useAccount();
 
   // Find role by name (case-insensitive)
-  const role = (data.roles || []).find(
+  const role = INITIAL_ROLES_WITH_COUNTS.find(
     (r) => r.name.toLowerCase() === decodeURIComponent(roleName || "").toLowerCase()
   );
 
