@@ -279,7 +279,7 @@ export function ConversationLayout({
                         ) : (
                           <ChevronDown className="w-4 h-4" style={{ transform: "rotate(180deg)" }} />
                         )}
-                        Newest
+                        {sortDesc ? 'Newest' : 'Oldest'}
                       </button>
                     )}
                   </div>

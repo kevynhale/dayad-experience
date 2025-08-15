@@ -146,6 +146,15 @@ export default function AllInboxes() {
     );
   }
 
+  const getDateLabel = (date: Date) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    if (messageDate.getTime() === today.getTime()) return "Today";
+    return "Older";
+  };
+
   // Custom list item renderer to add hover state, action icon, etc.
   function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
     const isHovered = hoveredId === item.id;
@@ -156,6 +165,9 @@ export default function AllInboxes() {
       : "#fff";
     
     const canToggleUnread = !item.assignedUser || item.assignedUser.id === currentUser?.id;
+
+    const isToday = getDateLabel(item.date) === "Today";
+    const timeDisplay = isToday ? item.lastTime : item.date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 
     return (
       <li
@@ -168,7 +180,7 @@ export default function AllInboxes() {
             ? "none"
             : "0 2px 8px 0 rgba(60,60,60,0.06)",
           minHeight: 76,
-          marginBottom: 0,
+          marginBottom: '4px',
           padding: "0.7rem 1rem 0.7rem 0.7rem",
           alignItems: "flex-start",
           borderRadius: 8,
@@ -198,10 +210,10 @@ export default function AllInboxes() {
         </span>
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-sm text-black truncate">{item.name}</span>
+            <span className="font-bold text-sm text-black truncate">{item.name}</span>
           </div>
           <div
-            className="text-sm text-gray-600"
+            className="text-xs text-gray-600"
             style={{
               lineHeight: 1.35,
               fontWeight: 400,
@@ -215,8 +227,8 @@ export default function AllInboxes() {
               wordBreak: "break-word",
             }}
           >
-            {item.contactName ? (
-              <span className="text-gray-900">{item.contactName}: </span>
+            {item.lastMessageFrom !== 'contact' ? (
+              <span className="text-gray-900">{item.lastMessageUser || item.lastMessageFrom}: </span>
             ) : null}
             {item.lastMessage}
           </div>
@@ -262,7 +274,7 @@ export default function AllInboxes() {
               </>
             ) : (
               <>
-                {item.lastTime}
+                {timeDisplay}
                 <span className="ml-2 flex items-center" style={{ height: 16 }}>
                   <ChannelIcon channel={item.channel} />
                   <AssignedUserAvatar assignedUser={item.assignedUser} />
