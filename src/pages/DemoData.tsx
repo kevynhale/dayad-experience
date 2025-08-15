@@ -13,6 +13,7 @@ import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
 import { AiSettings } from '@/components/AiSettings';
 import { INDUSTRIES } from '@/data/generateDemoData';
+import { RecordingConfirmationModal } from '@/components/RecordingConfirmationModal';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -95,6 +96,7 @@ export default function DemoData() {
   const [region, setRegion] = useState(currentRegion);
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
   const [engineStates, setEngineStates] = useState(() => {
     try {
@@ -213,8 +215,17 @@ export default function DemoData() {
     reader.readAsText(file);
   };
 
+  const handleStartRecording = (audioStream: MediaStream | null) => {
+    startRecording(audioStream);
+  };
+
   return (
     <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
+      <RecordingConfirmationModal
+        open={isConfirmationModalOpen}
+        onOpenChange={setIsConfirmationModalOpen}
+        onConfirm={handleStartRecording}
+      />
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <h1 className="text-2xl font-bold">Demo Data Control Panel</h1>
@@ -239,7 +250,7 @@ export default function DemoData() {
                   {isRecording ? (
                     <Button onClick={stopRecording} variant="destructive">Stop Session</Button>
                   ) : (
-                    <Button onClick={startRecording}>Start Session</Button>
+                    <Button onClick={() => setIsConfirmationModalOpen(true)}>Start Session</Button>
                   )}
                   <Button onClick={() => fileInputRef.current?.click()} variant="outline">Upload & Replay</Button>
                   <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />

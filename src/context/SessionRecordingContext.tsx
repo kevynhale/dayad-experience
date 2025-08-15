@@ -11,7 +11,7 @@ export type RecordedSession = {
 
 type SessionRecordingContextType = {
   isRecording: boolean;
-  startRecording: () => void;
+  startRecording: (audioStream?: MediaStream | null) => void;
   stopRecording: () => void;
   recordedSessions: RecordedSession[];
   playRecording: (events: eventWithTime[]) => void;
@@ -30,23 +30,32 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [eventsToPlay, setEventsToPlay] = useState<eventWithTime[]>([]);
+  const audioStreamRef = useRef<MediaStream | null>(null);
 
   const stopFn = useRef<(() => void) | null>(null);
 
-  const startRecording = useCallback(() => {
+  const startRecording = useCallback((audioStream: MediaStream | null = null) => {
     setEvents([]);
     setStartTime(Date.now());
     setIsRecording(true);
+    audioStreamRef.current = audioStream;
+
     stopFn.current = record({
       emit(event) {
         setEvents(prev => [...prev, event]);
       },
+      recordCanvas: true,
+      ...(audioStream && { mediaStream: audioStream }),
     });
   }, []);
 
   const stopRecording = useCallback(() => {
     if (stopFn.current) {
       stopFn.current();
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach(track => track.stop());
+      audioStreamRef.current = null;
     }
     setIsRecording(false);
     
