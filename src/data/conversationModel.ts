@@ -34,6 +34,8 @@ export type ConversationListItem = {
   closedBy?: string;
   closedAt?: Date;
   closedByUser?: { name: string; avatar: string };
+  closeReason?: string;
+  closeSummary?: string;
 };
 
 const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
@@ -245,6 +247,8 @@ export function generateConversations(
           const lastMessageTimestamp = conv.messages[conv.messages.length - 1].timestamp;
           const closedAtDate = new Date(lastMessageTimestamp.getTime() + faker.number.int({ min: 1, max: 10 }) * 60000); // 1-10 mins after last message
           conv.closedAt = closedAtDate;
+          conv.closeReason = faker.helpers.arrayElement(["Resolved", "No answer", "Spam"]);
+          conv.closeSummary = faker.datatype.boolean() ? faker.lorem.sentence() : "";
 
           conv.messages.push({
               id: faker.string.uuid(),

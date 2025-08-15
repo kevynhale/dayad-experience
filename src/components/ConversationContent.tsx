@@ -34,6 +34,8 @@ import { UserType } from "@/data/initialModel";
 import { ConversationListItem } from "./ConversationLayout";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CloseConversationModal } from "./CloseConversationModal";
+import { faker } from "@faker-js/faker";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -143,7 +145,7 @@ export function ConversationContent({
 }) {
   const isMobile = useIsMobile();
   const { data } = useAccount();
-  const { inboxes } = useInboxState();
+  const { inboxes, setInboxes } = useInboxState();
   const { currentUser } = useUser();
   const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
 
@@ -155,6 +157,7 @@ export function ConversationContent({
   }, [item.messages]);
 
   const [input, setInput] = useState("");
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
 
   const inbox = inboxes.find(i => i.id === item.inboxId);
   const queueName = inbox ? inbox.name : "Unknown Queue";
@@ -186,8 +189,41 @@ export function ConversationContent({
 
   const isClosed = item.status === 'closed';
 
+  const handleCloseConversation = ({ reason, details }: { reason: string; details: string }) => {
+    if (!currentUser) return;
+  
+    const closedAt = new Date();
+    const closeMessage: Message = {
+      id: faker.string.uuid(),
+      text: `Conversation closed by ${currentUser.name}`,
+      timestamp: closedAt,
+      sender: 'system',
+      userName: currentUser.name,
+      userAvatar: currentUser.avatar,
+      type: 'system_close',
+    };
+  
+    // This should be handled in a context or state management library
+    // For now, we'll just log it to show the data is captured
+    console.log({
+      ...item,
+      status: 'closed',
+      closedBy: currentUser.name,
+      closedByUser: { name: currentUser.name, avatar: currentUser.avatar },
+      closedAt,
+      closeReason: reason,
+      closeSummary: details,
+      messages: [...item.messages, closeMessage],
+    });
+  };
+
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-t-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <CloseConversationModal
+        open={isCloseModalOpen}
+        onOpenChange={setIsCloseModalOpen}
+        onConfirm={handleCloseConversation}
+      />
       {/* Header */}
       <div ref={headerRef} className="flex-shrink-0 flex items-center px-4 md:px-6 py-3 bg-white rounded-t-2xl" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
@@ -304,6 +340,7 @@ export function ConversationContent({
                   lineHeight: 1.1,
                 }}
                 type="button"
+                onClick={() => setIsCloseModalOpen(true)}
               >
                 <Check className="w-4 h-4 text-green-700" />
                 <span className="hidden xl:inline">Close</span>
