@@ -21,45 +21,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
-import { useAccount } from "@/context/AccountContext";
-import { INITIAL_USERS } from "@/data/initialModel";
-import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 import { useTranslation } from "react-i18next";
-
-// --- Randomly assign phone numbers to inboxes at module load ---
-function getRandomInt(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-// Pool of realistic inbox/business names
-const INBOX_NAMES = [
-  "Support",
-  "Sales",
-  "Customer Success",
-  "Billing",
-  "Tech Support",
-  "General Inquiries",
-  "VIP Clients",
-  "Marketing",
-  "Product Feedback",
-  "Onboarding",
-  "Renewals",
-  "Escalations",
-  "Returns",
-  "Partnerships",
-  "Press",
-  "Legal",
-  "HR",
-  "Recruiting",
-  "IT Helpdesk",
-  "Admin",
-  "Logistics",
-  "Procurement",
-  "Compliance",
-  "Events",
-  "Demo Requests",
-  "Account Management",
-];
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -71,66 +33,6 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-// Generate a random list of inboxes with real users as team
-function generateRandomInboxesWithChannels() {
-  const inboxCount = getRandomInt(5, 15);
-  const usedNames = new Set();
-  const inboxes = [];
-  // Copy phone numbers and shuffle for assignment
-  const phoneNumbersPool = [...PHONE_NUMBERS].sort(() => Math.random() - 0.5);
-  let phoneIdx = 0;
-
-  for (let i = 0; i < inboxCount; i++) {
-    // Pick a unique random name
-    let name = "";
-    let tries = 0;
-    while ((!name || usedNames.has(name)) && tries < 10) {
-      name = INBOX_NAMES[getRandomInt(0, INBOX_NAMES.length - 1)];
-      tries++;
-    }
-    usedNames.add(name);
-
-    // Pick 2–8 random users for this inbox
-    const teamSize = getRandomInt(2, Math.min(8, INITIAL_USERS.length));
-    // Shuffle and pick teamSize users
-    const shuffled = [...INITIAL_USERS].sort(() => Math.random() - 0.5);
-    const teamUsers = shuffled.slice(0, teamSize);
-    const team = teamUsers.map((user) => {
-      // Randomly assign agent/supervisor roles
-      const agent = Math.random() < 0.7;
-      const supervisor = Math.random() < 0.3;
-      return {
-        ...user,
-        initials: getInitials(user.name),
-        agent,
-        supervisor,
-      };
-    });
-
-    // Randomly assign 0–2 phone numbers as channels
-    const numChannels = Math.random() < 0.5 ? 0 : getRandomInt(1, 2);
-    const channels = [];
-    for (let c = 0; c < numChannels && phoneIdx < phoneNumbersPool.length; c++) {
-      const pn = phoneNumbersPool[phoneIdx++];
-      channels.push({
-        type: "phone",
-        number: pn.number,
-        name: pn.name,
-      });
-    }
-
-    inboxes.push({
-      id: i + 1,
-      name,
-      channels,
-      team,
-    });
-  }
-  return inboxes;
-}
-
-export const INBOXES = generateRandomInboxesWithChannels();
-
 type ChannelType = {
   type: "facebook" | "instagram" | "phone" | "queue";
   label?: string;
@@ -139,7 +41,10 @@ type ChannelType = {
   extra?: string;
 };
 
-type TeamMember = typeof INITIAL_USERS[number] & {
+type TeamMember = {
+  id: number;
+  name: string;
+  avatar: string;
   initials: string;
   agent?: boolean;
   supervisor?: boolean;
@@ -263,8 +168,6 @@ export function InboxTable({
   rightPanelOpen = false,
   onRowClick,
 }: InboxTableProps) {
-  const { data } = useAccount();
-  const realUsers = data.users;
   const { t } = useTranslation();
 
   const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
@@ -516,28 +419,8 @@ export function InboxTable({
                 </thead>
                 <tbody>
                   {paged.map((inbox) => {
-                    // Only show phone channels for this column
                     const phoneChannels = (inbox.channels || []).filter(ch => ch.type === "phone");
-                    // --- TEAM COLUMN LOGIC: correlate to real users with at least one role ---
-                    // Build a lookup for agent/supervisor roles for each user in this inbox
-                    const teamMap: Record<number, { agent: boolean; supervisor: boolean }> = {};
-                    if (Array.isArray(inbox.team)) {
-                      for (const member of inbox.team) {
-                        teamMap[member.id] = {
-                          agent: !!member.agent,
-                          supervisor: !!member.supervisor,
-                        };
-                      }
-                    }
-                    // Only include real users who are assigned as agent or supervisor
-                    const teamUsers = realUsers
-                      .map((user) => ({
-                        ...user,
-                        agent: teamMap[user.id]?.agent ?? false,
-                        supervisor: teamMap[user.id]?.supervisor ?? false,
-                        initials: getInitials(user.name),
-                      }))
-                      .filter((user) => user.agent || user.supervisor);
+                    const teamUsers = (inbox.team || []);
 
                     return (
                       <tr
@@ -567,7 +450,6 @@ export function InboxTable({
                             );
                           }
                           if (colKey === "channels") {
-                            // Style: single number = show as text, multiple = summary text with tooltip, none = em dash
                             if (phoneChannels.length === 0) {
                               return (
                                 <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
@@ -582,7 +464,6 @@ export function InboxTable({
                                 </td>
                               );
                             }
-                            // Multiple numbers: plain text with tooltip on hover
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
                                 <PhoneNumbersTooltip numbers={phoneChannels}>

@@ -23,6 +23,16 @@ function randomNANPNumber() {
   return `+1 ${area} ${central} ${line}`;
 }
 
+// Helper to get initials
+function getInitials(name: string) {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+}
+
 export function generateDemoData(accountName: string): DemoData {
   // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
@@ -50,23 +60,6 @@ export function generateDemoData(accountName: string): DemoData {
     members: faker.helpers.shuffle(users.map(u => u.id)).slice(0, faker.number.int({ min: 6, max: 16 })),
     managers: [],
   }));
-
-  // Inboxes
-  const inboxes = Array.from({ length: faker.number.int({ min: 5, max: 10 }) }).map((_, i) => ({
-    id: i + 1,
-    name: faker.company.name(),
-    channels: [],
-    team: faker.helpers.shuffle(users).slice(0, faker.number.int({ min: 2, max: 8 })),
-  }));
-
-  // Ensure current user is in the first inbox's team
-  const currentUser = users.find(u => u.id === CURRENT_USER_ID);
-  if (currentUser && inboxes.length > 0) {
-      if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
-          inboxes[0].team.pop();
-          inboxes[0].team.push(currentUser);
-      }
-  }
 
   // Extensions
   const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
@@ -119,7 +112,6 @@ export function generateDemoData(accountName: string): DemoData {
   });
 
   // --- Phone numbers: generate and assign to dial plans/extensions ---
-  // Compose all extension options (for routing)
   const allExtensions: { type: string; extension: string; name: string }[] = [
     ...dialPlans.map((p) => ({
       type: "Dial plan",
@@ -133,19 +125,15 @@ export function generateDemoData(accountName: string): DemoData {
     })),
   ];
 
-  // Generate 10–20 phone numbers, linking to random dial plans/extensions
   const count = Math.floor(10 + Math.random() * 11);
   const phoneNumbers = Array.from({ length: count }).map((_, i) => {
     const number = randomNANPNumber();
     const name = number;
-    // 20% chance to be unconfigured
     const unconfigured = Math.random() < 0.2;
     let routeTo: { type: string; extension: string; name: string } | null = null;
     if (!unconfigured && allExtensions.length > 0) {
-      // Pick a random extension
       const ext = allExtensions[Math.floor(Math.random() * allExtensions.length)];
       routeTo = ext;
-      // If it's a dial plan, add this number to its assignedPhoneNumbers (if present)
       if (ext.type === "Dial plan") {
         const plan = dialPlans.find((p) => p.extension === ext.extension);
         if (plan && Array.isArray(plan.assignedPhoneNumbers)) {
@@ -159,9 +147,65 @@ export function generateDemoData(accountName: string): DemoData {
       name,
       callerId: Math.random() < 0.5 ? "-" : ["Honest Don's", "CCO", "Rene B", "Main Office"][Math.floor(Math.random() * 4)],
       type: "2-way",
-      routeTo, // null if unconfigured
+      routeTo,
     };
   });
+
+  // Inboxes
+  const INBOX_NAMES = [
+    "Support", "Sales", "Customer Success", "Billing", "Tech Support", "General Inquiries",
+    "VIP Clients", "Marketing", "Product Feedback", "Onboarding", "Renewals", "Escalations",
+    "Returns", "Partnerships", "Press", "Legal", "HR", "Recruiting", "IT Helpdesk", "Admin",
+    "Logistics", "Procurement", "Compliance", "Events", "Demo Requests", "Account Management",
+  ];
+  const inboxCount = faker.number.int({ min: 5, max: 15 });
+  const usedNames = new Set();
+  const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
+  let phoneIdx = 0;
+
+  const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
+    let name = "";
+    do {
+      name = faker.helpers.arrayElement(INBOX_NAMES);
+    } while (usedNames.has(name));
+    usedNames.add(name);
+
+    const teamSize = faker.number.int({ min: 2, max: Math.min(8, users.length) });
+    const teamUsers = faker.helpers.shuffle(users).slice(0, teamSize);
+    const team = teamUsers.map((user) => ({
+      ...user,
+      initials: getInitials(user.name),
+      agent: faker.datatype.boolean(0.7),
+      supervisor: faker.datatype.boolean(0.3),
+    }));
+
+    const numChannels = faker.datatype.boolean(0.5) ? 0 : faker.number.int({ min: 1, max: 2 });
+    const channels = [];
+    for (let c = 0; c < numChannels && phoneIdx < phoneNumbersPool.length; c++) {
+      const pn = phoneNumbersPool[phoneIdx++];
+      channels.push({
+        type: "phone",
+        number: pn.number,
+        name: pn.name,
+      });
+    }
+
+    return {
+      id: i + 1,
+      name,
+      channels,
+      team,
+    };
+  });
+
+  // Ensure current user is in the first inbox's team
+  const currentUser = users.find(u => u.id === CURRENT_USER_ID);
+  if (currentUser && inboxes.length > 0) {
+      if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
+          inboxes[0].team.pop();
+          inboxes[0].team.push(currentUser);
+      }
+  }
 
   return {
     users,
