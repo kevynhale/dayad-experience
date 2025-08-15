@@ -8,7 +8,6 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { showSuccess } from '@/utils/toast';
 
 // Helper to get initials
@@ -55,6 +54,7 @@ export default function DemoData() {
   const { currentUser, switchUser } = useUser();
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
+  const [regionOpen, setRegionOpen] = useState(false);
   const [region, setRegion] = useState('us');
 
   const [engineStates, setEngineStates] = useState(() => {
@@ -90,9 +90,6 @@ export default function DemoData() {
     user.name.toLowerCase().includes(userSearch.toLowerCase())
   );
 
-  // For inline popover/select rendering, use a ref to the modal container
-  const modalRef = useRef<HTMLDivElement>(null);
-
   const handleRegionChange = (newRegionValue: string) => {
     const newRegion = REGIONS.find(r => r.value === newRegionValue);
     if (newRegion) {
@@ -120,7 +117,15 @@ export default function DemoData() {
 
   const handleSaveChanges = () => {
     try {
-      localStorage.setItem('demoEngineStates', JSON.stringify(engineStates));
+      const newStates = JSON.stringify(engineStates);
+      localStorage.setItem('demoEngineStates', newStates);
+      // Manually dispatch a storage event so the current tab picks up the change
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'demoEngineStates',
+        newValue: newStates,
+        oldValue: JSON.stringify(initialEngineStates),
+        storageArea: localStorage,
+      }));
       setInitialEngineStates(engineStates); // Reset dirty state
       showSuccess("Settings saved successfully!");
     } catch (error) {
@@ -128,8 +133,12 @@ export default function DemoData() {
     }
   };
 
+  const handleCancel = () => {
+    setEngineStates(initialEngineStates);
+  };
+
   return (
-    <div ref={modalRef} className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
+    <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <h1 className="text-2xl font-bold">Demo Data Control Panel</h1>
@@ -158,7 +167,7 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Current User</h3>
                 <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
-                <Popover open={userOpen} onOpenChange={setUserOpen} modal={false}>
+                <Popover open={userOpen} onOpenChange={setUserOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
@@ -180,10 +189,9 @@ export default function DemoData() {
                   </PopoverTrigger>
                   <PopoverContent
                     onPointerDownOutside={(e) => e.preventDefault()}
-                    className="w-[--radix-popover-trigger-width] p-0"
+                    className="w-[--radix-popover-trigger-width] p-0 z-[210]"
                     side="bottom"
                     align="start"
-                    modal={false}
                   >
                     <div className="p-2">
                       <Input
@@ -218,19 +226,41 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Region</h3>
                 <p className="text-sm text-gray-500 mb-3">Generate localized data and set the application language.</p>
-                <Select value={region} onValueChange={handleRegionChange} modal={false}>
-                  <SelectTrigger className="w-full h-11">
-                    <SelectValue placeholder="Select region" />
-                  </SelectTrigger>
-                  <SelectContent
+                <Popover open={regionOpen} onOpenChange={setRegionOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={regionOpen}
+                      className="w-full justify-between h-11"
+                    >
+                      {REGIONS.find(r => r.value === region)?.label || "Select region..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
                     onPointerDownOutside={(e) => e.preventDefault()}
-                    position="popper"
+                    className="w-[--radix-popover-trigger-width] p-0 z-[210]"
+                    side="bottom"
+                    align="start"
                   >
-                    {REGIONS.map(r => (
-                      <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    <div className="max-h-60 overflow-y-auto">
+                      {REGIONS.map(r => (
+                        <button
+                          key={r.value}
+                          onClick={() => {
+                            handleRegionChange(r.value);
+                            setRegionOpen(false);
+                          }}
+                          className="w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-gray-100"
+                        >
+                          <Check className={`w-4 h-4 ${region === r.value ? 'opacity-100' : 'opacity-0'}`} />
+                          <span>{r.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
           </section>
@@ -268,9 +298,13 @@ export default function DemoData() {
             </div>
           </section>
         </main>
-        <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0">
-            <Button variant="outline" onClick={() => navigate(-1)}>Close</Button>
-            {isDirty && <Button onClick={handleSaveChanges} className="ml-2">Save</Button>}
+        <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0 h-[89px]">
+          {isDirty && (
+            <div className="flex items-center justify-end">
+              <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+              <Button onClick={handleSaveChanges} className="ml-2">Save</Button>
+            </div>
+          )}
         </footer>
       </div>
     </div>
