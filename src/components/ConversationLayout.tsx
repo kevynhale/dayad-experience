@@ -158,7 +158,7 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       {showList && (
         <div
-          className="flex flex-col h-full pl-1.5 pr-1"
+          className="flex flex-col h-full pl-1.5 pr-1.5"
           style={{
             background: BG_GRAY,
             maxHeight: "calc(100vh - 46px)",
@@ -350,7 +350,6 @@ export function ConversationLayout({
               {/* Main conversation area with top/right padding and top border radius */}
               <div
                 className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
-                style={{ minWidth: '328px' }}
               >
                 {renderConversation ? renderConversation(selected) : null}
               </div>
