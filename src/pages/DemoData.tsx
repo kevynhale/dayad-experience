@@ -151,7 +151,7 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Current User</h3>
                 <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
-                <Popover open={userOpen} onOpenChange={setUserOpen}>
+                <Popover open={userOpen} onOpenChange={setUserOpen} modal={false}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
