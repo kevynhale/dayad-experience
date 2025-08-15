@@ -262,10 +262,11 @@ export function ConversationLayout({
           <div className="flex-1 min-h-0 overflow-y-auto pb-2" style={{ background: BG_GRAY }}>
             {groupedAndSortedList.map((entry, index) => {
               if (entry.type === 'header') {
+                const isFirstHeader = index === 0;
                 return (
                   <div key={entry.label + index} className="flex items-center justify-between px-0 pt-4 pb-2">
                     <div className="text-xs text-gray-500 font-semibold">{entry.label}</div>
-                    {entry.label === "Today" && (
+                    {isFirstHeader && (
                       <button
                         className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
                         style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
@@ -306,7 +307,7 @@ export function ConversationLayout({
                       ? "none"
                       : "0 2px 8px 0 rgba(60,60,60,0.06)",
                     minHeight: 76,
-                    marginBottom: 0,
+                    marginBottom: '4px',
                     padding: "0.7rem 1rem 0.7rem 0.7rem",
                     alignItems: "flex-start",
                   }}
