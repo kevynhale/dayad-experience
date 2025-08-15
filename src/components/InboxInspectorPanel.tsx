@@ -117,7 +117,7 @@ export function InboxInspectorPanel() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { campaigns, setCampaigns } = useCampaigns();
-  const { resetFilters, setMyUnreadsFilter } = useInboxFilter();
+  const { resetFilters, setMyUnreadsFilter, setInbox } = useInboxFilter();
 
   const staticFilters = [
     {
@@ -158,6 +158,10 @@ export function InboxInspectorPanel() {
             label: inbox.name,
             icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
             unread: Math.floor(Math.random() * 5), // Mock unread count
+            action: () => {
+              resetFilters();
+              setInbox([inbox.id.toString()]);
+            },
           }))
       : [];
 
