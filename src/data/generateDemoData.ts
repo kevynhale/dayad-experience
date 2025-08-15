@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 
 export type DemoData = {
   users: any[];
@@ -13,7 +13,15 @@ export type DemoData = {
 
 const CURRENT_USER_ID = 1;
 
-function randomNANPNumber() {
+const localeMap = {
+  en,
+  es,
+  pt_BR,
+  fr,
+  de,
+};
+
+function randomNANPNumber(faker: Faker) {
   const areaCodes = [
     212, 213, 305, 312, 323, 347, 408, 415, 416, 425, 480, 512, 602, 617, 650, 702, 703, 704, 718, 786, 801, 818, 832, 858, 905, 917, 929, 972, 980
   ];
@@ -34,8 +42,10 @@ function getInitials(name: string) {
 }
 
 export function generateDemoData(accountName: string, fakerLocale: string = 'en'): DemoData {
-  // Set faker locale
-  faker.locale = fakerLocale as any;
+  // Create a new Faker instance with the specified locale
+  const faker = new Faker({
+    locale: [localeMap[fakerLocale as keyof typeof localeMap] || en],
+  });
 
   // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
@@ -130,7 +140,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
   const count = Math.floor(10 + Math.random() * 11);
   const phoneNumbers = Array.from({ length: count }).map((_, i) => {
-    const number = randomNANPNumber();
+    const number = randomNANPNumber(faker);
     const name = number;
     const unconfigured = Math.random() < 0.2;
     let routeTo: { type: string; extension: string; name: string } | null = null;
