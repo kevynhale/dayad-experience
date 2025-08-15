@@ -11,7 +11,7 @@ export type RecordedSession = {
 
 type SessionRecordingContextType = {
   isRecording: boolean;
-  startRecording: (audioStream?: MediaStream | null) => void;
+  startRecording: () => void;
   stopRecording: () => void;
   recordedSessions: RecordedSession[];
   playRecording: (events: eventWithTime[]) => void;
@@ -19,6 +19,9 @@ type SessionRecordingContextType = {
   eventsToPlay: eventWithTime[];
   closePlayer: () => void;
   clearRecordings: () => void;
+  isConfirmationModalOpen: boolean;
+  setIsConfirmationModalOpen: (open: boolean) => void;
+  confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -31,10 +34,11 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const [isPlaying, setIsPlaying] = useState(false);
   const [eventsToPlay, setEventsToPlay] = useState<eventWithTime[]>([]);
   const audioStreamRef = useRef<MediaStream | null>(null);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
   const stopFn = useRef<(() => void) | null>(null);
 
-  const startRecording = useCallback((audioStream: MediaStream | null = null) => {
+  const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
     setEvents([]);
     setStartTime(Date.now());
     setIsRecording(true);
@@ -47,6 +51,10 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       recordCanvas: true,
       ...(audioStream && { mediaStream: audioStream }),
     });
+  }, []);
+
+  const startRecording = useCallback(() => {
+    setIsConfirmationModalOpen(true);
   }, []);
 
   const stopRecording = useCallback(() => {
@@ -84,7 +92,20 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   }, []);
 
   return (
-    <SessionRecordingContext.Provider value={{ isRecording, startRecording, stopRecording, recordedSessions, playRecording, isPlaying, eventsToPlay, closePlayer, clearRecordings }}>
+    <SessionRecordingContext.Provider value={{ 
+        isRecording, 
+        startRecording, 
+        stopRecording, 
+        recordedSessions, 
+        playRecording, 
+        isPlaying, 
+        eventsToPlay, 
+        closePlayer, 
+        clearRecordings,
+        isConfirmationModalOpen,
+        setIsConfirmationModalOpen,
+        confirmAndStartRecording,
+    }}>
       {children}
     </SessionRecordingContext.Provider>
   );

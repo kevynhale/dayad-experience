@@ -34,8 +34,9 @@ import Softphone from "./pages/Softphone";
 import { AccountProvider } from "./context/AccountContext";
 import { UserProvider } from "./context/UserContext";
 import DemoData from "./pages/DemoData";
-import { SessionRecordingProvider } from "./context/SessionRecordingContext";
+import { SessionRecordingProvider, useSessionRecording } from "./context/SessionRecordingContext";
 import { SessionPlayer } from "./components/SessionPlayer";
+import { RecordingConfirmationModal } from "./components/RecordingConfirmationModal";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -165,6 +166,7 @@ function App() {
 function AppInner() {
   const isDialPlanEditor = useIsDialPlanEditor();
   const location = useLocation();
+  const { isConfirmationModalOpen, setIsConfirmationModalOpen, confirmAndStartRecording } = useSessionRecording();
 
   // If /softphone, render ONLY the Softphone page (no nav, no top bar)
   if (location.pathname === "/softphone") {
@@ -196,6 +198,11 @@ function AppInner() {
         <Toaster />
         <Sonner />
         <SessionPlayer />
+        <RecordingConfirmationModal
+          open={isConfirmationModalOpen}
+          onOpenChange={setIsConfirmationModalOpen}
+          onConfirm={confirmAndStartRecording}
+        />
         <Routes>
           <Route path="/app/*" element={<AppPage />} />
           <Route path="/demo-data" element={<DemoData />} />
