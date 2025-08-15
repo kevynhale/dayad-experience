@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 type CloseConversationModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: ( { reason: string; details: string }) => void;
+  onConfirm: (payload: { reason: string; details: string }) => void;
 };
 
 const REASONS = ["Resolved", "No answer", "Spam"];
