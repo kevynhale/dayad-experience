@@ -361,10 +361,12 @@ export function ConversationLayout({
                   <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
                     <span className="text-xs text-gray-500 flex items-center">
                       {timeDisplay}
+                    </span>
+                    <div className="flex items-center gap-1 mt-auto">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="ml-2 flex items-center" style={{ height: 16 }}>
+                            <span className="flex items-center" style={{ height: 16 }}>
                               <ChannelIcon channel={item.channel} />
                             </span>
                           </TooltipTrigger>
@@ -377,10 +379,8 @@ export function ConversationLayout({
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                    </span>
-                  </div>
-                  <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
-                    <AssignedUserAvatar assignedUser={item.assignedUser} />
+                      <AssignedUserAvatar assignedUser={item.assignedUser} />
+                    </div>
                   </div>
                 </li>
               );
