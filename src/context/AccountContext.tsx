@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useMemo } from "react";
+import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
 import { faker } from "@faker-js/faker";
 import { generateDemoData, DemoData } from "@/data/generateDemoData";
+import i18n from "@/i18n";
 
 // Generate 5 random account names
 function generateAccountNames() {
@@ -11,7 +12,9 @@ type AccountContextType = {
   accounts: string[];
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
-  data: DemoData;
+   DemoData;
+  resetAccountData: () => void;
+  switchRegion: (region: string, lang: string) => void;
 };
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
@@ -26,32 +29,41 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     });
     return map;
   });
+  const [key, setKey] = useState(0); // A key to force re-renders
 
-  // Only generate data for a new account if it doesn't exist yet
   const data = useMemo(() => {
-    if (!dataMap[currentAccount]) {
-      // Only update dataMap if the account is truly new
-      const newData = generateDemoData(currentAccount);
-      setDataMap((prev) => ({
-        ...prev,
-        [currentAccount]: newData,
-      }));
-      return newData;
-    }
-    return dataMap[currentAccount];
-    // Only depend on currentAccount and dataMap[currentAccount]
-    // eslint-disable-next-line
-  }, [currentAccount, dataMap[currentAccount]]);
+    return dataMap[currentAccount] || generateDemoData(currentAccount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentAccount, dataMap, key]);
+
+  const resetAccountData = useCallback(() => {
+    setDataMap(prev => ({
+      ...prev,
+      [currentAccount]: generateDemoData(currentAccount + Date.now()), // Use a new seed
+    }));
+    setKey(k => k + 1); // Force re-render
+  }, [currentAccount]);
+
+  const switchRegion = useCallback((region: string, lang: string) => {
+    // For simplicity, we'll just regenerate data for the current account with a new seed
+    // A more complex implementation might use different seeds per region
+    setDataMap(prev => ({
+      ...prev,
+      [currentAccount]: generateDemoData(currentAccount + region),
+    }));
+    i18n.changeLanguage(lang);
+    setKey(k => k + 1);
+  }, [currentAccount]);
 
   return (
     <AccountContext.Provider
       value={{
         accounts,
         currentAccount,
-        setCurrentAccount: (name: string) => {
-          setCurrentAccount(name);
-        },
+        setCurrentAccount,
         data,
+        resetAccountData,
+        switchRegion,
       }}
     >
       {children}
