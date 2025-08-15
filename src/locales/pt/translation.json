@@ -186,5 +186,22 @@
       "title": "Usuários e funções",
       "description": "Esta é a página de Usuários e funções."
     }
+  },
+  "demoData": {
+    "groupNames": [
+      "Administradores",
+      "Suporte",
+      "Vendas",
+      "QA",
+      "Gerentes",
+      "Desenvolvedores"
+    ],
+    "roles": [
+      { "name": "Superadministrador", "system": true, "description": "Todas as permissões, incluindo o gerenciamento de outros administradores." },
+      { "name": "Administrador", "system": true, "description": "Todas as permissões, exceto o gerenciamento de outros administradores e informações de faturamento." },
+      { "name": "Membro", "system": true, "description": "Usuário final. Não pode acessar o console de administração." },
+      { "name": "Atendimento ao Cliente", "system": false, "description": "Lida com o suporte ao cliente." },
+      { "name": "Testador de QA", "system": false, "description": "Garantia de qualidade e testes." }
+    ]
   }
 }

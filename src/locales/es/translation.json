@@ -186,5 +186,22 @@
       "title": "Usuarios y roles",
       "description": "Esta es la página de Usuarios y roles."
     }
+  },
+  "demoData": {
+    "groupNames": [
+      "Administradores",
+      "Soporte",
+      "Ventas",
+      "Control de calidad",
+      "Gerentes",
+      "Desarrolladores"
+    ],
+    "roles": [
+      { "name": "Superadministrador", "system": true, "description": "Todos los permisos, incluida la gestión de otros administradores." },
+      { "name": "Administrador", "system": true, "description": "Todos los permisos, excepto la gestión de otros administradores y la información de facturación." },
+      { "name": "Miembro", "system": true, "description": "Usuario final. No puede acceder a la consola de administración." },
+      { "name": "Servicio al cliente", "system": false, "description": "Maneja el soporte al cliente." },
+      { "name": "Probador de control de calidad", "system": false, "description": "Aseguramiento de la calidad y pruebas." }
+    ]
   }
 }

@@ -186,5 +186,22 @@
       "title": "Users & roles",
       "description": "This is the Users & roles page."
     }
+  },
+  "demoData": {
+    "groupNames": [
+      "Administrators",
+      "Support",
+      "Sales",
+      "QA",
+      "Managers",
+      "Developers"
+    ],
+    "roles": [
+      { "name": "Super admin", "system": true, "description": "All permissions, including managing other admins." },
+      { "name": "Admin", "system": true, "description": "All permissions, except managing other admins and managing billing information." },
+      { "name": "Member", "system": true, "description": "End user. Cannot access admin console." },
+      { "name": "Customer Service", "system": false, "description": "Handles customer support." },
+      { "name": "QA Tester", "system": false, "description": "Quality assurance and testing." }
+    ]
   }
 }
