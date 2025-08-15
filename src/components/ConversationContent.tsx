@@ -90,7 +90,7 @@ export function ConversationContent({
         </span>
         <div className="flex flex-col min-w-0 mr-4">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-base text-black truncate">{name}</span>
+            <span className="font-semibold text-base text-black truncate max-w-[120px] sm:max-w-[200px]">{name}</span>
             <div className="hidden xl:flex items-center gap-2">
               <Phone className="w-4 h-4 text-black opacity-80" />
               <UserIcon className="w-4 h-4 text-black opacity-80" />
@@ -102,15 +102,15 @@ export function ConversationContent({
         <div className="flex-1" />
         {/* Queue name and assignee */}
         <div className="hidden lg:flex items-center gap-4">
-          <div className="flex items-center gap-1">
-            <Inbox className="w-5 h-5 text-black opacity-80" />
-            <span className="font-medium text-black">{queueName}</span>
+          <div className="flex items-center gap-1 min-w-0">
+            <Inbox className="w-4 h-4 text-black opacity-80 flex-shrink-0" />
+            <span className="font-medium text-sm text-black truncate max-w-[120px]">{queueName}</span>
             <ChevronDown className="w-4 h-4 text-black opacity-80" />
           </div>
           {assignee && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 min-w-0">
               <span
-                className="flex items-center justify-center rounded-full bg-gray-200"
+                className="flex items-center justify-center rounded-full bg-gray-200 flex-shrink-0"
                 style={{
                   width: 28,
                   height: 28,
@@ -123,45 +123,48 @@ export function ConversationContent({
                   className="w-7 h-7 rounded-full object-cover"
                 />
               </span>
-              <span className="text-black font-medium text-sm">Assigned to {assignee.name.split(' ')[0]}</span>
+              <span className="text-black font-medium text-sm truncate max-w-[150px]">Assigned to {assignee.name.split(' ')[0]}</span>
               <ChevronDown className="w-4 h-4 text-black opacity-80" />
             </div>
           )}
         </div>
         {/* Actions and Close button */}
-        <div className="hidden sm:flex items-center gap-0 ml-2 md:ml-6">
+        <div className="hidden sm:flex items-center gap-0 ml-2 md:ml-4">
           <button
-            className="p-0 m-0 bg-transparent border-0 flex items-center justify-center"
+            className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7"
             title={unread ? "Mark as read" : "Mark as unread"}
             aria-label={unread ? "Mark as read" : "Mark as unread"}
-            style={{ width: 32, height: 32 }}
             type="button"
             onClick={() => setUnread((v) => !v)}
           >
             {unread ? (
-              <Mail className="w-5 h-5 text-gray-500" />
+              <Mail className="w-4 h-4 text-gray-500" />
             ) : (
-              <MailOpen className="w-5 h-5 text-gray-500" />
+              <MailOpen className="w-4 h-4 text-gray-500" />
             )}
           </button>
-          <Tag className="w-5 h-5 text-gray-500 mx-1 md:mx-2" />
-          <span className="text-gray-500 text-base mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
-          <Ban className="w-5 h-5 text-gray-500 mx-1 md:mx-2" />
+          <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
+            <Tag className="w-4 h-4 text-gray-500" />
+          </button>
+          <span className="text-gray-500 text-sm mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
+          <button className="p-0 m-0 bg-transparent border-0 flex items-center justify-center w-7 h-7 mx-1">
+            <Ban className="w-4 h-4 text-gray-500" />
+          </button>
           {/* Divider */}
-          <div className="h-7 w-px bg-gray-200 mx-2 md:mx-4" />
+          <div className="h-6 w-px bg-gray-200 mx-2 md:mx-3" />
           {/* Close button */}
           <button
-            className="flex items-center gap-1 px-4 py-1.5 border border-green-600 text-green-700 font-semibold text-base rounded bg-white hover:bg-green-50 transition"
+            className="flex items-center gap-1 px-3 py-1 border border-green-600 text-green-700 font-semibold text-sm rounded bg-white hover:bg-green-50 transition"
             style={{
               fontWeight: 600,
-              minHeight: 36,
+              minHeight: 32,
               minWidth: 0,
               boxShadow: "none",
               lineHeight: 1.1,
             }}
             type="button"
           >
-            <Check className="w-5 h-5 text-green-700" />
+            <Check className="w-4 h-4 text-green-700" />
             <span className="hidden xl:inline">Close</span>
           </button>
         </div>
