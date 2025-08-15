@@ -6,11 +6,21 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatPhoneNumber(phoneNumber: string): string {
-  // Remove all non-digit characters
-  const cleaned = (phoneNumber || "").replace(/\D/g, "");
+  if (!phoneNumber) return "";
+  // First, remove any extension part (e.g., "x1234")
+  const mainNumber = phoneNumber.split(/x|ext/i)[0].trim();
 
-  // Check if it's a North American number (starts with 1, has 11 digits)
-  if (cleaned.startsWith("1") && cleaned.length === 11) {
+  // Remove all non-digit characters from the main number part
+  const cleaned = mainNumber.replace(/\D/g, "");
+
+  // Handle North American numbers (10 or 11 digits)
+  if (cleaned.length === 10) {
+    const areaCode = cleaned.substring(0, 3);
+    const centralOfficeCode = cleaned.substring(3, 6);
+    const lineNumber = cleaned.substring(6);
+    // Format: (518) 910-1479
+    return `(${areaCode}) ${centralOfficeCode}-${lineNumber}`;
+  } else if (cleaned.length === 11 && cleaned.startsWith("1")) {
     const areaCode = cleaned.substring(1, 4);
     const centralOfficeCode = cleaned.substring(4, 7);
     const lineNumber = cleaned.substring(7);
@@ -26,6 +36,6 @@ export function formatPhoneNumber(phoneNumber: string): string {
     }
   }
 
-  // For non-NANP numbers or if format is unexpected, return original string
-  return phoneNumber;
+  // For other formats, just return the main number part without extension
+  return mainNumber;
 }

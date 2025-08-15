@@ -15,6 +15,10 @@ import {
   Mic,
   MoreVertical,
   ArrowLeft,
+  MessageSquare,
+  HelpCircle,
+  Link as LinkIcon,
+  Code,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
@@ -64,6 +68,7 @@ export function ConversationContent({
   const inbox = inboxes.find(i => i.id === inboxId);
   const queueName = inbox ? inbox.name : "Unknown Queue";
   const assignee = assignedUserId ? data.users.find(u => u.id === assignedUserId) : null;
+  const channelNumber = inbox?.channels?.find((c: any) => c.type === 'phone')?.number || "+14387006367";
 
   // Unread state for the header icon
   const [unread, setUnread] = useState(true);
@@ -265,12 +270,12 @@ export function ConversationContent({
             <span>Replying from</span>
             <span className="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5 font-medium text-gray-900 text-xs">
               <Phone className="w-4 h-4 mr-1 text-gray-500" />
-              {formattedNumber}
+              {formatPhoneNumber(channelNumber)}
             </span>
           </div>
           <div className="flex items-center gap-1 text-xs text-gray-500">
             <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24"><path d="M12 8v4l3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/></svg>
-            297h 10m
+            321h 46m
           </div>
         </div>
         <div
@@ -284,50 +289,26 @@ export function ConversationContent({
             gap: 0,
           }}
         >
-          <div className="flex items-end">
-            {/* Editor action icons */}
-            <div className="flex items-center gap-2 mr-2">
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                aria-label="Emoji"
-                tabIndex={0}
-              >
-                <Smile className="w-5 h-5 text-gray-500" />
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                aria-label="Attach file"
-                tabIndex={0}
-              >
-                <Paperclip className="w-5 h-5 text-gray-500" />
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded hover:bg-gray-100"
-                aria-label="Record audio"
-                tabIndex={0}
-              >
-                <Mic className="w-5 h-5 text-gray-500" />
-              </button>
+          <textarea
+            className="w-full border-0 outline-none resize-none text-base flex-1 p-0"
+            rows={2}
+            placeholder={`Send message to ${name}`}
+            style={{
+              minHeight: 28,
+              fontSize: 16,
+              boxShadow: "none",
+              background: "transparent",
+            }}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+          />
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center gap-2 text-gray-500">
+              <button className="p-1 rounded hover:bg-gray-100"><MessageSquare className="w-4 h-4 text-green-700" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-4 h-4 text-green-700" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-4 h-4 text-green-700" /></button>
+              <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-5 h-5 text-green-700" /></button>
             </div>
-            {/* Textarea */}
-            <textarea
-              className="flex-1 w-full border-0 outline-none resize-none text-base bg-transparent p-0 mb-2"
-              rows={2}
-              placeholder={`Send message to ${name}`}
-              style={{
-                minHeight: 28,
-                fontSize: 16,
-                boxShadow: "none",
-                background: "transparent",
-                marginBottom: 0,
-              }}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-            />
-            {/* Send button */}
             <button
               className="p-0 bg-transparent border-0 ml-2"
               type="button"
