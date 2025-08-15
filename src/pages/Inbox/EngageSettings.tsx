@@ -50,19 +50,19 @@ const EngageSettingsGeneral = () => {
               </div>
               <Switch id="include-opt-out" checked={includeOptOut} onCheckedChange={setIncludeOptOut} />
             </div>
-            {includeOptOut && (
-              <div className="pl-8">
-                <Textarea
-                  placeholder="Add an opt-out message"
-                  value={optOutMessage}
-                  onChange={(e) => setOptOutMessage(e.target.value)}
-                  className="min-h-[80px]"
-                />
-                <p className="text-xs text-gray-500 mt-2">
-                  If contacts reply with any of these keywords, they will no longer receive campaigns: STOP, END, CANCEL, UNSUBSCRIBE, or QUIT. Be sure to include one in your message. For example: Reply STOP to opt out.
-                </p>
-              </div>
-            )}
+            
+            <div>
+              <Textarea
+                placeholder="Add an opt-out message"
+                value={optOutMessage}
+                onChange={(e) => setOptOutMessage(e.target.value)}
+                className="min-h-[80px]"
+                disabled={!includeOptOut}
+              />
+              <p className="text-xs text-gray-500 mt-2">
+                If contacts reply with any of these keywords, they will no longer receive campaigns: STOP, END, CANCEL, UNSUBSCRIBE, or QUIT. Be sure to include one in your message. For example: Reply STOP to opt out.
+              </p>
+            </div>
 
             <div className="flex items-center justify-between">
               <div>
@@ -70,15 +70,15 @@ const EngageSettingsGeneral = () => {
               </div>
               <Switch id="send-confirmation" checked={sendConfirmation} onCheckedChange={setSendConfirmation} />
             </div>
-            {sendConfirmation && (
-              <div className="pl-8">
-                <Textarea
-                  value={confirmationMessage}
-                  onChange={(e) => setConfirmationMessage(e.target.value)}
-                  className="min-h-[80px]"
-                />
-              </div>
-            )}
+            
+            <div>
+              <Textarea
+                value={confirmationMessage}
+                onChange={(e) => setConfirmationMessage(e.target.value)}
+                className="min-h-[80px]"
+                disabled={!sendConfirmation}
+              />
+            </div>
           </div>
           
           <InfoBanner className="mt-6">
@@ -103,7 +103,7 @@ const EngageSettingsGeneral = () => {
       <div className="hidden lg:block pt-8">
         <PhoneMockup 
           lines={phoneMockupLines} 
-          response={includeOptOut ? "STOP" : undefined}
+          response={includeOptOut || sendConfirmation ? "STOP" : undefined}
           confirmation={sendConfirmation ? confirmationMessage : undefined}
         />
       </div>
@@ -134,9 +134,9 @@ const EngageSettings = () => {
       <Tabs defaultValue="general" className="w-full">
         <div className="px-8 border-b border-gray-200">
           <TabsList className="bg-transparent p-0">
-            <TabsTrigger value="general" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-black">General</TabsTrigger>
-            <TabsTrigger value="variables" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-black">Variables</TabsTrigger>
-            <TabsTrigger value="users-roles" className="text-base px-0 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-black">Users & roles</TabsTrigger>
+            <TabsTrigger value="general" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">General</TabsTrigger>
+            <TabsTrigger value="variables" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">Variables</TabsTrigger>
+            <TabsTrigger value="users-roles" className="text-base px-0 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">Users & roles</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="general">
