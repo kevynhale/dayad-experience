@@ -231,7 +231,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                     letterSpacing: 0,
                   }}
                 >
-                  {item.label}
+                  {tabItem.label}
                 </span>
                 {/* Unread badge */}
                 <span className="flex-1" />
