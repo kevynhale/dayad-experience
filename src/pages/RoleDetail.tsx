@@ -81,7 +81,7 @@ function renderPermissions(perms: any[], depth = 0) {
           <div className="flex items-center gap-1">
             <span className="font-medium text-base text-black">{perm.label}</span>
             {perm.info && (
-              <Info className="w-4 h-4 text-gray-400" />
+              <Info className="w-4 h-4 text-gray-400" title="Info" />
             )}
           </div>
           {perm.description && (

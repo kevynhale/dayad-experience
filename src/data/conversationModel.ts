@@ -5,7 +5,6 @@ import { UserType } from "./initialModel";
 export type ConversationListItem = {
   id: string;
   name: string;
-  number: string;
   contactName: string;
   lastMessage?: string;
   lastTime?: string;
@@ -62,17 +61,13 @@ export function generateConversations(
 
     const hasContact = faker.datatype.boolean(0.9);
     let contactName: string;
-    let number: string;
     if (hasContact) {
         contactName = faker.person.fullName();
-        number = faker.phone.number('+1 ###-###-####');
     } else {
         if (channel === 'email' || channel === 'facebook') {
             contactName = faker.internet.email();
-            number = contactName;
         } else {
             contactName = faker.phone.number('+1 ###-###-####');
-            number = contactName;
         }
     }
     
@@ -82,7 +77,6 @@ export function generateConversations(
     conversations.push({
       id: faker.string.uuid(),
       name: contactName,
-      number: number,
       contactName: contactName,
       lastMessage: attachment ? undefined : faker.lorem.sentence({ min: 3, max: 10 }),
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

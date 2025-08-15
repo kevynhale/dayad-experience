@@ -205,7 +205,7 @@ function CanvasNode({
 }
 
 // --- Zoom Control Component ---
-function ZoomControl({ zoom, setZoom }: { zoom: number; setZoom: (z: number | ((prevZoom: number) => number)) => void }) {
+function ZoomControl({ zoom, setZoom }: { zoom: number; setZoom: (z: number) => void }) {
   const min = 0.5, max = 2, step = 0.1;
   const percent = Math.round(zoom * 100);
 
@@ -476,7 +476,7 @@ export default function DialPlanEditor() {
   const gridDot = encodeURIComponent(
     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="1.5" fill="#e5e7eb"/></svg>`
   );
-  const gridBg = `url("image/svg+xml,${gridDot}")`;
+  const gridBg = `url("data:image/svg+xml,${gridDot}")`;
 
   function isEdgeSelected(edge: { from: string; to: string }) {
     if (startSelected && edge.from === "start") return true;
@@ -507,7 +507,7 @@ export default function DialPlanEditor() {
         </div>
       )}
       <div className="flex flex-1 min-h-0 relative">
-        <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setExpanded={setSidebarExpanded} />
+        <DialPlanNodeLibrarySidebar expanded={sidebarExpanded} setSidebarExpanded={setSidebarExpanded} />
         <main className="flex-1 relative overflow-auto" style={{ minWidth: 0, background: "#e6ebec" }}>
           <div
             ref={canvasRef}

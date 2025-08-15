@@ -1,12 +1,10 @@
 import * as React from "react";
-import { Checkbox as ShadcnCheckbox } from "@/components/ui/checkbox";
-
-type CheckboxProps = React.ComponentProps<typeof ShadcnCheckbox>;
+import { Checkbox as ShadcnCheckbox, CheckboxProps } from "@/components/ui/checkbox";
 
 // This component applies a blue color when checked, and a blue box with a white line when indeterminate.
 export const SquareCheckbox = React.forwardRef<
   React.ElementRef<typeof ShadcnCheckbox>,
-  CheckboxProps & { indeterminate?: boolean; iconClassName?: string }
+  CheckboxProps
 >(({ className, indeterminate, iconClassName, ...props }, ref) => (
   <ShadcnCheckbox
     ref={ref}
@@ -21,6 +19,9 @@ export const SquareCheckbox = React.forwardRef<
         : "",
       className,
     ].join(" ")}
+    icon={undefined} // Hide default icon
+    iconClassName={iconClassName || "w-4 h-4"}
+    indeterminate={indeterminate}
     {...props}
   >
     {indeterminate && (

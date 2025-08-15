@@ -1,4 +1,4 @@
-import { INITIAL_USERS, UserType } from "@/data/initialModel";
+import { INITIAL_USERS } from "@/data/initialModel";
 
 // Helper to generate a unique 4-digit extension number
 function generateUniqueExtensions(count: number): string[] {
@@ -32,8 +32,8 @@ const assignedCount = Math.floor(EXT_COUNT * 0.8);
 type DirectExtensionRow = {
   extension: string;
   name: string;
-  primary: UserType | null;
-  secondary: UserType[];
+  primary: typeof INITIAL_USERS[number] | null;
+  secondary: typeof INITIAL_USERS[];
   omit: boolean;
   primaryUserId: number | null;
 };
@@ -43,7 +43,7 @@ const directExtensions: DirectExtensionRow[] = EXT_NUMBERS.map((ext, idx) => {
     // Assign to a real user
     const user = usersPool[idx % userCount];
     // 40% chance to have secondaries (1–3)
-    let secondaries: UserType[] = [];
+    let secondaries: typeof INITIAL_USERS = [];
     if (Math.random() < 0.4) {
       secondaries = pickRandomUsers(usersPool, Math.floor(1 + Math.random() * 3), [user.id]);
     }
