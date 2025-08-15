@@ -40,7 +40,7 @@ type AccountContextType = {
   accounts: string[];
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
-  data: DemoData;
+   DemoData;
   resetAccountData: () => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
   switchIndustry: (industry: string) => void;
@@ -48,12 +48,29 @@ type AccountContextType = {
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
 
-// Function to get the initial region from URL or default
+const REGION_STORAGE_KEY = 'demoRegion';
+
+// Function to get the initial region from URL or localStorage
 const getInitialRegion = () => {
   const params = new URLSearchParams(window.location.search);
   const regionParam = params.get('region');
-  const region = REGIONS.find(r => r.value === regionParam);
-  return region || REGIONS[0];
+  if (regionParam) {
+    const regionFromUrl = REGIONS.find(r => r.value === regionParam);
+    if (regionFromUrl) {
+      localStorage.setItem(REGION_STORAGE_KEY, regionParam); // Sync localStorage with URL
+      return regionFromUrl;
+    }
+  }
+
+  const savedRegion = localStorage.getItem(REGION_STORAGE_KEY);
+  if (savedRegion) {
+    const regionFromStorage = REGIONS.find(r => r.value === savedRegion);
+    if (regionFromStorage) {
+      return regionFromStorage;
+    }
+  }
+
+  return REGIONS[0]; // Default
 };
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
@@ -102,6 +119,12 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     if (newRegion) {
       setCurrentRegion(newRegion);
       i18n.changeLanguage(lang);
+      localStorage.setItem(REGION_STORAGE_KEY, newRegion.value); // Save to localStorage
+
+      // Update URL without reloading the page
+      const params = new URLSearchParams(window.location.search);
+      params.set('region', newRegion.value);
+      window.history.pushState({}, '', `${window.location.pathname}?${params.toString()}`);
 
       const faker = new Faker({ locale: [localeMap[fakerLocale as keyof typeof localeMap] || en] });
       const newAccounts = generateAccounts(faker);
