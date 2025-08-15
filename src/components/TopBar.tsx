@@ -164,12 +164,13 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
 
   // App menu items (from screenshot)
   const appMenuItems = [
-    { label: "GoTo Meeting", href: "#" },
-    { label: "GoTo Webinar", href: "#" },
     { label: "Administration", href: "/" },
     { label: "Analytics", href: "#" },
-    { label: "Integrations", href: "#" },
     { label: "Web", href: "/app" }, // <-- updated to link to /app
+    { label: "Billing", href: "#" },
+    { label: "GoTo Meeting", href: "#" },
+    { label: "Integrations", href: "#" },
+    { label: "GoTo Webinar", href: "#" },
   ];
 
   return (
@@ -348,9 +349,9 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                           }}
                           tabIndex={0}
                           onClick={e => {
+                            e.preventDefault();
                             setAppsMenuOpen(false);
-                            // Use window.location to ensure full navigation
-                            window.location.href = item.href;
+                            navigate(item.href);
                           }}
                         >
                           {item.label}

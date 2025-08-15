@@ -308,11 +308,12 @@ export function AppSideNav() {
                   <path
                     d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
                     fill="#fff"
-                    style={{ filter: "drop-shadow(0 2px 8px rgba(60,60,60,0.10))" }}
+                    style={{ filter: "drop-shadow(0 2px 8px rgba(60,60,60,0.10))", transform: "rotate(180deg)", transformOrigin: "center" }}
                   />
                   <path
                     d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
                     fill="#fff"
+                    style={{ transform: "rotate(180deg)", transformOrigin: "center" }}
                   />
                 </svg>
               </div>
@@ -330,62 +331,65 @@ export function AppSideNav() {
                 }}
               >
                 {NINE_DOT_MENU_ITEMS.map((item, idx) =>
-                  item.href && item.href.startsWith("/") ? (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
+                  item.href && item.href.startsWith("/")
+                      ? (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
                         ${hoveredIdx === idx ? "bg-gray-100" : ""}
                       `}
-                      style={{
-                        background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
-                        border: "none",
-                        outline: "none",
-                        cursor: "pointer",
-                        fontSize: 17,
-                        fontWeight: 400,
-                        letterSpacing: 0,
-                        borderRadius: 0,
-                        textDecoration: "none",
-                        display: "block",
-                        minHeight: 44,
-                      }}
-                      tabIndex={0}
-                      onMouseEnter={() => setHoveredIdx(idx)}
-                      onMouseLeave={() => setHoveredIdx(null)}
-                      onClick={e => {
-                        setMenuOpen(false);
-                        window.location.href = item.href;
-                      }}
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <button
-                      key={item.label}
-                      className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
+                          style={{
+                            background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
+                            border: "none",
+                            outline: "none",
+                            cursor: "pointer",
+                            fontSize: 17,
+                            fontWeight: 400,
+                            letterSpacing: 0,
+                            borderRadius: 0,
+                            textDecoration: "none",
+                            display: "block",
+                            minHeight: 44,
+                          }}
+                          tabIndex={0}
+                          onMouseEnter={() => setHoveredIdx(idx)}
+                          onMouseLeave={() => setHoveredIdx(null)}
+                          onClick={e => {
+                            e.preventDefault();
+                            setMenuOpen(false);
+                            window.location.href = item.href;
+                          }}
+                        >
+                          {item.label}
+                        </a>
+                      )
+                      : (
+                        <button
+                          key={item.label}
+                          className={`block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors
                         ${hoveredIdx === idx ? "bg-gray-100" : ""}
                       `}
-                      style={{
-                        background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
-                        border: "none",
-                        outline: "none",
-                        cursor: "pointer",
-                        fontSize: 17,
-                        fontWeight: 400,
-                        letterSpacing: 0,
-                        borderRadius: 0,
-                        display: "block",
-                        minHeight: 44,
-                      }}
-                      tabIndex={0}
-                      onMouseEnter={() => setHoveredIdx(idx)}
-                      onMouseLeave={() => setHoveredIdx(null)}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {item.label}
-                    </button>
-                  )
+                          style={{
+                            background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
+                            border: "none",
+                            outline: "none",
+                            cursor: "pointer",
+                            fontSize: 17,
+                            fontWeight: 400,
+                            letterSpacing: 0,
+                            borderRadius: 0,
+                            display: "block",
+                            minHeight: 44,
+                          }}
+                          tabIndex={0}
+                          onMouseEnter={() => setHoveredIdx(idx)}
+                          onMouseLeave={() => setHoveredIdx(null)}
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          {item.label}
+                        </button>
+                      )
                 )}
               </div>
             </div>

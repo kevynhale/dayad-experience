@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, BrowserRouter } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import People from "./pages/People";
@@ -31,6 +31,8 @@ import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
 import AppPage from "./pages/AppPage";
 import Softphone from "./pages/Softphone";
+import { AccountProvider } from "./context/AccountContext";
+import { UserProvider } from "./context/UserContext";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -143,6 +145,18 @@ function useIsDialPlanEditor() {
 
 const queryClient = new QueryClient();
 
+function App() {
+  return (
+    <BrowserRouter>
+      <AccountProvider>
+        <UserProvider>
+          <AppInner />
+        </UserProvider>
+      </AccountProvider>
+    </BrowserRouter>
+  );
+}
+
 function AppInner() {
   const isDialPlanEditor = useIsDialPlanEditor();
   const location = useLocation();
@@ -170,32 +184,22 @@ function AppInner() {
     );
   }
 
-  // If /app/*, render AppPage (with its own navs)
-  if (location.pathname.startsWith("/app")) {
-    return (
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <AppPage />
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
-  }
-
   // All other routes: normal layout
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <AppLayout />
+        <Routes>
+          <Route path="/app/*" element={<AppPage />} />
+          <Route path="/*" element={<AdminLayout />} />
+        </Routes>
       </TooltipProvider>
     </QueryClientProvider>
   );
 }
 
-function AppLayout() {
+function AdminLayout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
   const showInboxTertiary = location.pathname.startsWith("/inbox");
@@ -313,7 +317,6 @@ function AppLayout() {
         >
           <Routes>
             <Route path="/" element={<Products />} />
-            <Route path="/app/*" element={<AppPage />} />
             <Route path="/orders" element={<PhoneSystemOrders />} />
             <Route path="/system-health" element={<SystemHealth />} />
             <Route path="/reports" element={<Reports />} />
@@ -337,7 +340,6 @@ function AppLayout() {
                 />
               }
             />
-            {/* /softphone route is handled in AppInner for standalone rendering */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
@@ -381,4 +383,4 @@ function AppLayout() {
   );
 }
 
-export default AppInner;
+export default App;
