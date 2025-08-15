@@ -324,11 +324,12 @@ export function AppSideNav() {
                   width: 240,
                 }}
               >
-                {NINE_DOT_MENU_ITEMS.map((item, idx) => {
-                  const commonProps = {
-                    key: item.label,
-                    className: `block w-full text-left px-4 py-2 text-base font-normal text-black transition-colors rounded`,
-                    style: {
+                {NINE_DOT_MENU_ITEMS.map((item, idx) => (
+                  <button
+                    key={item.label}
+                    className={`block w-full text-left px-4 py-2 text-base font-normal text-black transition-colors rounded`}
+                    style={{
+                      background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
                       border: "none",
                       outline: "none",
                       cursor: "pointer",
@@ -337,32 +338,20 @@ export function AppSideNav() {
                       textDecoration: "none",
                       display: "block",
                       minHeight: 40,
-                    },
-                    tabIndex: 0,
-                  };
-
-                  if (item.href === "/") {
-                    return (
-                      <a {...commonProps} href={item.href} onClick={() => setMenuOpen(false)}>
-                        {item.label}
-                      </a>
-                    );
-                  }
-
-                  return (
-                    <button
-                      {...commonProps}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        if (item.href !== "#") {
-                          navigate(item.href);
-                        }
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+                    }}
+                    tabIndex={0}
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      if (item.href !== "#") {
+                        navigate(item.href);
+                      }
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             </div>
           )}
