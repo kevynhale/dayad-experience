@@ -167,7 +167,7 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       {showList && (
         <div
-          className="flex flex-col h-full pl-1.5 pr-1.5"
+          className="flex flex-col h-full pl-0 pr-3"
           style={listPanelStyle}
         >
           {/* Filter bar with reset icon */}
@@ -336,7 +336,7 @@ export function ConversationLayout({
       {showConversation && (
         <div
           className="flex-1 min-w-0 flex flex-col h-full"
-          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 12, paddingLeft: 3 }}
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 12, paddingLeft: 0 }}
         >
           {!selectedId ? (
             <div className="flex flex-1 items-center justify-center">

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
 import { ContactsInspectorPanel } from "@/components/ContactsInspectorPanel";
 import { MeetingsInspectorPanel } from "@/components/MeetingsInspectorPanel";
@@ -132,9 +133,9 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
     >
       {/* Header */}
       <div className="pt-6 pb-2">
-        <h2 className="font-bold text-lg mb-5 pl-2">Phone</h2>
+        <h2 className="font-bold text-lg mb-5 pl-4">Phone</h2>
         {/* Dial button fills container, aligned with title, with matching left/right padding */}
-        <div className="pl-2 pr-2" style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+        <div className="pl-4 pr-3" style={{ width: "100%", display: "flex", justifyContent: "center" }}>
           <button
             className="flex items-center justify-center bg-black text-white font-semibold transition hover:bg-gray-900 w-full"
             style={{
@@ -184,7 +185,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 end={tabItem.key === "calls"}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2 w-full px-4 transition-colors relative",
+                    "flex items-center gap-2 w-full pl-4 pr-3 transition-colors relative",
                     (active || isActive)
                       ? ""
                       : "bg-transparent text-black hover:bg-[#e6f4ed]",
@@ -244,7 +245,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       {/* Favorites */}
       <div className="px-0 pt-6 pb-2">
         <button
-          className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
+          className="flex items-center gap-2 w-full pl-4 pr-3 py-0 bg-transparent border-0 focus:outline-none"
           style={{
             minHeight: 33,
             fontWeight: 700,
@@ -274,7 +275,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       {/* Recent activity */}
       <div className="px-0 pt-2 pb-2">
         <button
-          className="flex items-center gap-2 w-full px-4 py-0 bg-transparent border-0 focus:outline-none"
+          className="flex items-center gap-2 w-full pl-4 pr-3 py-0 bg-transparent border-0 focus:outline-none"
           style={{
             minHeight: 33,
             fontWeight: 700,
@@ -305,7 +306,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
       <div className="flex-1" />
       {/* Footer: Extension info (white background) */}
       <div
-        className="flex items-center gap-3 px-5 py-4 border-t"
+        className="flex items-center gap-3 pl-5 pr-3 py-4 border-t"
         style={{
           borderTop: "1px solid #d1d5db",
           background: "#fff",
