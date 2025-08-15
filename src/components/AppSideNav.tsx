@@ -19,7 +19,7 @@ import { VideoIcon } from "@/components/icons/VideoIcon";
 import { VideoSolidIcon } from "@/components/icons/VideoSolidIcon";
 import { HeadphonesIcon } from "@/components/icons/HeadphonesIcon";
 import { HeadphonesSolidIcon } from "@/components/icons/HeadphonesSolidIcon";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { ContactsIconUnselected } from "./icons/ContactsIconUnselected";
 import { ContactsIconSelected } from "./icons/ContactsIconSelected";
 import { WebinarsIconUnselected } from "./icons/WebinarsIconUnselected";
@@ -125,7 +125,7 @@ export function AppSideNav() {
   const NINE_DOT_MENU_ITEMS = [
     { label: t('appNav.administration'), href: "/" },
     { label: t('appNav.analytics'), href: "#" },
-    { label: t('appNav.web'), href: "/app" },
+    { label: t('appNav.web'), href: "/app" }, // <-- updated to link to /app
     { label: t('appNav.billing'), href: "#" },
     { label: t('appNav.goToMeeting'), href: "#" },
     { label: t('appNav.integrations'), href: "#" },
@@ -248,7 +248,7 @@ export function AppSideNav() {
                 end={item.key === "phone"}
                 className={({ isActive: navActive }) =>
                   [
-                    "flex items-center justify-center mx-1.5 my-0.5 p-0 transition-colors cursor-pointer",
+                    "flex items-center justify-center mx-auto my-0.5 p-0 transition-colors cursor-pointer",
                     (active || navActive) ? "bg-white" : "hover:bg-white/10",
                   ].join(" ")
                 }
@@ -387,10 +387,11 @@ export function AppSideNav() {
               minHeight: 40,
               paddingLeft: expanded ? 8 : 0,
               paddingRight: expanded ? 8 : 0,
+              justifyContent: expanded ? 'flex-start' : 'center'
             }}
           >
             <span
-              className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center"
+              className="flex items-center"
               style={{
                 minWidth: 24,
                 justifyContent: "flex-start",
