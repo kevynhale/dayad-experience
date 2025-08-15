@@ -2,6 +2,7 @@ import { GoToLogo } from "@/components/GoToLogo";
 import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useAccount } from "@/context/AccountContext";
+import { Link } from "react-router-dom";
 
 function ProfileDropdown({
   open,
@@ -106,14 +107,15 @@ function ProfileDropdown({
         >
           <span className="flex-1 text-left">Keyboard shortcuts</span>
         </button>
-        <button
+        <Link
+          to="/app/settings"
           className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
           style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
           tabIndex={0}
-          type="button"
+          onClick={onClose}
         >
           <span className="flex-1 text-left">Settings</span>
-        </button>
+        </Link>
         <button
           className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
           style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}

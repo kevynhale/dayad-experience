@@ -19,6 +19,7 @@ import CampaignsPageRoutes from "./app/inbox/Campaigns";
 import CampaignDetail from "./app/inbox/CampaignDetail";
 import DirectChats from "./app/inbox/DirectChats";
 import TeamChats from "./app/inbox/TeamChats";
+import AppSettings from "./app/Settings";
 
 const TOPBAR_HEIGHT = 46;
 
@@ -38,6 +39,7 @@ const getAppTabFromPath = (pathname: string) => {
   if (pathname.startsWith("/app/contact-center")) return "contact-center";
   if (pathname.startsWith("/app/webinars")) return "webinars";
   if (pathname.startsWith("/app/analytics")) return "analytics";
+  if (pathname.startsWith("/app/settings")) return "settings";
   return "";
 };
 
@@ -45,23 +47,27 @@ function AppLayout() {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
 
+  const showInspector = tab !== "settings";
+
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
-        <div
-          className="min-h-0 flex flex-col"
-          style={{
-            width: "100%",
-            maxWidth: 270,
-            minWidth: 0,
-            flexShrink: 0,
-            height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
-          }}
-        >
-          <AppInspectorPanel tab={tab} />
-        </div>
+        {showInspector && (
+          <div
+            className="min-h-0 flex flex-col"
+            style={{
+              width: "100%",
+              maxWidth: 270,
+              minWidth: 0,
+              flexShrink: 0,
+              height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+            }}
+          >
+            <AppInspectorPanel tab={tab} />
+          </div>
+        )}
         <div className="flex-1 min-h-0 flex">
           <div className="flex-1 min-h-0">
             <Outlet />
@@ -95,6 +101,7 @@ const AppPage = () => (
       <Route path="contact-center/*" element={<AppContactCenter />} />
       <Route path="webinars/*" element={<AppWebinars />} />
       <Route path="analytics/*" element={<AppAnalytics />} />
+      <Route path="settings/*" element={<AppSettings />} />
       <Route path="*" element={<AppHome />} />
     </Route>
   </Routes>
