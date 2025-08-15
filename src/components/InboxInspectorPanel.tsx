@@ -334,7 +334,7 @@ export function InboxInspectorPanel() {
       }}
     >
       {/* Header and new message button with tight padding */}
-      <div className="px-4 pt-6 pb-0 flex flex-col gap-1">
+      <div className="px-4 pt-6 pb-4 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-lg">Inbox</h2>
           <button
@@ -345,31 +345,29 @@ export function InboxInspectorPanel() {
             <Settings className="w-5 h-5 text-gray-700" />
           </button>
         </div>
-        <div className="pl-0 pr-0 pt-1 pb-0">
+        <div className="flex items-stretch">
           <button
-            className="flex items-center justify-center w-full bg-black text-white font-semibold rounded-md"
+            className="flex-1 flex items-center justify-center bg-black text-white font-semibold rounded-l-md hover:bg-gray-800 transition-colors"
             style={{
-              minWidth: 0,
-              height: 32,
-              fontSize: 13,
-              gap: 4,
-              lineHeight: 1.1,
-              borderRadius: 5,
-              paddingLeft: 0,
-              paddingRight: 0,
-              marginBottom: 0,
-              marginTop: 0,
-              boxShadow: "none",
-              transition: "background 0.15s",
+              height: 36,
+              fontSize: 14,
+              gap: 6,
             }}
             type="button"
           >
-            <Plus className="w-6 h-6 mr-2" />
+            <Plus className="w-5 h-5" />
             <span>New message</span>
+          </button>
+          <button
+            className="px-2 bg-black text-white rounded-r-md hover:bg-gray-800 transition-colors border-l border-white/20"
+            style={{ height: 36 }}
+            aria-label="More new message options"
+          >
+            <ChevronDown className="w-5 h-5" />
           </button>
         </div>
       </div>
-      <div className="mb-7" />
+      <div className="mb-2" />
       {/* Top parent items */}
       {PARENT_ITEMS_TOP.map((item) => {
         if (item.key === "all-inboxes") {
