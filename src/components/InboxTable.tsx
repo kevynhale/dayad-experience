@@ -24,6 +24,7 @@ import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { useAccount } from "@/context/AccountContext";
 import { INITIAL_USERS } from "@/data/initialModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
+import { useTranslation } from "react-i18next";
 
 // --- Randomly assign phone numbers to inboxes at module load ---
 function getRandomInt(min: number, max: number) {
@@ -264,6 +265,7 @@ export function InboxTable({
 }: InboxTableProps) {
   const { data } = useAccount();
   const realUsers = data.users;
+  const { t } = useTranslation();
 
   const [localVisible, setLocalVisible] = useState<Record<string, boolean>>(DEFAULT_VISIBLE);
   const [localDensity, setLocalDensity] = useState<"comfortable" | "compact">("comfortable");
@@ -328,14 +330,14 @@ export function InboxTable({
           </span>
           <input
             className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-            placeholder="Search..."
+            placeholder={t('inbox.search')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             type="text"
             aria-label="Search"
           />
         </div>
-        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <span className="text-base text-black font-medium ml-2">{t('inbox.selected', { count: selected.length })}</span>
         <div className="h-6 w-px bg-gray-200 mx-2" />
         <button
           className="text-base font-semibold text-black hover:underline"
@@ -343,7 +345,7 @@ export function InboxTable({
           tabIndex={0}
           type="button"
         >
-          Select all {total}
+          {t('inbox.selectAll', { count: total })}
         </button>
         <button
           className="ml-2 text-base font-normal text-black hover:underline"
@@ -351,7 +353,7 @@ export function InboxTable({
           tabIndex={0}
           type="button"
         >
-          Clear
+          {t('inbox.clear')}
         </button>
       </div>
       <div className="flex-1" />
@@ -393,7 +395,7 @@ export function InboxTable({
           </span>
           <input
             className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-            placeholder="Search..."
+            placeholder={t('inbox.search')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             type="text"
@@ -405,7 +407,7 @@ export function InboxTable({
           className="text-black font-medium px-2 py-1 rounded hover:bg-gray-100 transition"
           onClick={handleSelectAllCheckbox}
         >
-          Select all {total}
+          {t('inbox.selectAll', { count: total })}
         </button>
       </div>
       <div className="flex-1" />
@@ -445,10 +447,10 @@ export function InboxTable({
         <div className="flex flex-col min-h-0 min-w-0 h-full transition-all duration-300 ease-in-out">
           <div className="flex flex-col gap-0 px-6 pt-8 pb-2 bg-transparent z-10" style={{ maxWidth: "100vw" }}>
             <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-              <h1 className="text-3xl font-bold text-black dark:text-white">Inboxes</h1>
+              <h1 className="text-3xl font-bold text-black dark:text-white">{t('inbox.inboxes')}</h1>
               <Button className="bg-black dark:bg-[#181c20] text-white hover:bg-gray-900 dark:hover:bg-[#23272c] flex items-center gap-2 px-4 py-2 rounded" size="sm">
                 <Plus className="w-5 h-5 mr-1" />
-                Create an inbox
+                {t('inbox.createInbox')}
               </Button>
             </div>
             {/* Search bar and actions */}
@@ -493,19 +495,19 @@ export function InboxTable({
                                   <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
                                 )}
                               </button>
-                              <span className="font-bold">Name</span>
+                              <span className="font-bold">{t('inbox.name')}</span>
                             </div>
                           </th>
                         );
                       }
                       if (colKey === "channels") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-center min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Channels</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-center min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>{t('inbox.channels')}</th>
                         );
                       }
                       if (colKey === "team") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Team</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>{t('inbox.inboxTeam')}</th>
                         );
                       }
                       return null;
@@ -569,7 +571,7 @@ export function InboxTable({
                             if (phoneChannels.length === 0) {
                               return (
                                 <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
-                                  <span className="text-gray-400 text-lg">—</span>
+                                  <span className="text-gray-400 text-lg">{t('inbox.noItems')}</span>
                                 </td>
                               );
                             }
@@ -584,7 +586,7 @@ export function InboxTable({
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad} text-center`}>
                                 <PhoneNumbersTooltip numbers={phoneChannels}>
-                                  <span className="text-base text-gray-900">{phoneChannels.length} phone numbers</span>
+                                  <span className="text-base text-gray-900">{t('inbox.phoneNumbersCount', { count: phoneChannels.length })}</span>
                                 </PhoneNumbersTooltip>
                               </td>
                             );
@@ -593,7 +595,7 @@ export function InboxTable({
                             return (
                               <td key={colKey} className={`${cellPad} ${rowPad}`}>
                                 {teamUsers.length === 0 ? (
-                                  <span className="text-gray-700 dark:text-gray-300">—</span>
+                                  <span className="text-gray-700 dark:text-gray-300">{t('inbox.noItems')}</span>
                                 ) : (
                                   <OverlappingTeamAvatars team={teamUsers} />
                                 )}
@@ -608,7 +610,7 @@ export function InboxTable({
                   {paged.length === 0 && (
                     <tr>
                       <td colSpan={columnOrder.length} className="text-center py-8 text-gray-400 dark:text-gray-500">
-                        No inboxes found.
+                        {t('inbox.noInboxesFound')}
                       </td>
                     </tr>
                   )}
@@ -618,7 +620,7 @@ export function InboxTable({
             {/* Pagination */}
             <div className="sticky bottom-0 left-0 right-0 bg-white dark:bg-[#23272c] border-t border-gray-200 dark:border-[#23272c] z-20 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3" style={{ minHeight: 56 }}>
               <div className="flex items-center gap-2 pl-2">
-                <span className="text-sm text-gray-600 dark:text-gray-300">Rows per page</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300">{t('inbox.rowsPerPage')}</span>
                 <select
                   className="border border-gray-300 dark:border-[#23272c] rounded px-2 py-1 text-sm bg-white dark:bg-[#23272c] text-gray-900 dark:text-white"
                   value={rowsPerPage}
@@ -632,7 +634,7 @@ export function InboxTable({
               <div className="text-sm text-gray-600 dark:text-gray-300">
                 {total === 0
                   ? "0"
-                  : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+                  : t('inbox.pageRange', { start: (page - 1) * rowsPerPage + 1, end: Math.min(page * rowsPerPage, total), total })}
               </div>
               <div className="flex items-center gap-1 pr-2">
                 <Button
@@ -644,7 +646,7 @@ export function InboxTable({
                 >
                   <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 </Button>
-                <span className="text-sm text-black dark:text-white">{`Page ${page}/${pageCount || 1}`}</span>
+                <span className="text-sm text-black dark:text-white">{t('inbox.pageInfo', { page, pageCount: pageCount || 1 })}</span>
                 <Button
                   variant="ghost"
                   size="icon"
