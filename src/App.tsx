@@ -293,14 +293,14 @@ function AdminLayout() {
   };
 
   return (
-    <div className="flex flex-col min-h-0 h-full">
+    <div className="flex flex-col h-screen overflow-hidden">
       <TopBar
         setupOpen={rightPanel === "setup"}
         setSetupOpen={v => v ? handleOpenSetupPanel() : handleClosePanel()}
         onOpenPanel={handleOpenPanel}
         onOpenGoPilotPanel={handleOpenGoPilotPanel}
       />
-      <div className="flex flex-1 min-h-0 h-full overflow-hidden" style={{ position: "relative" }}>
+      <div className="flex flex-1 min-h-0 overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
         {showInboxTertiary && null /* Inbox tertiary menu is rendered inside Inbox page */}
@@ -309,10 +309,11 @@ function AdminLayout() {
         {showSettingsTertiary && null /* Settings tertiary menu is rendered inside Settings page */}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
-          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative overflow-y-auto"
+          className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
           style={{
             marginRight: isPanelOpen ? `${PANEL_WIDTH}px` : 0,
             transition: "margin-right 0.3s cubic-bezier(.4,1,.4,1)",
+            overflow: "hidden",
           }}
         >
           <Routes>

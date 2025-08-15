@@ -12,7 +12,7 @@ import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React, { useState, useEffect } from "react";
 import { CampaignProvider, useCampaigns } from "@/context/CampaignContext";
-import { InboxFilterProvider } from "@/context/InboxFilterContext";
+import { InboxFilterProvider } from "@/context/InboxFilterProvider";
 import { useAccount } from "@/context/AccountContext";
 
 // New imports for inbox subpages
@@ -53,7 +53,7 @@ function AppLayout() {
   const showInspector = tab !== "settings";
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col h-screen bg-white overflow-hidden">
       <AppTopBar />
       <div className="flex flex-1 min-h-0">
         <AppSideNav />
