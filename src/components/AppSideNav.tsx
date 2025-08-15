@@ -1,11 +1,7 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
 import {
-  Video,
-  VideoIcon,
   Users,
   UsersIcon,
-  Headphones,
-  HeadphonesIcon,
   Megaphone,
   MegaphoneIcon,
   LineChart,
@@ -19,6 +15,10 @@ import { InboxSolidIcon } from "@/components/icons/InboxSolidIcon";
 import { PhoneIcon } from "@/components/icons/PhoneIcon";
 import { PhoneSolidIcon } from "@/components/icons/PhoneSolidIcon";
 import { InboxIcon } from "@/components/icons/InboxIcon";
+import { VideoIcon } from "@/components/icons/VideoIcon";
+import { VideoSolidIcon } from "@/components/icons/VideoSolidIcon";
+import { HeadphonesIcon } from "@/components/icons/HeadphonesIcon";
+import { HeadphonesSolidIcon } from "@/components/icons/HeadphonesSolidIcon";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -67,8 +67,8 @@ export function AppSideNav() {
     },
     {
       label: t('appNav.meetings'),
-      icon: Video,
-      solidIcon: VideoIcon,
+      icon: VideoIcon,
+      solidIcon: VideoSolidIcon,
       key: "meetings",
       to: "/app/meetings",
       match: /^\/app\/meetings/,
@@ -83,8 +83,8 @@ export function AppSideNav() {
     },
     {
       label: t('appNav.contactCenter'),
-      icon: Headphones,
-      solidIcon: HeadphonesIcon,
+      icon: HeadphonesIcon,
+      solidIcon: HeadphonesSolidIcon,
       key: "contact-center",
       to: "/app/contact-center",
       match: /^\/app\/contact-center/,

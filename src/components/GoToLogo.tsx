@@ -1,41 +1,19 @@
-import React, { useRef, useLayoutEffect, useState } from "react";
+import React from "react";
 
-export function GoToLogo() {
-  const textRef = useRef<HTMLDivElement>(null);
-  const [underlineWidth, setUnderlineWidth] = useState(60);
-
-  // Dynamically set underline width to match text width
-  useLayoutEffect(() => {
-    if (textRef.current) {
-      setUnderlineWidth(textRef.current.offsetWidth + 8); // a bit longer than text
-    }
-  }, []);
-
+export function GoToLogo(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <div className="flex flex-col items-start relative" style={{ height: 38 }}>
-      <div
-        ref={textRef}
-        className="flex items-center font-semibold text-2xl leading-none select-none"
-        style={{ fontFamily: "sans-serif", zIndex: 1 }}
-      >
-        <span className="tracking-tight">G</span>
-        <span className="tracking-tight">o</span>
-        <span className="tracking-tight -ml-1">T</span>
-        <span className="tracking-tight -ml-1">o</span>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 23, // moved down by 3px
-          width: underlineWidth - 5, // shortened by 5px
-          height: 5,
-          background: "#fff25c",
-          borderRadius: 2,
-          transform: "rotate(-4deg)",
-          zIndex: 0,
-        }}
-      />
-    </div>
+    <svg viewBox="0 0 49 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" {...props}>
+        <g clipPath="url(#goto-black-yellow_svg__a)">
+            <path fillRule="evenodd" clipRule="evenodd" d="M0.580948 23.999L49 18.947L48.416 13.43L-0.00305176 18.482L0.580948 23.999Z" fill="#FFE900"></path>
+            <path fillRule="evenodd" clipRule="evenodd" d="M23.4644 11.7109C21.7509 11.7109 20.3603 10.3302 20.3603 8.62907C20.3603 6.92787 21.7509 5.54723 23.4644 5.54723C25.1779 5.54723 26.5686 6.92787 26.5686 8.62907C26.5686 10.3302 25.1779 11.7109 23.4644 11.7109ZM23.4644 3.08179C20.3851 3.08179 17.877 5.54723 17.877 8.62907C17.877 11.6862 20.3851 14.1763 23.4644 14.1763C26.5686 14.1763 29.0519 11.6862 29.0519 8.62907C29.0519 5.54723 26.5686 3.08179 23.4644 3.08179ZM41.4457 11.7109C39.7322 11.7109 38.3415 10.3302 38.3415 8.62907C38.3415 6.92787 39.7322 5.54723 41.4457 5.54723C43.1592 5.54723 44.5498 6.92787 44.5498 8.62907C44.5498 10.3302 43.1592 11.7109 41.4457 11.7109ZM41.4457 3.08179C38.3664 3.08179 35.8582 5.54723 35.8582 8.62907C35.8582 11.6862 38.3664 14.1763 41.4457 14.1763C44.5498 14.1763 47.0331 11.6862 47.0331 8.62907C47.0331 5.54723 44.5498 3.08179 41.4457 3.08179Z" fill="black"></path>
+            <path fillRule="evenodd" clipRule="evenodd" d="M38.043 2.76101V0.296005H26.868V2.76101H31.213V13.88H33.697V2.76101H38.043Z" fill="black"></path>
+            <path fillRule="evenodd" clipRule="evenodd" d="M8.36588 5.84308V8.30857H11.7977C11.0057 10.3745 9.4953 11.7109 7.74506 11.7109C6.47858 11.7109 5.31138 11.1931 4.46706 10.3549C3.62274 9.5166 3.10125 8.35785 3.10125 7.07583C3.10125 5.7938 3.62274 4.65971 4.46706 3.82142C5.31138 2.98318 6.47858 2.46544 7.74506 2.46544C9.03638 2.46544 10.2035 2.98318 11.0478 3.82142L12.811 2.07099C11.5197 0.78896 9.73169 0 7.74506 0C5.78323 0 3.99521 0.78896 2.70388 2.07099C1.41256 3.35302 0.61792 5.12812 0.61792 7.07583C0.61792 9.0482 1.41256 10.7986 2.70388 12.0807C3.99521 13.3627 5.78323 14.1763 7.74506 14.1763C10.1768 14.1763 12.3639 12.6218 13.6553 10.1534C13.6553 11.3017 13.6553 12.5162 13.6553 13.8805H16.1386V5.84308C16.1386 5.84308 9.83758 5.84308 8.36588 5.84308Z" fill="black"></path>
+        </g>
+        <defs>
+            <clipPath id="goto-black-yellow_svg__a">
+                <rect width="49" height="24" fill="white"></rect>
+            </clipPath>
+        </defs>
+    </svg>
   );
 }
