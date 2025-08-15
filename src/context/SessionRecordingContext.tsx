@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
-import { record, pack } from 'rrweb';
+import { record } from 'rrweb';
 import { eventWithTime } from '@rrweb/types';
 
 export type RecordedSession = {
@@ -41,7 +41,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       emit(event) {
         setEvents(prev => [...prev, event]);
       },
-      packFn: pack,
     });
   }, []);
 

@@ -12,32 +12,57 @@ const AI_SETTINGS_KEY = 'aiApiSettings';
 
 export function SessionPlayer() {
   const { isPlaying, eventsToPlay, closePlayer } = useSessionRecording();
-  const playerRef = useRef<HTMLDivElement>(null);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<any>(null);
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [showAnalysis, setShowAnalysis] = useState(false);
+  const [aiAvailable, setAiAvailable] = useState(false);
 
   useEffect(() => {
-    if (isPlaying && eventsToPlay.length > 0) {
-      // --- AI Analysis ---
+    // Check for AI settings as soon as the component decides to play.
+    const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
+    if (savedSettings) {
+      try {
+        const settings = JSON.parse(savedSettings);
+        if (settings.apiKey && settings.apiUrl && settings.modelName) {
+          setAiAvailable(true);
+        }
+      } catch (e) {
+        console.error("Could not parse AI settings", e);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isPlaying && eventsToPlay.length > 0 && playerContainerRef.current) {
+      const container = playerContainerRef.current;
+
+      // Cleanup previous instance
+      if (playerInstance.current) {
+        playerInstance.current.pause();
+      }
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+
+      // Create new player instance that fills its container
+      playerInstance.current = new rrwebPlayer({
+        target: container,
+        props: {
+          events: eventsToPlay,
+          autoPlay: true,
+          width: container.clientWidth,
+          height: container.clientHeight,
+        },
+      });
+
+      // AI Analysis logic
       const runAnalysis = async () => {
         try {
           const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
           if (savedSettings) {
             const settings: AiApiSettings = JSON.parse(savedSettings);
-            
-            // First, test the connection silently
-            const connectionTest = await testAiConnection(settings);
-            if (!connectionTest.success) {
-              setAiError(`AI connection failed: ${connectionTest.message}`);
-              setShowAnalysis(true);
-              return;
-            }
-
-            // If connection is good, proceed with analysis
-            setShowAnalysis(true);
             setIsAnalyzing(true);
             setAiError(null);
             const analysisResult = await analyzeSession(settings, eventsToPlay);
@@ -47,39 +72,15 @@ export function SessionPlayer() {
               setAiError(`Analysis failed: ${analysisResult.message}`);
             }
             setIsAnalyzing(false);
-          } else {
-            // No settings found, don't show the panel
-            setShowAnalysis(false);
           }
         } catch (error) {
-          console.error("Error during AI analysis setup:", error);
-          setAiError("An unexpected error occurred while setting up AI analysis.");
-          setShowAnalysis(true);
+          console.error("Error during AI analysis:", error);
+          setAiError("An unexpected error occurred during analysis.");
         }
       };
 
-      runAnalysis();
-
-      // --- rrweb Player Setup ---
-      if (playerRef.current) {
-        if (playerInstance.current) {
-          playerInstance.current.pause();
-          playerInstance.current = null;
-        }
-        
-        while (playerRef.current.firstChild) {
-          playerRef.current.removeChild(playerRef.current.firstChild);
-        }
-
-        playerInstance.current = new rrwebPlayer({
-          target: playerRef.current,
-          props: {
-            events: eventsToPlay,
-            autoPlay: true,
-            width: window.innerWidth * (showAnalysis ? 0.5 : 0.8),
-            height: window.innerHeight * 0.8,
-          },
-        });
+      if (aiAvailable) {
+        runAnalysis();
       }
     }
 
@@ -88,13 +89,11 @@ export function SessionPlayer() {
         playerInstance.current.pause();
         playerInstance.current = null;
       }
-      // Reset state on close
       setAnalysis(null);
       setIsAnalyzing(false);
       setAiError(null);
-      setShowAnalysis(false);
     };
-  }, [isPlaying, eventsToPlay, showAnalysis]);
+  }, [isPlaying, eventsToPlay, aiAvailable]);
 
   if (!isPlaying) {
     return null;
@@ -112,9 +111,9 @@ export function SessionPlayer() {
           <X className="w-5 h-5" />
         </Button>
         
-        <div ref={playerRef} className="flex-1 h-full"></div>
+        <div ref={playerContainerRef} className="flex-1 h-full bg-gray-100 rounded-md"></div>
 
-        {showAnalysis && (
+        {aiAvailable && (
           <div className="w-1/3 h-full flex flex-col border-l border-gray-200 pl-4">
             <h2 className="text-lg font-bold mb-2 flex-shrink-0">AI Session Analysis</h2>
             <div className="flex-1 overflow-y-auto prose prose-sm max-w-none">
