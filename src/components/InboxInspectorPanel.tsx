@@ -120,49 +120,36 @@ export function InboxInspectorPanel() {
   const { campaigns, setCampaigns } = useCampaigns();
   const { resetFilters, setMyUnreadsFilter, setInbox } = useInboxFilter();
 
-  const unreadCounts = React.useMemo(() => {
-    if (!currentUser || !data.inboxes) return {};
-    
-    const conversations = generateConversations(currentUser, data.inboxes);
-    const counts: Record<string, number> = {};
+  const allConversations = React.useMemo(() => generateConversations(currentUser, data.inboxes), [currentUser, data.inboxes]);
 
-    data.inboxes.forEach((inbox: any) => {
-      counts[`inbox-${inbox.id}`] = conversations.filter(
-        c => c.inboxId === inbox.id && c.unread
-      ).length;
-    });
-
-    counts['my-unreads'] = conversations.filter(c => 
-      c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
-    ).length;
-
-    return counts;
-  }, [currentUser, data.inboxes]);
+  const myUnreadsCount = allConversations.filter(c =>
+    c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
+  ).length;
 
   const staticFilters = [
     {
       key: "unassigned",
       label: "Unassigned",
       icon: <UserSquare2 className="w-3.5 h-3.5" color="#222" />,
-      unread: 0,
+      unread: allConversations.filter(c => c.unread && !c.assignedUser).length,
     },
     {
       key: "assigned-to-me",
       label: "Assigned to me",
       icon: <User className="w-3.5 h-3.5" color="#222" />,
-      unread: 0,
+      unread: allConversations.filter(c => c.unread && c.assignedUser?.id === currentUser?.id).length,
     },
     {
       key: "assigned-to-others",
       label: "Assigned to others",
       icon: <Users2 className="w-3.5 h-3.5" color="#222" />,
-      unread: 0,
+      unread: allConversations.filter(c => c.unread && c.assignedUser && c.assignedUser.id !== currentUser?.id).length,
     },
     {
       key: "my-unreads",
       label: "My unreads",
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
-      unread: unreadCounts['my-unreads'] || 0,
+      unread: myUnreadsCount,
       action: setMyUnreadsFilter,
     },
   ];
@@ -177,7 +164,7 @@ export function InboxInspectorPanel() {
             key: `inbox-${inbox.id}`,
             label: inbox.name,
             icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
-            unread: unreadCounts[`inbox-${inbox.id}`] || 0,
+            unread: allConversations.filter(c => c.inboxId === inbox.id && c.unread).length,
             action: () => {
               resetFilters();
               setInbox([inbox.id.toString()]);
@@ -495,8 +482,8 @@ export function InboxInspectorPanel() {
                           userSelect: "none",
                           background: isChildSelected ? '#e5e7eb' : 'transparent',
                           margin: '2px -8px 2px -32px',
-                          paddingLeft: '32px',
-                          paddingRight: '8px',
+                          paddingLeft: 32,
+                          paddingRight: 8,
                         }}
                         tabIndex={0}
                         onClick={() => {
