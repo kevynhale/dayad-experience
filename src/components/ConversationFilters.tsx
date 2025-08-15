@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, MessageCircle } from "lucide-react";
+import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, MessageCircle, Plus, ChevronUp } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
@@ -24,15 +24,35 @@ const STATUS_OPTIONS = [
 ];
 
 function StatusFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const selectedLabel = STATUS_OPTIONS.find(o => o.key === value)?.label || "All";
+  const selectedOption = STATUS_OPTIONS.find(o => o.key === value);
+  const selectedLabel = selectedOption?.label || "All";
+  const unreadCount = selectedOption?.unread;
+
+  const buttonStyle: React.CSSProperties = {
+    fontSize: 13,
+    fontWeight: 500,
+    padding: "3px 14px",
+    border: "1px solid #d1e0da",
+    background: "#eaf4ef",
+  };
+
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
-          style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
+          className="flex items-center gap-1 rounded-full text-gray-800 hover:bg-gray-200 transition-colors"
+          style={buttonStyle}
         >
           {selectedLabel}
+          {unreadCount && (
+            <span className="ml-1 flex items-center justify-center rounded-full font-bold"
+              style={{
+                minWidth: 18, height: 18, fontSize: 11, background: '#1b8756', color: '#fff', padding: '0 4px'
+              }}
+            >
+              {unreadCount}
+            </span>
+          )}
           <ChevronDown className="w-4 h-4 ml-1" />
         </button>
       </PopoverTrigger>
@@ -64,14 +84,22 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
   const { data } = useAccount();
   const teamMembers = data.users.slice(0, 10); // Demo data
 
+  const buttonStyle: React.CSSProperties = {
+    fontSize: 13,
+    fontWeight: 500,
+    padding: "3px 14px",
+    border: "1px solid #d1e0da",
+    background: "#eaf4ef",
+  };
+
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
-          style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
+          className="flex items-center gap-1 rounded-full text-gray-800 hover:bg-gray-200 transition-colors"
+          style={buttonStyle}
         >
-          Team members
+          Team members ({value.length})
           <ChevronDown className="w-4 h-4 ml-1" />
         </button>
       </PopoverTrigger>
@@ -84,8 +112,8 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
               <p className="text-sm text-gray-600">See someone's workload, including conversations they've replied to and any waiting to be picked up.</p>
             </div>
           </div>
-          <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded">
-            <span className="w-6"><Check className="w-4 h-4" /></span>
+          <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => onChange([])}>
+            <span className="w-6">{value.length === 0 && <Check className="w-4 h-4" />}</span>
             Any team member
           </button>
         </div>
@@ -97,7 +125,12 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
           <div className="max-h-60 overflow-y-auto">
             {teamMembers.map(member => (
               <div key={member.id} className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded">
-                <input type="checkbox" className="w-4 h-4" />
+                <input type="checkbox" className="w-4 h-4" checked={value.includes(member.id.toString())} onChange={() => {
+                  const newTeam = value.includes(member.id.toString())
+                    ? value.filter(id => id !== member.id.toString())
+                    : [...value, member.id.toString()];
+                  onChange(newTeam);
+                }} />
                 <Avatar className="w-6 h-6">
                   <AvatarImage src={member.avatar} />
                   <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
@@ -124,21 +157,33 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
   const inboxes = data.inboxes;
   const [showChannels, setShowChannels] = useState(false);
 
+  const buttonStyle: React.CSSProperties = {
+    fontSize: 13,
+    fontWeight: 500,
+    padding: "3px 14px",
+    border: "1px solid #d1e0da",
+    background: "#eaf4ef",
+  };
+
+  const selectedInbox = value.length === 1 ? inboxes.find(i => i.id.toString() === value[0]) : null;
+  const label = selectedInbox ? selectedInbox.name : `Inbox (${value.length})`;
+
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
-          style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
+          className="flex items-center gap-1 rounded-full text-gray-800 hover:bg-gray-200 transition-colors"
+          style={buttonStyle}
         >
-          Inbox
+          {selectedInbox && <InboxIcon className="w-4 h-4" />}
+          {label}
           <ChevronDown className="w-4 h-4 ml-1" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="p-0 w-80">
         <div className="p-4">
-          <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded">
-            <span className="w-6"><Check className="w-4 h-4" /></span>
+          <button className="flex items-center w-full px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => onChange([])}>
+            <span className="w-6">{value.length === 0 && <Check className="w-4 h-4" />}</span>
             Any inbox or channel
           </button>
         </div>
@@ -160,7 +205,12 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
             {inboxes.map(inbox => (
               <div key={inbox.id}>
                 <div className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded">
-                  <input type="checkbox" className="w-4 h-4" />
+                  <input type="checkbox" className="w-4 h-4" checked={value.includes(inbox.id.toString())} onChange={() => {
+                    const newInbox = value.includes(inbox.id.toString())
+                      ? value.filter(id => id !== inbox.id.toString())
+                      : [...value, inbox.id.toString()];
+                    onChange(newInbox);
+                  }} />
                   <InboxIcon className="w-4 h-4 text-gray-500" />
                   <span>{inbox.name}</span>
                 </div>
@@ -188,15 +238,38 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
 }
 
 export function ConversationFilters() {
-  const [status, setStatus] = useState("all");
-  const [team, setTeam] = useState([]);
-  const [inbox, setInbox] = useState([]);
+  const [status, setStatus] = useState("unread");
+  const [team, setTeam] = useState(['1', '2', '3']);
+  const [inbox, setInbox] = useState(['3']);
+  const [availableFilters, setAvailableFilters] = useState(['status', 'team', 'inbox']);
+
+  const addFilter = (filter: string) => {
+    if (!availableFilters.includes(filter)) {
+      setAvailableFilters([...availableFilters, filter]);
+    }
+  };
 
   return (
     <>
-      <StatusFilter value={status} onChange={setStatus} />
-      <TeamFilter value={team} onChange={setTeam} />
-      <InboxFilter value={inbox} onChange={setInbox} />
+      {availableFilters.includes('status') && <StatusFilter value={status} onChange={setStatus} />}
+      {availableFilters.includes('team') && <TeamFilter value={team} onChange={setTeam} />}
+      {availableFilters.includes('inbox') && <InboxFilter value={inbox} onChange={setInbox} />}
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
+            style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "1px solid #d1d5db" }}
+          >
+            <Plus className="w-4 h-4" />
+            Filter
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="p-1 w-48">
+          {!availableFilters.includes('status') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('status')}>Status</button>}
+          {!availableFilters.includes('team') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('team')}>Team members</button>}
+          {!availableFilters.includes('inbox') && <button className="w-full text-left px-2 py-1.5 hover:bg-gray-100 rounded" onClick={() => addFilter('inbox')}>Inbox</button>}
+        </PopoverContent>
+      </Popover>
     </>
   );
 }
