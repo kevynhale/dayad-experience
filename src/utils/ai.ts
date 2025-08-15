@@ -99,24 +99,49 @@ export async function generateConversationWithAI(
 }
 
 /**
- * Simulates a test API call to the AI provider.
+ * Performs a real API call to test the AI provider connection.
  */
 export async function testAiConnection(settings: AiSettings): Promise<boolean> {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 1500));
-
-  if (settings.apiKey === 'fail' || !settings.apiKey) {
-    throw new Error("Invalid API Key.");
+  if (!settings.apiKey) {
+    throw new Error("API Key is required.");
   }
   if (!settings.apiUrl.startsWith('https://')) {
-    throw new Error("Invalid API Endpoint URL.");
+    throw new Error("Invalid API Endpoint URL. Must start with https://");
   }
   if (!settings.modelName) {
     throw new Error("Model Name is required.");
   }
 
-  // Simulate a successful test call
-  console.log("Simulating AI connection test with prompt: 'Hello, world!'");
+  try {
+    const response = await fetch(settings.apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${settings.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: settings.modelName,
+        // A minimal payload for a test, common in chat completion APIs
+        messages: [{ role: 'user', content: 'Hello, world!' }],
+        max_tokens: 10,
+      }),
+    });
 
-  return true;
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ message: response.statusText }));
+      throw new Error(`API request failed with status ${response.status}: ${errorData.message || 'Unknown error'}`);
+    }
+
+    // We don't need to do anything with the response, just that it was successful.
+    return true;
+  } catch (error) {
+    if (error instanceof Error) {
+      // Re-throw with a more user-friendly message if it's a network error
+      if (error.message.includes('Failed to fetch')) {
+        throw new Error('Network error: Could not connect to the API endpoint.');
+      }
+      throw error;
+    }
+    throw new Error('An unknown error occurred during the connection test.');
+  }
 }

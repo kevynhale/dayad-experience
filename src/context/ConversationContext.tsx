@@ -27,7 +27,7 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
   // Generate conversations when user or account data changes.
   useEffect(() => {
     if (currentUser && data.inboxes) {
-      setConversations(generateConversations(currentUser, data.inboxes));
+      generateConversations(currentUser, data.inboxes).then(setConversations);
     }
   }, [currentUser, data.inboxes]);
 

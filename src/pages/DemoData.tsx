@@ -133,20 +133,9 @@ export default function DemoData() {
   );
 
   // AI Settings State
-  const PRESETS = {
-    expertcity: {
-      url: 'https://api.expertcity.com/v1/chat/completions',
-      model: 'expert-city-4o',
-    },
-    custom: {
-      url: '',
-      model: '',
-    },
-  };
-  const [aiProvider, setAiProvider] = useState('expertcity');
   const [apiKey, setApiKey] = useState('');
-  const [apiUrl, setApiUrl] = useState(PRESETS.expertcity.url);
-  const [modelName, setModelName] = useState(PRESETS.expertcity.model);
+  const [apiUrl, setApiUrl] = useState('');
+  const [modelName, setModelName] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
@@ -156,8 +145,7 @@ export default function DemoData() {
     const savedSettings = sessionStorage.getItem('aiSettings');
     if (savedSettings) {
       try {
-        const { provider, key, url, model } = JSON.parse(savedSettings);
-        setAiProvider(provider);
+        const { key, url, model } = JSON.parse(savedSettings);
         setApiKey(key);
         setApiUrl(url);
         setModelName(model);
@@ -170,27 +158,30 @@ export default function DemoData() {
   useEffect(() => {
     setTestStatus('idle');
     setTestMessage('');
-  }, [apiKey, apiUrl, modelName, aiProvider]);
+  }, [apiKey, apiUrl, modelName]);
 
-  const handleSaveAiSettings = () => {
-    const settings = { provider: aiProvider, key: apiKey, url: apiUrl, model: modelName };
-    sessionStorage.setItem('aiSettings', JSON.stringify(settings));
-    showSuccess("AI settings saved for this session.");
+  const handleSaveAiSettings = async () => {
+    setTestStatus('testing');
+    setTestMessage('');
+    try {
+      await testAiConnection({ apiKey, apiUrl, modelName });
+      setTestStatus('success');
+      const settings = { key: apiKey, url: apiUrl, model: modelName };
+      sessionStorage.setItem('aiSettings', JSON.stringify(settings));
+      showSuccess("AI settings saved and connection verified!");
+    } catch (error: any) {
+      setTestStatus('error');
+      setTestMessage(error.message);
+      showError(`Connection failed: ${error.message}`);
+    }
   };
 
   const handleResetAiSettings = () => {
     sessionStorage.removeItem('aiSettings');
-    setAiProvider('expertcity');
     setApiKey('');
-    setApiUrl(PRESETS.expertcity.url);
-    setModelName(PRESETS.expertcity.model);
-    showSuccess("AI settings reset to defaults.");
-  };
-
-  const handleProviderChange = (provider: 'expertcity' | 'custom') => {
-    setAiProvider(provider);
-    setApiUrl(PRESETS[provider as keyof typeof PRESETS].url);
-    setModelName(PRESETS[provider as keyof typeof PRESETS].model);
+    setApiUrl('');
+    setModelName('');
+    showSuccess("AI settings cleared.");
   };
 
   const handleAnalyze = async (session: RecordedSession) => {
@@ -208,20 +199,6 @@ export default function DemoData() {
       showError(`Analysis failed: ${error.message}`);
     } finally {
       setIsAnalyzing(false);
-    }
-  };
-
-  const handleTestConnection = async () => {
-    setTestStatus('testing');
-    setTestMessage('');
-    try {
-      await testAiConnection({ apiKey, apiUrl, modelName });
-      setTestStatus('success');
-      showSuccess("Connection successful!");
-    } catch (error: any) {
-      setTestStatus('error');
-      setTestMessage(error.message);
-      showError(`Connection failed: ${error.message}`);
     }
   };
 
@@ -333,13 +310,6 @@ export default function DemoData() {
           <section>
             <h2 className="text-xl font-semibold mb-3">AI Analysis Settings</h2>
             <div className="p-4 border border-gray-200 rounded-lg space-y-4">
-              <div>
-                <label className="text-sm font-medium">AI Provider</label>
-                <div className="flex items-center gap-4 mt-1">
-                  <Button variant={aiProvider === 'expertcity' ? 'default' : 'outline'} onClick={() => handleProviderChange('expertcity')}>ExpertCity</Button>
-                  <Button variant={aiProvider === 'custom' ? 'default' : 'outline'} onClick={() => handleProviderChange('custom')}>Custom</Button>
-                </div>
-              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="api-key" className="text-sm font-medium">API Key</label>
@@ -347,12 +317,12 @@ export default function DemoData() {
                 </div>
                 <div>
                   <label htmlFor="api-url" className="text-sm font-medium">API Endpoint URL</label>
-                  <Input id="api-url" placeholder="https://api.example.com/v1/analyze" value={apiUrl} onChange={e => setApiUrl(e.target.value)} disabled={aiProvider !== 'custom'} />
+                  <Input id="api-url" placeholder="https://api.example.com/v1/analyze" value={apiUrl} onChange={e => setApiUrl(e.target.value)} />
                 </div>
               </div>
               <div>
                 <label htmlFor="model-name" className="text-sm font-medium">Model Name</label>
-                <Input id="model-name" placeholder="gpt-4o" value={modelName} onChange={e => setModelName(e.target.value)} disabled={aiProvider !== 'custom'} />
+                <Input id="model-name" placeholder="gpt-4o" value={modelName} onChange={e => setModelName(e.target.value)} />
               </div>
               <div className="flex items-center justify-end gap-2">
                 <div className="flex items-center gap-2 mr-auto">
@@ -361,11 +331,10 @@ export default function DemoData() {
                   {testStatus === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
                   {testMessage && <span className="text-sm text-red-500">{testMessage}</span>}
                 </div>
-                <Button variant="outline" onClick={handleTestConnection} disabled={testStatus === 'testing'}>
-                  {testStatus === 'testing' ? 'Testing...' : 'Test Connection'}
-                </Button>
                 <Button variant="outline" onClick={handleResetAiSettings}>Reset</Button>
-                <Button onClick={handleSaveAiSettings}>Save Settings</Button>
+                <Button onClick={handleSaveAiSettings} disabled={testStatus === 'testing'}>
+                  {testStatus === 'testing' ? 'Saving...' : 'Save Settings'}
+                </Button>
               </div>
             </div>
           </section>
