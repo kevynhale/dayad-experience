@@ -1,8 +1,5 @@
 import React, { useState, useRef, useLayoutEffect } from "react";
 import {
-  Phone,
-  PhoneIcon,
-  Inbox,
   Video,
   VideoIcon,
   Users,
@@ -19,6 +16,9 @@ import {
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { InboxSolidIcon } from "@/components/icons/InboxSolidIcon";
+import { PhoneIcon } from "@/components/icons/PhoneIcon";
+import { PhoneSolidIcon } from "@/components/icons/PhoneSolidIcon";
+import { InboxIcon } from "@/components/icons/InboxIcon";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -51,15 +51,15 @@ export function AppSideNav() {
   const NAV_ITEMS = [
     {
       label: t('appNav.phone'),
-      icon: Phone,
-      solidIcon: PhoneIcon,
+      icon: PhoneIcon,
+      solidIcon: PhoneSolidIcon,
       key: "phone",
       to: "/app/phone",
       match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
     },
     {
       label: t('appNav.inbox'),
-      icon: Inbox,
+      icon: InboxIcon,
       solidIcon: InboxSolidIcon,
       key: "inbox",
       to: "/app/inbox",
