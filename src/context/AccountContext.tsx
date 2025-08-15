@@ -40,7 +40,7 @@ type AccountContextType = {
   accounts: string[];
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
-   DemoData;
+  data: DemoData;
   resetAccountData: () => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
   switchIndustry: (industry: string) => void;
@@ -57,12 +57,14 @@ const getInitialRegion = () => {
 };
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
+  const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
+
   const [accounts, setAccounts] = useState<Account[]>(() => {
-    const faker = new Faker({ locale: [en] });
+    const initialRegion = getInitialRegion();
+    const faker = new Faker({ locale: [localeMap[initialRegion.fakerLocale as keyof typeof localeMap] || en] });
     return generateAccounts(faker);
   });
   const [currentAccountName, setCurrentAccountName] = useState<string>(accounts[0].name);
-  const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
 
   const [dataMap, setDataMap] = useState<Record<string, DemoData>>(() => {
     const map: Record<string, DemoData> = {};
@@ -99,16 +101,24 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     const newRegion = REGIONS.find(r => r.value === regionValue);
     if (newRegion) {
       setCurrentRegion(newRegion);
-      const account = accounts.find(acc => acc.name === currentAccountName);
-      const industry = account?.industry || INDUSTRIES[0];
-      setDataMap(prev => ({
-        ...prev,
-        [currentAccountName]: generateDemoData(currentAccountName + regionValue, fakerLocale, industry),
-      }));
       i18n.changeLanguage(lang);
+
+      const faker = new Faker({ locale: [localeMap[fakerLocale as keyof typeof localeMap] || en] });
+      const newAccounts = generateAccounts(faker);
+      setAccounts(newAccounts);
+
+      const newCurrentAccountName = newAccounts[0].name;
+      setCurrentAccountName(newCurrentAccountName);
+
+      const newDataMap: Record<string, DemoData> = {};
+      newAccounts.forEach((account) => {
+        newDataMap[account.name] = generateDemoData(account.name, fakerLocale, account.industry);
+      });
+      setDataMap(newDataMap);
+
       setKey(k => k + 1);
     }
-  }, [currentAccountName, accounts]);
+  }, []);
 
   const switchIndustry = useCallback((industry: string) => {
     setAccounts(prevAccounts =>
