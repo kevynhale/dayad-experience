@@ -181,11 +181,9 @@ export default function DemoData() {
                   <PopoverContent
                     onPointerDownOutside={(e) => e.preventDefault()}
                     className="w-[--radix-popover-trigger-width] p-0"
-                    // Render inline, not in portal
                     side="bottom"
                     align="start"
                     modal={false}
-                    forceMount
                   >
                     <div className="p-2">
                       <Input
@@ -220,15 +218,13 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Region</h3>
                 <p className="text-sm text-gray-500 mb-3">Generate localized data and set the application language.</p>
-                <Select value={region} onValueChange={handleRegionChange} modal={false} position="popper">
+                <Select value={region} onValueChange={handleRegionChange} modal={false}>
                   <SelectTrigger className="w-full h-11">
                     <SelectValue placeholder="Select region" />
                   </SelectTrigger>
                   <SelectContent
                     onPointerDownOutside={(e) => e.preventDefault()}
                     position="popper"
-                    // Render inline, not in portal
-                    forceMount
                   >
                     {REGIONS.map(r => (
                       <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
