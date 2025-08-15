@@ -124,6 +124,7 @@ export default function AllInboxes() {
       inboxId={item.inboxId}
       assignedUserId={item.assignedUser?.id}
       onBack={() => setSelectedId(null)}
+      messages={item.messages}
     />;
   }
 

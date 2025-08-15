@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import {
   User,
   ChevronDown,
@@ -19,12 +19,16 @@ import {
   HelpCircle,
   Link as LinkIcon,
   Code,
+  ChevronUp,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "@/pages/Inbox";
 import { formatPhoneNumber } from "@/lib/utils";
 import { useContainerWidth } from "@/hooks/use-container-width";
+import { Message } from "@/data/conversationModel";
+import { useUser } from "@/context/UserContext";
+import { UserType } from "@/data/initialModel";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -36,33 +40,97 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
+// Helper to group messages by date label
+function getDateLabel(date: Date, now: Date) {
+  const d = new Date(date);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const messageDateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.floor((today.getTime() - messageDateOnly.getTime()) / (1000 * 60 * 60 * 24));
+  
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  if (today.getFullYear() === d.getFullYear()) {
+    return d.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  }
+  return d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+}
+
+// --- Message Bubble Components ---
+
+const ContactMessage = ({ message, contactName }: { message: Message; contactName: string }) => (
+  <div className="flex items-start gap-3 mb-2">
+    <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-700 font-bold flex-shrink-0" style={{ width: 36, height: 36, fontSize: 16 }}>
+      <User className="w-5 h-5 text-gray-400" />
+    </span>
+    <div>
+      <div className="font-medium text-gray-900 text-sm mb-0.5">{contactName}</div>
+      <div className="bg-white rounded-xl px-4 py-2 text-base text-black shadow border border-gray-100 mb-1" style={{ maxWidth: 340 }}>
+        {message.text}
+      </div>
+      <div className="text-xs text-gray-500">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+    </div>
+  </div>
+);
+
+const UserMessage = ({ message, currentUser }: { message: Message; currentUser: UserType | null }) => {
+  const isCurrentUser = currentUser && message.userName === currentUser.name;
+  const displayName = isCurrentUser ? "You" : message.userName;
+
+  return (
+    <div className="flex items-start gap-3 mb-2 justify-end">
+      <div className="flex flex-col items-end">
+        <div className="font-medium text-gray-900 text-sm mb-0.5 text-right">{displayName}</div>
+        <div className="bg-green-100 rounded-xl px-4 py-2 text-base text-black shadow border border-green-200 mb-1" style={{ maxWidth: 340 }}>
+          {message.text}
+        </div>
+        <div className="text-xs text-gray-500 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+      </div>
+      <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-700 font-bold flex-shrink-0" style={{ width: 36, height: 36, fontSize: 16 }}>
+        {message.userAvatar ? <img src={message.userAvatar} alt={message.userName} className="w-full h-full rounded-full object-cover" /> : getInitials(message.userName || 'U')}
+      </span>
+    </div>
+  );
+};
+
+const SystemMessage = ({ message }: { message: Message }) => (
+  <div className="flex items-center justify-center my-4">
+    <span className="text-sm text-gray-500 text-center">
+      {message.text}
+      <span className="ml-2 text-xs text-gray-400">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+    </span>
+  </div>
+);
+
+
 export function ConversationContent({
   name = "test test",
   number = "+1 385-390-1421",
   inboxId,
   assignedUserId,
   onBack,
+  messages = [],
 }: {
   name?: string;
   number?: string;
   inboxId?: number;
   assignedUserId?: number;
   onBack?: () => void;
+  messages?: Message[];
 }) {
   const isMobile = useIsMobile();
   const { data } = useAccount();
   const { inboxes } = useInboxState();
+  const { currentUser } = useUser();
   const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
 
-  // Scroll to bottom on mount (for demo)
   const threadRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (threadRef.current) {
       threadRef.current.scrollTop = threadRef.current.scrollHeight;
     }
-  }, []);
+  }, [messages]);
 
-  // Editor state for demo
   const [input, setInput] = useState("");
 
   const inbox = inboxes.find(i => i.id === inboxId);
@@ -70,7 +138,6 @@ export function ConversationContent({
   const assignee = assignedUserId ? data.users.find(u => u.id === assignedUserId) : null;
   const channelNumber = inbox?.channels?.find((c: any) => c.type === 'phone')?.number || "+14387006367";
 
-  // Unread state for the header icon
   const [unread, setUnread] = useState(true);
 
   const formattedNumber = formatPhoneNumber(number);
@@ -79,16 +146,30 @@ export function ConversationContent({
   const showInboxName = headerWidth > 860;
   const showFullActions = headerWidth > 630;
 
+  const groupedMessages = useMemo(() => {
+    const groups: Record<string, Message[]> = {};
+    const now = new Date();
+    if (messages) {
+      for (const message of messages) {
+        const label = getDateLabel(message.timestamp, now);
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(message);
+      }
+    }
+    return groups;
+  }, [messages]);
+
+  const dateLabels = Object.keys(groupedMessages);
+
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-      {/* Cleaned up header */}
+      {/* Header */}
       <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
           <button onClick={onBack} className="mr-2 p-1">
             <ArrowLeft className="w-5 h-5" />
           </button>
         )}
-        {/* Avatar and name/number */}
         <span
           className="flex items-center justify-center rounded-full font-bold text-white mr-2 md:mr-4 flex-shrink-0"
           style={{
@@ -114,7 +195,6 @@ export function ConversationContent({
           <span className="text-sm text-gray-500 truncate">{formattedNumber}</span>
         </div>
         <div className="flex-1" />
-        {/* Queue name and assignee */}
         <div className="hidden lg:flex items-center gap-4">
           <div className="flex items-center gap-1 min-w-0">
             <Inbox className="w-4 h-4 text-black opacity-80 flex-shrink-0" />
@@ -142,7 +222,6 @@ export function ConversationContent({
             </div>
           )}
         </div>
-        {/* Actions and Close button */}
         <div className="hidden sm:flex items-center gap-0 ml-2 md:ml-4">
           {showFullActions ? (
             <>
@@ -192,13 +271,12 @@ export function ConversationContent({
           <MoreVertical className="w-5 h-5" />
         </div>
       </div>
-      {/* Thread (scrollable) */}
+      {/* Thread */}
       <div
         ref={threadRef}
         className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-white"
       >
         <div className="max-w-2xl mx-auto px-4 md:px-8 py-6">
-          {/* Title and intro */}
           <div className="flex items-center gap-4 mb-6">
             <span className="flex items-center justify-center rounded-full bg-gray-300 text-gray-700 font-bold" style={{ width: 44, height: 44, fontSize: 22 }}>
               {getInitials(name)}
@@ -206,64 +284,31 @@ export function ConversationContent({
             <div>
               <div className="text-3xl font-bold text-black">{name}</div>
               <div className="text-base text-gray-600 mt-1">
-                This is the start of messages between <b>{name}</b> and <b>{formatPhoneNumber("+14387006367")}</b> <span role="img" aria-label="wave">👋</span>
+                This is the start of messages between <b>{name}</b> and <b>{formatPhoneNumber(channelNumber)}</b> <span role="img" aria-label="wave">👋</span>
               </div>
             </div>
           </div>
-          {/* Date divider */}
-          <div className="flex items-center my-8">
-            <div className="flex-1 border-t border-gray-200" />
-            <span className="mx-4 text-gray-500 text-sm font-medium">Aug 1</span>
-            <div className="flex-1 border-t border-gray-200" />
-          </div>
-          {/* Message bubble */}
-          <div className="flex items-start gap-3 mb-2">
-            <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-700 font-bold" style={{ width: 36, height: 36, fontSize: 16 }}>
-              <User className="w-5 h-5 text-gray-400" />
-            </span>
-            <div>
-              <div className="font-medium text-gray-900 text-sm mb-0.5">{name}</div>
-              <div className="bg-white rounded-xl px-4 py-2 text-base text-black shadow border border-gray-100 mb-1" style={{ maxWidth: 340 }}>
-                yo!
+          {dateLabels.map(label => (
+            <React.Fragment key={label}>
+              <div className="flex items-center my-8">
+                <div className="flex-1 border-t border-gray-200" />
+                <span className="mx-4 text-gray-500 text-sm font-medium">{label}</span>
+                <div className="flex-1 border-t border-gray-200" />
               </div>
-              <div className="text-xs text-gray-500">1:13 PM</div>
-            </div>
-          </div>
-          {/* Date divider */}
-          <div className="flex items-center my-8">
-            <div className="flex-1 border-t border-gray-200" />
-            <span className="mx-4 text-gray-500 text-sm font-medium">Aug 8</span>
-            <div className="flex-1 border-t border-gray-200" />
-          </div>
-          {/* System note */}
-          <div className="flex items-center justify-center my-4">
-            <span className="text-sm text-gray-500">
-              This phone number and conversation were moved here from <span className="text-green-700 font-medium">Campaigns Chat Queue</span>
-              <span className="ml-2 text-xs text-gray-400">2:34 PM</span>
-              <span className="ml-1 inline-block align-middle">
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><rect width="16" height="16" rx="3" fill="#e5e7eb"/><path d="M8 12h8M12 8v8" stroke="#888" strokeWidth="2" strokeLinecap="round"/></svg>
-              </span>
-            </span>
-          </div>
-          {/* Date divider */}
-          <div className="flex items-center my-8">
-            <div className="flex-1 border-t border-gray-200" />
-            <span className="mx-4 text-gray-500 text-sm font-medium">Today</span>
-            <div className="flex-1 border-t border-gray-200" />
-          </div>
-          {/* System note */}
-          <div className="flex items-center justify-end my-4">
-            <span className="text-sm text-gray-500">
-              Conversation assigned to <b>you</b>
-              <span className="ml-2 text-xs text-gray-400">9:13 PM</span>
-              <span className="ml-1 inline-block align-middle">
-                <User className="w-4 h-4 text-gray-400" />
-              </span>
-            </span>
-          </div>
+              {groupedMessages[label].map(message => {
+                if (message.type === 'internal_note') {
+                  return <SystemMessage key={message.id} message={message} />;
+                }
+                if (message.sender === 'contact') {
+                  return <ContactMessage key={message.id} message={message} contactName={name} />;
+                }
+                return <UserMessage key={message.id} message={message} currentUser={currentUser} />;
+              })}
+            </React.Fragment>
+          ))}
         </div>
       </div>
-      {/* Editor area with "Replying from" and timestamp */}
+      {/* Editor */}
       <div className="px-4 pt-4 pb-4 bg-white">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-sm text-gray-600">
