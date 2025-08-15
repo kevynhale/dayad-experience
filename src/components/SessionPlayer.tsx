@@ -5,6 +5,8 @@ import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { Button } from './ui/button';
 import { X, Loader2, AlertTriangle } from 'lucide-react';
 import { AiApiSettings, testAiConnection, analyzeSession } from '@/lib/aiApi';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const AI_SETTINGS_KEY = 'aiApiSettings';
 
@@ -134,7 +136,9 @@ export function SessionPlayer() {
                 </div>
               )}
               {analysis && (
-                <div dangerouslySetInnerHTML={{ __html: analysis.replace(/\n/g, '<br />') }} />
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {analysis}
+                </ReactMarkdown>
               )}
             </div>
           </div>
