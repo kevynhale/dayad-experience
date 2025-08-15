@@ -11,6 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { showSuccess } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
+import { AiSettings } from '@/components/AiSettings';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -217,6 +218,8 @@ export default function DemoData() {
         </header>
 
         <main className="flex-1 p-8 overflow-y-auto space-y-10">
+          <AiSettings />
+
           {/* --- Session Recording Section --- */}
           <section>
             <h2 className="text-xl font-semibold mb-3">Session Recording</h2>
