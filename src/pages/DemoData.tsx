@@ -1,0 +1,238 @@
+import React, { useState, useMemo } from 'react';
+import { X, Search, Check, ChevronsUpDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { useAccount } from '@/context/AccountContext';
+import { useUser } from '@/context/UserContext';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+
+// Helper to get initials
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+const REGIONS = [
+  { value: 'us', label: 'United States (us)', lang: 'en' },
+  { value: 'es', label: 'Spain (es)', lang: 'es' },
+  { value: 'fr', label: 'France (fr)', lang: 'fr' },
+  { value: 'de', label: 'Germany (de)', lang: 'de' },
+];
+
+const ENGINES = [
+  {
+    key: 'inbox',
+    name: 'Inbox Engine',
+    description: 'Simulates incoming and outgoing conversations across various channels like SMS, email, and webchat. It intelligently assigns conversations to team members and generates realistic message threads based on inbox type (e.g., Sales, Support).',
+    defaultInterval: 5,
+  },
+  {
+    key: 'calls',
+    name: 'Call Simulation Engine',
+    description: 'Generates a history of incoming, outgoing, and missed calls. It also simulates live call events, such as an incoming call notification appearing in the app, to test real-time telephony features.',
+    defaultInterval: 15,
+  },
+  {
+    key: 'user_status',
+    name: 'User Status Engine',
+    description: 'Periodically updates the online status of various users in the account to simulate a live team environment. This helps in testing presence indicators and user availability features.',
+    defaultInterval: 2,
+  },
+];
+
+export default function DemoData() {
+  const navigate = useNavigate();
+  const { data, resetAccountData, switchUser, switchRegion } = useAccount();
+  const { currentUser } = useUser();
+  const [userSearch, setUserSearch] = useState('');
+  const [userOpen, setUserOpen] = useState(false);
+  const [region, setRegion] = useState('us');
+  const [engineStates, setEngineStates] = useState(() => {
+    const initialState: Record<string, { enabled: boolean; interval: number }> = {};
+    ENGINES.forEach(engine => {
+      initialState[engine.key] = { enabled: true, interval: engine.defaultInterval };
+    });
+    return initialState;
+  });
+
+  const users = data.users || [];
+
+  const sortedUsers = useMemo(() => {
+    if (!currentUser) return users;
+    return [
+      currentUser,
+      ...users.filter(u => u.id !== currentUser.id)
+    ];
+  }, [users, currentUser]);
+
+  const filteredUsers = sortedUsers.filter(user =>
+    user.name.toLowerCase().includes(userSearch.toLowerCase())
+  );
+
+  const handleRegionChange = (newRegionValue: string) => {
+    const newRegion = REGIONS.find(r => r.value === newRegionValue);
+    if (newRegion) {
+      setRegion(newRegion.value);
+      switchRegion(newRegion.value, newRegion.lang);
+    }
+  };
+
+  const handleEngineToggle = (key: string) => {
+    setEngineStates(prev => ({
+      ...prev,
+      [key]: { ...prev[key], enabled: !prev[key].enabled },
+    }));
+  };
+
+  const handleIntervalChange = (key: string, value: string) => {
+    const interval = parseInt(value, 10);
+    if (!isNaN(interval)) {
+      setEngineStates(prev => ({
+        ...prev,
+        [key]: { ...prev[key], interval },
+      }));
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
+      <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
+        <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
+          <h1 className="text-2xl font-bold">Demo Data Control Panel</h1>
+          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+            <X className="w-6 h-6" />
+          </button>
+        </header>
+
+        <main className="flex-1 p-8 overflow-y-auto space-y-10">
+          {/* --- Reset Section --- */}
+          <section>
+            <h2 className="text-xl font-semibold mb-3">Global Actions</h2>
+            <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
+              <div>
+                <h3 className="font-medium">Reset All Data</h3>
+                <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
+              </div>
+              <Button variant="destructive" onClick={resetAccountData}>Reset Data</Button>
+            </div>
+          </section>
+
+          {/* --- User & Region Section --- */}
+          <section>
+            <h2 className="text-xl font-semibold mb-3">Context Simulation</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <h3 className="font-medium mb-2">Current User</h3>
+                <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
+                <Popover open={userOpen} onOpenChange={setUserOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={userOpen}
+                      className="w-full justify-between h-11"
+                    >
+                      {currentUser ? (
+                        <div className="flex items-center gap-2">
+                          <Avatar className="w-6 h-6">
+                            <AvatarImage src={currentUser.avatar} />
+                            <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
+                          </Avatar>
+                          <span className="truncate">{currentUser.name}</span>
+                        </div>
+                      ) : "Select user..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                    <div className="p-2">
+                      <Input
+                        placeholder="Search users..."
+                        value={userSearch}
+                        onChange={(e) => setUserSearch(e.target.value)}
+                        className="mb-2"
+                      />
+                    </div>
+                    <div className="max-h-60 overflow-y-auto">
+                      {filteredUsers.map(user => (
+                        <button
+                          key={user.id}
+                          onClick={() => {
+                            switchUser(user.id);
+                            setUserOpen(false);
+                          }}
+                          className="w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-gray-100"
+                        >
+                          <Check className={`w-4 h-4 ${currentUser?.id === user.id ? 'opacity-100' : 'opacity-0'}`} />
+                          <Avatar className="w-6 h-6">
+                            <AvatarImage src={user.avatar} />
+                            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                          </Avatar>
+                          <span className="truncate">{user.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <h3 className="font-medium mb-2">Region</h3>
+                <p className="text-sm text-gray-500 mb-3">Generate localized data and set the application language.</p>
+                <Select value={region} onValueChange={handleRegionChange}>
+                  <SelectTrigger className="w-full h-11">
+                    <SelectValue placeholder="Select region" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REGIONS.map(r => (
+                      <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </section>
+
+          {/* --- Engines Section --- */}
+          <section>
+            <h2 className="text-xl font-semibold mb-3">Data Simulation Engines</h2>
+            <div className="space-y-4">
+              {ENGINES.map(engine => (
+                <div key={engine.key} className="p-4 border border-gray-200 rounded-lg">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-medium">{engine.name}</h3>
+                      <p className="text-sm text-gray-500 max-w-md mt-1">{engine.description}</p>
+                    </div>
+                    <Switch
+                      checked={engineStates[engine.key].enabled}
+                      onCheckedChange={() => handleEngineToggle(engine.key)}
+                    />
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-gray-100">
+                    <label className="flex items-center gap-3">
+                      <span className="text-sm font-medium">Run interval (minutes):</span>
+                      <Input
+                        type="number"
+                        value={engineStates[engine.key].interval}
+                        onChange={(e) => handleIntervalChange(engine.key, e.target.value)}
+                        className="w-24"
+                        disabled={!engineStates[engine.key].enabled}
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}

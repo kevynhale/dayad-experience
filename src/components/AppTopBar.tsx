@@ -1,9 +1,9 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X, Database } from "lucide-react";
 import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 
@@ -20,6 +20,7 @@ function ProfileDropdown({
   user: { name: string; avatar: string; online: boolean };
   accountName: string;
 }) {
+  const navigate = useNavigate();
   // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -93,6 +94,15 @@ function ProfileDropdown({
       <div className="border-t border-gray-200" />
       {/* Menu items */}
       <div className="flex flex-col px-0 py-0">
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+          onClick={() => { navigate('/demo-data'); onClose(); }}
+        >
+          <span className="flex-1 text-left">Demo Data</span>
+        </button>
         <button
           className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
           style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
