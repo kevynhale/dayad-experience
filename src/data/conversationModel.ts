@@ -100,7 +100,7 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
   
   const messages: Message[] = [];
   const messageCount = faker.number.int({ min: 3, max: 20 });
-  let lastSender: 'contact' | 'user' = 'contact';
+  let lastSender: 'contact' | 'user' = faker.helpers.arrayElement(['contact', 'user']);
 
   for (let i = 0; i < messageCount; i++) {
     const timestamp = faker.date.recent({ days: 30 - (messageCount - i) / 2 });
