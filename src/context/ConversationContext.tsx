@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { useUser } from "./UserContext";
 import { useAccount } from "./AccountContext";
-import { generateConversations, generateNextMessageWithAI } from "@/data/conversationModel";
+import { generateConversations } from "@/data/conversationModel";
+import { generateNextMessageWithAI } from "@/utils/ai";
 import { ConversationListItem, Message } from "@/components/ConversationLayout";
 import { faker } from "@faker-js/faker";
 import { showError } from "@/utils/toast";
