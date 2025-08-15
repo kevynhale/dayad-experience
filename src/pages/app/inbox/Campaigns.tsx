@@ -523,9 +523,9 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
   const selectedInbox = FROM_NUMBER_GROUPS.find(g => g.numbers.some(n => n.value === from));
 
   return (
-    <div className="grid grid-cols-2 gap-4 items-center justify-center px-8 py-12">
+    <div className="flex items-center justify-center px-8 py-12" style={{ gap: '15px' }}>
       {/* Left Column: Editor */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 max-w-lg">
         <h2 className="text-2xl font-bold">Write your message</h2>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
@@ -564,42 +564,46 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
             </PopoverContent>
           </Popover>
         </div>
-        <div className="border border-gray-300 rounded-lg p-3 flex flex-col">
-          <textarea
-            className="w-full border-0 outline-none resize-none text-base flex-1"
-            rows={5}
-            placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
-            value={message}
-            onChange={handleMessageChange}
-          />
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200">
-            <div className="flex items-center gap-2 text-gray-500">
-              <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-5 h-5" /></button>
-              <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-5 h-5" /></button>
-              <button className="p-1 rounded hover:bg-gray-100"><Code className="w-5 h-5" /></button>
-              <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-5 h-5" /></button>
-              <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-5 h-5" /></button>
-            </div>
-            <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-5 h-5 text-gray-500" /></button>
-          </div>
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="save-template"
-              checked={saveTemplate}
-              onChange={e => setSaveTemplate(e.target.checked)}
-              className="w-4 h-4"
+        <div className="border border-gray-300 rounded-lg flex flex-col">
+          <div className="p-3">
+            <textarea
+              className="w-full border-0 outline-none resize-none text-base flex-1"
+              rows={5}
+              placeholder="Craft a personal, engaging message for your campaign. Remember, shorter is better!"
+              value={message}
+              onChange={handleMessageChange}
             />
-            <label htmlFor="save-template">Save as a campaign template</label>
+            <div className="flex items-center justify-between mt-2">
+              <div className="flex items-center gap-2 text-gray-500">
+                <button className="p-1 rounded hover:bg-gray-100"><FileText className="w-4 h-4 text-green-700" /></button>
+                <button className="p-1 rounded hover:bg-gray-100"><LinkIcon className="w-4 h-4 text-green-700" /></button>
+                <button className="p-1 rounded hover:bg-gray-100"><Code className="w-4 h-4 text-green-700" /></button>
+                <button className="p-1 rounded hover:bg-gray-100"><HelpCircle className="w-4 h-4 text-green-700" /></button>
+                <button className="p-1 rounded hover:bg-gray-100"><Paperclip className="w-4 h-4 text-green-700" /></button>
+              </div>
+              <button className="p-1 rounded hover:bg-gray-100"><Smile className="w-4 h-4 text-green-700" /></button>
+            </div>
           </div>
-          <div className="flex items-center gap-2 text-gray-500">
-            <span>{message.length} characters</span>
-            <span>·</span>
-            <span>1 credit</span>
-            <HelpCircle className="w-4 h-4" />
-            <Badge className="bg-gray-200 text-gray-700">SMS</Badge>
+          <div className="bg-gray-50 p-3 rounded-b-lg border-t border-gray-300">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="save-template"
+                  checked={saveTemplate}
+                  onChange={e => setSaveTemplate(e.target.checked)}
+                  className="w-4 h-4 accent-green-600"
+                />
+                <label htmlFor="save-template">Save as a campaign template</label>
+              </div>
+              <div className="flex items-center gap-2 text-gray-500">
+                <span>{message.length} characters</span>
+                <span>·</span>
+                <span>1 credit</span>
+                <HelpCircle className="w-4 h-4" />
+                <Badge className="bg-green-100 text-green-700 border border-green-200">SMS</Badge>
+              </div>
+            </div>
           </div>
         </div>
         <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between text-sm">
