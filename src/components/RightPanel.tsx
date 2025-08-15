@@ -1,8 +1,10 @@
 import React from "react";
 import { ColumnSettingsPanel } from "@/components/ColumnSettingsPanel";
 
-type PanelMode = "table" | "setup" | "cart" | "notifications" | "help";
+type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot";
 type RightPanelType = PanelMode | null;
+
+type ColumnKey = "name" | "email" | "status" | "role" | "userGroups" | "capabilities" | "extension";
 
 type TablePanelProps = {
   onClose: () => void;
@@ -11,8 +13,8 @@ type TablePanelProps = {
   onReset?: () => void;
   density?: "comfortable" | "compact";
   onDensityChange?: (d: "comfortable" | "compact") => void;
-  columnOrder?: string[];
-  onColumnOrderChange?: (order: string[]) => void;
+  columnOrder?: ColumnKey[];
+  onColumnOrderChange?: (order: ColumnKey[]) => void;
   mode?: PanelMode;
 };
 
