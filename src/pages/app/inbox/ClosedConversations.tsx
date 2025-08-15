@@ -120,12 +120,8 @@ export default function ClosedConversations() {
   function renderConversation(item?: ConversationListItem) {
     if (!item) return null;
     return <ConversationContent 
-      name={item.name} 
-      number={item.number} 
-      inboxId={item.inboxId}
-      assignedUserId={item.assignedUser?.id}
+      item={item}
       onBack={() => setSelectedId(null)}
-      messages={item.messages}
     />;
   }
 

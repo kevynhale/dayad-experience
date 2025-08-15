@@ -8,7 +8,7 @@ export type Message = {
   sender: 'contact' | 'user' | 'system';
   userName?: string;
   userAvatar?: string;
-  type: 'incoming' | 'outgoing' | 'internal_note' | 'automated';
+  type: 'incoming' | 'outgoing' | 'internal_note' | 'automated' | 'system_close';
 };
 
 // Re-defining types here to avoid circular dependencies if imported from components
@@ -31,6 +31,8 @@ export type ConversationListItem = {
   attachment?: 'image' | 'file';
   messages: Message[];
   status: 'open' | 'closed';
+  closedBy?: string;
+  closedAt?: Date;
 };
 
 const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
@@ -231,6 +233,26 @@ export function generateConversations(
       if (indicesToClose.includes(index)) {
           conv.status = 'closed';
           conv.unread = false; // Closed conversations are not unread
+          
+          // Add closed info
+          const inbox = allInboxes.find(i => i.id === conv.inboxId);
+          const team = inbox ? inbox.team : [currentUser];
+          const closedByUser = faker.helpers.arrayElement(team);
+          conv.closedBy = closedByUser.name;
+          
+          const lastMessageTimestamp = conv.messages[conv.messages.length - 1].timestamp;
+          const closedAtDate = new Date(lastMessageTimestamp.getTime() + faker.number.int({ min: 1, max: 10 }) * 60000); // 1-10 mins after last message
+          conv.closedAt = closedAtDate;
+
+          conv.messages.push({
+              id: faker.string.uuid(),
+              text: `Conversation closed by ${closedByUser.name}`,
+              timestamp: closedAtDate,
+              sender: 'system',
+              userName: closedByUser.name,
+              userAvatar: closedByUser.avatar,
+              type: 'system_close',
+          });
       } else {
           conv.status = 'open';
       }
