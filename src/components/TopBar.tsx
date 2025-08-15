@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
+import { useUser } from "@/context/UserContext";
 import { useNavigate } from "react-router-dom";
 
 const pbxOptions = [
@@ -82,6 +83,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
+  const { currentUser } = useUser();
 
   // For navigation on account change
   const navigate = useNavigate();
@@ -122,11 +124,10 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     }
   }, [theme]);
 
-  // Hardcoded user info for demo
-  const user = {
-    name: "Kevyn Hale",
-    email: "kevyn.hale@goto.com",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+  const user = currentUser || {
+    name: "User",
+    email: "user@example.com",
+    avatar: "",
   };
 
   // Helper to handle icon click/toggle

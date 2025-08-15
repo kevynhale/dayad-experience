@@ -5,14 +5,18 @@ import InboxDetail from "./Inbox/InboxDetail";
 import EngageSettings from "./Inbox/EngageSettings";
 import ChatAssistants from "./Inbox/ChatAssistants";
 import React, { useState } from "react";
-import { INBOXES as INITIAL_INBOXES } from "@/components/InboxTable";
+import { useAccount } from "@/context/AccountContext";
 
 // Shared stateful layout for inboxes and detail
 const InboxLayout = () => {
-  // Shared inboxes state for all inbox pages
-  const [inboxes, setInboxes] = useState(() =>
-    INITIAL_INBOXES.map(i => ({ ...i, team: i.team.map(t => ({ ...t })) }))
-  );
+  const { data } = useAccount();
+  // Use inboxes from the account context
+  const [inboxes, setInboxes] = useState(data.inboxes || []);
+
+  // Update inboxes if account data changes
+  React.useEffect(() => {
+    setInboxes(data.inboxes || []);
+  }, [data.inboxes]);
 
   return (
     <div className="flex h-full min-h-0">

@@ -2,6 +2,7 @@ import { GoToLogo } from "@/components/GoToLogo";
 import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useAccount } from "@/context/AccountContext";
+import { useUser } from "@/context/UserContext";
 import { Link } from "react-router-dom";
 
 function ProfileDropdown({
@@ -147,6 +148,7 @@ function ProfileDropdown({
 
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
+  const { currentUser } = useUser();
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [hover, setHover] = useState(false);
@@ -183,11 +185,10 @@ export function AppTopBar() {
     return () => window.removeEventListener("mousedown", handle);
   }, [profileDropdownOpen]);
 
-  // Demo user/avatar
-  const user = {
-    name: "Kevyn Hale",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-    online: true,
+  const user = currentUser || {
+    name: "User",
+    avatar: "",
+    online: false,
   };
 
   // Button background: white by default, gray on hover or open
@@ -317,7 +318,7 @@ export function AppTopBar() {
             open={profileDropdownOpen}
             anchorRef={avatarRef}
             onClose={() => setProfileDropdownOpen(false)}
-            user={user}
+            user={{...user, online: true}}
             accountName={currentAccount}
           />
         </div>

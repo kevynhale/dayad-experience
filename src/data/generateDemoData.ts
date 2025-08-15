@@ -11,6 +11,8 @@ export type DemoData = {
   // Add more as needed
 };
 
+const CURRENT_USER_ID = 1;
+
 function randomNANPNumber() {
   const areaCodes = [
     212, 213, 305, 312, 323, 347, 408, 415, 416, 425, 480, 512, 602, 617, 650, 702, 703, 704, 718, 786, 801, 818, 832, 858, 905, 917, 929, 972, 980
@@ -57,6 +59,15 @@ export function generateDemoData(accountName: string): DemoData {
     team: faker.helpers.shuffle(users).slice(0, faker.number.int({ min: 2, max: 8 })),
   }));
 
+  // Ensure current user is in the first inbox's team
+  const currentUser = users.find(u => u.id === CURRENT_USER_ID);
+  if (currentUser && inboxes.length > 0) {
+      if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
+          inboxes[0].team.pop();
+          inboxes[0].team.push(currentUser);
+      }
+  }
+
   // Extensions
   const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
     extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
@@ -64,6 +75,20 @@ export function generateDemoData(accountName: string): DemoData {
     type: faker.helpers.arrayElement(["Direct extension", "Dial plan", "Ring group"]),
     omitFromDirectory: faker.datatype.boolean(),
   }));
+
+  // Ensure current user has a direct extension
+  const currentUserExtension = users.find(u => u.id === CURRENT_USER_ID)?.extension;
+  if (currentUserExtension) {
+      const hasExtension = extensions.some(ext => ext.extension === currentUserExtension && ext.type === "Direct extension");
+      if (!hasExtension) {
+          extensions.push({
+              extension: currentUserExtension,
+              name: users.find(u => u.id === CURRENT_USER_ID)?.name || 'Current User',
+              type: "Direct extension",
+              omitFromDirectory: false,
+          });
+      }
+  }
 
   // Dial plans (subset of extensions)
   const dialPlans = extensions
