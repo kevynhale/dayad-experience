@@ -4,7 +4,7 @@ import 'rrweb-player/dist/style.css';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { Button } from './ui/button';
 import { X, Loader2, AlertTriangle } from 'lucide-react';
-import { AiApiSettings, testAiConnection, analyzeSession } from '@/lib/aiApi';
+import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -20,7 +20,6 @@ export function SessionPlayer() {
   const [aiAvailable, setAiAvailable] = useState(false);
 
   useEffect(() => {
-    // Check for AI settings as soon as the component decides to play.
     const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
     if (savedSettings) {
       try {
@@ -38,7 +37,6 @@ export function SessionPlayer() {
     if (isPlaying && eventsToPlay.length > 0 && playerContainerRef.current) {
       const container = playerContainerRef.current;
 
-      // Cleanup previous instance
       if (playerInstance.current) {
         playerInstance.current.pause();
       }
@@ -46,7 +44,6 @@ export function SessionPlayer() {
         container.removeChild(container.firstChild);
       }
 
-      // Create new player instance that fills its container
       playerInstance.current = new rrwebPlayer({
         target: container,
         props: {
@@ -57,7 +54,6 @@ export function SessionPlayer() {
         },
       });
 
-      // AI Analysis logic
       const runAnalysis = async () => {
         try {
           const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
@@ -101,7 +97,7 @@ export function SessionPlayer() {
 
   return (
     <div className="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm flex items-center justify-center">
-      <div className="bg-white rounded-lg shadow-2xl p-4 relative flex gap-4 w-[95vw] h-[90vh]">
+      <div className="bg-white rounded-lg shadow-2xl p-4 relative flex gap-4 w-[95vw] h-[90vh] overflow-hidden">
         <Button
           variant="ghost"
           size="icon"
@@ -111,7 +107,9 @@ export function SessionPlayer() {
           <X className="w-5 h-5" />
         </Button>
         
-        <div ref={playerContainerRef} className="flex-1 h-full bg-gray-100 rounded-md"></div>
+        <div className="flex-1 h-full flex flex-col">
+          <div ref={playerContainerRef} className="flex-1 h-full bg-gray-100 rounded-md"></div>
+        </div>
 
         {aiAvailable && (
           <div className="w-1/3 h-full flex flex-col border-l border-gray-200 pl-4">
