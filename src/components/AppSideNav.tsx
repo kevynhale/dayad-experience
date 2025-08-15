@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from "react";
+import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import {
   Users,
   UsersIcon,
@@ -19,6 +19,7 @@ import { VideoIcon } from "@/components/icons/VideoIcon";
 import { VideoSolidIcon } from "@/components/icons/VideoSolidIcon";
 import { HeadphonesIcon } from "@/components/icons/HeadphonesIcon";
 import { HeadphonesSolidIcon } from "@/components/icons/HeadphonesSolidIcon";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -49,6 +50,13 @@ export function AppSideNav() {
   const menuPopoverRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (isMobile) {
+      setExpanded(false);
+    }
+  }, [isMobile]);
 
   const NAV_ITEMS = [
     {
@@ -357,51 +365,53 @@ export function AppSideNav() {
           )}
         </div>
         {/* Collapse button at the very bottom */}
-        <button
-          className={`
-            flex items-center relative w-full h-12 px-0
-            transition-colors
-            hover:bg-white/10
-            group
-          `}
-          onClick={() => setExpanded((v) => !v)}
-          aria-label="Collapse"
-          style={{
-            borderRadius: 0,
-            boxShadow: "none",
-            background: "transparent",
-            minHeight: 40,
-            paddingLeft: expanded ? 8 : 0,
-            paddingRight: expanded ? 8 : 0,
-          }}
-        >
-          <span
-            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center"
+        {!isMobile && (
+          <button
+            className={`
+              flex items-center relative w-full h-12 px-0
+              transition-colors
+              hover:bg-white/10
+              group
+            `}
+            onClick={() => setExpanded((v) => !v)}
+            aria-label="Collapse"
             style={{
-              minWidth: 24,
-              justifyContent: "flex-start",
+              borderRadius: 0,
+              boxShadow: "none",
+              background: "transparent",
+              minHeight: 40,
+              paddingLeft: expanded ? 8 : 0,
+              paddingRight: expanded ? 8 : 0,
             }}
           >
-            {expanded ? (
-              <ChevronLeft className="w-6 h-6 text-white" />
-            ) : (
-              <ChevronRight className="w-6 h-6 text-white" />
-            )}
-          </span>
-          {expanded && (
             <span
-              className="w-full text-white font-normal text-[15px] text-center"
+              className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center"
               style={{
-                margin: "0 auto",
-                pointerEvents: "none",
-                fontWeight: 400,
-                letterSpacing: "-0.01em",
+                minWidth: 24,
+                justifyContent: "flex-start",
               }}
             >
-              {t('appNav.collapse')}
+              {expanded ? (
+                <ChevronLeft className="w-6 h-6 text-white" />
+              ) : (
+                <ChevronRight className="w-6 h-6 text-white" />
+              )}
             </span>
-          )}
-        </button>
+            {expanded && (
+              <span
+                className="w-full text-white font-normal text-[15px] text-center"
+                style={{
+                  margin: "0 auto",
+                  pointerEvents: "none",
+                  fontWeight: 400,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                {t('appNav.collapse')}
+              </span>
+            )}
+          </button>
+        )}
       </div>
     </nav>
   );
