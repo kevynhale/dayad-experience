@@ -30,6 +30,7 @@ export type ConversationListItem = {
   lastMessageUser?: string;
   attachment?: 'image' | 'file';
   messages: Message[];
+  status: 'open' | 'closed';
 };
 
 const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
@@ -217,8 +218,23 @@ export function generateConversations(
       lastMessageUser: lastMessageFrom === 'user' ? 'You' : (lastMessageFrom === 'team' ? lastMessage.userName : undefined),
       attachment,
       messages,
+      status: 'open', // Default to open
     });
   }
+
+  // Randomly close 5-10 conversations
+  const closedCount = faker.number.int({ min: 5, max: 10 });
+  const shuffledIndices = faker.helpers.shuffle([...Array(conversations.length).keys()]);
+  const indicesToClose = shuffledIndices.slice(0, closedCount);
+
+  conversations.forEach((conv, index) => {
+      if (indicesToClose.includes(index)) {
+          conv.status = 'closed';
+          conv.unread = false; // Closed conversations are not unread
+      } else {
+          conv.status = 'open';
+      }
+  });
 
   return conversations;
 }

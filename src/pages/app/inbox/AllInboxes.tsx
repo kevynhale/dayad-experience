@@ -186,6 +186,7 @@ export default function AllInboxes() {
             inboxId: randomInbox.id,
             lastMessageFrom: 'contact',
             messages: [initialMessage],
+            status: 'open',
           };
           return [newConversation, ...prev];
         }
@@ -201,12 +202,14 @@ export default function AllInboxes() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const filteredConversations = useMemo(() => {
-    return conversations.filter(c => {
-      if (status === 'unread' && !c.unread) return false;
-      if (team.length > 0 && (!c.assignedUser || !team.includes(c.assignedUser.id.toString()))) return false;
-      if (inbox.length > 0 && !inbox.includes(c.inboxId.toString())) return false;
-      return true;
-    });
+    return conversations
+      .filter(c => c.status === 'open')
+      .filter(c => {
+        if (status === 'unread' && !c.unread) return false;
+        if (team.length > 0 && (!c.assignedUser || !team.includes(c.assignedUser.id.toString()))) return false;
+        if (inbox.length > 0 && !inbox.includes(c.inboxId.toString())) return false;
+        return true;
+      });
   }, [conversations, status, team, inbox]);
 
   const groupMap = groupConversations(filteredConversations);
