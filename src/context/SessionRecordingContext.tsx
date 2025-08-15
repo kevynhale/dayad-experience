@@ -41,9 +41,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       emit(event) {
         setEvents(prev => [...prev, event]);
       },
-      // Ensure data is not compressed
-      packFn: (event) => JSON.stringify(event),
-      unpackFn: (data) => JSON.parse(data as string),
     });
   }, []);
 

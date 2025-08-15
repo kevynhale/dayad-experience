@@ -108,7 +108,7 @@ export function SessionPlayer() {
         </Button>
         
         <div className="flex-1 h-full flex flex-col">
-          <div ref={playerContainerRef} className="flex-1 h-full bg-gray-100 rounded-md"></div>
+          <div ref={playerContainerRef} className="flex-1 h-full bg-gray-100 rounded-md overflow-hidden"></div>
         </div>
 
         {aiAvailable && (
