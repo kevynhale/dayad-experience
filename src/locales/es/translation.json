@@ -1,27 +1,4 @@
 {
-  "demoData": {
-    "groupNames": [
-      "Administradores",
-      "Soporte",
-      "Ventas",
-      "Control de Calidad",
-      "Gerentes",
-      "Desarrolladores"
-    ],
-    "roles": [
-      { "name": "Superadministrador", "system": true, "description": "Todos los permisos, incluida la gestión de otros administradores." },
-      { "name": "Administrador", "system": true, "description": "Todos los permisos, excepto la gestión de otros administradores y la información de facturación." },
-      { "name": "Miembro", "system": true, "description": "Usuario final. No puede acceder a la consola de administración." },
-      { "name": "Servicio al Cliente", "system": false, "description": "Maneja el soporte al cliente." },
-      { "name": "Probador de CC", "system": false, "description": "Aseguramiento de la calidad y pruebas." }
-    ],
-    "inboxNames": [
-      "Soporte", "Ventas", "Éxito del Cliente", "Facturación", "Soporte Técnico", "Consultas Generales",
-      "Clientes VIP", "Marketing", "Comentarios de Productos", "Incorporación", "Renovaciones", "Escaladas",
-      "Devoluciones", "Asociaciones", "Prensa", "Legal", "RRHH", "Reclutamiento", "Soporte TI", "Administración",
-      "Logística", "Adquisiciones", "Cumplimiento", "Eventos", "Solicitudes de Demostración", "Gestión de Cuentas"
-    ]
-  },
   "nav": {
     "home": "Inicio",
     "people": "Personas",
@@ -31,30 +8,14 @@
     "locations": "Ubicaciones",
     "phoneSystem": "Sistema telefónico",
     "jiveBilling": "Facturación de Jive",
-    "settings": "Ajustes",
+    "settings": "Configuración",
     "collapse": "Contraer"
-  },
-  "appNav": {
-    "phone": "Teléfono",
-    "inbox": "Bandeja de entrada",
-    "meetings": "Reuniones",
-    "contacts": "Contactos",
-    "contactCenter": "Centro de contacto",
-    "webinars": "Seminarios web",
-    "analytics": "Analítica",
-    "collapse": "Contraer",
-    "administration": "Administración",
-    "web": "Web",
-    "billing": "Facturación",
-    "goToMeeting": "GoTo Meeting",
-    "integrations": "Integraciones",
-    "goToWebinar": "GoTo Webinar"
   },
   "homeTertiary": {
     "home": "Inicio",
     "products": "Productos",
     "phoneSystemOrders": "Pedidos del sistema telefónico",
-    "systemHealth": "Salud del sistema",
+    "systemHealth": "Estado del sistema",
     "reports": "Informes",
     "activity": "Actividad",
     "integrations": "Integraciones",
@@ -68,12 +29,12 @@
     "rolesAndPermissions": "Roles y permisos",
     "contacts": "Contactos",
     "contactGroups": "Grupos de contactos",
-    "customFields": "Campos personalizados"
+    "customFields": "Campos Personalizados"
   },
   "inboxTertiary": {
     "inbox": "Bandeja de entrada",
     "inboxes": "Bandejas de entrada",
-    "engageSettings": "Ajustes de Engage",
+    "engageSettings": "Configuración de Engage",
     "chatAssistants": "Asistentes de chat"
   },
   "digitalWorkforceTertiary": {
@@ -90,15 +51,15 @@
     "paymentOptions": "Opciones de pago"
   },
   "settingsTertiary": {
-    "settings": "Ajustes",
-    "settingsTemplates": "Plantillas de ajustes",
+    "settings": "Configuración",
+    "settingsTemplates": "Plantillas de configuración",
     "capabilities": "Capacidades",
     "phones": "Teléfonos",
     "meetings": "Reuniones",
     "rooms": "Salas",
     "engage": "Engage",
     "account": "Cuenta",
-    "accountSettings": "Ajustes de la cuenta"
+    "accountSettings": "Configuración de la cuenta"
   },
   "phoneSystemTertiary": {
     "phoneSystem": "Sistema telefónico",
@@ -128,7 +89,7 @@
     "flags": "Banderas",
     "surveys": "Encuestas",
     "users": "Usuarios",
-    "generalSettings": "Ajustes generales",
+    "generalSettings": "Configuración general",
     "advanced": "Avanzado",
     "extensionMappings": "Asignaciones de extensiones",
     "networkAccess": "Acceso a la red",
@@ -136,50 +97,24 @@
     "registrationProxies": "Proxies de registro",
     "sipTrunks": "Troncales SIP"
   },
-  "inbox": {
-    "search": "Buscar...",
-    "selected": "{{count}} seleccionados",
-    "selectAll": "Seleccionar todos los {{count}}",
-    "clear": "Limpiar",
-    "inboxes": "Bandejas de entrada",
-    "createInbox": "Crear bandeja de entrada",
-    "name": "Nombre",
-    "channels": "Canales",
-    "inboxTeam": "Equipo de la bandeja de entrada",
-    "noItems": "-",
-    "phoneNumbersCount": "{{count}} números de teléfono",
-    "noInboxesFound": "No se encontraron bandejas de entrada.",
-    "rowsPerPage": "Filas por página",
-    "pageRange": "{{start}} - {{end}} de {{total}}",
-    "pageInfo": "Página {{page}}/{{pageCount}}"
-  },
-  "inboxApp": {
-    "inspector": {
-      "inbox": "Bandeja de entrada",
-      "settings": "Ajustes",
-      "newMessage": "Nuevo mensaje",
-      "moreNewMessageOptions": "Más opciones de nuevo mensaje",
-      "newCampaign": "Nueva campaña",
-      "directChat": "Chat directo",
-      "teamChat": "Chat de equipo",
-      "allInboxes": "Todas las bandejas de entrada",
-      "closedConversations": "Conversaciones cerradas",
-      "campaigns": "Campañas",
-      "directChats": "Chats directos",
-      "teamChats": "Chats de equipo",
-      "favorites": "Favoritos",
-      "collapse": "Contraer",
-      "expand": "Expandir",
-      "unassigned": "Sin asignar",
-      "assignedToMe": "Asignado a mí",
-      "assignedToOthers": "Asignado a otros",
-      "myUnreads": "Mis no leídos",
-      "favoritesPlaceholder": "Tus contactos favoritos aparecerán aquí",
-      "version": "GoTo 0.679.3"
-    }
+  "appNav": {
+    "phone": "Teléfono",
+    "inbox": "Bandeja de entrada",
+    "meetings": "Reuniones",
+    "contacts": "Contactos",
+    "contactCenter": "Centro de contacto",
+    "webinars": "Seminarios web",
+    "analytics": "Analítica",
+    "collapse": "Contraer",
+    "administration": "Administración",
+    "web": "Web",
+    "billing": "Facturación",
+    "goToMeeting": "GoTo Meeting",
+    "integrations": "Integraciones",
+    "goToWebinar": "GoTo Webinar"
   },
   "settings": {
-    "title": "Ajustes",
+    "title": "Configuración",
     "general": "General",
     "capabilities": "Capacidades",
     "inspector": {
@@ -195,9 +130,9 @@
     },
     "calendar": {
       "title": "Calendario",
-      "description": "Conecta tu calendario para sincronizar reuniones y contactos.",
+      "description": "Conecta tu calendario para actualizar automáticamente tu estado según tus eventos.",
       "office365Title": "Calendario de Office 365",
-      "office365Description": "Conectado como kevyn.hale@goto.com",
+      "office365Description": "Conectado",
       "disconnect": "Desconectar",
       "googleTitle": "Calendario de Google",
       "googleDescription": "No conectado",
@@ -205,18 +140,51 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "description": "Personaliza cómo se ve GoTo en tu dispositivo.",
+      "description": "Personaliza el aspecto de tu aplicación.",
       "light": "Claro",
       "dark": "Oscuro",
       "system": "Sistema"
     },
     "language": {
       "title": "Idioma",
-      "description": "Elige el idioma que quieres usar en GoTo.",
+      "description": "Elige el idioma para la aplicación.",
       "selectPlaceholder": "Selecciona un idioma",
       "en-us": "Inglés (EE. UU.)",
       "es-es": "Español (España)",
       "pt-br": "Portugués (Brasil)"
+    }
+  },
+  "engageSettings": {
+    "title": "Configuración de Engage",
+    "tabs": {
+      "general": "General",
+      "variables": "Variables",
+      "usersRoles": "Usuarios y roles"
+    },
+    "general": {
+      "complianceTitle": "Cumplimiento de campañas y opción de exclusión",
+      "complianceDescription": "Esta configuración se aplica solo a las campañas. Los mensajes que envíes directamente desde la Bandeja de entrada no se verán afectados.",
+      "includeCompanyLabel": "Incluir el nombre de mi empresa",
+      "includeCompanyDescription": "Identifíquese al inicio de los mensajes de la campaña utilizando la variable del nombre de su empresa.",
+      "includeOptOutLabel": "Incluir un mensaje de exclusión",
+      "optOutPlaceholder": "Agregar un mensaje de exclusión",
+      "optOutDescription": "Si los contactos responden con alguna de estas palabras clave, ya no recibirán campañas: STOP, END, CANCEL, UNSUBSCRIBE o QUIT. Asegúrese de incluir una en su mensaje. Por ejemplo: Responda STOP para darse de baja.",
+      "sendConfirmationLabel": "Enviar una confirmación cuando un contacto se da de baja",
+      "complianceBanner": "Es su responsabilidad cumplir con las leyes aplicables, incluidas las leyes que pueden requerir que identifique a su empresa e incluya una forma para que los destinatarios se den de baja de futuros mensajes.",
+      "messageAssistantTitle": "Asistente de mensajes",
+      "messageAssistantLabel": "Habilitar el Asistente de mensajes para campañas",
+      "messageAssistantDescription": "Reciba una advertencia si su mensaje de campaña corre el riesgo de ser bloqueado por los operadores. Sujeto a los",
+      "goToAiTerms": "Términos de IA de GoTo",
+      "baseMessage": "Gracias por su reciente compra. Use el código de promoción para obtener un 25% de descuento en su próximo pedido. ABC123.",
+      "companyNamePrefix": "Este es el nombre: "
+    },
+    "variables": {
+      "title": "Variables",
+      "description": "Esta es la página de Variables."
+    },
+    "usersRoles": {
+      "title": "Usuarios y roles",
+      "description": "Esta es la página de Usuarios y roles."
     }
   }
 }

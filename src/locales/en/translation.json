@@ -1,27 +1,4 @@
 {
-  "demoData": {
-    "groupNames": [
-      "Administrators",
-      "Support",
-      "Sales",
-      "QA",
-      "Managers",
-      "Developers"
-    ],
-    "roles": [
-      { "name": "Super admin", "system": true, "description": "All permissions, including managing other admins." },
-      { "name": "Admin", "system": true, "description": "All permissions, except managing other admins and managing billing information." },
-      { "name": "Member", "system": true, "description": "End user. Cannot access admin console." },
-      { "name": "Customer Service", "system": false, "description": "Handles customer support." },
-      { "name": "QA Tester", "system": false, "description": "Quality assurance and testing." }
-    ],
-    "inboxNames": [
-      "Support", "Sales", "Customer Success", "Billing", "Tech Support", "General Inquiries",
-      "VIP Clients", "Marketing", "Product Feedback", "Onboarding", "Renewals", "Escalations",
-      "Returns", "Partnerships", "Press", "Legal", "HR", "Recruiting", "IT Helpdesk", "Admin",
-      "Logistics", "Procurement", "Compliance", "Events", "Demo Requests", "Account Management"
-    ]
-  },
   "nav": {
     "home": "Home",
     "people": "People",
@@ -30,25 +7,9 @@
     "devices": "Devices",
     "locations": "Locations",
     "phoneSystem": "Phone system",
-    "jiveBilling": "Jive Billing",
+    "jiveBilling": "Jive billing",
     "settings": "Settings",
     "collapse": "Collapse"
-  },
-  "appNav": {
-    "phone": "Phone",
-    "inbox": "Inbox",
-    "meetings": "Meetings",
-    "contacts": "Contacts",
-    "contactCenter": "Contact Center",
-    "webinars": "Webinars",
-    "analytics": "Analytics",
-    "collapse": "Collapse",
-    "administration": "Administration",
-    "web": "Web",
-    "billing": "Billing",
-    "goToMeeting": "GoTo Meeting",
-    "integrations": "Integrations",
-    "goToWebinar": "GoTo Webinar"
   },
   "homeTertiary": {
     "home": "Home",
@@ -74,7 +35,7 @@
     "inbox": "Inbox",
     "inboxes": "Inboxes",
     "engageSettings": "Engage settings",
-    "chatAssistants": "Chat Assistants"
+    "chatAssistants": "Chat assistants"
   },
   "digitalWorkforceTertiary": {
     "digitalWorkforce": "Digital Workforce",
@@ -119,12 +80,12 @@
     "directories": "Directories",
     "paging": "Paging",
     "smsCompliance": "SMS compliance",
-    "contactCenter": "Contact Center",
+    "contactCenter": "Contact center",
     "dashboard": "Dashboard",
     "callQueues": "Call queues",
     "inboxes": "Inboxes",
     "outboundQueues": "Outbound queues",
-    "chatAssistants": "Chat Assistants",
+    "chatAssistants": "Chat assistants",
     "flags": "Flags",
     "surveys": "Surveys",
     "users": "Users",
@@ -136,47 +97,21 @@
     "registrationProxies": "Registration proxies",
     "sipTrunks": "SIP trunks"
   },
-  "inbox": {
-    "search": "Search...",
-    "selected": "{{count}} selected",
-    "selectAll": "Select all {{count}}",
-    "clear": "Clear",
-    "inboxes": "Inboxes",
-    "createInbox": "Create inbox",
-    "name": "Name",
-    "channels": "Channels",
-    "inboxTeam": "Inbox team",
-    "noItems": "-",
-    "phoneNumbersCount": "{{count}} phone numbers",
-    "noInboxesFound": "No inboxes found.",
-    "rowsPerPage": "Rows per page",
-    "pageRange": "{{start}} - {{end}} of {{total}}",
-    "pageInfo": "Page {{page}}/{{pageCount}}"
-  },
-  "inboxApp": {
-    "inspector": {
-      "inbox": "Inbox",
-      "settings": "Settings",
-      "newMessage": "New message",
-      "moreNewMessageOptions": "More new message options",
-      "newCampaign": "New campaign",
-      "directChat": "Direct chat",
-      "teamChat": "Team chat",
-      "allInboxes": "All inboxes",
-      "closedConversations": "Closed conversations",
-      "campaigns": "Campaigns",
-      "directChats": "Direct chats",
-      "teamChats": "Team chats",
-      "favorites": "Favorites",
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "unassigned": "Unassigned",
-      "assignedToMe": "Assigned to me",
-      "assignedToOthers": "Assigned to others",
-      "myUnreads": "My unreads",
-      "favoritesPlaceholder": "Your favorite contacts will appear here",
-      "version": "GoTo 0.679.3"
-    }
+  "appNav": {
+    "phone": "Phone",
+    "inbox": "Inbox",
+    "meetings": "Meetings",
+    "contacts": "Contacts",
+    "contactCenter": "Contact Center",
+    "webinars": "Webinars",
+    "analytics": "Analytics",
+    "collapse": "Collapse",
+    "administration": "Administration",
+    "web": "Web",
+    "billing": "Billing",
+    "goToMeeting": "GoTo Meeting",
+    "integrations": "Integrations",
+    "goToWebinar": "GoTo Webinar"
   },
   "settings": {
     "title": "Settings",
@@ -195,9 +130,9 @@
     },
     "calendar": {
       "title": "Calendar",
-      "description": "Connect your calendar to sync meetings and contacts.",
+      "description": "Connect your calendar to automatically update your status based on your events.",
       "office365Title": "Office 365 Calendar",
-      "office365Description": "Connected as kevyn.hale@goto.com",
+      "office365Description": "Connected",
       "disconnect": "Disconnect",
       "googleTitle": "Google Calendar",
       "googleDescription": "Not connected",
@@ -205,18 +140,51 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Customize how GoTo looks on your device.",
+      "description": "Customize the look and feel of your app.",
       "light": "Light",
       "dark": "Dark",
       "system": "System"
     },
     "language": {
       "title": "Language",
-      "description": "Choose the language you want to use in GoTo.",
+      "description": "Choose the language for the application.",
       "selectPlaceholder": "Select a language",
       "en-us": "English (US)",
       "es-es": "Spanish (Spain)",
       "pt-br": "Portuguese (Brazil)"
+    }
+  },
+  "engageSettings": {
+    "title": "Engage settings",
+    "tabs": {
+      "general": "General",
+      "variables": "Variables",
+      "usersRoles": "Users & roles"
+    },
+    "general": {
+      "complianceTitle": "Campaign compliance and opt-out",
+      "complianceDescription": "These settings apply only to campaigns. Messages you send directly from Inbox are not affected.",
+      "includeCompanyLabel": "Include my company name",
+      "includeCompanyDescription": "Identify yourself at the start of campaign messages using your company name variable.",
+      "includeOptOutLabel": "Include an opt-out message",
+      "optOutPlaceholder": "Add an opt-out message",
+      "optOutDescription": "If contacts reply with any of these keywords, they will no longer receive campaigns: STOP, END, CANCEL, UNSUBSCRIBE, or QUIT. Be sure to include one in your message. For example: Reply STOP to opt out.",
+      "sendConfirmationLabel": "Send a confirmation when a contact opts out",
+      "complianceBanner": "It's your responsibility to comply with applicable laws, including laws that may require you to identify your company and include a way for recipients to opt out of future messages.",
+      "messageAssistantTitle": "Message Assistant",
+      "messageAssistantLabel": "Enable Message assistant for campaigns",
+      "messageAssistantDescription": "Receive a warning if your campaign message risks being blocked by carriers. Subject to",
+      "goToAiTerms": "GoTo AI Terms",
+      "baseMessage": "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123.",
+      "companyNamePrefix": "This is the name : "
+    },
+    "variables": {
+      "title": "Variables",
+      "description": "This is the Variables page."
+    },
+    "usersRoles": {
+      "title": "Users & roles",
+      "description": "This is the Users & roles page."
     }
   }
 }
