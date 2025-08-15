@@ -11,6 +11,7 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
+import { CampaignProvider } from "@/context/CampaignContext";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -79,32 +80,34 @@ function AppLayout() {
 }
 
 const AppPage = () => (
-  <Routes>
-    <Route path="app" element={<AppLayout />}>
-      <Route index element={<Navigate to="phone" replace />} />
-      <Route path="phone/*" element={<Phone />} />
-      {/* Redirect /app/inbox to /app/inbox/all-inboxes (absolute path to avoid double inbox) */}
-      <Route path="inbox" element={<Navigate to="/app/inbox/all-inboxes" replace />} />
-      {/* Campaigns and campaign creation subpages */}
-      <Route path="inbox/campaigns/*" element={<CampaignsPageRoutes />} />
-      <Route path="inbox/campaigns/:id" element={<CampaignDetail />} />
-      {/* Flattened App Inbox subpages */}
-      <Route path="inbox/all-inboxes" element={<AllInboxes />} />
-      <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
-      <Route path="inbox/direct-chats" element={<DirectChats />} />
-      <Route path="inbox/team-chats" element={<TeamChats />} />
-      {/* Fallback: default AppInbox page */}
-      <Route path="inbox/*" element={<AppInbox />} />
-      <Route path="meetings/*" element={<AppMeetings />} />
-      <Route path="engage/*" element={<AppEngage />} />
-      <Route path="contacts/*" element={<AppContacts />} />
-      <Route path="contact-center/*" element={<AppContactCenter />} />
-      <Route path="webinars/*" element={<AppWebinars />} />
-      <Route path="analytics/*" element={<AppAnalytics />} />
-      <Route path="settings/*" element={<AppSettings />} />
-      <Route path="*" element={<AppHome />} />
-    </Route>
-  </Routes>
+  <CampaignProvider>
+    <Routes>
+      <Route path="app" element={<AppLayout />}>
+        <Route index element={<Navigate to="phone" replace />} />
+        <Route path="phone/*" element={<Phone />} />
+        {/* Redirect /app/inbox to /app/inbox/all-inboxes (absolute path to avoid double inbox) */}
+        <Route path="inbox" element={<Navigate to="/app/inbox/all-inboxes" replace />} />
+        {/* Campaigns and campaign creation subpages */}
+        <Route path="inbox/campaigns/*" element={<CampaignsPageRoutes />} />
+        <Route path="inbox/campaigns/:id" element={<CampaignDetail />} />
+        {/* Flattened App Inbox subpages */}
+        <Route path="inbox/all-inboxes" element={<AllInboxes />} />
+        <Route path="inbox/closed-conversations" element={<ClosedConversations />} />
+        <Route path="inbox/direct-chats" element={<DirectChats />} />
+        <Route path="inbox/team-chats" element={<TeamChats />} />
+        {/* Fallback: default AppInbox page */}
+        <Route path="inbox/*" element={<AppInbox />} />
+        <Route path="meetings/*" element={<AppMeetings />} />
+        <Route path="engage/*" element={<AppEngage />} />
+        <Route path="contacts/*" element={<AppContacts />} />
+        <Route path="contact-center/*" element={<AppContactCenter />} />
+        <Route path="webinars/*" element={<AppWebinars />} />
+        <Route path="analytics/*" element={<AppAnalytics />} />
+        <Route path="settings/*" element={<AppSettings />} />
+        <Route path="*" element={<AppHome />} />
+      </Route>
+    </Routes>
+  </CampaignProvider>
 );
 
 export default AppPage;

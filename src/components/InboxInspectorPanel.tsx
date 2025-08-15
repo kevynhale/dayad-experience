@@ -21,7 +21,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { useInboxState } from "@/pages/Inbox";
+import { useCampaigns } from "@/context/CampaignContext";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -115,7 +115,7 @@ export function InboxInspectorPanel() {
   const location = useLocation();
   const { currentUser } = useUser();
   const { data } = useAccount();
-  const { campaigns, setCampaigns } = useInboxState();
+  const { campaigns, setCampaigns } = useCampaigns();
 
   const staticFilters = [
     {
