@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Routes, Route, Navigate, useParams, useLocation, Link } from "react-router-dom";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { useInboxState } from "../../Inbox";
+import { useCampaigns } from "@/context/CampaignContext";
 
 // --- Campaign type ---
 type Campaign = {
@@ -412,7 +412,7 @@ function CampaignStepPage({
 }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { campaigns, setCampaigns } = useInboxState();
+  const { campaigns, setCampaigns } = useCampaigns();
   // Find campaign by id
   const campaign = campaigns.find(c => c.id === id);
 
@@ -628,7 +628,7 @@ function MessageStep({ campaign, setCampaigns }: { campaign: Campaign; setCampai
 
 // --- Main Campaigns List Page ---
 function CampaignsListPage() {
-  const { campaigns, setCampaigns } = useInboxState();
+  const { campaigns, setCampaigns } = useCampaigns();
   const [tab, setTab] = useState<"campaigns" | "templates">("campaigns");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Any");
@@ -1086,11 +1086,9 @@ function CampaignsListPage() {
 
 // --- Main Export: Handles routing for campaign wizard steps ---
 export default function CampaignsPageRoutes() {
-  const { campaigns, setCampaigns } = useInboxState();
-
   return (
     <Routes>
-      <Route path="/" element={<CampaignsListPage campaigns={campaigns} setCampaigns={setCampaigns} />} />
+      <Route path="/" element={<CampaignsListPage />} />
       <Route path=":id/message" element={<CampaignStepPage step="message" />} />
       <Route path=":id/recipients" element={<CampaignStepPage step="recipients" />} />
       <Route path=":id/schedule" element={<CampaignStepPage step="schedule" />} />
