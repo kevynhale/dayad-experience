@@ -193,11 +193,13 @@ export default function ClosedConversations() {
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
           <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
             {item.lastTime}
-            <span className="ml-2 flex items-center" style={{ height: 16 }}>
-              <ChannelIcon channel={item.channel} />
-              <AssignedUserAvatar assignedUser={item.assignedUser} />
-            </span>
           </span>
+          <div className="flex items-center gap-1 mt-auto">
+            <span className="flex items-center" style={{ height: 16 }}>
+              <ChannelIcon channel={item.channel} />
+            </span>
+            <AssignedUserAvatar assignedUser={item.assignedUser} />
+          </div>
         </div>
       </li>
     );

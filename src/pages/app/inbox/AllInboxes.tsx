@@ -243,44 +243,40 @@ export default function AllInboxes() {
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
-          <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
-            {/* On hover: hide timestamp, show action icon to the left of channel icon */}
+          <div className="flex items-center" style={{ minHeight: 24 }}>
             {isHovered ? (
-              <>
-                <button
-                  type="button"
-                  aria-label={item.unread ? "Mark as read" : "Mark as unread"}
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleToggleUnread(item.id);
-                  }}
-                  className={`flex items-center justify-center transition ${!canToggleUnread ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    minWidth: 16,
-                    minHeight: 16,
-                    marginRight: 4,
-                    background: "#fff",
-                    border: "1px solid #e5e7eb",
-                    borderRadius: 5,
-                    boxShadow: "0 4px 16px 0 rgba(60,60,60,0.13), 0 1.5px 4px 0 rgba(60,60,60,0.10)",
-                    padding: 0,
-                  }}
-                  tabIndex={0}
-                  disabled={!canToggleUnread}
-                >
-                  {item.unread ? (
-                    <Mail className="w-4 h-4 text-gray-700" />
-                  ) : (
-                    <MailOpen className="w-4 h-4 text-gray-700" />
-                  )}
-                </button>
-              </>
+              <button
+                type="button"
+                aria-label={item.unread ? "Mark as read" : "Mark as unread"}
+                onClick={e => {
+                  e.stopPropagation();
+                  handleToggleUnread(item.id);
+                }}
+                className={`flex items-center justify-center transition ${!canToggleUnread ? 'opacity-50 cursor-not-allowed' : ''}`}
+                style={{
+                  width: 24,
+                  height: 24,
+                  minWidth: 16,
+                  minHeight: 16,
+                  background: "#fff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: 5,
+                  boxShadow: "0 4px 16px 0 rgba(60,60,60,0.13), 0 1.5px 4px 0 rgba(60,60,60,0.10)",
+                  padding: 0,
+                }}
+                tabIndex={0}
+                disabled={!canToggleUnread}
+              >
+                {item.unread ? (
+                  <Mail className="w-4 h-4 text-gray-700" />
+                ) : (
+                  <MailOpen className="w-4 h-4 text-gray-700" />
+                )}
+              </button>
             ) : (
-              timeDisplay
+              <span className="text-xs text-gray-500">{timeDisplay}</span>
             )}
-          </span>
+          </div>
           <div className="flex items-center gap-1 mt-auto">
             <TooltipProvider>
               <Tooltip>
