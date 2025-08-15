@@ -23,6 +23,7 @@ import { useAccount } from "@/context/AccountContext";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useCampaigns } from "@/context/CampaignContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
+import { generateConversations } from "@/data/conversationModel";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -33,8 +34,8 @@ function UnreadBadge({ count }: { count: number }) {
         minWidth: 22,
         height: 22,
         fontSize: 13,
-        background: "#f3f4f6",
-        color: "#6b7280",
+        background: "#fff",
+        color: "#000",
         padding: "0 8px",
         lineHeight: "22px",
         border: "none",
@@ -117,7 +118,26 @@ export function InboxInspectorPanel() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { campaigns, setCampaigns } = useCampaigns();
-  const { resetFilters, setMyUnreadsFilter } = useInboxFilter();
+  const { resetFilters, setMyUnreadsFilter, setInbox } = useInboxFilter();
+
+  const unreadCounts = React.useMemo(() => {
+    if (!currentUser || !data.inboxes) return {};
+    
+    const conversations = generateConversations(currentUser, data.inboxes);
+    const counts: Record<string, number> = {};
+
+    data.inboxes.forEach((inbox: any) => {
+      counts[`inbox-${inbox.id}`] = conversations.filter(
+        c => c.inboxId === inbox.id && c.unread
+      ).length;
+    });
+
+    counts['my-unreads'] = conversations.filter(c => 
+      c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
+    ).length;
+
+    return counts;
+  }, [currentUser, data.inboxes]);
 
   const staticFilters = [
     {
@@ -142,7 +162,7 @@ export function InboxInspectorPanel() {
       key: "my-unreads",
       label: "My unreads",
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
-      unread: 9, // Mock count
+      unread: unreadCounts['my-unreads'] || 0,
       action: setMyUnreadsFilter,
     },
   ];
@@ -157,7 +177,11 @@ export function InboxInspectorPanel() {
             key: `inbox-${inbox.id}`,
             label: inbox.name,
             icon: <InboxIcon className="w-3.5 h-3.5" color="#222" />,
-            unread: Math.floor(Math.random() * 5), // Mock unread count
+            unread: unreadCounts[`inbox-${inbox.id}`] || 0,
+            action: () => {
+              resetFilters();
+              setInbox([inbox.id.toString()]);
+            },
           }))
       : [];
 
@@ -469,6 +493,10 @@ export function InboxInspectorPanel() {
                           paddingTop: 4,
                           paddingBottom: 4,
                           userSelect: "none",
+                          background: isChildSelected ? '#e5e7eb' : 'transparent',
+                          margin: '2px -8px 2px -32px',
+                          paddingLeft: '32px',
+                          paddingRight: '8px',
                         }}
                         tabIndex={0}
                         onClick={() => {

@@ -1,5 +1,6 @@
 import React from "react";
 import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
+import { useInboxFilter } from "@/context/InboxFilterContext";
 
 export type ConversationListItem = {
   id: string;
@@ -111,12 +112,9 @@ export function ConversationLayout({
 }: ConversationLayoutProps) {
   const [search, setSearch] = React.useState("");
   const [sortDesc, setSortDesc] = React.useState(true);
+  const { status, team, inbox, resetFilters } = useInboxFilter();
 
-  // For demo: filter state (not functional, just for reset icon)
-  const [filterState, setFilterState] = React.useState(0);
-  function handleResetFilters() {
-    setFilterState(f => f + 1);
-  }
+  const isFiltered = status !== 'all' || team.length > 0 || inbox.length > 0;
 
   const filteredMap: typeof groupMap = {};
   groups.forEach((g) => {
@@ -163,17 +161,17 @@ export function ConversationLayout({
           <button
             type="button"
             aria-label="Reset filters"
-            onClick={handleResetFilters}
-            className="flex items-center justify-center rounded-full hover:bg-gray-200 transition p-0.5 mr-1"
+            onClick={resetFilters}
+            className={`flex items-center justify-center rounded-full hover:bg-gray-200 transition p-0.5 mr-1 ${isFiltered ? 'text-black' : 'text-gray-300 cursor-not-allowed'}`}
             style={{
               width: 22,
               height: 22,
               minWidth: 22,
               minHeight: 22,
               marginRight: 2,
-              color: "#b0b0b0",
             }}
             tabIndex={0}
+            disabled={!isFiltered}
           >
             <RotateCcw className="w-5 h-5" />
           </button>

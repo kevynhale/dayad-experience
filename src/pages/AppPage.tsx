@@ -84,7 +84,7 @@ const AppPage = () => (
   <CampaignProvider>
     <InboxFilterProvider>
       <Routes>
-        <Route path="app" element={<AppLayout />}>
+        <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="phone" replace />} />
           <Route path="phone/*" element={<Phone />} />
           {/* Redirect /app/inbox to /app/inbox/all-inboxes (absolute path to avoid double inbox) */}
