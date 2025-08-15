@@ -1,7 +1,19 @@
-import React from "react";
-import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw, Image as ImageIcon } from "lucide-react";
+import React, { useRef, useEffect, useState } from "react";
+import {
+  MessageSquare,
+  ChevronDown,
+  Users,
+  Search,
+  Mail,
+  MessageCircle,
+  Smartphone,
+  Facebook,
+  Plus,
+  RotateCcw,
+  Image as ImageIcon,
+} from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 
 export type ConversationListItem = {
   id: string;
@@ -146,11 +158,14 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       {showList && (
         <div
-          className="flex flex-col min-w-[340px] max-w-[400px] w-full md:w-[380px] h-full px-3"
+          className="flex flex-col h-full px-1.5"
           style={{
             background: BG_GRAY,
             maxHeight: "calc(100vh - 46px)",
             height: "calc(100vh - 46px)",
+            width: '100%',
+            maxWidth: 'calc(100vw - 270px - 144px)',
+            minWidth: '340px',
           }}
         >
           {/* Filter bar with reset icon */}
@@ -319,7 +334,7 @@ export function ConversationLayout({
       {showConversation && (
         <div
           className="flex-1 min-w-0 flex flex-col h-full"
-          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 12 : 0, paddingLeft: 12 }}
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 0, paddingLeft: 6 }}
         >
           {!selectedId ? (
             <div className="flex flex-1 items-center justify-center">
