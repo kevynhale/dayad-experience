@@ -6,10 +6,12 @@ import { InfoBanner } from "@/components/InfoBanner";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { useEngageSettings, EngageSettingsType } from "@/context/EngageSettingsContext";
 import { SaveChangesFooter } from "@/components/SaveChangesFooter";
+import { useTranslation } from "react-i18next";
 
 const EngageSettingsGeneral = () => {
   const { settings, setSettings } = useEngageSettings();
   const [draftSettings, setDraftSettings] = useState<EngageSettingsType>(settings);
+  const { t } = useTranslation();
 
   useEffect(() => {
     setDraftSettings(settings);
@@ -29,11 +31,11 @@ const EngageSettingsGeneral = () => {
     setDraftSettings(prev => ({ ...prev, [field]: value }));
   };
 
-  const baseMessage = "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123.";
+  const baseMessage = t('engageSettings.general.baseMessage');
   
   let finalMessage = baseMessage;
   if (draftSettings.includeCompany) {
-    finalMessage = `This is the name : ${finalMessage}`;
+    finalMessage = `${t('engageSettings.general.companyNamePrefix')}${finalMessage}`;
   }
   if (draftSettings.includeOptOut && draftSettings.optOutMessage) {
     finalMessage = `${finalMessage}\n${draftSettings.optOutMessage}`;
@@ -48,43 +50,43 @@ const EngageSettingsGeneral = () => {
           <div className="lg:col-span-2 space-y-8">
             {/* Campaign compliance and opt-out */}
             <section>
-              <h2 className="text-2xl font-bold mb-2">Campaign compliance and opt-out</h2>
-              <p className="text-gray-600 mb-6">
-                These settings apply only to campaigns. Messages you send directly from Inbox are not affected.
+              <h2 className="text-2xl font-bold mb-2">{t('engageSettings.general.complianceTitle')}</h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                {t('engageSettings.general.complianceDescription')}
               </p>
 
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label htmlFor="include-company" className="font-medium text-black">Include my company name</label>
-                    <p className="text-sm text-gray-500">Identify yourself at the start of campaign messages using your <span className="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">company name</span> variable.</p>
+                    <label htmlFor="include-company" className="font-medium text-black dark:text-white">{t('engageSettings.general.includeCompanyLabel')}</label>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t('engageSettings.general.includeCompanyDescription')}</p>
                   </div>
                   <Switch id="include-company" checked={draftSettings.includeCompany} onCheckedChange={(v) => handleChange('includeCompany', v)} />
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <label htmlFor="include-opt-out" className="font-medium text-black">Include an opt-out message</label>
+                    <label htmlFor="include-opt-out" className="font-medium text-black dark:text-white">{t('engageSettings.general.includeOptOutLabel')}</label>
                   </div>
                   <Switch id="include-opt-out" checked={draftSettings.includeOptOut} onCheckedChange={(v) => handleChange('includeOptOut', v)} />
                 </div>
                 
                 <div>
                   <Textarea
-                    placeholder="Add an opt-out message"
+                    placeholder={t('engageSettings.general.optOutPlaceholder')}
                     value={draftSettings.optOutMessage}
                     onChange={(e) => handleChange('optOutMessage', e.target.value)}
                     className="min-h-[80px]"
                     disabled={!draftSettings.includeOptOut}
                   />
-                  <p className="text-xs text-gray-500 mt-2">
-                    If contacts reply with any of these keywords, they will no longer receive campaigns: STOP, END, CANCEL, UNSUBSCRIBE, or QUIT. Be sure to include one in your message. For example: Reply STOP to opt out.
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    {t('engageSettings.general.optOutDescription')}
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <label htmlFor="send-confirmation" className="font-medium text-black">Send a confirmation when a contact opts out</label>
+                    <label htmlFor="send-confirmation" className="font-medium text-black dark:text-white">{t('engageSettings.general.sendConfirmationLabel')}</label>
                   </div>
                   <Switch id="send-confirmation" checked={draftSettings.sendConfirmation} onCheckedChange={(v) => handleChange('sendConfirmation', v)} />
                 </div>
@@ -100,17 +102,17 @@ const EngageSettingsGeneral = () => {
               </div>
               
               <InfoBanner className="mt-6">
-                It's your responsibility to comply with applicable laws, including laws that may require you to identify your company and include a way for recipients to opt out of future messages.
+                {t('engageSettings.general.complianceBanner')}
               </InfoBanner>
             </section>
 
             {/* Message Assistant */}
             <section>
-              <h2 className="text-2xl font-bold mb-2">Message Assistant</h2>
+              <h2 className="text-2xl font-bold mb-2">{t('engageSettings.general.messageAssistantTitle')}</h2>
               <div className="flex items-center justify-between">
                 <div>
-                  <label htmlFor="message-assistant" className="font-medium text-black">Enable Message assistant for campaigns</label>
-                  <p className="text-sm text-gray-500">Receive a warning if your campaign message risks being blocked by carriers. Subject to <a href="#" className="text-blue-600 underline">GoTo AI Terms</a>.</p>
+                  <label htmlFor="message-assistant" className="font-medium text-black dark:text-white">{t('engageSettings.general.messageAssistantLabel')}</label>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('engageSettings.general.messageAssistantDescription')} <a href="#" className="text-blue-600 underline">{t('engageSettings.general.goToAiTerms')}</a>.</p>
                 </div>
                 <Switch id="message-assistant" checked={draftSettings.messageAssistant} onCheckedChange={(v) => handleChange('messageAssistant', v)} />
               </div>
@@ -132,32 +134,39 @@ const EngageSettingsGeneral = () => {
   );
 };
 
-const EngageSettingsVariables = () => (
-  <div className="p-8">
-    <h2 className="text-2xl font-bold">Variables</h2>
-    <p className="text-gray-600 mt-2">This is the Variables page.</p>
-  </div>
-);
+const EngageSettingsVariables = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="p-8">
+      <h2 className="text-2xl font-bold">{t('engageSettings.variables.title')}</h2>
+      <p className="text-gray-600 dark:text-gray-400 mt-2">{t('engageSettings.variables.description')}</p>
+    </div>
+  );
+};
 
-const EngageSettingsUsersRoles = () => (
-  <div className="p-8">
-    <h2 className="text-2xl font-bold">Users & roles</h2>
-    <p className="text-gray-600 mt-2">This is the Users & roles page.</p>
-  </div>
-);
+const EngageSettingsUsersRoles = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="p-8">
+      <h2 className="text-2xl font-bold">{t('engageSettings.usersRoles.title')}</h2>
+      <p className="text-gray-600 dark:text-gray-400 mt-2">{t('engageSettings.usersRoles.description')}</p>
+    </div>
+  );
+};
 
 const EngageSettings = () => {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col h-full">
-      <div className="px-8 pt-8">
-        <h1 className="text-3xl font-bold">Engage settings</h1>
+    <div className="flex flex-col h-full bg-white dark:bg-gray-900 text-black dark:text-white">
+      <div className="px-8 pt-8 pb-4">
+        <h1 className="text-3xl font-bold">{t('engageSettings.title')}</h1>
       </div>
       <Tabs defaultValue="general" className="w-full flex flex-col flex-1">
-        <div className="px-8 border-b border-gray-200">
+        <div className="px-8 border-b border-gray-200 dark:border-gray-700">
           <TabsList className="bg-transparent p-0">
-            <TabsTrigger value="general" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">General</TabsTrigger>
-            <TabsTrigger value="variables" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">Variables</TabsTrigger>
-            <TabsTrigger value="users-roles" className="text-base px-0 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:text-gray-500">Users & roles</TabsTrigger>
+            <TabsTrigger value="general" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black dark:data-[state=active]:text-white data-[state=inactive]:text-gray-500 dark:data-[state=inactive]:text-gray-400">{t('engageSettings.tabs.general')}</TabsTrigger>
+            <TabsTrigger value="variables" className="text-base px-0 mr-8 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black dark:data-[state=active]:text-white data-[state=inactive]:text-gray-500 dark:data-[state=inactive]:text-gray-400">{t('engageSettings.tabs.variables')}</TabsTrigger>
+            <TabsTrigger value="users-roles" className="text-base px-0 pb-3 rounded-none data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black dark:data-[state=active]:text-white data-[state=inactive]:text-gray-500 dark:data-[state=inactive]:text-gray-400">{t('engageSettings.tabs.usersRoles')}</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="general" className="flex-1 flex flex-col">

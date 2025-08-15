@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { useAccount } from './AccountContext';
 
 export type EngageSettingsType = {
   includeCompany: boolean;
@@ -9,13 +10,50 @@ export type EngageSettingsType = {
   messageAssistant: boolean;
 };
 
-const defaultSettings: EngageSettingsType = {
-  includeCompany: true,
-  includeOptOut: true,
-  optOutMessage: "Reply STOP to opt out.",
-  sendConfirmation: true,
-  confirmationMessage: "You have been unsubscribed. You will not receive any more messages from this number.",
-  messageAssistant: true,
+const industryMessages: Record<string, { optOut: string; confirmation: string }> = {
+  Tech: {
+    optOut: "Reply STOP to unsubscribe from tech updates.",
+    confirmation: "You've been unsubscribed from our tech mailing list. You won't receive further messages.",
+  },
+  Healthcare: {
+    optOut: "Reply STOP to opt out of appointment reminders.",
+    confirmation: "You have been unsubscribed from appointment reminders. Please contact our office directly for scheduling.",
+  },
+  Finance: {
+    optOut: "Reply STOP to stop receiving financial alerts.",
+    confirmation: "You have been unsubscribed from financial alerts. Your account remains active.",
+  },
+  Retail: {
+    optOut: "Reply STOP to end promotional messages.",
+    confirmation: "You're unsubscribed from our deals! You'll miss out on future offers, but you can resubscribe anytime.",
+  },
+  Manufacturing: {
+    optOut: "Reply STOP to cancel supply chain notifications.",
+    confirmation: "You have been unsubscribed from supply chain notifications.",
+  },
+  Automotive: {
+    optOut: "Reply STOP to unsubscribe from service reminders.",
+    confirmation: "You will no longer receive service reminders from us. Drive safely!",
+  },
+  Dentistry: {
+    optOut: "Reply STOP to opt out of dental appointment reminders.",
+    confirmation: "You have been unsubscribed from our dental reminders. We look forward to seeing you at your next appointment!",
+  },
+  Default: {
+    optOut: "Reply STOP to opt out.",
+    confirmation: "You have been unsubscribed. You will not receive any more messages from this number.",
+  }
+};
+
+const getInitialSettings = (industry: string): EngageSettingsType => {
+  const messages = industryMessages[industry] || industryMessages.Default;
+  return {
+    includeCompany: true,
+    includeOptOut: true,
+    optOutMessage: messages.optOut,
+    confirmationMessage: messages.confirmation,
+    messageAssistant: true,
+  };
 };
 
 type EngageSettingsContextType = {
@@ -26,7 +64,12 @@ type EngageSettingsContextType = {
 const EngageSettingsContext = createContext<EngageSettingsContextType | undefined>(undefined);
 
 export function EngageSettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<EngageSettingsType>(defaultSettings);
+  const { data } = useAccount();
+  const [settings, setSettings] = useState<EngageSettingsType>(() => getInitialSettings(data.industry));
+
+  useEffect(() => {
+    setSettings(getInitialSettings(data.industry));
+  }, [data.industry]);
 
   return (
     <EngageSettingsContext.Provider value={{ settings, setSettings }}>
