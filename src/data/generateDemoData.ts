@@ -1,4 +1,5 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
+import i18n from "@/i18n";
 
 export type DemoData = {
   users: any[];
@@ -50,13 +51,19 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
 
+  // Get translated data from i18n resources
+  const lang = i18n.language;
+  const groupNames = i18n.t('demoData.groupNames', { lng: lang, returnObjects: true }) as string[];
+  const rolesData = i18n.t('demoData.roles', { lng: lang, returnObjects: true }) as { name: string; system: boolean; description: string }[];
+  const INBOX_NAMES = i18n.t('demoData.inboxNames', { lng: lang, returnObjects: true }) as string[];
+
   // Users
   const users = Array.from({ length: faker.number.int({ min: 30, max: 60 }) }).map((_, i) => ({
     id: i + 1,
     name: faker.person.fullName(),
     email: faker.internet.email(),
     status: faker.helpers.arrayElement(["Active", "Inactive", "Invite sent", "No products"]),
-    role: faker.helpers.arrayElement(["Super admin", "Admin", "Member", "Support", "QA"]),
+    role: faker.helpers.arrayElement(rolesData.map(r => r.name)), // Use translated role names
     userGroups: [],
     products: [],
     capabilities: [],
@@ -65,7 +72,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   }));
 
   // User groups
-  const groupNames = ["Administrators", "Support", "Sales", "QA", "Managers", "Developers"];
   const userGroups = groupNames.map((name, i) => ({
     id: i + 1,
     name,
@@ -106,13 +112,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     }));
 
   // Roles
-  const roles = [
-    { name: "Super admin", system: true, description: "All permissions" },
-    { name: "Admin", system: true, description: "Most permissions" },
-    { name: "Member", system: true, description: "End user" },
-    { name: "Support", system: false, description: "Support staff" },
-    { name: "QA", system: false, description: "Quality assurance" },
-  ];
+  const roles = rolesData;
 
   // Assign userGroups to users
   users.forEach(user => {
@@ -158,19 +158,13 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       id: i + 1,
       number,
       name,
-      callerId: Math.random() < 0.5 ? "-" : ["Honest Don's", "CCO", "Rene B", "Main Office"][Math.floor(Math.random() * 4)],
+      callerId: Math.random() < 0.5 ? "-" : faker.company.name(),
       type: "2-way",
       routeTo,
     };
   });
 
   // Inboxes
-  const INBOX_NAMES = [
-    "Support", "Sales", "Customer Success", "Billing", "Tech Support", "General Inquiries",
-    "VIP Clients", "Marketing", "Product Feedback", "Onboarding", "Renewals", "Escalations",
-    "Returns", "Partnerships", "Press", "Legal", "HR", "Recruiting", "IT Helpdesk", "Admin",
-    "Logistics", "Procurement", "Compliance", "Events", "Demo Requests", "Account Management",
-  ];
   const inboxCount = faker.number.int({ min: 5, max: 15 });
   const usedNames = new Set();
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);

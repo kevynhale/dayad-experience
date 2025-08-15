@@ -1,14 +1,37 @@
 {
+  "demoData": {
+    "groupNames": [
+      "Administradores",
+      "Soporte",
+      "Ventas",
+      "Control de Calidad",
+      "Gerentes",
+      "Desarrolladores"
+    ],
+    "roles": [
+      { "name": "Superadministrador", "system": true, "description": "Todos los permisos, incluida la gestión de otros administradores." },
+      { "name": "Administrador", "system": true, "description": "Todos los permisos, excepto la gestión de otros administradores y la información de facturación." },
+      { "name": "Miembro", "system": true, "description": "Usuario final. No puede acceder a la consola de administración." },
+      { "name": "Servicio al Cliente", "system": false, "description": "Maneja el soporte al cliente." },
+      { "name": "Probador de CC", "system": false, "description": "Aseguramiento de la calidad y pruebas." }
+    ],
+    "inboxNames": [
+      "Soporte", "Ventas", "Éxito del Cliente", "Facturación", "Soporte Técnico", "Consultas Generales",
+      "Clientes VIP", "Marketing", "Comentarios de Productos", "Incorporación", "Renovaciones", "Escaladas",
+      "Devoluciones", "Asociaciones", "Prensa", "Legal", "RRHH", "Reclutamiento", "Soporte TI", "Administración",
+      "Logística", "Adquisiciones", "Cumplimiento", "Eventos", "Solicitudes de Demostración", "Gestión de Cuentas"
+    ]
+  },
   "nav": {
     "home": "Inicio",
     "people": "Personas",
     "inbox": "Bandeja de entrada",
-    "digitalWorkforce": "Fuerza de Trabajo Digital",
+    "digitalWorkforce": "Fuerza de trabajo digital",
     "devices": "Dispositivos",
     "locations": "Ubicaciones",
-    "phoneSystem": "Sistema Telefónico",
-    "jiveBilling": "Facturación Jive",
-    "settings": "Configuración",
+    "phoneSystem": "Sistema telefónico",
+    "jiveBilling": "Facturación de Jive",
+    "settings": "Ajustes",
     "collapse": "Contraer"
   },
   "appNav": {
@@ -16,57 +39,16 @@
     "inbox": "Bandeja de entrada",
     "meetings": "Reuniones",
     "contacts": "Contactos",
-    "contactCenter": "Contact Center",
-    "webinars": "Webinars",
-    "analytics": "Análisis",
+    "contactCenter": "Centro de contacto",
+    "webinars": "Seminarios web",
+    "analytics": "Analítica",
+    "collapse": "Contraer",
     "administration": "Administración",
     "web": "Web",
     "billing": "Facturación",
     "goToMeeting": "GoTo Meeting",
     "integrations": "Integraciones",
-    "goToWebinar": "GoTo Webinar",
-    "collapse": "Contraer"
-  },
-  "settings": {
-    "title": "Configuración",
-    "general": "General",
-    "capabilities": "Capacidades",
-    "inspector": {
-      "calendar": "Calendario",
-      "appearance": "Apariencia",
-      "schedule": "Horario",
-      "keyboardShortcuts": "Atajos de teclado",
-      "language": "Idioma",
-      "inbox": "Bandeja de entrada",
-      "meetings": "Reuniones",
-      "analytics": "Análisis",
-      "phone": "Teléfono"
-    },
-    "calendar": {
-      "title": "Calendario",
-      "description": "Sincroniza tu calendario para ver las próximas reuniones y actualizar tu estado de presencia.",
-      "office365Title": "Office 365",
-      "office365Description": "Conectado como kevyn.hale@goto.com",
-      "googleTitle": "Google",
-      "googleDescription": "No conectado",
-      "disconnect": "Desconectar",
-      "connect": "Conectar"
-    },
-    "appearance": {
-      "title": "Apariencia",
-      "description": "Personaliza la apariencia de la aplicación. Esto se sincronizará en todas tus cuentas.",
-      "light": "Claro",
-      "dark": "Oscuro",
-      "system": "Sistema"
-    },
-    "language": {
-      "title": "Idioma",
-      "description": "Elige el idioma que quieres usar en la aplicación.",
-      "selectPlaceholder": "Selecciona un idioma",
-      "en-us": "Inglés (EE. UU.)",
-      "es-es": "Español (España)",
-      "pt-br": "Portugués (Brasil)"
-    }
+    "goToWebinar": "GoTo Webinar"
   },
   "homeTertiary": {
     "home": "Inicio",
@@ -84,16 +66,18 @@
     "users": "Usuarios",
     "userGroups": "Grupos de usuarios",
     "rolesAndPermissions": "Roles y permisos",
-    "contacts": "Contactos"
+    "contacts": "Contactos",
+    "contactGroups": "Grupos de contactos",
+    "customFields": "Campos personalizados"
   },
   "inboxTertiary": {
     "inbox": "Bandeja de entrada",
     "inboxes": "Bandejas de entrada",
-    "engageSettings": "Configuración de Engage",
+    "engageSettings": "Ajustes de Engage",
     "chatAssistants": "Asistentes de chat"
   },
   "digitalWorkforceTertiary": {
-    "digitalWorkforce": "Fuerza de Trabajo Digital",
+    "digitalWorkforce": "Fuerza de trabajo digital",
     "gettingStartedGuide": "Guía de inicio",
     "aiReceptionists": "Recepcionistas de IA",
     "resources": "Recursos",
@@ -106,18 +90,18 @@
     "paymentOptions": "Opciones de pago"
   },
   "settingsTertiary": {
-    "settings": "Configuración",
-    "settingsTemplates": "Plantillas de configuración",
+    "settings": "Ajustes",
+    "settingsTemplates": "Plantillas de ajustes",
     "capabilities": "Capacidades",
     "phones": "Teléfonos",
     "meetings": "Reuniones",
     "rooms": "Salas",
     "engage": "Engage",
     "account": "Cuenta",
-    "accountSettings": "Configuración de la cuenta"
+    "accountSettings": "Ajustes de la cuenta"
   },
   "phoneSystemTertiary": {
-    "phoneSystem": "Sistema Telefónico",
+    "phoneSystem": "Sistema telefónico",
     "phoneNumbers": "Números de teléfono",
     "extensionsOverview": "Resumen de extensiones",
     "callReports": "Informes de llamadas",
@@ -133,10 +117,10 @@
     "schedules": "Horarios",
     "audioLibrary": "Biblioteca de audio",
     "directories": "Directorios",
-    "paging": "Paging",
+    "paging": "Paginación",
     "smsCompliance": "Cumplimiento de SMS",
-    "contactCenter": "Contact Center",
-    "dashboard": "Panel",
+    "contactCenter": "Centro de contacto",
+    "dashboard": "Tablero",
     "callQueues": "Colas de llamadas",
     "inboxes": "Bandejas de entrada",
     "outboundQueues": "Colas de salida",
@@ -144,7 +128,7 @@
     "flags": "Banderas",
     "surveys": "Encuestas",
     "users": "Usuarios",
-    "generalSettings": "Configuración general",
+    "generalSettings": "Ajustes generales",
     "advanced": "Avanzado",
     "extensionMappings": "Asignaciones de extensiones",
     "networkAccess": "Acceso a la red",
@@ -153,9 +137,8 @@
     "sipTrunks": "Troncales SIP"
   },
   "inbox": {
-    "search": "Buscar",
-    "selected": "{{count}} seleccionado",
-    "selected_plural": "{{count}} seleccionados",
+    "search": "Buscar...",
+    "selected": "{{count}} seleccionados",
     "selectAll": "Seleccionar todos los {{count}}",
     "clear": "Limpiar",
     "inboxes": "Bandejas de entrada",
@@ -168,12 +151,12 @@
     "noInboxesFound": "No se encontraron bandejas de entrada.",
     "rowsPerPage": "Filas por página",
     "pageRange": "{{start}} - {{end}} de {{total}}",
-    "pageInfo": "Página {{page}} de {{pageCount}}"
+    "pageInfo": "Página {{page}}/{{pageCount}}"
   },
   "inboxApp": {
     "inspector": {
       "inbox": "Bandeja de entrada",
-      "settings": "Configuración",
+      "settings": "Ajustes",
       "newMessage": "Nuevo mensaje",
       "moreNewMessageOptions": "Más opciones de nuevo mensaje",
       "newCampaign": "Nueva campaña",
@@ -184,15 +167,56 @@
       "campaigns": "Campañas",
       "directChats": "Chats directos",
       "teamChats": "Chats de equipo",
+      "favorites": "Favoritos",
+      "collapse": "Contraer",
+      "expand": "Expandir",
       "unassigned": "Sin asignar",
       "assignedToMe": "Asignado a mí",
       "assignedToOthers": "Asignado a otros",
       "myUnreads": "Mis no leídos",
-      "favorites": "Favoritos",
       "favoritesPlaceholder": "Tus contactos favoritos aparecerán aquí",
-      "version": "Bandeja de entrada v0.668.2",
-      "collapse": "Contraer",
-      "expand": "Expandir"
+      "version": "GoTo 0.679.3"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "general": "General",
+    "capabilities": "Capacidades",
+    "inspector": {
+      "calendar": "Calendario",
+      "appearance": "Apariencia",
+      "schedule": "Horario",
+      "keyboardShortcuts": "Atajos de teclado",
+      "language": "Idioma",
+      "inbox": "Bandeja de entrada",
+      "meetings": "Reuniones",
+      "analytics": "Analítica",
+      "phone": "Teléfono"
+    },
+    "calendar": {
+      "title": "Calendario",
+      "description": "Conecta tu calendario para sincronizar reuniones y contactos.",
+      "office365Title": "Calendario de Office 365",
+      "office365Description": "Conectado como kevyn.hale@goto.com",
+      "disconnect": "Desconectar",
+      "googleTitle": "Calendario de Google",
+      "googleDescription": "No conectado",
+      "connect": "Conectar"
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Personaliza cómo se ve GoTo en tu dispositivo.",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "Elige el idioma que quieres usar en GoTo.",
+      "selectPlaceholder": "Selecciona un idioma",
+      "en-us": "Inglés (EE. UU.)",
+      "es-es": "Español (España)",
+      "pt-br": "Portugués (Brasil)"
     }
   }
 }

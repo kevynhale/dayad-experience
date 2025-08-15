@@ -1,4 +1,27 @@
 {
+  "demoData": {
+    "groupNames": [
+      "Administrators",
+      "Support",
+      "Sales",
+      "QA",
+      "Managers",
+      "Developers"
+    ],
+    "roles": [
+      { "name": "Super admin", "system": true, "description": "All permissions, including managing other admins." },
+      { "name": "Admin", "system": true, "description": "All permissions, except managing other admins and managing billing information." },
+      { "name": "Member", "system": true, "description": "End user. Cannot access admin console." },
+      { "name": "Customer Service", "system": false, "description": "Handles customer support." },
+      { "name": "QA Tester", "system": false, "description": "Quality assurance and testing." }
+    ],
+    "inboxNames": [
+      "Support", "Sales", "Customer Success", "Billing", "Tech Support", "General Inquiries",
+      "VIP Clients", "Marketing", "Product Feedback", "Onboarding", "Renewals", "Escalations",
+      "Returns", "Partnerships", "Press", "Legal", "HR", "Recruiting", "IT Helpdesk", "Admin",
+      "Logistics", "Procurement", "Compliance", "Events", "Demo Requests", "Account Management"
+    ]
+  },
   "nav": {
     "home": "Home",
     "people": "People",
@@ -6,7 +29,7 @@
     "digitalWorkforce": "Digital Workforce",
     "devices": "Devices",
     "locations": "Locations",
-    "phoneSystem": "Phone System",
+    "phoneSystem": "Phone system",
     "jiveBilling": "Jive Billing",
     "settings": "Settings",
     "collapse": "Collapse"
@@ -19,54 +42,13 @@
     "contactCenter": "Contact Center",
     "webinars": "Webinars",
     "analytics": "Analytics",
+    "collapse": "Collapse",
     "administration": "Administration",
     "web": "Web",
     "billing": "Billing",
     "goToMeeting": "GoTo Meeting",
     "integrations": "Integrations",
-    "goToWebinar": "GoTo Webinar",
-    "collapse": "Collapse"
-  },
-  "settings": {
-    "title": "Settings",
-    "general": "General",
-    "capabilities": "Capabilities",
-    "inspector": {
-      "calendar": "Calendar",
-      "appearance": "Appearance",
-      "schedule": "Schedule",
-      "keyboardShortcuts": "Keyboard shortcuts",
-      "language": "Language",
-      "inbox": "Inbox",
-      "meetings": "Meetings",
-      "analytics": "Analytics",
-      "phone": "Phone"
-    },
-    "calendar": {
-      "title": "Calendar",
-      "description": "Sync your calendar to see upcoming meetings and update your presence status.",
-      "office365Title": "Office 365",
-      "office365Description": "Connected as kevyn.hale@goto.com",
-      "googleTitle": "Google",
-      "googleDescription": "Not connected",
-      "disconnect": "Disconnect",
-      "connect": "Connect"
-    },
-    "appearance": {
-      "title": "Appearance",
-      "description": "Customize how the app looks. This will sync across all of your accounts.",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System"
-    },
-    "language": {
-      "title": "Language",
-      "description": "Choose the language you want to use in the app.",
-      "selectPlaceholder": "Select a language",
-      "en-us": "English (US)",
-      "es-es": "Spanish (Spain)",
-      "pt-br": "Portuguese (Brazil)"
-    }
+    "goToWebinar": "GoTo Webinar"
   },
   "homeTertiary": {
     "home": "Home",
@@ -84,7 +66,9 @@
     "users": "Users",
     "userGroups": "User groups",
     "rolesAndPermissions": "Roles & permissions",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "contactGroups": "Contact groups",
+    "customFields": "Custom fields"
   },
   "inboxTertiary": {
     "inbox": "Inbox",
@@ -117,7 +101,7 @@
     "accountSettings": "Account settings"
   },
   "phoneSystemTertiary": {
-    "phoneSystem": "Phone System",
+    "phoneSystem": "Phone system",
     "phoneNumbers": "Phone numbers",
     "extensionsOverview": "Extensions overview",
     "callReports": "Call reports",
@@ -153,9 +137,8 @@
     "sipTrunks": "SIP trunks"
   },
   "inbox": {
-    "search": "Search",
+    "search": "Search...",
     "selected": "{{count}} selected",
-    "selected_plural": "{{count}} selected",
     "selectAll": "Select all {{count}}",
     "clear": "Clear",
     "inboxes": "Inboxes",
@@ -168,7 +151,7 @@
     "noInboxesFound": "No inboxes found.",
     "rowsPerPage": "Rows per page",
     "pageRange": "{{start}} - {{end}} of {{total}}",
-    "pageInfo": "Page {{page}} of {{pageCount}}"
+    "pageInfo": "Page {{page}}/{{pageCount}}"
   },
   "inboxApp": {
     "inspector": {
@@ -184,15 +167,56 @@
       "campaigns": "Campaigns",
       "directChats": "Direct chats",
       "teamChats": "Team chats",
+      "favorites": "Favorites",
+      "collapse": "Collapse",
+      "expand": "Expand",
       "unassigned": "Unassigned",
       "assignedToMe": "Assigned to me",
       "assignedToOthers": "Assigned to others",
       "myUnreads": "My unreads",
-      "favorites": "Favorites",
       "favoritesPlaceholder": "Your favorite contacts will appear here",
-      "version": "Inbox v0.668.2",
-      "collapse": "Collapse",
-      "expand": "Expand"
+      "version": "GoTo 0.679.3"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "capabilities": "Capabilities",
+    "inspector": {
+      "calendar": "Calendar",
+      "appearance": "Appearance",
+      "schedule": "Schedule",
+      "keyboardShortcuts": "Keyboard shortcuts",
+      "language": "Language",
+      "inbox": "Inbox",
+      "meetings": "Meetings",
+      "analytics": "Analytics",
+      "phone": "Phone"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "description": "Connect your calendar to sync meetings and contacts.",
+      "office365Title": "Office 365 Calendar",
+      "office365Description": "Connected as kevyn.hale@goto.com",
+      "disconnect": "Disconnect",
+      "googleTitle": "Google Calendar",
+      "googleDescription": "Not connected",
+      "connect": "Connect"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Customize how GoTo looks on your device.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose the language you want to use in GoTo.",
+      "selectPlaceholder": "Select a language",
+      "en-us": "English (US)",
+      "es-es": "Spanish (Spain)",
+      "pt-br": "Portuguese (Brazil)"
     }
   }
 }
