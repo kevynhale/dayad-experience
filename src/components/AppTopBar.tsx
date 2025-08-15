@@ -231,9 +231,8 @@ export function AppTopBar() {
           </div>
         )}
       </div>
-      <div className="flex-1" />
-      <div className="flex-1 max-w-xl mx-4 flex justify-center">
-        <div className="relative w-full" ref={searchContainerRef}>
+      <div className="flex-1 flex justify-center">
+        <div className="relative w-full max-w-lg" ref={searchContainerRef}>
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <Search className="w-5 h-5" />
           </span>

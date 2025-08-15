@@ -15,6 +15,9 @@ export type ConversationListItem = {
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
   assignedUser?: { avatar: string; name: string; id: number };
   inboxId: number;
+  lastMessageFrom: 'contact' | 'user' | 'team';
+  lastMessageUser?: string;
+  attachment?: 'image' | 'file';
 };
 
 export function generateConversations(
@@ -58,17 +61,25 @@ export function generateConversations(
       group = "Last month"; // simplified for demo
     }
 
+    const hasContact = faker.datatype.boolean(0.9);
+    const contactName = hasContact ? faker.person.fullName() : faker.phone.number();
+    const lastMessageFrom = faker.helpers.arrayElement(['contact', 'user', 'team']);
+    const attachment = faker.datatype.boolean(0.1) ? 'image' : undefined;
+
     conversations.push({
       id: faker.string.uuid(),
-      name: inbox.name,
-      contactName: faker.person.fullName(),
-      lastMessage: faker.lorem.sentence(),
+      name: contactName,
+      contactName: contactName,
+      lastMessage: attachment ? undefined : faker.lorem.sentence(),
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       unread: faker.datatype.boolean(0.3),
       group,
       channel,
       assignedUser,
       inboxId: inbox.id,
+      lastMessageFrom,
+      lastMessageUser: lastMessageFrom === 'team' ? faker.helpers.arrayElement(inbox.team).name : undefined,
+      attachment,
     });
   }
 

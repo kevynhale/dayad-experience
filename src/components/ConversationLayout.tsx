@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw } from "lucide-react";
+import { MessageSquare, ChevronDown, Users, Search, Mail, MessageCircle, Smartphone, Facebook, Plus, RotateCcw, Image as ImageIcon } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 
 export type ConversationListItem = {
@@ -14,6 +14,9 @@ export type ConversationListItem = {
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
   assignedUser?: { avatar: string; name: string };
+  lastMessageFrom?: 'contact' | 'user' | 'team';
+  lastMessageUser?: string;
+  attachment?: 'image' | 'file';
 };
 
 export type ConversationLayoutProps = {
@@ -274,7 +277,14 @@ export function ConversationLayout({
                                 wordBreak: "break-word",
                               }}
                             >
-                              {item.lastMessage}
+                              {item.attachment === 'image' ? (
+                                <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
+                              ) : (
+                                <>
+                                  {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
+                                  {item.lastMessage}
+                                </>
+                              )}
                             </div>
                           </div>
                           <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
