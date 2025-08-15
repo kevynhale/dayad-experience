@@ -97,6 +97,7 @@ export default function DemoData() {
   const [region, setRegion] = useState('us');
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isResetting, setIsResetting] = useState(false);
 
   const [engineStates, setEngineStates] = useState(() => {
     try {
@@ -283,6 +284,19 @@ export default function DemoData() {
     reader.readAsText(file);
   };
 
+  const handleResetData = async () => {
+    setIsResetting(true);
+    try {
+      await resetAccountData();
+      showSuccess("Demo data has been reset.");
+    } catch (error) {
+      showError("Failed to reset demo data.");
+      console.error(error);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
@@ -398,7 +412,9 @@ export default function DemoData() {
                 <h3 className="font-medium">Reset All Data</h3>
                 <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
               </div>
-              <Button variant="destructive" onClick={resetAccountData}>Reset Data</Button>
+              <Button variant="destructive" onClick={handleResetData} disabled={isResetting}>
+                {isResetting ? 'Resetting...' : 'Reset Data'}
+              </Button>
             </div>
           </section>
 

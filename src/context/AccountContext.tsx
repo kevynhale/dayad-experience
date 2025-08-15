@@ -14,7 +14,7 @@ type AccountContextType = {
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
    DemoData;
-  resetAccountData: () => void;
+  resetAccountData: () => Promise<void>;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
 };
 
@@ -33,46 +33,54 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   const [currentAccount, setCurrentAccount] = useState<string>(accounts[0]);
   const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
   
-  const [dataMap, setDataMap] = useState<Record<string, DemoData>>(() => {
-    const map: Record<string, DemoData> = {};
-    const initialRegion = getInitialRegion();
-    accounts.forEach((name) => {
-      map[name] = generateDemoData(name, initialRegion.fakerLocale);
-    });
-    return map;
-  });
-  const [key, setKey] = useState(0); // A key to force re-renders
+  const [dataMap, setDataMap] = useState<Record<string, DemoData>>({});
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    i18n.changeLanguage(currentRegion.lang);
-  }, [currentRegion]);
+    const initialRegion = getInitialRegion();
+    i18n.changeLanguage(initialRegion.lang);
+    
+    const loadInitialData = async () => {
+      const map: Record<string, DemoData> = {};
+      for (const name of accounts) {
+        map[name] = await generateDemoData(name, initialRegion.fakerLocale);
+      }
+      setDataMap(map);
+      setIsLoading(false);
+    };
+    loadInitialData();
+  }, [accounts]);
 
   const data = useMemo(() => {
-    return dataMap[currentAccount] || generateDemoData(currentAccount, currentRegion.fakerLocale);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentAccount, dataMap, key, currentRegion]);
+    return dataMap[currentAccount] || { users: [], userGroups: [], inboxes: [], phoneNumbers: [], extensions: [], roles: [], dialPlans: [] };
+  }, [currentAccount, dataMap]);
 
-  const resetAccountData = useCallback(() => {
+  const resetAccountData = useCallback(async () => {
+    const newData = await generateDemoData(currentAccount + Date.now(), currentRegion.fakerLocale);
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + Date.now(), currentRegion.fakerLocale), // Use a new seed
+      [currentAccount]: newData,
     }));
-    setKey(k => k + 1); // Force re-render
   }, [currentAccount, currentRegion.fakerLocale]);
 
-  const switchRegion = useCallback((regionValue: string, lang: string, fakerLocale: string) => {
+  const switchRegion = useCallback(async (regionValue: string, lang: string, fakerLocale: string) => {
     const newRegion = REGIONS.find(r => r.value === regionValue);
     if (newRegion) {
       setCurrentRegion(newRegion);
-      // Regenerate data for the current account with a new seed and locale
-      setDataMap(prev => ({
-        ...prev,
-        [currentAccount]: generateDemoData(currentAccount + regionValue, fakerLocale),
-      }));
       i18n.changeLanguage(lang);
-      setKey(k => k + 1);
+      setIsLoading(true);
+      const newMap: Record<string, DemoData> = {};
+      for (const name of accounts) {
+        newMap[name] = await generateDemoData(name + regionValue, fakerLocale);
+      }
+      setDataMap(newMap);
+      setIsLoading(false);
     }
-  }, [currentAccount]);
+  }, [accounts]);
+
+  if (isLoading) {
+    return <div>Loading...</div>; // Or a proper loading spinner
+  }
 
   return (
     <AccountContext.Provider
