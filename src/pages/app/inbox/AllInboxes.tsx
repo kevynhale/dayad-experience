@@ -7,6 +7,7 @@ import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
 import { generateConversations } from "@/data/conversationModel";
 import { useInboxFilter } from "@/context/InboxFilterContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -96,6 +97,7 @@ export default function AllInboxes() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
+  const isMobile = useIsMobile();
 
   const [conversations, setConversations] = useState<ConversationListItem[]>(() => 
     generateConversations(currentUser, data.inboxes)
