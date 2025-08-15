@@ -15,6 +15,14 @@ import {
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Message } from "@/data/conversationModel";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import { useAccount } from "@/context/AccountContext";
+import { formatPhoneNumber } from "@/lib/utils";
 
 export type ConversationListItem = {
   id: string;
@@ -29,11 +37,12 @@ export type ConversationListItem = {
   meta?: string;
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
-  assignedUser?: { avatar: string; name: string };
+  assignedUser?: { avatar: string; name: string; id: number };
   lastMessageFrom?: 'contact' | 'user' | 'team';
   lastMessageUser?: string;
   attachment?: 'image' | 'file';
   messages: Message[];
+  inboxId: number;
 };
 
 export type ConversationLayoutProps = {
@@ -134,6 +143,7 @@ export function ConversationLayout({
   const [sortDesc, setSortDesc] = React.useState(true);
   const { status, team, inbox, resetFilters } = useInboxFilter();
   const isMobile = useIsMobile();
+  const { data } = useAccount();
 
   const isFiltered = status !== 'all' || team.length > 0 || inbox.length > 0;
 
@@ -289,6 +299,8 @@ export function ConversationLayout({
               const isSelected = selectedId === item.id;
               const isToday = getDateLabel(item.date) === "Today";
               const timeDisplay = isToday ? item.lastTime : item.date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+              const inboxName = data.inboxes.find((i: any) => i.id === item.inboxId)?.name || "Unknown Inbox";
+              const channelNumber = data.inboxes.find((i: any) => i.id === item.inboxId)?.channels[0]?.number || item.number;
 
               if (renderListItem) {
                 return renderListItem(item, isSelected, () => onSelect(item.id));
@@ -349,9 +361,22 @@ export function ConversationLayout({
                   <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
                     <span className="text-xs text-gray-500 flex items-center">
                       {timeDisplay}
-                      <span className="ml-2 flex items-center" style={{ height: 16 }}>
-                        <ChannelIcon channel={item.channel} />
-                      </span>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="ml-2 flex items-center" style={{ height: 16 }}>
+                              <ChannelIcon channel={item.channel} />
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <div className="text-sm">
+                              <p className="font-semibold">{item.channel?.toUpperCase()} ({formatPhoneNumber(channelNumber)})</p>
+                              <p>{item.date.toLocaleString()}</p>
+                              <p>Inbox: {inboxName}</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     </span>
                   </div>
                   <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
