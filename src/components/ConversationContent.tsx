@@ -22,6 +22,8 @@ import {
   ChevronUp,
   Clock,
   Plus,
+  Download,
+  X,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
@@ -37,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { CloseConversationModal } from "./CloseConversationModal";
 import { faker } from "@faker-js/faker";
 import { useConversations } from "@/context/ConversationContext";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -64,24 +67,83 @@ function getDateLabel(date: Date, now: Date) {
   return d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
 }
 
+// --- New Components for Image Attachments ---
+
+function ImageModal({ src, fileName, onClose }: { src: string | null; fileName: string | null; onClose: () => void }) {
+  if (!src || !fileName) return null;
+
+  return (
+    <div className="fixed inset-0 z-[1000] bg-black/70 backdrop-blur-sm flex items-center justify-center" onClick={onClose}>
+      <div className="relative" onClick={e => e.stopPropagation()}>
+        <img src={src} alt={fileName} className="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl" />
+        <button onClick={onClose} className="absolute top-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70">
+          <X className="w-6 h-6" />
+        </button>
+        <a href={src} download={fileName} className="absolute top-2 right-14 p-2 bg-black/50 text-white rounded-full hover:bg-black/70">
+          <Download className="w-6 h-6" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function ImageAttachment({ attachment, onImageClick }: { attachment: Message['attachment'], onImageClick: (url: string, fileName: string) => void }) {
+  const [isHovered, setIsHovered] = useState(false);
+
+  if (!attachment || attachment.type !== 'image') return null;
+
+  return (
+    <div
+      className="relative w-48 h-36 cursor-pointer"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={() => onImageClick(attachment.url, attachment.fileName)}
+    >
+      <img src={attachment.url} alt={attachment.fileName} className="w-full h-full object-cover rounded-lg" />
+      {isHovered && (
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-lg">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a
+                  href={attachment.url}
+                  download={attachment.fileName}
+                  onClick={e => e.stopPropagation()}
+                  className="p-2 bg-white/80 rounded-full text-black hover:bg-white"
+                >
+                  <Download className="w-6 h-6" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{attachment.fileName} ({attachment.size} KB)</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // --- Message Bubble Components ---
 
-const ContactMessage = ({ message, contactName }: { message: Message; contactName: string }) => (
+const ContactMessage = ({ message, contactName, onImageClick }: { message: Message; contactName: string; onImageClick: (url: string, fileName: string) => void }) => (
   <div className="flex items-start gap-3 mb-2">
     <span className="flex items-center justify-center rounded-full bg-gray-200 text-gray-700 font-bold flex-shrink-0" style={{ width: 36, height: 36, fontSize: 16 }}>
       <User className="w-5 h-5 text-gray-400" />
     </span>
     <div>
       <div className="font-medium text-gray-900 text-sm mb-0.5">{contactName}</div>
-      <div className="bg-white rounded-xl px-4 py-2 text-base text-black shadow border border-gray-100 mb-1" style={{ maxWidth: 340 }}>
-        {message.text}
+      <div className="bg-white rounded-xl shadow border border-gray-100 mb-1" style={{ maxWidth: 340, padding: message.attachment ? '0.5rem' : '0.5rem 1rem' }}>
+        {message.attachment && <ImageAttachment attachment={message.attachment} onImageClick={onImageClick} />}
+        {message.text && <div className="px-2 py-1 text-base text-black">{message.text}</div>}
       </div>
       <div className="text-xs text-gray-500">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
     </div>
   </div>
 );
 
-const UserMessage = ({ message, currentUser }: { message: Message; currentUser: UserType | null }) => {
+const UserMessage = ({ message, currentUser, onImageClick }: { message: Message; currentUser: UserType | null; onImageClick: (url: string, fileName: string) => void }) => {
   const isCurrentUser = currentUser && message.userName === currentUser.name;
   const displayName = isCurrentUser ? "You" : message.userName;
 
@@ -89,8 +151,9 @@ const UserMessage = ({ message, currentUser }: { message: Message; currentUser: 
     <div className="flex items-start gap-3 mb-2 justify-end">
       <div className="flex flex-col items-end">
         <div className="font-medium text-gray-900 text-sm mb-0.5 text-right">{displayName}</div>
-        <div className="rounded-xl px-4 py-2 text-base text-black shadow border border-gray-200 mb-1" style={{ maxWidth: 340, backgroundColor: 'rgb(234, 244, 239)' }}>
-          {message.text}
+        <div className="rounded-xl shadow border border-gray-200 mb-1" style={{ maxWidth: 340, backgroundColor: 'rgb(234, 244, 239)', padding: message.attachment ? '0.5rem' : '0.5rem 1rem' }}>
+          {message.attachment && <ImageAttachment attachment={message.attachment} onImageClick={onImageClick} />}
+          {message.text && <div className="px-2 py-1 text-base text-black">{message.text}</div>}
         </div>
         <div className="text-xs text-gray-500 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
       </div>
@@ -160,6 +223,7 @@ export function ConversationContent({
 
   const [input, setInput] = useState("");
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+  const [imageInModal, setImageInModal] = useState<{ url: string; fileName: string } | null>(null);
 
   const inbox = inboxes.find(i => i.id === item.inboxId);
   const queueName = inbox ? inbox.name : "Unknown Queue";
@@ -268,6 +332,7 @@ export function ConversationContent({
 
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-t-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <ImageModal src={imageInModal?.url || null} fileName={imageInModal?.fileName || null} onClose={() => setImageInModal(null)} />
       <CloseConversationModal
         open={isCloseModalOpen}
         onOpenChange={setIsCloseModalOpen}
@@ -433,9 +498,9 @@ export function ConversationContent({
                   return null;
                 }
                 if (message.sender === 'contact') {
-                  return <ContactMessage key={message.id} message={message} contactName={item.name} />;
+                  return <ContactMessage key={message.id} message={message} contactName={item.name} onImageClick={(url, fileName) => setImageInModal({ url, fileName })} />;
                 }
-                return <UserMessage key={message.id} message={message} currentUser={currentUser} />;
+                return <UserMessage key={message.id} message={message} currentUser={currentUser} onImageClick={(url, fileName) => setImageInModal({ url, fileName })} />;
               })}
             </React.Fragment>
           ))}

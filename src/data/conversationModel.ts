@@ -9,6 +9,12 @@ export type Message = {
   userName?: string;
   userAvatar?: string;
   type: 'incoming' | 'outgoing' | 'internal_note' | 'automated' | 'system_close';
+  attachment?: {
+    type: 'image';
+    url: string;
+    fileName: string;
+    size: number; // in KB
+  };
 };
 
 // Re-defining types here to avoid circular dependencies if imported from components
@@ -120,6 +126,28 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
       continue; // Don't change lastSender for notes
     }
 
+    if (faker.datatype.boolean(0.15)) { // 15% chance of an image
+      const imageUrl = faker.image.urlLoremFlickr({ category: 'technics', width: 400, height: 300 });
+      const teamMember = faker.helpers.arrayElement(team.length > 0 ? team : [currentUser]);
+      messages.push({
+        id: faker.string.uuid(),
+        text: faker.datatype.boolean(0.5) ? faker.lorem.words({ min: 1, max: 5 }) : '',
+        timestamp,
+        sender: senderType,
+        type: senderType === 'contact' ? 'incoming' : 'outgoing',
+        userName: senderType === 'user' ? teamMember.name : undefined,
+        userAvatar: senderType === 'user' ? teamMember.avatar : undefined,
+        attachment: {
+          type: 'image',
+          url: imageUrl,
+          fileName: `${faker.system.commonFileName('jpg')}`,
+          size: faker.number.int({ min: 50, max: 500 }),
+        },
+      });
+      lastSender = senderType;
+      continue; // Skip normal text message generation
+    }
+
     if (senderType === 'contact') {
       messages.push({
         id: faker.string.uuid(),
@@ -205,7 +233,8 @@ export function generateConversations(
         }
     }
     
-    const attachment = faker.datatype.boolean(0.1) ? 'image' : undefined;
+    const attachment = lastMessage.attachment ? 'image' : undefined;
+    const lastMessageText = lastMessage.attachment ? (lastMessage.text ? `📷 ${lastMessage.text}` : '📷 Image') : lastMessage.text;
     const lastMessageFrom = lastMessage.sender === 'contact' ? 'contact' : (lastMessage.userName === currentUser.name ? 'user' : 'team');
 
     let unread = faker.datatype.boolean(0.3);
@@ -218,7 +247,7 @@ export function generateConversations(
       name: contactName,
       number: number,
       contactName: contactName,
-      lastMessage: attachment ? undefined : lastMessage.text,
+      lastMessage: lastMessageText,
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: date,
       unread,
