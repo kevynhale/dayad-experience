@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { X, Search, Check, ChevronsUpDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -90,6 +90,9 @@ export default function DemoData() {
     user.name.toLowerCase().includes(userSearch.toLowerCase())
   );
 
+  // For inline popover/select rendering, use a ref to the modal container
+  const modalRef = useRef<HTMLDivElement>(null);
+
   const handleRegionChange = (newRegionValue: string) => {
     const newRegion = REGIONS.find(r => r.value === newRegionValue);
     if (newRegion) {
@@ -126,7 +129,7 @@ export default function DemoData() {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
+    <div ref={modalRef} className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <h1 className="text-2xl font-bold">Demo Data Control Panel</h1>
@@ -155,7 +158,7 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Current User</h3>
                 <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
-                <Popover open={userOpen} onOpenChange={setUserOpen}>
+                <Popover open={userOpen} onOpenChange={setUserOpen} modal={false}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
@@ -175,7 +178,15 @@ export default function DemoData() {
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent onPointerDownOutside={(e) => e.preventDefault()} className="w-[--radix-popover-trigger-width] p-0">
+                  <PopoverContent
+                    onPointerDownOutside={(e) => e.preventDefault()}
+                    className="w-[--radix-popover-trigger-width] p-0"
+                    // Render inline, not in portal
+                    side="bottom"
+                    align="start"
+                    modal={false}
+                    forceMount
+                  >
                     <div className="p-2">
                       <Input
                         placeholder="Search users..."
@@ -209,11 +220,16 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Region</h3>
                 <p className="text-sm text-gray-500 mb-3">Generate localized data and set the application language.</p>
-                <Select value={region} onValueChange={handleRegionChange}>
+                <Select value={region} onValueChange={handleRegionChange} modal={false} position="popper">
                   <SelectTrigger className="w-full h-11">
                     <SelectValue placeholder="Select region" />
                   </SelectTrigger>
-                  <SelectContent onPointerDownOutside={(e) => e.preventDefault()}>
+                  <SelectContent
+                    onPointerDownOutside={(e) => e.preventDefault()}
+                    position="popper"
+                    // Render inline, not in portal
+                    forceMount
+                  >
                     {REGIONS.map(r => (
                       <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
                     ))}
