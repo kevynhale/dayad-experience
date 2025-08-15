@@ -11,7 +11,7 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React from "react";
-import { CampaignProvider } from "@/context/CampaignContext";
+import { CampaignProvider } from "@/context/CampaignProvider";
 import { InboxFilterProvider } from "@/context/InboxFilterContext";
 
 // New imports for inbox subpages
@@ -84,7 +84,7 @@ const AppPage = () => (
   <CampaignProvider>
     <InboxFilterProvider>
       <Routes>
-        <Route path="app" element={<AppLayout />}>
+        <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="phone" replace />} />
           <Route path="phone/*" element={<Phone />} />
           {/* Redirect /app/inbox to /app/inbox/all-inboxes (absolute path to avoid double inbox) */}
