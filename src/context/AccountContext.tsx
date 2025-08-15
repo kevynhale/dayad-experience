@@ -1,12 +1,39 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from "react";
-import { faker } from "@faker-js/faker";
+import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import { generateDemoData, DemoData, INDUSTRIES } from "@/data/generateDemoData";
 import i18n from "@/i18n";
 import { REGIONS } from "@/pages/DemoData";
 
-// Generate 5 random account names
-function generateAccountNames() {
-  return Array.from({ length: 5 }).map(() => faker.company.name());
+type Account = {
+  name: string;
+  industry: string;
+};
+
+const localeMap = {
+  en,
+  es,
+  pt_BR,
+  fr,
+  de,
+};
+
+// Generate 5 random accounts with industry-specific names
+function generateAccounts(faker: Faker): Account[] {
+  const industryNameGenerators: Record<string, () => string> = {
+    Tech: () => `${faker.company.name()} ${faker.helpers.arrayElement(['Systems', 'Solutions', 'Innovations', 'Digital'])}`,
+    Healthcare: () => `${faker.person.lastName()} ${faker.helpers.arrayElement(['Medical Center', 'Health Clinic', 'Wellness Group'])}`,
+    Finance: () => `${faker.company.name()} ${faker.helpers.arrayElement(['Financial', 'Capital', 'Wealth'])}`,
+    Retail: () => `${faker.company.name()} ${faker.helpers.arrayElement(['Goods', 'Market', 'Outfitters'])}`,
+    Manufacturing: () => `${faker.company.name()} ${faker.helpers.arrayElement(['Industries', 'Manufacturing', 'Fabrication'])}`,
+    Automotive: () => `${faker.person.lastName()} ${faker.helpers.arrayElement(['Motors', 'Auto Group', 'Dealership'])}`,
+    Dentistry: () => `${faker.person.lastName()} ${faker.helpers.arrayElement(['Dental', 'Family Dentistry', 'Dental Care'])}`,
+  };
+
+  return Array.from({ length: 5 }).map(() => {
+    const industry = faker.helpers.arrayElement(INDUSTRIES);
+    const name = industryNameGenerators[industry]();
+    return { name, industry };
+  });
 }
 
 type AccountContextType = {
@@ -30,24 +57,18 @@ const getInitialRegion = () => {
 };
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-  const [accounts] = useState<string[]>(generateAccountNames());
-  const [currentAccount, setCurrentAccount] = useState<string>(accounts[0]);
-  const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
-  
-  const [accountIndustries, setAccountIndustries] = useState<Record<string, string>>(() => {
-    const industries: Record<string, string> = {};
-    accounts.forEach(name => {
-        industries[name] = faker.helpers.arrayElement(INDUSTRIES);
-    });
-    return industries;
+  const [accounts, setAccounts] = useState<Account[]>(() => {
+    const faker = new Faker({ locale: [en] });
+    return generateAccounts(faker);
   });
+  const [currentAccountName, setCurrentAccountName] = useState<string>(accounts[0].name);
+  const [currentRegion, setCurrentRegion] = useState(getInitialRegion);
 
   const [dataMap, setDataMap] = useState<Record<string, DemoData>>(() => {
     const map: Record<string, DemoData> = {};
     const initialRegion = getInitialRegion();
-    accounts.forEach((name) => {
-      const industry = accountIndustries[name];
-      map[name] = generateDemoData(name, initialRegion.fakerLocale, industry);
+    accounts.forEach((account) => {
+      map[account.name] = generateDemoData(account.name, initialRegion.fakerLocale, account.industry);
     });
     return map;
   });
@@ -58,52 +79,56 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   }, [currentRegion]);
 
   const data = useMemo(() => {
-    const industry = accountIndustries[currentAccount];
-    return dataMap[currentAccount] || generateDemoData(currentAccount, currentRegion.fakerLocale, industry);
+    const account = accounts.find(acc => acc.name === currentAccountName);
+    const industry = account?.industry || INDUSTRIES[0];
+    return dataMap[currentAccountName] || generateDemoData(currentAccountName, currentRegion.fakerLocale, industry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentAccount, dataMap, key, currentRegion, accountIndustries]);
+  }, [currentAccountName, dataMap, key, currentRegion, accounts]);
 
   const resetAccountData = useCallback(() => {
-    const industry = accountIndustries[currentAccount];
+    const account = accounts.find(acc => acc.name === currentAccountName);
+    const industry = account?.industry || INDUSTRIES[0];
     setDataMap(prev => ({
       ...prev,
-      [currentAccount]: generateDemoData(currentAccount + Date.now(), currentRegion.fakerLocale, industry), // Use a new seed
+      [currentAccountName]: generateDemoData(currentAccountName + Date.now(), currentRegion.fakerLocale, industry), // Use a new seed
     }));
     setKey(k => k + 1); // Force re-render
-  }, [currentAccount, currentRegion.fakerLocale, accountIndustries]);
+  }, [currentAccountName, currentRegion.fakerLocale, accounts]);
 
   const switchRegion = useCallback((regionValue: string, lang: string, fakerLocale: string) => {
     const newRegion = REGIONS.find(r => r.value === regionValue);
     if (newRegion) {
       setCurrentRegion(newRegion);
-      const industry = accountIndustries[currentAccount];
+      const account = accounts.find(acc => acc.name === currentAccountName);
+      const industry = account?.industry || INDUSTRIES[0];
       setDataMap(prev => ({
         ...prev,
-        [currentAccount]: generateDemoData(currentAccount + regionValue, fakerLocale, industry),
+        [currentAccountName]: generateDemoData(currentAccountName + regionValue, fakerLocale, industry),
       }));
       i18n.changeLanguage(lang);
       setKey(k => k + 1);
     }
-  }, [currentAccount, accountIndustries]);
+  }, [currentAccountName, accounts]);
 
   const switchIndustry = useCallback((industry: string) => {
-    setAccountIndustries(prev => ({
-        ...prev,
-        [currentAccount]: industry,
-    }));
-    setDataMap(prev => ({
-        ...prev,
-        [currentAccount]: generateDemoData(currentAccount + industry, currentRegion.fakerLocale, industry),
+    setAccounts(prevAccounts =>
+      prevAccounts.map(acc =>
+        acc.name === currentAccountName ? { ...acc, industry } : acc
+      )
+    );
+    setDataMap(prevDataMap => ({
+      ...prevDataMap,
+      [currentAccountName]: generateDemoData(currentAccountName + industry, currentRegion.fakerLocale, industry),
     }));
     setKey(k => k + 1);
-  }, [currentAccount, currentRegion.fakerLocale]);
+  }, [currentAccountName, currentRegion.fakerLocale]);
 
   return (
     <AccountContext.Provider
       value={{
-        accounts,
-        currentAccount,
-        setCurrentAccount,
+        accounts: accounts.map(a => a.name),
+        currentAccount: currentAccountName,
+        setCurrentAccount: setCurrentAccountName,
         data,
         resetAccountData,
         switchRegion,
