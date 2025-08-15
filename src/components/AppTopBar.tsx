@@ -1,9 +1,10 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink } from "lucide-react";
-import React, { useRef, useState } from "react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X } from "lucide-react";
+import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { Link } from "react-router-dom";
+import { GlobalSearchResults } from "./GlobalSearchResults";
 
 function ProfileDropdown({
   open,
@@ -154,36 +155,28 @@ export function AppTopBar() {
   const [hover, setHover] = useState(false);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const avatarRef = useRef<HTMLDivElement | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // Close account dropdown on outside click
-  React.useEffect(() => {
-    if (!accountDropdownOpen) return;
-    function handle(e: MouseEvent) {
-      if (
-        accountBtnRef.current &&
-        !accountBtnRef.current.contains(e.target as Node)
-      ) {
+  // Close dropdowns on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (accountBtnRef.current && !accountBtnRef.current.contains(event.target as Node)) {
         setAccountDropdownOpen(false);
       }
-    }
-    window.addEventListener("mousedown", handle);
-    return () => window.removeEventListener("mousedown", handle);
-  }, [accountDropdownOpen]);
-
-  // Close profile dropdown on outside click
-  React.useEffect(() => {
-    if (!profileDropdownOpen) return;
-    function handle(e: MouseEvent) {
-      if (
-        avatarRef.current &&
-        !avatarRef.current.contains(e.target as Node)
-      ) {
+      if (avatarRef.current && !avatarRef.current.contains(event.target as Node)) {
         setProfileDropdownOpen(false);
       }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setIsSearchFocused(false);
+      }
     }
-    window.addEventListener("mousedown", handle);
-    return () => window.removeEventListener("mousedown", handle);
-  }, [profileDropdownOpen]);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const user = currentUser || {
     name: "User",
@@ -191,24 +184,17 @@ export function AppTopBar() {
     online: false,
   };
 
-  // Button background: white by default, gray on hover or open
-  const btnBg =
-    hover || accountDropdownOpen
-      ? "bg-gray-100"
-      : "bg-white";
+  const btnBg = hover || accountDropdownOpen ? "bg-gray-100" : "bg-white";
 
   return (
     <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
-      {/* Logo */}
       <GoToLogo width="64" />
-      {/* Divider */}
       <div className="mx-4 h-8 border-l border-gray-300" />
-      {/* Account name with dropdown */}
       <div className="relative">
         <button
           ref={accountBtnRef}
           className={`flex items-center gap-1 text-base font-medium text-black rounded-md px-3 py-1 transition min-w-[160px] ${btnBg}`}
-          style={{ minWidth: 220, maxWidth: 260, fontSize: 15 }}
+          style={{ minWidth: 240, maxWidth: 280, fontSize: 15 }}
           type="button"
           onClick={() => setAccountDropdownOpen((v) => !v)}
           aria-haspopup="listbox"
@@ -226,40 +212,16 @@ export function AppTopBar() {
         {accountDropdownOpen && (
           <div
             className="absolute left-0 mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-50"
-            style={{
-              minWidth: 180,
-              maxWidth: 260,
-              width: 220,
-              padding: 0,
-              overflowY: "auto",
-              maxHeight: 320,
-            }}
+            style={{ minWidth: 180, maxWidth: 280, width: 240, padding: 0, overflowY: "auto", maxHeight: 320 }}
             tabIndex={-1}
             role="listbox"
           >
             {accounts.map((account) => (
               <button
                 key={account}
-                className={`w-full text-left px-4 py-2 text-sm font-medium truncate transition
-                  ${
-                    account === currentAccount
-                      ? "bg-gray-100"
-                      : "hover:bg-gray-50"
-                  }
-                `}
-                style={{
-                  border: "none",
-                  outline: "none",
-                  cursor: "pointer",
-                  fontWeight: 500,
-                  fontSize: 14,
-                  borderRadius: 0,
-                  background: account === currentAccount ? "#f3f4f6" : "transparent",
-                }}
-                onClick={() => {
-                  setCurrentAccount(account);
-                  setAccountDropdownOpen(false);
-                }}
+                className={`w-full text-left px-4 py-2 text-sm font-medium truncate transition ${account === currentAccount ? "bg-gray-100" : "hover:bg-gray-50"}`}
+                style={{ border: "none", outline: "none", cursor: "pointer", fontWeight: 500, fontSize: 14, borderRadius: 0, background: account === currentAccount ? "#f3f4f6" : "transparent" }}
+                onClick={() => { setCurrentAccount(account); setAccountDropdownOpen(false); }}
                 aria-selected={account === currentAccount}
                 role="option"
               >
@@ -269,26 +231,36 @@ export function AppTopBar() {
           </div>
         )}
       </div>
-      {/* Spacer */}
       <div className="flex-1" />
-      {/* Search bar */}
-      <div className="flex-1 max-w-2xl mx-8 flex justify-center">
-        <div className="relative w-full max-w-lg">
+      <div className="flex-1 max-w-xl mx-4 flex justify-center">
+        <div className="relative w-full" ref={searchContainerRef}>
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-            </svg>
+            <Search className="w-5 h-5" />
           </span>
           <input
-            className="w-full pl-10 pr-3 py-1.5 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            className="w-full pl-10 pr-8 py-1 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-white focus:ring-1 focus:ring-gray-400 border border-transparent focus:border-gray-400"
             placeholder="Search"
             type="text"
             aria-label="Search"
-            style={{ fontSize: 15 }}
+            style={{ fontSize: 15, height: '32px' }}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setIsSearchFocused(true)}
           />
+          {searchQuery && (
+            <button
+              onClick={() => {
+                setSearchQuery("");
+                (searchContainerRef.current?.querySelector('input') as HTMLInputElement)?.focus();
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 bg-gray-300 rounded-full text-white hover:bg-gray-400"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {isSearchFocused && searchQuery && <GlobalSearchResults query={searchQuery} onClose={() => setIsSearchFocused(false)} />}
         </div>
       </div>
-      {/* Right icons */}
       <div className="flex items-center gap-4 ml-2">
         <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
           <Calendar className="w-4 h-4 text-black" />
@@ -298,10 +270,8 @@ export function AppTopBar() {
         </button>
         <button className="p-1 rounded hover:bg-gray-100 relative" aria-label="Notifications">
           <MapPin className="w-4 h-4 text-black" />
-          {/* Red dot for notification */}
           <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
-        {/* User avatar */}
         <div className="relative" ref={avatarRef}>
           <img
             src={user.avatar}
@@ -312,7 +282,6 @@ export function AppTopBar() {
             tabIndex={0}
             style={{ outline: "none" }}
           />
-          {/* Online dot */}
           <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border-2 border-white rounded-full" />
           <ProfileDropdown
             open={profileDropdownOpen}
