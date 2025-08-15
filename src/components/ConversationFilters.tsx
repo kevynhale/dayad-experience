@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, MessageCircle, Plus, ChevronUp } from "lucide-react";
+import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, MessageCircle, Plus } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
@@ -27,13 +27,15 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
   const selectedOption = STATUS_OPTIONS.find(o => o.key === value);
   const selectedLabel = selectedOption?.label || "All";
   const unreadCount = selectedOption?.unread;
+  const isSet = value !== 'all';
 
   const buttonStyle: React.CSSProperties = {
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "1px solid #d1e0da",
-    background: "#eaf4ef",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
+    background: isSet ? "#eaf4ef" : "#fff",
+    color: isSet ? "#374151" : "#4b5563",
   };
 
   return (
@@ -82,15 +84,23 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
 function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { currentUser } = useUser();
   const { data } = useAccount();
-  const teamMembers = data.users.slice(0, 10); // Demo data
+  
+  const userInboxes = data.inboxes.filter((inbox: any) => 
+    inbox.team.some((member: any) => member.id === currentUser?.id)
+  );
+  const teamMembers = [...new Map(userInboxes.flatMap((inbox: any) => inbox.team).map((item: any) => [item['id'], item])).values()];
 
+  const isSet = value.length > 0;
   const buttonStyle: React.CSSProperties = {
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "1px solid #d1e0da",
-    background: "#eaf4ef",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
+    background: isSet ? "#eaf4ef" : "#fff",
+    color: isSet ? "#374151" : "#4b5563",
   };
+
+  const label = value.length > 0 ? `Team members (${value.length})` : "Team members";
 
   return (
     <Popover>
@@ -99,7 +109,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
           className="flex items-center gap-1 rounded-full text-gray-800 hover:bg-gray-200 transition-colors"
           style={buttonStyle}
         >
-          Team members ({value.length})
+          {label}
           <ChevronDown className="w-4 h-4 ml-1" />
         </button>
       </PopoverTrigger>
@@ -123,7 +133,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
             <input placeholder="Enter a name" className="w-full pl-8 pr-2 py-1 border border-gray-300 rounded" />
           </div>
           <div className="max-h-60 overflow-y-auto">
-            {teamMembers.map(member => (
+            {teamMembers.map((member: any) => (
               <div key={member.id} className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded">
                 <input type="checkbox" className="w-4 h-4" checked={value.includes(member.id.toString())} onChange={() => {
                   const newTeam = value.includes(member.id.toString())
@@ -153,20 +163,25 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
 
 // --- Inbox Filter ---
 function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { currentUser } = useUser();
   const { data } = useAccount();
-  const inboxes = data.inboxes;
+  const inboxes = data.inboxes.filter((inbox: any) => 
+    inbox.team.some((member: any) => member.id === currentUser?.id)
+  );
   const [showChannels, setShowChannels] = useState(false);
 
+  const isSet = value.length > 0;
   const buttonStyle: React.CSSProperties = {
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "1px solid #d1e0da",
-    background: "#eaf4ef",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
+    background: isSet ? "#eaf4ef" : "#fff",
+    color: isSet ? "#374151" : "#4b5563",
   };
 
-  const selectedInbox = value.length === 1 ? inboxes.find(i => i.id.toString() === value[0]) : null;
-  const label = selectedInbox ? selectedInbox.name : `Inbox (${value.length})`;
+  const selectedInbox = value.length === 1 ? inboxes.find((i: any) => i.id.toString() === value[0]) : null;
+  const label = selectedInbox ? selectedInbox.name : (value.length > 0 ? `Inbox (${value.length})` : "Inbox");
 
   return (
     <Popover>
@@ -202,7 +217,7 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
             </button>
           </div>
           <div className="max-h-60 overflow-y-auto">
-            {inboxes.map(inbox => (
+            {inboxes.map((inbox: any) => (
               <div key={inbox.id}>
                 <div className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded">
                   <input type="checkbox" className="w-4 h-4" checked={value.includes(inbox.id.toString())} onChange={() => {
