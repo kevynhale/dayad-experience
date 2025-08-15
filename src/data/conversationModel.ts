@@ -65,13 +65,13 @@ export function generateConversations(
     let number: string;
     if (hasContact) {
         contactName = faker.person.fullName();
-        number = faker.phone.number('+1 ###-###-####');
+        number = faker.phone.number('+1##########');
     } else {
         if (channel === 'email' || channel === 'facebook') {
             contactName = faker.internet.email();
             number = contactName;
         } else {
-            contactName = faker.phone.number('+1 ###-###-####');
+            contactName = faker.phone.number('+1##########');
             number = contactName;
         }
     }

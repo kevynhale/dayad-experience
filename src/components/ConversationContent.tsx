@@ -19,6 +19,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "@/pages/Inbox";
+import { formatPhoneNumber } from "@/lib/utils";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -65,6 +66,8 @@ export function ConversationContent({
   // Unread state for the header icon
   const [unread, setUnread] = useState(true);
 
+  const formattedNumber = formatPhoneNumber(number);
+
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Cleaned up header */}
@@ -97,7 +100,7 @@ export function ConversationContent({
               <ChevronDown className="w-4 h-4 text-black opacity-80" />
             </div>
           </div>
-          <span className="text-sm text-gray-500 truncate">{number}</span>
+          <span className="text-sm text-gray-500 truncate">{formattedNumber}</span>
         </div>
         <div className="flex-1" />
         {/* Queue name and assignee */}
@@ -186,7 +189,7 @@ export function ConversationContent({
             <div>
               <div className="text-3xl font-bold text-black">{name}</div>
               <div className="text-base text-gray-600 mt-1">
-                This is the start of messages between <b>{name}</b> and <b>+14387006367</b> <span role="img" aria-label="wave">👋</span>
+                This is the start of messages between <b>{name}</b> and <b>{formatPhoneNumber("+14387006367")}</b> <span role="img" aria-label="wave">👋</span>
               </div>
             </div>
           </div>
@@ -250,7 +253,7 @@ export function ConversationContent({
             <span>Replying from</span>
             <span className="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5 font-medium text-gray-900 text-xs">
               <Phone className="w-4 h-4 mr-1 text-gray-500" />
-              {number}
+              {formattedNumber}
             </span>
           </div>
           <div className="flex items-center gap-1 text-xs text-gray-500">
