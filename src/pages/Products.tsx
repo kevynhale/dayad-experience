@@ -3,7 +3,10 @@ import { Info, Phone, Video, Monitor, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
-import { useAccount } from "@/context/AccountContext";
+import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
+import { directExtensions } from "@/data/extensionUserLinkModel";
+import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
+import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -47,7 +50,7 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
 }
 
 // Helper to classify phone numbers
-function classifyPhoneNumbers(phoneNumbers: any[]) {
+function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
   const tollFreeAreaCodes = [
     "800", "833", "844", "855", "866", "877", "888"
   ];
@@ -56,13 +59,19 @@ function classifyPhoneNumbers(phoneNumbers: any[]) {
   let international = 0;
 
   for (const pn of phoneNumbers) {
+    // Remove spaces and dashes for easier parsing
     const num = pn.number.replace(/[\s\-]/g, "");
     if (num.startsWith("+1")) {
+      // US/Canada
+      // Extract area code: "+1XXX..." (e.g., "+12125551234" or "+1XXXYYYZZZZ")
+      // Or from "+1 XXX YYY ZZZZ"
+      // We'll try to extract the area code as the 3 digits after "+1"
       let area = "";
       const match = pn.number.match(/^\+1\s*(\d{3})/);
       if (match) {
         area = match[1];
       } else {
+        // fallback: try to get from cleaned number
         area = num.slice(2, 5);
       }
       if (tollFreeAreaCodes.includes(area)) {
@@ -71,6 +80,7 @@ function classifyPhoneNumbers(phoneNumbers: any[]) {
         standard++;
       }
     } else {
+      // Not US/Canada
       international++;
     }
   }
@@ -80,34 +90,31 @@ function classifyPhoneNumbers(phoneNumbers: any[]) {
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const navigate = useNavigate();
-  const { data } = useAccount();
 
-  const phoneNumberCounts = classifyPhoneNumbers(data.phoneNumbers || []);
+  // Classify phone numbers
+  const phoneNumberCounts = classifyPhoneNumbers(PHONE_NUMBERS);
 
+  // Dynamic summary values
   const SUMMARY = [
-    { label: "users", value: data.users?.length || 0 },
-    { label: "direct extensions", value: data.directExtensions?.length || 0 },
+    { label: "users", value: 12 },
+    { label: "direct extensions", value: directExtensions.length },
     {
       label: "phone numbers",
-      value: data.phoneNumbers?.length || 0,
+      value: PHONE_NUMBERS.length,
       sub: [
         `${phoneNumberCounts.standard} standard`,
         `${phoneNumberCounts.international} international`,
         `${phoneNumberCounts.tollFree} toll-free`
       ]
     },
-    { label: "devices", value: 87 }, // Static for now
-    { label: "dial plans", value: data.dialPlans?.length || 0 },
-    { label: "emergency locations", value: 8 }, // Static for now
+    { label: "devices", value: 87 },
+    { label: "dial plans", value: DIAL_PLANS_MODEL.length },
+    { label: "emergency locations", value: 8 },
   ];
-
-  const productLicenseCounts = (data.products || []).map((prod: any) => ({
-    ...prod,
-    used: (data.users || []).filter((u: any) => u.products.includes(prod.name)).length,
-  }));
 
   return (
     <div className="p-8 max-w-6xl mx-auto">
+      {/* Info banner */}
       {showBanner && (
         <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-6 relative" role="status" aria-live="polite">
           <Info className="w-5 h-5 text-black flex-shrink-0" />
@@ -125,8 +132,10 @@ export default function Products() {
         </div>
       )}
 
+      {/* Page title */}
       <h1 className="text-3xl font-bold mb-8">Your products</h1>
 
+      {/* Summary */}
       <div className="mb-10">
         <h2 className="text-xl font-semibold mb-6">GoTo Connect Summary</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
@@ -146,6 +155,7 @@ export default function Products() {
         </div>
       </div>
 
+      {/* Product licenses table */}
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mb-10">
         <table className="w-full text-sm">
           <thead>
@@ -156,7 +166,7 @@ export default function Products() {
             </tr>
           </thead>
           <tbody>
-            {productLicenseCounts.map((prod: any, idx: number) => (
+            {PRODUCT_LICENSE_COUNTS.map((prod, idx) => (
               <tr key={prod.name} className="border-b last:border-b-0 border-gray-100">
                 <td className="py-4 px-6 align-top min-w-[220px]">
                   <div className="flex flex-col">
@@ -187,6 +197,7 @@ export default function Products() {
         </table>
       </div>
 
+      {/* Add-ons banner */}
       <div className="bg-gray-50 border border-gray-200 rounded-lg px-8 py-8 flex flex-col items-center text-center">
         <div className="text-2xl font-bold mb-2">
           Boost your products with add-ons!{" "}

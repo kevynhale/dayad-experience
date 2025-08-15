@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { MoreVertical, ExternalLink } from "lucide-react";
 import { useAccount } from "@/context/AccountContext";
+import { generateAccountPhoneNumbers } from "@/data/accountPhoneNumbers";
 import { useMemo } from "react";
 import { PhoneNumbersTable } from "@/components/PhoneNumbersTable";
 
 const PhoneNumbers = () => {
   const { data } = useAccount();
-  const phoneNumbers = data.phoneNumbers || [];
+  // Generate phone numbers based on current account context
+  const phoneNumbers = useMemo(() => generateAccountPhoneNumbers(data), [data]);
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full max-w-6xl mx-auto px-0">
@@ -48,6 +50,7 @@ const PhoneNumbers = () => {
         </div>
       </div>
       <div className="flex-1 min-h-0 flex flex-col px-8 pb-0">
+        {/* Pass the generated phone numbers to the table */}
         <PhoneNumbersTable phoneNumbers={phoneNumbers} />
       </div>
     </div>

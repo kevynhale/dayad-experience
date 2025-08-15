@@ -3,17 +3,16 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ExternalLink, Edit2 } from "lucide-react";
 import React from "react";
-import { useAccount } from "@/context/AccountContext";
+import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 
 export default function PhoneNumberDetail() {
   const { id } = useParams<{ id: string }>();
   const numberId = Number(id);
-  const { data } = useAccount();
-  const phoneNumbers = data.phoneNumbers || [];
-  const number = phoneNumbers.find((n: any) => n.id === numberId);
+  const number = PHONE_NUMBERS.find((n) => n.id === numberId);
   const navigate = useNavigate();
 
-  const sorted = [...phoneNumbers].sort((a, b) => a.id - b.id);
+  // For prev/next navigation
+  const sorted = [...PHONE_NUMBERS].sort((a, b) => a.id - b.id);
   const idx = sorted.findIndex((n) => n.id === numberId);
   const prev = idx > 0 ? sorted[idx - 1] : null;
   const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
@@ -28,6 +27,7 @@ export default function PhoneNumberDetail() {
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full">
+      {/* Breadcrumb */}
       <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
         <Link to="/phone-system" className="hover:underline text-gray-500">Phone system</Link>
         <span>/</span>
@@ -65,6 +65,7 @@ export default function PhoneNumberDetail() {
           </button>
         </span>
       </div>
+      {/* Title row */}
       <div className="flex items-center justify-between px-8 pt-2 pb-2">
         <div>
           <h1 className="text-3xl font-bold text-black">{number.number}</h1>
@@ -87,6 +88,7 @@ export default function PhoneNumberDetail() {
           </Button>
         </div>
       </div>
+      {/* Tabs */}
       <div className="px-8">
         <Tabs defaultValue="overview" className="w-full">
           <div className="flex items-end">
@@ -145,6 +147,7 @@ export default function PhoneNumberDetail() {
               </TabsTrigger>
             </TabsList>
           </div>
+          {/* Divider line under the tab row */}
           <div
             style={{
               width: "100%",
@@ -156,6 +159,7 @@ export default function PhoneNumberDetail() {
           />
           <TabsContent value="overview" className="">
             <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start pt-6">
+              {/* Details card */}
               <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-semibold text-lg">Details</span>
@@ -171,6 +175,7 @@ export default function PhoneNumberDetail() {
                   <div className="mb-1"><span className="font-medium">Type</span><br />{number.type}</div>
                 </div>
               </div>
+              {/* Associated resources card */}
               <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-semibold text-lg">Associated resources</span>
