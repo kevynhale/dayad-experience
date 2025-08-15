@@ -9,6 +9,7 @@ import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { showSuccess } from '@/utils/toast';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -48,17 +49,6 @@ const ENGINES = [
   },
 ];
 
-const INTERVAL_OPTIONS = [
-  { value: '500', label: '500 ms' },
-  { value: '1000', label: '1 sec' },
-  { value: '2000', label: '2 sec' },
-  { value: '5000', label: '5 sec' },
-  { value: '10000', label: '10 sec' },
-  { value: '15000', label: '15 sec' },
-  { value: '30000', label: '30 sec' },
-  { value: '60000', label: '1 min' },
-];
-
 export default function DemoData() {
   const navigate = useNavigate();
   const { data, resetAccountData, switchRegion } = useAccount();
@@ -67,6 +57,14 @@ export default function DemoData() {
   const [userOpen, setUserOpen] = useState(false);
   const [region, setRegion] = useState('us');
   const [engineStates, setEngineStates] = useState(() => {
+    try {
+      const saved = localStorage.getItem('demoEngineStates');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (error) {
+      console.error("Failed to parse engine states from localStorage", error);
+    }
     const initialState: Record<string, { enabled: boolean; interval: number }> = {};
     ENGINES.forEach(engine => {
       initialState[engine.key] = { enabled: true, interval: engine.defaultInterval };
@@ -110,6 +108,16 @@ export default function DemoData() {
         ...prev,
         [key]: { ...prev[key], interval },
       }));
+    }
+  };
+
+  const handleSaveChanges = () => {
+    try {
+      localStorage.setItem('demoEngineStates', JSON.stringify(engineStates));
+      showSuccess("Settings saved successfully!");
+      navigate(-1);
+    } catch (error) {
+      console.error("Failed to save engine states to localStorage", error);
     }
   };
 
@@ -229,21 +237,14 @@ export default function DemoData() {
                   </div>
                   <div className="mt-4 pt-4 border-t border-gray-100">
                     <label className="flex items-center gap-3">
-                      <span className="text-sm font-medium">Run interval:</span>
-                      <Select
-                        value={engineStates[engine.key].interval.toString()}
-                        onValueChange={(value) => handleIntervalChange(engine.key, value)}
+                      <span className="text-sm font-medium">Run interval (ms):</span>
+                      <Input
+                        type="number"
+                        value={engineStates[engine.key].interval}
+                        onChange={(e) => handleIntervalChange(engine.key, e.target.value)}
+                        className="w-32"
                         disabled={!engineStates[engine.key].enabled}
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {INTERVAL_OPTIONS.map(opt => (
-                            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                     </label>
                   </div>
                 </div>
@@ -251,6 +252,10 @@ export default function DemoData() {
             </div>
           </section>
         </main>
+        <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0">
+            <Button variant="outline" onClick={() => navigate(-1)}>Close</Button>
+            <Button onClick={handleSaveChanges} className="ml-2">Save & Close</Button>
+        </footer>
       </div>
     </div>
   );
