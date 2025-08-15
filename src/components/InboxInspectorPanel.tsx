@@ -22,6 +22,7 @@ import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useCampaigns } from "@/context/CampaignContext";
+import { useInboxFilter } from "@/context/InboxFilterContext";
 
 function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -116,6 +117,7 @@ export function InboxInspectorPanel() {
   const { currentUser } = useUser();
   const { data } = useAccount();
   const { campaigns, setCampaigns } = useCampaigns();
+  const { resetFilters, setMyUnreadsFilter } = useInboxFilter();
 
   const staticFilters = [
     {
@@ -141,6 +143,7 @@ export function InboxInspectorPanel() {
       label: "My unreads",
       icon: <Mail className="w-3.5 h-3.5" color="#222" />,
       unread: 9, // Mock count
+      action: setMyUnreadsFilter,
     },
   ];
 
@@ -436,6 +439,7 @@ export function InboxInspectorPanel() {
                 if (item.to) {
                   navigate(item.to);
                   setSelectedSubItem(null);
+                  resetFilters();
                 }
               }}
               caretButton={
@@ -469,6 +473,9 @@ export function InboxInspectorPanel() {
                         tabIndex={0}
                         onClick={() => {
                           setSelectedSubItem(child.key);
+                          if (child.action) {
+                            child.action();
+                          }
                           navigate('/app/inbox/all-inboxes');
                         }}
                       >

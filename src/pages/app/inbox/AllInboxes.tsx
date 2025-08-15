@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
 import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
 import { ConversationFilters } from "@/components/ConversationFilters";
 import { useUser } from "@/context/UserContext";
+import { useAccount } from "@/context/AccountContext";
+import { generateConversations } from "@/data/conversationModel";
+import { useInboxFilter } from "@/context/InboxFilterContext";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -74,74 +77,6 @@ function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string;
   );
 }
 
-// Mock data for demonstration
-const MOCK_CONVERSATIONS: ConversationListItem[] = [
-  {
-    id: "1",
-    name: "test test",
-    contactName: "test test",
-    lastMessage: "yo!",
-    lastTime: "1:13 PM",
-    group: "Today",
-    unread: false,
-    meta: "1 member",
-    channel: "sms",
-    assignedUser: {
-      name: "Kevyn Hale",
-      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-    },
-  },
-  {
-    id: "2",
-    name: "VIP Client",
-    contactName: "Liam Johnson",
-    lastMessage: "Thank you for your help!",
-    lastTime: "9:45 AM",
-    group: "Today",
-    unread: false,
-    meta: "1 member",
-    channel: "sms",
-    // No assigned user
-  },
-  {
-    id: "3",
-    name: "Sales",
-    contactName: "Olivia Brown",
-    lastMessage: "Can we schedule a call?",
-    lastTime: "Yesterday",
-    group: "This month",
-    unread: true,
-    meta: "5 members",
-    channel: "webchat",
-    assignedUser: {
-      name: "Ava Smith",
-      avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-    },
-  },
-  {
-    id: "4",
-    name: "Marketing",
-    contactName: "Noah Lee",
-    lastMessage: "Campaign launch update.",
-    lastTime: "Jul 10",
-    group: "This month",
-    unread: false,
-    meta: "2 members",
-    channel: "facebook",
-  },
-  {
-    id: "5",
-    name: "General Inquiries",
-    contactName: "Emma Wilson",
-    lastMessage: "How do I reset my password?",
-    lastTime: "Jun 28",
-    group: "Last month",
-    unread: false,
-    meta: "4 members",
-    channel: "whatsapp",
-  },
-];
-
 // Group conversations by group property
 const groupConversations = (list: ConversationListItem[]) => {
   const groupMap: Record<string, ConversationListItem[]> = {};
@@ -153,23 +88,32 @@ const groupConversations = (list: ConversationListItem[]) => {
   return groupMap;
 };
 
-const GROUPS = ["Today", "This month", "Last month"];
+const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 
 export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showContactPanel, setShowContactPanel] = useState(false);
-  const [conversations, setConversations] = useState(MOCK_CONVERSATIONS);
   const { currentUser } = useUser();
+  const { data } = useAccount();
+  const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
 
-  // Filter state
-  const [status, setStatus] = useState("all");
-  const [team, setTeam] = useState<string[]>([]);
-  const [inbox, setInbox] = useState<string[]>([]);
+  const [conversations, setConversations] = useState<ConversationListItem[]>(() => 
+    generateConversations(currentUser, data.inboxes)
+  );
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const groupMap = groupConversations(conversations);
+  const filteredConversations = useMemo(() => {
+    return conversations.filter(c => {
+      if (status === 'unread' && !c.unread) return false;
+      if (team.length > 0 && (!c.assignedUser || !team.includes(c.assignedUser.id.toString()))) return false;
+      if (inbox.length > 0 && !inbox.includes(c.inboxId.toString())) return false;
+      return true;
+    });
+  }, [conversations, status, team, inbox]);
+
+  const groupMap = groupConversations(filteredConversations);
 
   // Use ConversationContent for the selected conversation
   function renderConversation(item?: ConversationListItem) {
@@ -324,18 +268,9 @@ export default function AllInboxes() {
     );
   }
 
-  const handleSetStatus = (newStatus: string) => {
-    if (newStatus === 'unread' && currentUser) {
-      setStatus('unread');
-      setTeam([currentUser.id.toString()]);
-    } else {
-      setStatus(newStatus);
-    }
-  };
-
   return (
     <ConversationLayout
-      list={conversations}
+      list={filteredConversations}
       groups={GROUPS}
       groupMap={groupMap}
       selectedId={selectedId}
@@ -346,7 +281,7 @@ export default function AllInboxes() {
       renderConversation={renderConversation}
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
-      filters={<ConversationFilters status={status} setStatus={handleSetStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
+      filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
       emptyState={
         <div className="flex flex-col items-center">
           <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { ChevronDown, Check, Search, User, Users, Inbox as InboxIcon, Phone, MessageCircle, Plus } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
