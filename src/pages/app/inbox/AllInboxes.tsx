@@ -7,6 +7,8 @@ import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { useConversations } from "@/context/ConversationContext";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { formatPhoneNumber } from "@/lib/utils";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -96,6 +98,7 @@ export default function AllInboxes() {
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
   const { conversations, setConversations } = useConversations();
   const { currentUser } = useUser();
+  const { data } = useAccount();
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -168,6 +171,8 @@ export default function AllInboxes() {
 
     const isToday = getDateLabel(item.date) === "Today";
     const timeDisplay = isToday ? item.lastTime : item.date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const inboxName = data.inboxes.find((i: any) => i.id === item.inboxId)?.name || "Unknown Inbox";
+    const channelNumber = data.inboxes.find((i: any) => i.id === item.inboxId)?.channels[0]?.number || item.number;
 
     return (
       <li
@@ -271,21 +276,30 @@ export default function AllInboxes() {
                     <MailOpen className="w-4 h-4 text-gray-700" />
                   )}
                 </button>
-                <span className="flex items-center" style={{ height: 16 }}>
-                  <ChannelIcon channel={item.channel} />
-                  <AssignedUserAvatar assignedUser={item.assignedUser} />
-                </span>
               </>
             ) : (
-              <>
-                {timeDisplay}
-                <span className="ml-2 flex items-center" style={{ height: 16 }}>
-                  <ChannelIcon channel={item.channel} />
-                  <AssignedUserAvatar assignedUser={item.assignedUser} />
-                </span>
-              </>
+              timeDisplay
             )}
           </span>
+          <div className="flex items-center gap-1 mt-auto">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="flex items-center" style={{ height: 16 }}>
+                    <ChannelIcon channel={item.channel} />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <div className="text-sm">
+                    <p className="font-semibold">{item.channel?.toUpperCase()} ({formatPhoneNumber(channelNumber)})</p>
+                    <p>{item.date.toLocaleString()}</p>
+                    <p>Inbox: {inboxName}</p>
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <AssignedUserAvatar assignedUser={item.assignedUser} />
+          </div>
         </div>
       </li>
     );
