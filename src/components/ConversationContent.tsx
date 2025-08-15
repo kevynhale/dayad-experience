@@ -13,7 +13,12 @@ import {
   Smile,
   Paperclip,
   Mic,
+  MoreVertical,
+  ArrowLeft,
 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useAccount } from "@/context/AccountContext";
+import { useInboxState } from "@/pages/Inbox";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -28,10 +33,20 @@ function getInitials(name: string) {
 export function ConversationContent({
   name = "test test",
   number = "+1 385-390-1421",
+  inboxId,
+  assignedUserId,
+  onBack,
 }: {
   name?: string;
   number?: string;
+  inboxId?: number;
+  assignedUserId?: number;
+  onBack?: () => void;
 }) {
+  const isMobile = useIsMobile();
+  const { data } = useAccount();
+  const { inboxes } = useInboxState();
+
   // Scroll to bottom on mount (for demo)
   const threadRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -43,12 +58,9 @@ export function ConversationContent({
   // Editor state for demo
   const [input, setInput] = useState("");
 
-  // Demo queue and assignee
-  const queueName = "Héli Chat Queue OLD";
-  const assignee = {
-    name: "Kevyn Hale",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  };
+  const inbox = inboxes.find(i => i.id === inboxId);
+  const queueName = inbox ? inbox.name : "Unknown Queue";
+  const assignee = assignedUserId ? data.users.find(u => u.id === assignedUserId) : null;
 
   // Unread state for the header icon
   const [unread, setUnread] = useState(true);
@@ -56,10 +68,15 @@ export function ConversationContent({
   return (
     <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Cleaned up header */}
-      <div className="flex items-center px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
+      <div className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
+        {isMobile && (
+          <button onClick={onBack} className="mr-2 p-1">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        )}
         {/* Avatar and name/number */}
         <span
-          className="flex items-center justify-center rounded-full font-bold text-white mr-4"
+          className="flex items-center justify-center rounded-full font-bold text-white mr-2 md:mr-4 flex-shrink-0"
           style={{
             width: 40,
             height: 40,
@@ -73,42 +90,46 @@ export function ConversationContent({
         </span>
         <div className="flex flex-col min-w-0 mr-4">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-base text-black">{name}</span>
-            <Phone className="w-4 h-4 text-black opacity-80" />
-            <UserIcon className="w-4 h-4 text-black opacity-80" />
-            <ChevronDown className="w-4 h-4 text-black opacity-80" />
+            <span className="font-semibold text-base text-black truncate">{name}</span>
+            <div className="hidden md:flex items-center gap-2">
+              <Phone className="w-4 h-4 text-black opacity-80" />
+              <UserIcon className="w-4 h-4 text-black opacity-80" />
+              <ChevronDown className="w-4 h-4 text-black opacity-80" />
+            </div>
           </div>
-          <span className="text-sm text-gray-500">{number}</span>
+          <span className="text-sm text-gray-500 truncate">{number}</span>
         </div>
         <div className="flex-1" />
         {/* Queue name and assignee */}
-        <div className="flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-4">
           <div className="flex items-center gap-1">
             <Inbox className="w-5 h-5 text-black opacity-80" />
             <span className="font-medium text-black">{queueName}</span>
             <ChevronDown className="w-4 h-4 text-black opacity-80" />
           </div>
-          <div className="flex items-center gap-1">
-            <span
-              className="flex items-center justify-center rounded-full bg-gray-200"
-              style={{
-                width: 28,
-                height: 28,
-                overflow: "hidden",
-              }}
-            >
-              <img
-                src={assignee.avatar}
-                alt={assignee.name}
-                className="w-7 h-7 rounded-full object-cover"
-              />
-            </span>
-            <span className="text-black font-medium text-sm">Assigned to me</span>
-            <ChevronDown className="w-4 h-4 text-black opacity-80" />
-          </div>
+          {assignee && (
+            <div className="flex items-center gap-1">
+              <span
+                className="flex items-center justify-center rounded-full bg-gray-200"
+                style={{
+                  width: 28,
+                  height: 28,
+                  overflow: "hidden",
+                }}
+              >
+                <img
+                  src={assignee.avatar}
+                  alt={assignee.name}
+                  className="w-7 h-7 rounded-full object-cover"
+                />
+              </span>
+              <span className="text-black font-medium text-sm">Assigned to {assignee.name.split(' ')[0]}</span>
+              <ChevronDown className="w-4 h-4 text-black opacity-80" />
+            </div>
+          )}
         </div>
         {/* Actions and Close button */}
-        <div className="flex items-center gap-0 ml-6">
+        <div className="hidden sm:flex items-center gap-0 ml-2 md:ml-6">
           <button
             className="p-0 m-0 bg-transparent border-0 flex items-center justify-center"
             title={unread ? "Mark as read" : "Mark as unread"}
@@ -123,11 +144,11 @@ export function ConversationContent({
               <MailOpen className="w-5 h-5 text-gray-500" />
             )}
           </button>
-          <Tag className="w-5 h-5 text-gray-500 mx-2" />
+          <Tag className="w-5 h-5 text-gray-500 mx-1 md:mx-2" />
           <span className="text-gray-500 text-base mx-1" style={{ minWidth: 16, textAlign: "center" }}>0</span>
-          <Ban className="w-5 h-5 text-gray-500 mx-2" />
+          <Ban className="w-5 h-5 text-gray-500 mx-1 md:mx-2" />
           {/* Divider */}
-          <div className="h-7 w-px bg-gray-200 mx-4" />
+          <div className="h-7 w-px bg-gray-200 mx-2 md:mx-4" />
           {/* Close button */}
           <button
             className="flex items-center gap-1 px-4 py-1.5 border border-green-600 text-green-700 font-semibold text-base rounded bg-white hover:bg-green-50 transition"
@@ -141,8 +162,11 @@ export function ConversationContent({
             type="button"
           >
             <Check className="w-5 h-5 text-green-700" />
-            Close
+            <span className="hidden xl:inline">Close</span>
           </button>
+        </div>
+        <div className="sm:hidden ml-2">
+          <MoreVertical className="w-5 h-5" />
         </div>
       </div>
       {/* Thread (scrollable) */}
@@ -150,7 +174,7 @@ export function ConversationContent({
         ref={threadRef}
         className="flex-1 min-h-0 overflow-y-auto px-0 py-0 bg-white"
       >
-        <div className="max-w-2xl mx-auto px-8 py-6">
+        <div className="max-w-2xl mx-auto px-4 md:px-8 py-6">
           {/* Title and intro */}
           <div className="flex items-center gap-4 mb-6">
             <span className="flex items-center justify-center rounded-full bg-gray-300 text-gray-700 font-bold" style={{ width: 44, height: 44, fontSize: 22 }}>

@@ -51,6 +51,7 @@ const Inboxes = () => {
     columnOrder,
     onColumnOrderChange: setColumnOrder,
     mode: "table",
+    onClose: () => setRightPanelOpen(false),
   };
 
   return (
