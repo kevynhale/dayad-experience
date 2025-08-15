@@ -274,11 +274,10 @@ export default function AllInboxes() {
                 )}
               </button>
             ) : (
-              <div style={{ width: 24, height: 24 }} /> // Placeholder to keep layout stable
+              <span className="text-xs text-gray-500">{timeDisplay}</span>
             )}
           </div>
-          <div className="flex items-center gap-2 mt-auto">
-            <span className="text-xs text-gray-500">{timeDisplay}</span>
+          <div className="flex items-center gap-1 mt-auto">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
