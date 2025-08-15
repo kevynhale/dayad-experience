@@ -21,11 +21,13 @@ import {
   Laptop2,
   Search,
   Database,
+  Circle,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { useNavigate } from "react-router-dom";
+import { useSessionRecording } from "@/context/SessionRecordingContext";
 
 const pbxOptions = [
   "Search PBXs",
@@ -81,6 +83,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
+  const { isRecording, startRecording, stopRecording } = useSessionRecording();
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -466,6 +469,22 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       </div>
                     </PopoverContent>
                   </Popover>
+                  <button
+                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
+                    type="button"
+                    onClick={() => {
+                      if (isRecording) {
+                        stopRecording();
+                      } else {
+                        startRecording();
+                      }
+                    }}
+                  >
+                    <span className="mr-3">
+                      <Circle className={`w-5 h-5 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-700 dark:text-gray-300'} group-hover:text-black dark:group-hover:text-white`} />
+                    </span>
+                    <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
+                  </button>
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                     type="button"

@@ -1,11 +1,12 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X, Database } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X, Database, Circle } from "lucide-react";
 import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { Link, useNavigate } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
+import { useSessionRecording } from "@/context/SessionRecordingContext";
 
 function ProfileDropdown({
   open,
@@ -21,6 +22,7 @@ function ProfileDropdown({
   accountName: string;
 }) {
   const navigate = useNavigate();
+  const { isRecording, startRecording, stopRecording } = useSessionRecording();
   // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -99,8 +101,25 @@ function ProfileDropdown({
           style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
           tabIndex={0}
           type="button"
+          onClick={() => {
+            if (isRecording) {
+              stopRecording();
+            } else {
+              startRecording();
+            }
+          }}
+        >
+          <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
+          <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
+        </button>
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
           onClick={() => { navigate('/demo-data'); onClose(); }}
         >
+          <Database className="w-4 h-4 mr-2 text-gray-500" />
           <span className="flex-1 text-left">Demo Data</span>
         </button>
         <button
