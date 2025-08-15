@@ -33,7 +33,7 @@ function StatusFilter({ value, onChange }: { value: string; onChange: (v: string
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "none",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
     color: isSet ? "#374151" : "#111827",
   };
@@ -95,7 +95,7 @@ function TeamFilter({ value, onChange }: { value: string[]; onChange: (v: string
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "none",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
     color: isSet ? "#374151" : "#111827",
   };
@@ -175,7 +175,7 @@ function InboxFilter({ value, onChange }: { value: string[]; onChange: (v: strin
     fontSize: 13,
     fontWeight: 500,
     padding: "3px 14px",
-    border: "none",
+    border: isSet ? "1px solid #d1e0da" : "1px solid #d1d5db",
     background: isSet ? "#eaf4ef" : "#fff",
     color: isSet ? "#374151" : "#111827",
   };
@@ -284,7 +284,7 @@ export function ConversationFilters({
         <PopoverTrigger asChild>
           <button
             className="flex items-center gap-1 rounded-full bg-white text-black hover:bg-gray-100 transition-colors"
-            style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "none" }}
+            style={{ fontSize: 13, fontWeight: 500, padding: "3px 14px", border: "1px solid #d1d5db" }}
           >
             <Plus className="w-4 h-4" />
             Filter
