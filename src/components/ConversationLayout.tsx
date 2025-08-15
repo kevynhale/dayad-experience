@@ -263,7 +263,7 @@ export function ConversationLayout({
                               <span className="font-bold text-sm text-black truncate">{item.name}</span>
                             </div>
                             <div
-                              className="text-sm text-gray-600"
+                              className="text-xs text-gray-600"
                               style={{
                                 lineHeight: 1.35,
                                 fontWeight: 400,

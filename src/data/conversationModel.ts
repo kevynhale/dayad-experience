@@ -37,9 +37,7 @@ export function generateConversations(
 
   for (let i = 0; i < count; i++) {
     const inbox = faker.helpers.arrayElement(userInboxes);
-    const channel = inbox.channels.length > 0 
-      ? faker.helpers.arrayElement(inbox.channels).type 
-      : faker.helpers.arrayElement(["sms", "webchat", "email"]);
+    const channel = faker.helpers.arrayElement(["sms", "webchat", "email", "facebook", "whatsapp"]);
     
     const assignedUser = faker.datatype.boolean(0.7) && inbox.team.length > 0
       ? faker.helpers.arrayElement(inbox.team)
@@ -62,7 +60,17 @@ export function generateConversations(
     }
 
     const hasContact = faker.datatype.boolean(0.9);
-    const contactName = hasContact ? faker.person.fullName() : faker.phone.number();
+    let contactName: string;
+    if (hasContact) {
+        contactName = faker.person.fullName();
+    } else {
+        if (channel === 'email' || channel === 'facebook') {
+            contactName = faker.internet.email();
+        } else {
+            contactName = faker.phone.number('+1 ###-###-####');
+        }
+    }
+    
     const lastMessageFrom = faker.helpers.arrayElement(['contact', 'user', 'team']);
     const attachment = faker.datatype.boolean(0.1) ? 'image' : undefined;
 
@@ -70,7 +78,7 @@ export function generateConversations(
       id: faker.string.uuid(),
       name: contactName,
       contactName: contactName,
-      lastMessage: attachment ? undefined : faker.lorem.sentence(),
+      lastMessage: attachment ? undefined : faker.lorem.sentence({ min: 3, max: 10 }),
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       unread: faker.datatype.boolean(0.3),
       group,
@@ -78,7 +86,7 @@ export function generateConversations(
       assignedUser,
       inboxId: inbox.id,
       lastMessageFrom,
-      lastMessageUser: lastMessageFrom === 'team' ? faker.helpers.arrayElement(inbox.team).name : undefined,
+      lastMessageUser: lastMessageFrom === 'user' ? 'You' : (lastMessageFrom === 'team' ? faker.helpers.arrayElement(inbox.team.filter((tm: any) => tm.id !== currentUser.id))?.name : undefined),
       attachment,
     });
   }
