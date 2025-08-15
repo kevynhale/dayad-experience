@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Dialog,
@@ -14,7 +14,6 @@ import { Switch } from "@/components/ui/switch";
 import { useNavigate, useLocation, Routes, Route } from "react-router-dom";
 import { Plus, SlidersHorizontal, Info } from "lucide-react";
 import { RightPanel } from "@/components/RightPanel";
-import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 import RoleDetail from "./RoleDetail";
 import { useAccount } from "@/context/AccountContext";
 
@@ -23,7 +22,7 @@ const PERMISSIONS = [
   {
     key: "manage_phone_system",
     label: "Manage phone system",
-    description: "",
+    info: true,
     children: [
       {
         key: "manage_licenses",
@@ -56,6 +55,7 @@ const PERMISSIONS = [
         key: "manage_settings_templates",
         label: "Manage settings templates",
         description: "Add, delete, and edit settings templates.",
+        highlight: true,
       },
     ],
   },
@@ -349,7 +349,11 @@ function RolesAndPermissionsMain({
   ] as { key: string; label: string; locked?: boolean }[];
 
   // Roles state (now mutable)
-  const [roles, setRoles] = useState(INITIAL_ROLES_WITH_COUNTS);
+  const [roles, setRoles] = useState(data.roles || []);
+
+  useEffect(() => {
+    setRoles(data.roles || []);
+  }, [data.roles]);
 
   // Filter roles by search
   const filteredRoles = roles.filter((role) =>
