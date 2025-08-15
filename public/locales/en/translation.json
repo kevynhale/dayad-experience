@@ -1,0 +1,72 @@
+{
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "capabilities": "Capabilities",
+    "calendar": {
+      "title": "Calendar",
+      "description": "Connect your calendar to see all your events in GoTo. You can sync only 1 calendar at a time. Reload your browser after connecting to finish.",
+      "office365Title": "Office 365 Calendar",
+      "office365Description": "View your events in the Meetings tab and sync your GoTo availability to your calendar status",
+      "googleTitle": "Google Calendar",
+      "googleDescription": "View your events in the Meetings tab",
+      "connect": "Connect",
+      "disconnect": "Disconnect"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Change the way things look around here",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "description": "Choose when you'd like to receive calls and notifications. To allow your schedule to change your availability, your profile status must be set to auto-update.",
+      "bannerInfo": "Your do not disturb hours apply to all your accounts. To avoid schedule conflicts, we recommend maintaining 1 work schedule for all accounts.",
+      "noHours": "No hours set",
+      "workSchedule": "Work schedule",
+      "workHours": "Work hours",
+      "workHoursDescription": "Set your regular availability for the week.",
+      "dnd": "Do not disturb after hours",
+      "dndDescription": "Automatically turn off notifications outside this schedule.",
+      "customHours": "Custom hours",
+      "customHoursDescription": "Add holidays, quiet hours, and other exceptions to your schedule availability.",
+      "addCustomHours": "+ Add custom hours",
+      "timeZone": "Time zone",
+      "timeZoneDescription": "Profile time zone: America/Denver",
+      "changeTimeZone": "Change my time zone"
+    },
+    "keyboardShortcuts": {
+      "title": "Keyboard shortcuts",
+      "description": "Use these quick keystrokes to carry out common actions in your daily work",
+      "assignedShortcuts": "Assigned shortcuts",
+      "assignedShortcutsDescription": "Edit your keyboard shortcuts to make them more convenient. You can also add global shortcuts that work even when GoTo is in the background.",
+      "mainShortcuts": "Main Shortcuts",
+      "callNotifications": "Call notifications",
+      "toggleMute": "Toggle mute",
+      "hangUp": "Hang up call",
+      "openSoftphone": "Open softphone",
+      "openSettings": "Open settings",
+      "answerCall": "Answer a call"
+    },
+    "language": {
+      "title": "Language",
+      "description": "Pick what language you see app-wide.",
+      "selectPlaceholder": "Select a language",
+      "en-us": "English (USA)",
+      "es-es": "Español (España)"
+    },
+    "inspector": {
+      "calendar": "Calendar",
+      "appearance": "Appearance",
+      "schedule": "Schedule",
+      "keyboardShortcuts": "Keyboard shortcuts",
+      "language": "Language",
+      "inbox": "Inbox",
+      "meetings": "Meetings",
+      "analytics": "Analytics",
+      "phone": "Phone"
+    }
+  }
+}

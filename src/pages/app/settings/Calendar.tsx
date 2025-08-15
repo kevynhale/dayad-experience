@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const Office365Icon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -19,37 +20,41 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const CalendarSettings = () => (
-  <div className="p-8 max-w-3xl">
-    <h1 className="text-3xl font-bold mb-2">Calendar</h1>
-    <p className="text-lg text-gray-600 mb-8">
-      Connect your calendar to see all your events in GoTo. You can sync only 1 calendar at a time. Reload your browser after connecting to finish.
-    </p>
+const CalendarSettings = () => {
+  const { t } = useTranslation();
 
-    <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-        <div className="flex items-center gap-4">
-          <Office365Icon />
-          <div>
-            <h3 className="font-semibold">Office 365 Calendar</h3>
-            <p className="text-sm text-gray-600">View your events in the Meetings tab and sync your GoTo availability to your calendar status</p>
+  return (
+    <div className="p-8 max-w-3xl">
+      <h1 className="text-3xl font-bold mb-2">{t('settings.calendar.title')}</h1>
+      <p className="text-lg text-gray-600 mb-8">
+        {t('settings.calendar.description')}
+      </p>
+
+      <div className="space-y-6">
+        <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+          <div className="flex items-center gap-4">
+            <Office365Icon />
+            <div>
+              <h3 className="font-semibold">{t('settings.calendar.office365Title')}</h3>
+              <p className="text-sm text-gray-600">{t('settings.calendar.office365Description')}</p>
+            </div>
           </div>
+          <Button variant="outline">{t('settings.calendar.disconnect')}</Button>
         </div>
-        <Button variant="outline">Disconnect</Button>
-      </div>
-      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-        <div className="flex items-center gap-4">
-          <GoogleIcon />
-          <div>
-            <h3 className="font-semibold">Google Calendar</h3>
-            <p className="text-sm text-gray-600">View your events in the Meetings tab</p>
+        <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+          <div className="flex items-center gap-4">
+            <GoogleIcon />
+            <div>
+              <h3 className="font-semibold">{t('settings.calendar.googleTitle')}</h3>
+              <p className="text-sm text-gray-600">{t('settings.calendar.googleDescription')}</p>
+            </div>
           </div>
+          <Button variant="outline" disabled>
+            {t('settings.calendar.connect')} <ExternalLink className="w-4 h-4 ml-2" />
+          </Button>
         </div>
-        <Button variant="outline" disabled>
-          Connect <ExternalLink className="w-4 h-4 ml-2" />
-        </Button>
       </div>
     </div>
-  </div>
-);
+  );
+};
 export default CalendarSettings;

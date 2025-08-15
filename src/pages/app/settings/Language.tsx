@@ -1,20 +1,28 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 
-const LanguageSettings = () => (
-  <div className="p-8 max-w-3xl">
-    <h1 className="text-3xl font-bold mb-2">Language</h1>
-    <p className="text-lg text-gray-600 mb-8">Pick what language you see app-wide.</p>
+const LanguageSettings = () => {
+  const { t, i18n } = useTranslation();
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
+
+  return (
+    <div className="p-8 max-w-3xl">
+      <h1 className="text-3xl font-bold mb-2">{t('settings.language.title')}</h1>
+      <p className="text-lg text-gray-600 mb-8">{t('settings.language.description')}</p>
     
-    <Select defaultValue="en-us">
-      <SelectTrigger className="w-[280px]">
-        <SelectValue placeholder="Select a language" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="en-us">English (USA)</SelectItem>
-        <SelectItem value="en-gb">English (UK)</SelectItem>
-        <SelectItem value="es-es">Español (España)</SelectItem>
-      </SelectContent>
-    </Select>
-  </div>
-);
+      <Select value={i18n.language} onValueChange={changeLanguage}>
+        <SelectTrigger className="w-[280px]">
+          <SelectValue placeholder={t('settings.language.selectPlaceholder')} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="en">{t('settings.language.en-us')}</SelectItem>
+          <SelectItem value="es">{t('settings.language.es-es')}</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+};
 export default LanguageSettings;

@@ -1,5 +1,6 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { useTranslation } from "react-i18next";
 
 const ThemePreview = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
   const isDark = theme === 'dark';
@@ -20,40 +21,44 @@ const ThemePreview = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
   );
 };
 
-const AppearanceSettings = () => (
-  <div className="p-8 max-w-3xl">
-    <h1 className="text-3xl font-bold mb-2">Appearance</h1>
-    <p className="text-lg text-gray-600 mb-8">Change the way things look around here</p>
+const AppearanceSettings = () => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="p-8 max-w-3xl">
+      <h1 className="text-3xl font-bold mb-2">{t('settings.appearance.title')}</h1>
+      <p className="text-lg text-gray-600 mb-8">{t('settings.appearance.description')}</p>
     
-    <RadioGroup defaultValue="system" className="flex space-x-8">
-      <div className="flex flex-col items-center space-y-2">
-        <Label htmlFor="light" className="cursor-pointer">
-          <ThemePreview theme="light" />
-        </Label>
-        <div className="flex items-center space-x-2">
-          <RadioGroupItem value="light" id="light" />
-          <Label htmlFor="light">Light</Label>
+      <RadioGroup defaultValue="system" className="flex space-x-8">
+        <div className="flex flex-col items-center space-y-2">
+          <Label htmlFor="light" className="cursor-pointer">
+            <ThemePreview theme="light" />
+          </Label>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value="light" id="light" />
+            <Label htmlFor="light">{t('settings.appearance.light')}</Label>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-col items-center space-y-2">
-        <Label htmlFor="dark" className="cursor-pointer">
-          <ThemePreview theme="dark" />
-        </Label>
-        <div className="flex items-center space-x-2">
-          <RadioGroupItem value="dark" id="dark" />
-          <Label htmlFor="dark">Dark</Label>
+        <div className="flex flex-col items-center space-y-2">
+          <Label htmlFor="dark" className="cursor-pointer">
+            <ThemePreview theme="dark" />
+          </Label>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value="dark" id="dark" />
+            <Label htmlFor="dark">{t('settings.appearance.dark')}</Label>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-col items-center space-y-2">
-        <Label htmlFor="system" className="cursor-pointer">
-          <ThemePreview theme="system" />
-        </Label>
-        <div className="flex items-center space-x-2">
-          <RadioGroupItem value="system" id="system" />
-          <Label htmlFor="system">System</Label>
+        <div className="flex flex-col items-center space-y-2">
+          <Label htmlFor="system" className="cursor-pointer">
+            <ThemePreview theme="system" />
+          </Label>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value="system" id="system" />
+            <Label htmlFor="system">{t('settings.appearance.system')}</Label>
+          </div>
         </div>
-      </div>
-    </RadioGroup>
-  </div>
-);
+      </RadioGroup>
+    </div>
+  );
+};
 export default AppearanceSettings;
