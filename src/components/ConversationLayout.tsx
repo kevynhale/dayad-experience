@@ -134,14 +134,6 @@ export function ConversationLayout({
   const BG_GRAY = "#f7f7f7";
   const SELECTED_BG = "#eaf4ef";
 
-  const filterOptions = [
-    { label: "All" },
-    { label: "Team members" },
-    { label: "Inbox" },
-    { label: "Assignment", icon: "assignment" },
-    { label: "Filter", plus: true },
-  ];
-
   return (
     <div className="flex h-full min-h-0 w-full" style={{ background: BG_GRAY }}>
       {/* Conversation List Panel (middle column) */}
@@ -185,41 +177,7 @@ export function ConversationLayout({
           >
             <RotateCcw className="w-5 h-5" />
           </button>
-          {filterOptions.map((opt, i) => (
-            <button
-              key={opt.label}
-              className="flex items-center gap-1 rounded-full bg-white text-gray-700 hover:bg-gray-100 transition-colors"
-              style={{
-                fontSize: 13,
-                fontWeight: 500,
-                padding: "3px 14px",
-                border: "none",
-                minHeight: 0,
-                minWidth: 0,
-                boxShadow: "none",
-                marginRight: 0,
-                outline: "none",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-              type="button"
-              tabIndex={0}
-            >
-              {opt.plus ? (
-                <Plus className="w-4 h-4 mr-1" />
-              ) : opt.icon === "assignment" ? (
-                <span className="inline-flex items-center justify-center mr-1">
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke="#888" strokeWidth="2" strokeLinecap="round"/>
-                    <circle cx="9" cy="7" r="4" stroke="#888" strokeWidth="2"/>
-                    <path d="M22 19.5l-2-2m0 0a2.828 2.828 0 1 0-4 4 2.828 2.828 0 0 0 4-4Z" stroke="#888" strokeWidth="2"/>
-                  </svg>
-                </span>
-              ) : null}
-              {opt.label}
-              <ChevronDown className="w-4 h-4 ml-1" />
-            </button>
-          ))}
+          {filters}
         </div>
         <div style={{ height: 4 }} />
         {showSearch && (

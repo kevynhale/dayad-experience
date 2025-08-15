@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
 import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
+import { ConversationFilters } from "@/components/ConversationFilters";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -329,6 +330,7 @@ export default function AllInboxes() {
       renderConversation={renderConversation}
       showContactPanel={showContactPanel}
       renderContactPanel={renderContactPanel}
+      filters={<ConversationFilters />}
       emptyState={
         <div className="flex flex-col items-center">
           <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
