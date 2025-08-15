@@ -95,10 +95,14 @@ const UserMessage = ({ message, currentUser }: { message: Message; currentUser: 
 
 const SystemMessage = ({ message }: { message: Message }) => (
   <div className="flex items-center justify-center my-4">
-    <span className="text-sm text-gray-500 text-center">
+    <div 
+      className="rounded-lg px-3 py-2 text-sm text-center shadow-sm border border-gray-200"
+      style={{ backgroundColor: 'rgb(234, 244, 239)', color: '#1f2937', maxWidth: '80%' }}
+    >
+      <div className="font-semibold text-xs mb-1 text-gray-600">{message.userName} left a note</div>
       {message.text}
-      <span className="ml-2 text-xs text-gray-400">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-    </span>
+      <div className="text-xs text-gray-500 mt-1 text-right">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+    </div>
   </div>
 );
 
@@ -162,9 +166,9 @@ export function ConversationContent({
   const dateLabels = Object.keys(groupedMessages);
 
   return (
-    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm">
       {/* Header */}
-      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white" style={{ borderBottom: "1px solid #ececec" }}>
+      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white flex-shrink-0" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
           <button onClick={onBack} className="mr-2 p-1">
             <ArrowLeft className="w-5 h-5" />
@@ -309,7 +313,7 @@ export function ConversationContent({
         </div>
       </div>
       {/* Editor */}
-      <div className="px-4 pt-4 pb-4 bg-white">
+      <div className="px-4 pt-4 pb-4 bg-white flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <span>Replying from</span>
