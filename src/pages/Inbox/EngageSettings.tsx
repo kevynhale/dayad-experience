@@ -6,16 +6,24 @@ import { InfoBanner } from "@/components/InfoBanner";
 import { PhoneMockup } from "@/components/PhoneMockup";
 
 const EngageSettingsGeneral = () => {
-  const [includeCompany, setIncludeCompany] = useState(false);
+  const [includeCompany, setIncludeCompany] = useState(true);
   const [includeOptOut, setIncludeOptOut] = useState(true);
-  const [optOutMessage, setOptOutMessage] = useState("");
+  const [optOutMessage, setOptOutMessage] = useState("adsfadsfa");
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [confirmationMessage, setConfirmationMessage] = useState("You have been unsubscribed. You will not receive any more messages from this number.");
   const [messageAssistant, setMessageAssistant] = useState(true);
 
-  const phoneMockupLines = [
-    "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123.",
-  ];
+  const baseMessage = "Thanks for your recent purchase. Use promo code for 25% off your next order. ABC123.";
+  
+  let finalMessage = baseMessage;
+  if (includeCompany) {
+    finalMessage = `This is the name : ${finalMessage}`;
+  }
+  if (includeOptOut && optOutMessage) {
+    finalMessage = `${finalMessage}\n${optOutMessage}`;
+  }
+
+  const phoneMockupLines = finalMessage.split('\n');
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
@@ -37,11 +45,13 @@ const EngageSettingsGeneral = () => {
             </div>
 
             <div className="flex items-center justify-between">
-              <label htmlFor="include-opt-out" className="font-medium text-black">Include an opt-out message</label>
+              <div>
+                <label htmlFor="include-opt-out" className="font-medium text-black">Include an opt-out message</label>
+              </div>
               <Switch id="include-opt-out" checked={includeOptOut} onCheckedChange={setIncludeOptOut} />
             </div>
             {includeOptOut && (
-              <div className="pl-4">
+              <div className="pl-8">
                 <Textarea
                   placeholder="Add an opt-out message"
                   value={optOutMessage}
@@ -55,11 +65,13 @@ const EngageSettingsGeneral = () => {
             )}
 
             <div className="flex items-center justify-between">
-              <label htmlFor="send-confirmation" className="font-medium text-black">Send a confirmation when a contact opts out</label>
+              <div>
+                <label htmlFor="send-confirmation" className="font-medium text-black">Send a confirmation when a contact opts out</label>
+              </div>
               <Switch id="send-confirmation" checked={sendConfirmation} onCheckedChange={setSendConfirmation} />
             </div>
             {sendConfirmation && (
-              <div className="pl-4">
+              <div className="pl-8">
                 <Textarea
                   value={confirmationMessage}
                   onChange={(e) => setConfirmationMessage(e.target.value)}
@@ -89,7 +101,11 @@ const EngageSettingsGeneral = () => {
 
       {/* Phone Mockup */}
       <div className="hidden lg:block pt-8">
-        <PhoneMockup lines={phoneMockupLines} response="STOP" />
+        <PhoneMockup 
+          lines={phoneMockupLines} 
+          response={includeOptOut ? "STOP" : undefined}
+          confirmation={sendConfirmation ? confirmationMessage : undefined}
+        />
       </div>
     </div>
   );

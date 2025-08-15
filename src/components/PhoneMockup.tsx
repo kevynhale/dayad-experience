@@ -3,9 +3,10 @@ import React from "react";
 type PhoneMockupProps = {
   lines: string[];
   response?: string;
+  confirmation?: string;
 };
 
-export function PhoneMockup({ lines, response }: PhoneMockupProps) {
+export function PhoneMockup({ lines, response, confirmation }: PhoneMockupProps) {
   return (
     <div className="sticky top-24">
       <div className="relative mx-auto border-black bg-black border-[8px] rounded-[2.5rem] h-[520px] w-[260px] shadow-xl">
@@ -21,6 +22,13 @@ export function PhoneMockup({ lines, response }: PhoneMockupProps) {
               <div className="flex justify-end">
                 <div className="bg-blue-500 text-white p-2 rounded-lg max-w-[80%] text-sm">
                   <p>{response}</p>
+                </div>
+              </div>
+            )}
+            {confirmation && (
+              <div className="flex justify-start">
+                <div className="bg-gray-100 text-black p-2 rounded-lg max-w-[80%] text-sm">
+                  <p>{confirmation}</p>
                 </div>
               </div>
             )}
