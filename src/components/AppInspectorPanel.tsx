@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
+import { ContactsInspectorPanel } from "@/components/ContactsInspectorPanel";
 
 type AppInspectorPanelProps = {
-  tab?: "phone" | string;
+  tab?: "phone" | "inbox" | "contacts" | string;
   ext?: string;
   number?: string;
 };
@@ -56,6 +57,11 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
   // Show InboxInspectorPanel for inbox tab
   if (tab === "inbox") {
     return <InboxInspectorPanel />;
+  }
+
+  // Show ContactsInspectorPanel for contacts tab
+  if (tab === "contacts") {
+    return <ContactsInspectorPanel />;
   }
 
   // Only show for phone tab
@@ -219,7 +225,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                     letterSpacing: 0,
                   }}
                 >
-                  {tabItem.label}
+                  {item.label}
                 </span>
                 {/* Unread badge */}
                 <span className="flex-1" />

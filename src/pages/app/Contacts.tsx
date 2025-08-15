@@ -1,7 +1,17 @@
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import AllContacts from "./contacts/AllContacts";
+import ContactGroups from "./contacts/Groups";
+import Segments from "./contacts/Segments";
+import ContactSettings from "./contacts/Settings";
+
 const AppContacts = () => (
-  <div className="flex-1 p-8">
-    <h1 className="text-4xl font-bold mb-4">App Contacts</h1>
-    <p className="text-lg text-gray-600">This is the Contacts page under the App section. Each app subpage is unique.</p>
-  </div>
+  <Routes>
+    <Route index element={<Navigate to="all" replace />} />
+    <Route path="all" element={<AllContacts />} />
+    <Route path="groups" element={<ContactGroups />} />
+    <Route path="segments" element={<Segments />} />
+    <Route path="settings" element={<ContactSettings />} />
+  </Routes>
 );
+
 export default AppContacts;
