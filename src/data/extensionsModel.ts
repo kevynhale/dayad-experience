@@ -51,16 +51,8 @@ const sharedVoicemailCount = faker.number.int({ min: 5, max: 10 });
 const conferenceBridgesCount = faker.number.int({ min: 1, max: 5 });
 const dialPlansCount = faker.number.int({ min: 10, max: 20 });
 
-export type DialPlan = {
-  extension: string;
-  name: string;
-  type: "Dial plan";
-  omitFromDirectory: boolean;
-  assignedPhoneNumbers?: string[];
-};
-
 // --- DIAL PLANS: Randomly generate 10-20 dial plans with 4-digit extensions ---
-export const DIAL_PLANS_MODEL: DialPlan[] = Array.from({ length: dialPlansCount }).map(() => ({
+export const DIAL_PLANS_MODEL = Array.from({ length: dialPlansCount }).map(() => ({
   extension: generateUniqueExtension(usedExtensions),
   name: faker.company.name(),
   type: "Dial plan",

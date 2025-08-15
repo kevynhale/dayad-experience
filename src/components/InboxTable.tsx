@@ -134,7 +134,7 @@ function OverlappingTeamAvatars({ team }: { team: TeamMember[] }) {
 }
 
 // Tooltip for multiple phone numbers in channels column
-function PhoneNumbersTooltip({ numbers, children }: { numbers: { number?: string }[]; children: React.ReactNode }) {
+function PhoneNumbersTooltip({ numbers, children }: { numbers: { number: string }[]; children: React.ReactNode }) {
   return (
     <TooltipProvider>
       <Tooltip>
