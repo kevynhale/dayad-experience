@@ -66,7 +66,6 @@ function AppLayout() {
               minWidth: 0,
               flexShrink: 0,
               height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
-              paddingRight: tab === 'inbox' ? '12px' : '0',
             }}
           >
             <AppInspectorPanel tab={tab} />
