@@ -56,6 +56,7 @@ export default function DemoData() {
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [region, setRegion] = useState('us');
+
   const [engineStates, setEngineStates] = useState(() => {
     try {
       const saved = localStorage.getItem('demoEngineStates');
@@ -71,6 +72,9 @@ export default function DemoData() {
     });
     return initialState;
   });
+
+  const [initialEngineStates, setInitialEngineStates] = useState(engineStates);
+  const isDirty = JSON.stringify(engineStates) !== JSON.stringify(initialEngineStates);
 
   const users = data.users || [];
 
@@ -114,8 +118,8 @@ export default function DemoData() {
   const handleSaveChanges = () => {
     try {
       localStorage.setItem('demoEngineStates', JSON.stringify(engineStates));
+      setInitialEngineStates(engineStates); // Reset dirty state
       showSuccess("Settings saved successfully!");
-      navigate(-1);
     } catch (error) {
       console.error("Failed to save engine states to localStorage", error);
     }
@@ -151,7 +155,7 @@ export default function DemoData() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <h3 className="font-medium mb-2">Current User</h3>
                 <p className="text-sm text-gray-500 mb-3">Switch the active user context for the application.</p>
-                <Popover open={userOpen} onOpenChange={setUserOpen} modal={false}>
+                <Popover open={userOpen} onOpenChange={setUserOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
@@ -171,7 +175,7 @@ export default function DemoData() {
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                  <PopoverContent onPointerDownOutside={(e) => e.preventDefault()} className="w-[--radix-popover-trigger-width] p-0">
                     <div className="p-2">
                       <Input
                         placeholder="Search users..."
@@ -209,7 +213,7 @@ export default function DemoData() {
                   <SelectTrigger className="w-full h-11">
                     <SelectValue placeholder="Select region" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent onPointerDownOutside={(e) => e.preventDefault()}>
                     {REGIONS.map(r => (
                       <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
                     ))}
@@ -254,7 +258,7 @@ export default function DemoData() {
         </main>
         <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0">
             <Button variant="outline" onClick={() => navigate(-1)}>Close</Button>
-            <Button onClick={handleSaveChanges} className="ml-2">Save & Close</Button>
+            {isDirty && <Button onClick={handleSaveChanges} className="ml-2">Save</Button>}
         </footer>
       </div>
     </div>
