@@ -242,7 +242,7 @@ export default function AllInboxes() {
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end justify-between min-w-[60px] pt-0.5">
+        <div className="flex flex-col items-end justify-between min-w-[60px] pt-0.5 h-full">
           <div className="flex items-center" style={{ minHeight: 24 }}>
             {isHovered ? (
               <button
@@ -274,10 +274,11 @@ export default function AllInboxes() {
                 )}
               </button>
             ) : (
-              <span className="text-xs text-gray-500">{timeDisplay}</span>
+              <div style={{ width: 24, height: 24 }} /> // Placeholder to keep layout stable
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2 mt-auto">
+            <span className="text-xs text-gray-500">{timeDisplay}</span>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
