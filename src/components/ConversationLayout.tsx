@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Message } from "@/data/conversationModel";
 
 export type ConversationListItem = {
   id: string;
@@ -31,6 +32,7 @@ export type ConversationListItem = {
   lastMessageFrom?: 'contact' | 'user' | 'team';
   lastMessageUser?: string;
   attachment?: 'image' | 'file';
+  messages: Message[];
 };
 
 export type ConversationLayoutProps = {

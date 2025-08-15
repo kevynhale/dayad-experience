@@ -1,6 +1,16 @@
 import { faker } from "@faker-js/faker";
 import { UserType } from "./initialModel";
 
+export type Message = {
+  id: string;
+  text: string;
+  timestamp: Date;
+  sender: 'contact' | 'user' | 'system';
+  userName?: string;
+  userAvatar?: string;
+  type: 'incoming' | 'outgoing' | 'internal_note' | 'automated';
+};
+
 // Re-defining types here to avoid circular dependencies if imported from components
 export type ConversationListItem = {
   id: string;
@@ -19,7 +29,116 @@ export type ConversationListItem = {
   lastMessageFrom: 'contact' | 'user' | 'team';
   lastMessageUser?: string;
   attachment?: 'image' | 'file';
+  messages: Message[];
 };
+
+const TOPICS: Record<string, { questions: string[], answers: string[] }> = {
+  "Support": {
+    questions: [
+      "Hi, I'm having trouble logging in.",
+      "My internet connection seems to be down. Can you help?",
+      "I need to reset my password, but I'm not receiving the email.",
+      "Is there an outage in my area?",
+      "The app is crashing every time I open it.",
+    ],
+    answers: [
+      "I can certainly help with that. Have you tried clearing your browser's cache?",
+      "Let's check your connection. Could you please restart your router?",
+      "I've just resent the password reset link. Please check your spam folder as well.",
+      "I'm not seeing any reported outages. Let me run a diagnostic on your line.",
+      "We're aware of an issue with the latest update. A fix is being deployed now.",
+    ],
+  },
+  "Sales": {
+    questions: [
+      "Hello, I'm interested in your enterprise plan. Can I get more details?",
+      "I'd like to schedule a demo for my team.",
+      "What's the pricing for 50 users?",
+      "Do you offer any discounts for non-profits?",
+      "Can you tell me how you compare to Competitor X?",
+    ],
+    answers: [
+      "Absolutely! The enterprise plan includes advanced security and dedicated support. What's your team size?",
+      "Great! I can set up a demo for you. What time works best next week?",
+      "For 50 users, the price is $25/user/month on our annual plan. I can send you a detailed quote.",
+      "Yes, we do! We offer a 20% discount for registered non-profit organizations.",
+      "We offer more integrations and 24/7 support, which is a key differentiator for our clients.",
+    ],
+  },
+  "Billing": {
+    questions: [
+      "I have a question about a charge on my last invoice.",
+      "My payment method was declined, how can I update it?",
+      "I need a copy of my invoice from last month.",
+      "Can I switch to annual billing?",
+      "I'd like to cancel my subscription.",
+    ],
+    answers: [
+      "I can clarify that charge for you. Can you please provide the invoice number?",
+      "You can update your payment method in the billing section of your account settings.",
+      "I've just emailed you a PDF copy of your last invoice.",
+      "Of course! Switching to annual billing will also give you a 15% discount.",
+      "I'm sorry to see you go. I can process that for you. May I ask for your reason for cancelling?",
+    ],
+  },
+  "Default": {
+    questions: ["Hello?", "Is anyone there?", "I have a question.", "Can you help me?"],
+    answers: ["Hi there! How can I help you today?", "Yes, I'm here to assist. What's on your mind?", "Of course, ask away!", "I'll do my best. What do you need help with?"],
+  }
+};
+
+function generateMessageThread(inboxName: string, team: UserType[], currentUser: UserType): Message[] {
+  const topicKey = Object.keys(TOPICS).find(key => inboxName.toLowerCase().includes(key.toLowerCase())) || "Default";
+  const topic = TOPICS[topicKey];
+  
+  const messages: Message[] = [];
+  const messageCount = faker.number.int({ min: 3, max: 20 });
+  let lastSender: 'contact' | 'user' = 'contact';
+
+  for (let i = 0; i < messageCount; i++) {
+    const timestamp = faker.date.recent({ days: 30 - (messageCount - i) / 2 });
+    const senderType = lastSender === 'contact' ? 'user' : 'contact';
+    
+    if (faker.datatype.boolean(0.1) && team.length > 0) { // 10% chance of an internal note
+      const teamMember = faker.helpers.arrayElement(team);
+      messages.push({
+        id: faker.string.uuid(),
+        text: faker.lorem.sentence(),
+        timestamp,
+        sender: 'system',
+        userName: teamMember.name,
+        userAvatar: teamMember.avatar,
+        type: 'internal_note',
+      });
+      continue; // Don't change lastSender for notes
+    }
+
+    if (senderType === 'contact') {
+      messages.push({
+        id: faker.string.uuid(),
+        text: faker.helpers.arrayElement(topic.questions),
+        timestamp,
+        sender: 'contact',
+        type: 'incoming',
+      });
+      lastSender = 'contact';
+    } else { // sender is 'user'
+      const teamMember = faker.helpers.arrayElement(team.length > 0 ? team : [currentUser]);
+      messages.push({
+        id: faker.string.uuid(),
+        text: faker.helpers.arrayElement(topic.answers),
+        timestamp,
+        sender: 'user',
+        userName: teamMember.name,
+        userAvatar: teamMember.avatar,
+        type: 'outgoing',
+      });
+      lastSender = 'user';
+    }
+  }
+  messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+  return messages;
+}
 
 export function generateConversations(
   currentUser: UserType | null,
@@ -44,7 +163,10 @@ export function generateConversations(
       ? faker.helpers.arrayElement(inbox.team)
       : undefined;
 
-    const date = faker.date.recent({ days: 30 });
+    const messages = generateMessageThread(inbox.name, inbox.team, currentUser);
+    const lastMessage = messages[messages.length - 1];
+    const date = lastMessage.timestamp;
+
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -76,15 +198,15 @@ export function generateConversations(
         }
     }
     
-    const lastMessageFrom = faker.helpers.arrayElement(['contact', 'user', 'team']);
     const attachment = faker.datatype.boolean(0.1) ? 'image' : undefined;
+    const lastMessageFrom = lastMessage.sender === 'contact' ? 'contact' : (lastMessage.userName === currentUser.name ? 'user' : 'team');
 
     conversations.push({
       id: faker.string.uuid(),
       name: contactName,
       number: number,
       contactName: contactName,
-      lastMessage: attachment ? undefined : faker.lorem.sentence({ min: 3, max: 10 }),
+      lastMessage: attachment ? undefined : lastMessage.text,
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       unread: faker.datatype.boolean(0.3),
       group,
@@ -92,8 +214,9 @@ export function generateConversations(
       assignedUser,
       inboxId: inbox.id,
       lastMessageFrom,
-      lastMessageUser: lastMessageFrom === 'user' ? 'You' : (lastMessageFrom === 'team' ? faker.helpers.arrayElement(inbox.team.filter((tm: any) => tm.id !== currentUser.id))?.name : undefined),
+      lastMessageUser: lastMessageFrom === 'user' ? 'You' : (lastMessageFrom === 'team' ? lastMessage.userName : undefined),
       attachment,
+      messages,
     });
   }
 
