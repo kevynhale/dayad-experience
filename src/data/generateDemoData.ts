@@ -124,24 +124,36 @@ export function generateDemoData(accountName: string, locale: string = 'en'): De
     return ext;
   };
 
-  const directExtensions = users.map(user => ({
-    extension: generateUniqueExtension(),
-    name: user.name,
-    type: "Direct extension",
-    omitFromDirectory: faker.datatype.boolean(),
-    userId: user.id,
-  }));
+  const extensionTypes = ["Direct extension", "Dial plan", "Ring group", "Virtual fax", "Shared voicemail", "Conference bridge"];
+  
+  const extensions = Array.from({ length: faker.number.int({ min: 80, max: 120 }) }).map(() => {
+      const type = faker.helpers.arrayElement(extensionTypes);
+      let name;
+      let userId = null;
+      if (type === 'Direct extension') {
+          const user = faker.helpers.arrayElement(users);
+          name = user.name;
+          userId = user.id;
+      } else {
+          name = faker.company.name();
+      }
+      return {
+          extension: generateUniqueExtension(),
+          name,
+          type,
+          omitFromDirectory: faker.datatype.boolean(),
+          userId, // can be null
+      };
+  });
 
-  const dialPlans = Array.from({ length: faker.number.int({ min: 10, max: 20 }) }).map(() => ({
-    extension: generateUniqueExtension(),
-    name: faker.company.name(),
-    type: "Dial plan",
-    omitFromDirectory: faker.datatype.boolean(),
-    assignedPhoneNumbers: [],
-    callVolume: faker.number.int({ min: 0, max: 100 }),
-  }));
-
-  const extensions = [...directExtensions, ...dialPlans];
+  // dialPlans should be a subset of extensions
+  const dialPlans = extensions
+    .filter(ext => ext.type === "Dial plan")
+    .map(ext => ({
+        ...ext,
+        assignedPhoneNumbers: [],
+        callVolume: faker.number.int({ min: 0, max: 100 }),
+    }));
 
   // --- Phone Numbers ---
   const allExtensionsForRouting = extensions.map(e => ({ type: e.type, extension: e.extension, name: e.name }));

@@ -3,16 +3,18 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ExternalLink, Edit2 } from "lucide-react";
 import React from "react";
-import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
+import { useAccount } from "@/context/AccountContext";
 
 export default function PhoneNumberDetail() {
   const { id } = useParams<{ id: string }>();
+  const { data } = useAccount();
+  const phoneNumbers = data.phoneNumbers || [];
   const numberId = Number(id);
-  const number = PHONE_NUMBERS.find((n) => n.id === numberId);
+  const number = phoneNumbers.find((n) => n.id === numberId);
   const navigate = useNavigate();
 
   // For prev/next navigation
-  const sorted = [...PHONE_NUMBERS].sort((a, b) => a.id - b.id);
+  const sorted = [...phoneNumbers].sort((a, b) => a.id - b.id);
   const idx = sorted.findIndex((n) => n.id === numberId);
   const prev = idx > 0 ? sorted[idx - 1] : null;
   const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;

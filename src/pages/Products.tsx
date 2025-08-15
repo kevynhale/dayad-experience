@@ -3,10 +3,7 @@ import { Info, Phone, Video, Monitor, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
-import { PRODUCT_LICENSE_COUNTS } from "@/data/initialModel";
-import { directExtensions } from "@/data/extensionUserLinkModel";
-import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
-import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
+import { useAccount } from "@/context/AccountContext";
 
 const CAPABILITY_ICONS: Record<string, JSX.Element> = {
   phone: (
@@ -50,7 +47,7 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
 }
 
 // Helper to classify phone numbers
-function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
+function classifyPhoneNumbers(phoneNumbers: any[]) {
   const tollFreeAreaCodes = [
     "800", "833", "844", "855", "866", "877", "888"
   ];
@@ -90,17 +87,18 @@ function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const navigate = useNavigate();
+  const { data } = useAccount();
 
   // Classify phone numbers
-  const phoneNumberCounts = classifyPhoneNumbers(PHONE_NUMBERS);
+  const phoneNumberCounts = classifyPhoneNumbers(data.phoneNumbers || []);
 
   // Dynamic summary values
   const SUMMARY = [
-    { label: "users", value: 12 },
-    { label: "direct extensions", value: directExtensions.length },
+    { label: "users", value: data.users?.length || 0 },
+    { label: "direct extensions", value: data.extensions?.filter(e => e.type === 'Direct extension').length || 0 },
     {
       label: "phone numbers",
-      value: PHONE_NUMBERS.length,
+      value: data.phoneNumbers?.length || 0,
       sub: [
         `${phoneNumberCounts.standard} standard`,
         `${phoneNumberCounts.international} international`,
@@ -108,7 +106,7 @@ export default function Products() {
       ]
     },
     { label: "devices", value: 87 },
-    { label: "dial plans", value: DIAL_PLANS_MODEL.length },
+    { label: "dial plans", value: data.dialPlans?.length || 0 },
     { label: "emergency locations", value: 8 },
   ];
 
@@ -166,7 +164,7 @@ export default function Products() {
             </tr>
           </thead>
           <tbody>
-            {PRODUCT_LICENSE_COUNTS.map((prod, idx) => (
+            {(data.products || []).map((prod, idx) => (
               <tr key={prod.name} className="border-b last:border-b-0 border-gray-100">
                 <td className="py-4 px-6 align-top min-w-[220px]">
                   <div className="flex flex-col">

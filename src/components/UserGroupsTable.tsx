@@ -5,7 +5,6 @@ import { Plus, Download, SlidersHorizontal, ArrowUp, ArrowDown, ChevronRight, Ch
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
 import { AddUserGroupModal } from "./AddUserGroupModal";
-import { INITIAL_USER_GROUPS, INITIAL_USERS, UserGroup } from "@/data/initialModel";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -22,10 +21,28 @@ const PAGE_SIZE_OPTIONS = [25, 50, 100];
 const DEFAULT_VISIBLE = { name: true, members: true, managers: true };
 const DEFAULT_ORDER = ["name", "members", "managers"] as const;
 
-export { INITIAL_USER_GROUPS };
+type UserGroup = {
+  id: number;
+  name: string;
+  color: string;
+  members: number[];
+  managers: number[];
+  children?: UserGroup[];
+  parentId?: number | null;
+};
 
-export function UserGroupsTable() {
-  const [groups, setGroups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
+type User = {
+  id: number;
+  name: string;
+};
+
+type UserGroupsTableProps = {
+  initialGroups: UserGroup[];
+  initialUsers: User[];
+};
+
+export function UserGroupsTable({ initialGroups, initialUsers }: UserGroupsTableProps) {
+  const [groups, setGroups] = useState<UserGroup[]>(initialGroups);
   const [selected, setSelected] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
