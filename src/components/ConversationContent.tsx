@@ -36,6 +36,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CloseConversationModal } from "./CloseConversationModal";
 import { faker } from "@faker-js/faker";
+import { useConversations } from "@/context/ConversationContext";
 
 // Helper for initials
 function getInitials(name: string) {
@@ -148,6 +149,7 @@ export function ConversationContent({
   const { inboxes, setInboxes } = useInboxState();
   const { currentUser } = useUser();
   const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
+  const { setConversations } = useConversations();
 
   const threadRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -203,18 +205,27 @@ export function ConversationContent({
       type: 'system_close',
     };
   
-    // This should be handled in a context or state management library
-    // For now, we'll just log it to show the data is captured
-    console.log({
-      ...item,
-      status: 'closed',
-      closedBy: currentUser.name,
-      closedByUser: { name: currentUser.name, avatar: currentUser.avatar },
-      closedAt,
-      closeReason: reason,
-      closeSummary: details,
-      messages: [...item.messages, closeMessage],
-    });
+    setConversations(prev =>
+      prev.map(conv =>
+        conv.id === item.id
+          ? {
+              ...conv,
+              status: 'closed',
+              closedBy: currentUser.name,
+              closedByUser: { name: currentUser.name, avatar: currentUser.avatar },
+              closedAt,
+              closeReason: reason,
+              closeSummary: details,
+              messages: [...conv.messages, closeMessage],
+              unread: false,
+            }
+          : conv
+      )
+    );
+
+    if (onBack) {
+      onBack();
+    }
   };
 
   return (
