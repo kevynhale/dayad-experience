@@ -19,6 +19,7 @@ export type ConversationListItem = {
   contactName: string;
   lastMessage?: string;
   lastTime?: string;
+  date: Date; // Added for accurate sorting
   unread?: boolean;
   group?: string;
   meta?: string;
@@ -219,6 +220,7 @@ export function generateConversations(
       contactName: contactName,
       lastMessage: attachment ? undefined : lastMessage.text,
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      date: date,
       unread,
       group,
       channel,

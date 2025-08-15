@@ -23,6 +23,7 @@ export type ConversationListItem = {
   contactName: string;
   lastMessage?: string;
   lastTime?: string;
+  date: Date;
   unread?: boolean;
   group?: string;
   meta?: string;
@@ -136,16 +137,49 @@ export function ConversationLayout({
 
   const isFiltered = status !== 'all' || team.length > 0 || inbox.length > 0;
 
-  const filteredMap: typeof groupMap = {};
-  groups.forEach((g) => {
-    filteredMap[g] = (groupMap[g] || []).filter(
-      (item) =>
-        !showSearch ||
-        search.trim() === "" ||
-        item.name.toLowerCase().includes(search.toLowerCase()) ||
-        (item.lastMessage && item.lastMessage.toLowerCase().includes(search.toLowerCase()))
-    );
+  const filteredList = list.filter(
+    (item) =>
+      !showSearch ||
+      search.trim() === "" ||
+      item.name.toLowerCase().includes(search.toLowerCase()) ||
+      (item.lastMessage && item.lastMessage.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const sortedList = [...filteredList].sort((a, b) => {
+    const timeA = a.date.getTime();
+    const timeB = b.date.getTime();
+    return sortDesc ? timeB - timeA : timeA - timeB;
   });
+
+  const getDateLabel = (date: Date) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    if (messageDate.getTime() === today.getTime()) return "Today";
+    if (messageDate.getTime() === yesterday.getTime()) return "Yesterday";
+    
+    const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    if (messageDate >= thisMonth) return "This month";
+
+    const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    if (messageDate >= lastMonth) return "Last month";
+
+    return "Older";
+  };
+
+  const groupedAndSortedList = sortedList.reduce((acc, item) => {
+    const label = getDateLabel(item.date);
+    const lastItem = acc[acc.length - 1];
+    if (!lastItem || (lastItem.type === 'item' && getDateLabel(lastItem.item.date) !== label)) {
+      acc.push({ type: 'header', label });
+    }
+    acc.push({ type: 'item', item });
+    return acc;
+  }, [] as Array<{ type: 'header', label: string } | { type: 'item', item: ConversationListItem }>);
+
 
   const selected = list.find((c) => c.id === selectedId);
 
@@ -226,12 +260,12 @@ export function ConversationLayout({
             </div>
           )}
           <div className="flex-1 min-h-0 overflow-y-auto pb-2" style={{ background: BG_GRAY }}>
-            {groups.map((group) =>
-              filteredMap[group] && filteredMap[group].length > 0 ? (
-                <div key={group} className="mb-2">
-                  <div className="flex items-center justify-between px-0 pt-4 pb-2">
-                    <div className="text-xs text-gray-500 font-semibold">{group}</div>
-                    {group === "Today" && (
+            {groupedAndSortedList.map((entry, index) => {
+              if (entry.type === 'header') {
+                return (
+                  <div key={entry.label + index} className="flex items-center justify-between px-0 pt-4 pb-2">
+                    <div className="text-xs text-gray-500 font-semibold">{entry.label}</div>
+                    {entry.label === "Today" && (
                       <button
                         className="flex items-center gap-1 text-xs text-gray-500 font-medium bg-transparent border-0 p-0 m-0 hover:underline"
                         style={{ fontSize: 12, fontWeight: 500, minWidth: 0 }}
@@ -248,89 +282,83 @@ export function ConversationLayout({
                       </button>
                     )}
                   </div>
-                  <ul className="flex flex-col gap-2 px-0">
-                    {filteredMap[group]
-                      .sort((a, b) =>
-                        sortDesc
-                          ? (b.lastTime || "").localeCompare(a.lastTime || "")
-                          : (a.lastTime || "").localeCompare(b.lastTime || "")
-                      )
-                      .map((item) => {
-                        const isSelected = selectedId === item.id;
-                        if (renderListItem) {
-                          return renderListItem(item, isSelected, () => onSelect(item.id));
-                        }
-                        // Default rendering if no custom renderListItem
-                        return (
-                          <li
-                            key={item.id}
-                            className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
-                              ${isSelected ? "" : "hover:shadow-sm"}
-                            `}
-                            style={{
-                              background: isSelected ? SELECTED_BG : "#fff",
-                              borderLeft: "none",
-                              boxShadow: isSelected
-                                ? "none"
-                                : "0 2px 8px 0 rgba(60,60,60,0.06)",
-                              minHeight: 76,
-                              marginBottom: 0,
-                              padding: "0.7rem 1rem 0.7rem 0.7rem",
-                              alignItems: "flex-start",
-                            }}
-                            tabIndex={0}
-                            onClick={() => onSelect(item.id)}
-                          >
-                            <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
-                              <Users className="w-5 h-5" />
-                            </span>
-                            <div className="flex-1 min-w-0 flex flex-col justify-center">
-                              <div className="flex items-center gap-2 mb-0.5">
-                                <span className="font-bold text-sm text-black truncate">{item.name}</span>
-                              </div>
-                              <div
-                                className="text-xs text-gray-600"
-                                style={{
-                                  lineHeight: 1.35,
-                                  fontWeight: 400,
-                                  marginBottom: 0,
-                                  marginTop: 0,
-                                  minHeight: 38,
-                                  display: "-webkit-box",
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: "vertical",
-                                  overflow: "hidden",
-                                  wordBreak: "break-word",
-                                }}
-                              >
-                                {item.attachment === 'image' ? (
-                                  <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
-                                ) : (
-                                  <>
-                                    {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
-                                    {item.lastMessage}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
-                              <span className="text-xs text-gray-500 flex items-center">
-                                {item.lastTime}
-                                <span className="ml-2 flex items-center" style={{ height: 16 }}>
-                                  <ChannelIcon channel={item.channel} />
-                                </span>
-                              </span>
-                            </div>
-                            <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
-                              <AssignedUserAvatar assignedUser={item.assignedUser} />
-                            </div>
-                          </li>
-                        );
-                      })}
-                  </ul>
-                </div>
-              ) : null
-            )}
+                );
+              }
+              const item = entry.item;
+              const isSelected = selectedId === item.id;
+              const isToday = getDateLabel(item.date) === "Today";
+              const timeDisplay = isToday ? item.lastTime : item.date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+              if (renderListItem) {
+                return renderListItem(item, isSelected, () => onSelect(item.id));
+              }
+              // Default rendering if no custom renderListItem
+              return (
+                <li
+                  key={item.id}
+                  className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md
+                    ${isSelected ? "" : "hover:shadow-sm"}
+                  `}
+                  style={{
+                    background: isSelected ? SELECTED_BG : "#fff",
+                    borderLeft: "none",
+                    boxShadow: isSelected
+                      ? "none"
+                      : "0 2px 8px 0 rgba(60,60,60,0.06)",
+                    minHeight: 76,
+                    marginBottom: 0,
+                    padding: "0.7rem 1rem 0.7rem 0.7rem",
+                    alignItems: "flex-start",
+                  }}
+                  tabIndex={0}
+                  onClick={() => onSelect(item.id)}
+                >
+                  <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
+                    <Users className="w-5 h-5" />
+                  </span>
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="font-bold text-sm text-black truncate">{item.name}</span>
+                    </div>
+                    <div
+                      className="text-xs text-gray-600"
+                      style={{
+                        lineHeight: 1.35,
+                        fontWeight: 400,
+                        marginBottom: 0,
+                        marginTop: 0,
+                        minHeight: 38,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {item.attachment === 'image' ? (
+                        <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
+                      ) : (
+                        <>
+                          {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
+                          {item.lastMessage}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+                    <span className="text-xs text-gray-500 flex items-center">
+                      {timeDisplay}
+                      <span className="ml-2 flex items-center" style={{ height: 16 }}>
+                        <ChannelIcon channel={item.channel} />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="absolute top-2 right-3 flex items-center gap-1 z-10" style={{ minWidth: 40 }}>
+                    <AssignedUserAvatar assignedUser={item.assignedUser} />
+                  </div>
+                </li>
+              );
+            })}
           </div>
         </div>
       )}
