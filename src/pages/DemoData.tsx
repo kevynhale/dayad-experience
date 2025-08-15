@@ -9,6 +9,7 @@ import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { showSuccess } from '@/utils/toast';
+import { useSessionRecording } from '@/context/SessionRecordingContext';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -57,6 +58,9 @@ export default function DemoData() {
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
   const [region, setRegion] = useState('us');
+  const { isRecording, startRecording, stopRecording, playRecording } = useSessionRecording();
+  const [lastRecording, setLastRecording] = useState<any[] | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
     try {
@@ -120,14 +124,13 @@ export default function DemoData() {
     try {
       const newStates = JSON.stringify(engineStates);
       localStorage.setItem('demoEngineStates', newStates);
-      // Manually dispatch a storage event so the current tab picks up the change
       window.dispatchEvent(new StorageEvent('storage', {
         key: 'demoEngineStates',
         newValue: newStates,
         oldValue: JSON.stringify(initialEngineStates),
         storageArea: localStorage,
       }));
-      setInitialEngineStates(engineStates); // Reset dirty state
+      setInitialEngineStates(engineStates);
       showSuccess("Settings saved successfully!");
     } catch (error) {
       console.error("Failed to save engine states to localStorage", error);
@@ -136,6 +139,46 @@ export default function DemoData() {
 
   const handleCancel = () => {
     setEngineStates(initialEngineStates);
+  };
+
+  const handleStopRecording = () => {
+    const events = stopRecording();
+    setLastRecording(events);
+    showSuccess(`Session stopped with ${events.length} events.`);
+  };
+
+  const handleDownload = () => {
+    if (!lastRecording) return;
+    const json = JSON.stringify(lastRecording);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `session-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result;
+        if (typeof content === 'string') {
+          const events = JSON.parse(content);
+          playRecording(events);
+          showSuccess('Session playback started.');
+        }
+      } catch (error) {
+        console.error("Failed to parse session file", error);
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -149,6 +192,27 @@ export default function DemoData() {
         </header>
 
         <main className="flex-1 p-8 overflow-y-auto space-y-10">
+          {/* --- Session Recording Section --- */}
+          <section>
+            <h2 className="text-xl font-semibold mb-3">Session Recording</h2>
+            <div className="p-4 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium">Record & Playback</h3>
+                  <p className="text-sm text-gray-500">Capture user interactions and replay them for debugging or demos.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button onClick={startRecording} disabled={isRecording}>Start Session</Button>
+                  <Button onClick={handleStopRecording} disabled={!isRecording} variant="outline">Stop Session</Button>
+                  <Button onClick={handleDownload} disabled={!lastRecording} variant="outline">Download</Button>
+                  <Button onClick={() => fileInputRef.current?.click()} variant="outline">Upload</Button>
+                  <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />
+                </div>
+              </div>
+              {isRecording && <p className="text-sm text-green-600 mt-2">Recording in progress...</p>}
+            </div>
+          </section>
+
           {/* --- Reset Section --- */}
           <section>
             <h2 className="text-xl font-semibold mb-3">Global Actions</h2>
