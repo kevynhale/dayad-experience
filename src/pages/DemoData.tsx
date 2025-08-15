@@ -32,26 +32,37 @@ const ENGINES = [
     key: 'inbox',
     name: 'Inbox Engine',
     description: 'Simulates incoming and outgoing conversations across various channels like SMS, email, and webchat. It intelligently assigns conversations to team members and generates realistic message threads based on inbox type (e.g., Sales, Support).',
-    defaultInterval: 5,
+    defaultInterval: 5000,
   },
   {
     key: 'calls',
     name: 'Call Simulation Engine',
     description: 'Generates a history of incoming, outgoing, and missed calls. It also simulates live call events, such as an incoming call notification appearing in the app, to test real-time telephony features.',
-    defaultInterval: 15,
+    defaultInterval: 15000,
   },
   {
     key: 'user_status',
     name: 'User Status Engine',
     description: 'Periodically updates the online status of various users in the account to simulate a live team environment. This helps in testing presence indicators and user availability features.',
-    defaultInterval: 2,
+    defaultInterval: 2000,
   },
+];
+
+const INTERVAL_OPTIONS = [
+  { value: '500', label: '500 ms' },
+  { value: '1000', label: '1 sec' },
+  { value: '2000', label: '2 sec' },
+  { value: '5000', label: '5 sec' },
+  { value: '10000', label: '10 sec' },
+  { value: '15000', label: '15 sec' },
+  { value: '30000', label: '30 sec' },
+  { value: '60000', label: '1 min' },
 ];
 
 export default function DemoData() {
   const navigate = useNavigate();
-  const { data, resetAccountData, switchUser, switchRegion } = useAccount();
-  const { currentUser } = useUser();
+  const { data, resetAccountData, switchRegion } = useAccount();
+  const { currentUser, switchUser } = useUser();
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [region, setRegion] = useState('us');
@@ -218,14 +229,21 @@ export default function DemoData() {
                   </div>
                   <div className="mt-4 pt-4 border-t border-gray-100">
                     <label className="flex items-center gap-3">
-                      <span className="text-sm font-medium">Run interval (minutes):</span>
-                      <Input
-                        type="number"
-                        value={engineStates[engine.key].interval}
-                        onChange={(e) => handleIntervalChange(engine.key, e.target.value)}
-                        className="w-24"
+                      <span className="text-sm font-medium">Run interval:</span>
+                      <Select
+                        value={engineStates[engine.key].interval.toString()}
+                        onValueChange={(value) => handleIntervalChange(engine.key, value)}
                         disabled={!engineStates[engine.key].enabled}
-                      />
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {INTERVAL_OPTIONS.map(opt => (
+                            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </label>
                   </div>
                 </div>
