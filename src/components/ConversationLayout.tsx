@@ -158,13 +158,14 @@ export function ConversationLayout({
       {/* Conversation List Panel (middle column) */}
       {showList && (
         <div
-          className="flex flex-col h-full px-1.5"
+          className="flex flex-col h-full pl-1.5 pr-1"
           style={{
             background: BG_GRAY,
             maxHeight: "calc(100vh - 46px)",
             height: "calc(100vh - 46px)",
-            flex: "1 1 0%",
-            minWidth: '340px',
+            flex: "1 1 325px",
+            minWidth: "250px",
+            maxWidth: "325px",
           }}
         >
           {/* Filter bar with reset icon */}
@@ -333,7 +334,7 @@ export function ConversationLayout({
       {showConversation && (
         <div
           className="flex-1 min-w-0 flex flex-col h-full"
-          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 0, paddingLeft: 3 }}
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 12, paddingLeft: 3 }}
         >
           {!selectedId ? (
             <div className="flex flex-1 items-center justify-center">
@@ -349,6 +350,7 @@ export function ConversationLayout({
               {/* Main conversation area with top/right padding and top border radius */}
               <div
                 className="flex-1 min-w-0 bg-white h-full rounded-t-2xl"
+                style={{ minWidth: '328px' }}
               >
                 {renderConversation ? renderConversation(selected) : null}
               </div>
