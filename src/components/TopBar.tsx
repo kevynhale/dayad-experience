@@ -22,6 +22,7 @@ import {
   Search,
   Database,
   Circle,
+  Download as DownloadIcon,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
@@ -83,7 +84,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
-  const { isRecording, startRecording, stopRecording } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -176,6 +177,22 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     { label: "Integrations", href: "#" },
     { label: "GoTo Webinar", href: "#" },
   ];
+
+  const handleDownloadLastSession = () => {
+    if (recordedSessions.length > 0) {
+        const lastSession = recordedSessions[0];
+        const json = JSON.stringify(lastSession.events);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `session-${lastSession.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+  };
 
   return (
     <>
@@ -469,22 +486,33 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       </div>
                     </PopoverContent>
                   </Popover>
-                  <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                    onClick={() => {
-                      if (isRecording) {
-                        stopRecording();
-                      } else {
-                        startRecording();
-                      }
-                    }}
-                  >
-                    <span className="mr-3">
-                      <Circle className={`w-5 h-5 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-700 dark:text-gray-300'} group-hover:text-black dark:group-hover:text-white`} />
-                    </span>
-                    <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
-                  </button>
+                  <div className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group">
+                    <button
+                      className="flex items-center flex-1"
+                      type="button"
+                      onClick={() => {
+                        if (isRecording) {
+                          stopRecording();
+                        } else {
+                          startRecording();
+                        }
+                      }}
+                    >
+                      <span className="mr-3">
+                        <Circle className={`w-5 h-5 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-700 dark:text-gray-300'} group-hover:text-black dark:group-hover:text-white`} />
+                      </span>
+                      <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="w-8 h-8 -mr-2"
+                      onClick={handleDownloadLastSession}
+                      disabled={recordedSessions.length === 0}
+                    >
+                      <DownloadIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                    </Button>
+                  </div>
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                     type="button"

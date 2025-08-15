@@ -1,5 +1,5 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X, Database, Circle } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, HelpCircle, MapPin, ChevronRight, ExternalLink, Search, X, Database, Circle, Download as DownloadIcon } from "lucide-react";
 import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
@@ -7,6 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
+import { Button } from "./ui/button";
 
 function ProfileDropdown({
   open,
@@ -22,7 +23,7 @@ function ProfileDropdown({
   accountName: string;
 }) {
   const navigate = useNavigate();
-  const { isRecording, startRecording, stopRecording } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
   // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -37,6 +38,22 @@ function ProfileDropdown({
   }, [open, anchorRef]);
 
   if (!open || !pos) return null;
+
+  const handleDownloadLastSession = () => {
+    if (recordedSessions.length > 0) {
+        const lastSession = recordedSessions[0];
+        const json = JSON.stringify(lastSession.events);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `session-${lastSession.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+  };
 
   return (
     <div
@@ -96,22 +113,33 @@ function ProfileDropdown({
       <div className="border-t border-gray-200" />
       {/* Menu items */}
       <div className="flex flex-col px-0 py-0">
-        <button
-          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
-          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
-          tabIndex={0}
-          type="button"
-          onClick={() => {
-            if (isRecording) {
-              stopRecording();
-            } else {
-              startRecording();
-            }
-          }}
-        >
-          <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
-          <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
-        </button>
+        <div className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors">
+          <button
+            className="flex items-center flex-1"
+            style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+            tabIndex={0}
+            type="button"
+            onClick={() => {
+              if (isRecording) {
+                stopRecording();
+              } else {
+                startRecording();
+              }
+            }}
+          >
+            <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
+            <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
+          </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 -mr-2"
+            onClick={handleDownloadLastSession}
+            disabled={recordedSessions.length === 0}
+          >
+            <DownloadIcon className="w-5 h-5 text-gray-700" />
+          </Button>
+        </div>
         <button
           className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
           style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
