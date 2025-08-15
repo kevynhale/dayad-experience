@@ -1,7 +1,7 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
 
-export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing'];
+export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
 export type DemoData = {
   industry: string;
@@ -58,7 +58,9 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     Healthcare: { inboxNames: ['Patient Support', 'Appointments', 'Billing', 'Pharmacy', 'New Patient Registration', 'Medical Records', 'Referrals'] },
     Finance: { inboxNames: ['Client Services', 'Wealth Management', 'Accounting', 'Compliance', 'Loan Applications', 'Fraud Alerts', 'New Accounts'] },
     Retail: { inboxNames: ['Customer Service', 'Online Orders', 'Returns', 'Store Inquiries', 'Loyalty Program', 'Product Stock', 'Feedback'] },
-    Manufacturing: { inboxNames: ['Logistics', 'Quality Assurance', 'Order Fulfillment', 'Supplier Relations', 'Maintenance Requests', 'Safety Reports', 'Shipping'] }
+    Manufacturing: { inboxNames: ['Logistics', 'Quality Assurance', 'Order Fulfillment', 'Supplier Relations', 'Maintenance Requests', 'Safety Reports', 'Shipping'] },
+    Automotive: { inboxNames: ['Sales Department', 'Service Center', 'Parts Department', 'Financing', 'Collision Center', 'Customer Relations'] },
+    Dentistry: { inboxNames: ['Front Desk', 'New Patients', 'Billing & Insurance', 'Orthodontics', 'Oral Surgery Inquiries', 'Hygiene Appointments'] }
   };
   const currentIndustryData = industryData[selectedIndustry as keyof typeof industryData] || industryData.Tech;
 
