@@ -242,7 +242,7 @@ export default function AllInboxes() {
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+        <div className="flex flex-col items-end justify-between min-w-[60px] pt-0.5">
           <div className="flex items-center" style={{ minHeight: 24 }}>
             {isHovered ? (
               <button
@@ -277,7 +277,7 @@ export default function AllInboxes() {
               <span className="text-xs text-gray-500">{timeDisplay}</span>
             )}
           </div>
-          <div className="flex items-center gap-1 mt-auto">
+          <div className="flex items-center gap-1">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>

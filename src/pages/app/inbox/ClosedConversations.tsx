@@ -190,11 +190,11 @@ export default function ClosedConversations() {
             {item.lastMessage}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">
+        <div className="flex flex-col items-end justify-between min-w-[60px] pt-0.5">
           <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
             {item.lastTime}
           </span>
-          <div className="flex items-center gap-1 mt-auto">
+          <div className="flex items-center gap-1">
             <span className="flex items-center" style={{ height: 16 }}>
               <ChannelIcon channel={item.channel} />
             </span>
