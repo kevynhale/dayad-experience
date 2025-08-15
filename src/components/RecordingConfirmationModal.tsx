@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Mic, Volume2 } from 'lucide-react';
+import { Mic, Volume2, CheckCircle } from 'lucide-react';
 
 type RecordingConfirmationModalProps = {
   open: boolean;
@@ -18,44 +18,88 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
   const [selectedDevice, setSelectedDevice] = useState<string>('');
   const [countdown, setCountdown] = useState<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const [isTestingAudio, setIsTestingAudio] = useState(false);
+  const [testResult, setTestResult] = useState<'success' | 'no_signal' | null>(null);
+  const animationFrameId = useRef<number>();
 
   useEffect(() => {
     if (open && audioEnabled) {
       const getAudioPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: selectedDevice || undefined } });
           streamRef.current = stream;
           setPermissionGranted(true);
           const audioDevices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
           setDevices(audioDevices);
-          if (audioDevices.length > 0) {
+          if (audioDevices.length > 0 && !selectedDevice) {
             setSelectedDevice(audioDevices[0].deviceId);
           }
         } catch (err) {
           console.error("Error getting audio permission:", err);
           setPermissionGranted(false);
-          setAudioEnabled(false); // Toggle back off if permission is denied
+          setAudioEnabled(false);
         }
       };
       getAudioPermission();
     } else if (!audioEnabled && streamRef.current) {
-      // Stop the stream if audio is disabled
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
       setPermissionGranted(null);
       setDevices([]);
       setSelectedDevice('');
     }
-  }, [open, audioEnabled]);
+  }, [open, audioEnabled, selectedDevice]);
 
-  // Cleanup stream on unmount/close
   useEffect(() => {
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
     };
   }, []);
+
+  const handleTestAudio = () => {
+    if (!streamRef.current) return;
+    setIsTestingAudio(true);
+    setTestResult(null);
+
+    const audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(streamRef.current);
+    source.connect(analyser);
+    analyser.fftSize = 32;
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    let signalDetected = false;
+    const testStartTime = Date.now();
+
+    const checkSignal = () => {
+      analyser.getByteFrequencyData(dataArray);
+      const sum = dataArray.reduce((a, b) => a + b, 0);
+
+      if (sum > 10) { // Threshold for detecting sound
+        signalDetected = true;
+        setTestResult('success');
+        setIsTestingAudio(false);
+        audioContext.close();
+        return;
+      }
+
+      if (Date.now() - testStartTime > 3000) { // 3 second timeout
+        if (!signalDetected) {
+          setTestResult('no_signal');
+        }
+        setIsTestingAudio(false);
+        audioContext.close();
+        return;
+      }
+      animationFrameId.current = requestAnimationFrame(checkSignal);
+    };
+    checkSignal();
+  };
 
   const handleStart = () => {
     setCountdown(3);
@@ -82,6 +126,8 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
     setAudioEnabled(false);
     setPermissionGranted(null);
     setCountdown(null);
+    setIsTestingAudio(false);
+    setTestResult(null);
   };
 
   return (
@@ -123,10 +169,12 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
                         </SelectContent>
                       </Select>
                     </div>
-                    <Button variant="outline" size="sm" className="w-full" disabled>
-                      <Volume2 className="w-4 h-4 mr-2" />
-                      Test Audio (Not implemented)
+                    <Button variant="outline" size="sm" className="w-full" onClick={handleTestAudio} disabled={isTestingAudio}>
+                      {isTestingAudio ? <><Mic className="w-4 h-4 mr-2 animate-pulse" />Listening...</> : 
+                       testResult === 'success' ? <><CheckCircle className="w-4 h-4 mr-2 text-green-600" />Test Successful!</> : 
+                       <><Volume2 className="w-4 h-4 mr-2" />Test Audio</>}
                     </Button>
+                    {testResult === 'no_signal' && <p className="text-xs text-red-600 text-center">No audio detected. Please check your microphone.</p>}
                   </>
                 )}
                 {permissionGranted === false && (
