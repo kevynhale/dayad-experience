@@ -5,9 +5,8 @@ import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucid
 import { ConversationFilters } from "@/components/ConversationFilters";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
-import { generateConversations, Message } from "@/data/conversationModel";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { faker } from "@faker-js/faker";
+import { useConversations } from "@/context/ConversationContext";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -94,109 +93,8 @@ const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showContactPanel, setShowContactPanel] = useState(false);
-  const { currentUser } = useUser();
-  const { data } = useAccount();
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
-  const [generatorOn, setGeneratorOn] = useState(false); // Control for the generator
-
-  const [conversations, setConversations] = useState<ConversationListItem[]>(() => 
-    generateConversations(currentUser, data.inboxes)
-  );
-
-  // Inbox Generator Process
-  useEffect(() => {
-    if (!generatorOn) {
-      return; // Do nothing if the generator is off
-    }
-
-    const interval = setInterval(() => {
-      setConversations(prev => {
-        const action = Math.random();
-        const userInboxes = data.inboxes.filter((inbox: any) => 
-          inbox.team.some((member: any) => member.id === currentUser?.id)
-        );
-
-        if (action < 0.5 && prev.length > 0) {
-          // Action 1: Add a message to an existing conversation
-          const randomConvIndex = Math.floor(Math.random() * prev.length);
-          const targetConv = { ...prev[randomConvIndex] };
-          const inbox = userInboxes.find(i => i.id === targetConv.inboxId);
-          const teamMembers = inbox ? inbox.team : [currentUser];
-
-          const shouldContactReply = Math.random() > 0.5;
-          let newMessage: Message;
-
-          if (shouldContactReply) {
-            newMessage = {
-              id: faker.string.uuid(),
-              text: faker.lorem.sentence(),
-              timestamp: new Date(),
-              sender: 'contact',
-              type: 'incoming',
-            };
-          } else {
-            const randomUser = faker.helpers.arrayElement(teamMembers);
-            newMessage = {
-              id: faker.string.uuid(),
-              text: faker.lorem.sentence(),
-              timestamp: new Date(),
-              sender: 'user',
-              userName: randomUser.name,
-              userAvatar: randomUser.avatar,
-              type: 'outgoing',
-            };
-          }
-
-          targetConv.messages.push(newMessage);
-          targetConv.lastMessage = newMessage.text;
-          targetConv.lastTime = newMessage.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          targetConv.unread = true;
-          targetConv.group = "Today";
-          targetConv.lastMessageFrom = newMessage.sender === 'contact' ? 'contact' : (newMessage.userName === currentUser?.name ? 'user' : 'team');
-          targetConv.lastMessageUser = newMessage.sender === 'user' ? (newMessage.userName === currentUser?.name ? 'You' : newMessage.userName) : undefined;
-
-
-          const restOfConvs = prev.filter(c => c.id !== targetConv.id);
-          return [targetConv, ...restOfConvs];
-
-        } else if (userInboxes.length > 0) {
-          // Action 2: Create a new conversation
-          const randomInbox = faker.helpers.arrayElement(userInboxes);
-          const newContactName = faker.person.fullName();
-          const now = new Date();
-          const initialMessage: Message = {
-            id: faker.string.uuid(),
-            text: faker.lorem.sentence(),
-            timestamp: now,
-            sender: 'contact',
-            type: 'incoming',
-          };
-
-          const newConversation: ConversationListItem = {
-            id: faker.string.uuid(),
-            name: newContactName,
-            number: faker.phone.number(),
-            contactName: newContactName,
-            lastMessage: initialMessage.text,
-            lastTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            unread: true,
-            group: "Today",
-            channel: faker.helpers.arrayElement(["sms", "webchat", "email"]),
-            assignedUser: undefined,
-            inboxId: randomInbox.id,
-            lastMessageFrom: 'contact',
-            messages: [initialMessage],
-            status: 'open',
-          };
-          return [newConversation, ...prev];
-        }
-        return prev; // No change if conditions aren't met
-      });
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [generatorOn, data.inboxes, currentUser]);
-
+  const { conversations, setConversations } = useConversations();
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);

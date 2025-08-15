@@ -5,8 +5,8 @@ import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucid
 import { ConversationFilters } from "@/components/ConversationFilters";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
-import { generateConversations } from "@/data/conversationModel";
 import { useInboxFilter } from "@/context/InboxFilterContext";
+import { useConversations } from "@/context/ConversationContext";
 
 // Use GoTo green for unread indicator
 const GOTO_GREEN = "#1b8756";
@@ -93,13 +93,8 @@ const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 export default function ClosedConversations() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showContactPanel, setShowContactPanel] = useState(false);
-  const { currentUser } = useUser();
-  const { data } = useAccount();
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
-
-  const [conversations, setConversations] = useState<ConversationListItem[]>(() => 
-    generateConversations(currentUser, data.inboxes)
-  );
+  const { conversations, setConversations } = useConversations();
 
   // Track hovered conversation id
   const [hoveredId, setHoveredId] = useState<string | null>(null);
