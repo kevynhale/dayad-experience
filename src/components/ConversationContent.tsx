@@ -152,9 +152,9 @@ export function ConversationContent({
   const dateLabels = Object.keys(groupedMessages);
 
   return (
-    <div className="flex flex-col h-full w-full bg-white rounded-2xl border border-gray-200 shadow-sm">
+    <div className="flex flex-col h-full w-full bg-white rounded-t-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Header */}
-      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white flex-shrink-0" style={{ borderBottom: "1px solid #ececec" }}>
+      <div ref={headerRef} className="flex items-center px-4 md:px-6 py-3 bg-white flex-shrink-0 rounded-t-2xl" style={{ borderBottom: "1px solid #ececec" }}>
         {isMobile && (
           <button onClick={onBack} className="mr-2 p-1">
             <ArrowLeft className="w-5 h-5" />
