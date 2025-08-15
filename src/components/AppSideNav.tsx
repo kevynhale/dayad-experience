@@ -20,6 +20,11 @@ import { VideoSolidIcon } from "@/components/icons/VideoSolidIcon";
 import { HeadphonesIcon } from "@/components/icons/HeadphonesIcon";
 import { HeadphonesSolidIcon } from "@/components/icons/HeadphonesSolidIcon";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ContactsIconUnselected } from "./icons/ContactsIconUnselected";
+import { ContactsIconSelected } from "./icons/ContactsIconSelected";
+import { WebinarsIconUnselected } from "./icons/WebinarsIconUnselected";
+import { WebinarsIconSelected } from "./icons/WebinarsIconSelected";
+import { AnalyticsIcon } from "./icons/AnalyticsIcon";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -85,8 +90,8 @@ export function AppSideNav() {
     },
     {
       label: t('appNav.contacts'),
-      icon: Users,
-      solidIcon: UsersIcon,
+      icon: ContactsIconUnselected,
+      solidIcon: ContactsIconSelected,
       key: "contacts",
       to: "/app/contacts",
       match: /^\/app\/contacts/,
@@ -101,16 +106,16 @@ export function AppSideNav() {
     },
     {
       label: t('appNav.webinars'),
-      icon: Megaphone,
-      solidIcon: MegaphoneIcon,
+      icon: WebinarsIconUnselected,
+      solidIcon: WebinarsIconSelected,
       key: "webinars",
       to: "/app/webinars",
       match: /^\/app\/webinars/,
     },
     {
       label: t('appNav.analytics'),
-      icon: LineChart,
-      solidIcon: LineChartIcon,
+      icon: AnalyticsIcon,
+      solidIcon: AnalyticsIcon,
       key: "analytics",
       to: "/app/analytics",
       match: /^\/app\/analytics/,
@@ -187,7 +192,7 @@ export function AppSideNav() {
       <div className="flex flex-col flex-1 gap-0 mt-2">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
-          const Icon = active ? item.solidIcon : item.icon;
+          const Icon = active && item.solidIcon ? item.solidIcon : item.icon;
           if (expanded) {
             return (
               <NavLink
