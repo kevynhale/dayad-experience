@@ -389,6 +389,7 @@ function RolesAndPermissionsMain({
     columnOrder,
     onColumnOrderChange: setColumnOrder,
     mode: "table" as const,
+    onClose: () => setPanelOpen(false),
   };
 
   // Height for sticky pagination row
