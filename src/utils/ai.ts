@@ -97,3 +97,26 @@ export async function generateConversationWithAI(
 
   return replies[Math.floor(Math.random() * replies.length)];
 }
+
+/**
+ * Simulates a test API call to the AI provider.
+ */
+export async function testAiConnection(settings: AiSettings): Promise<boolean> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  if (settings.apiKey === 'fail' || !settings.apiKey) {
+    throw new Error("Invalid API Key.");
+  }
+  if (!settings.apiUrl.startsWith('https://')) {
+    throw new Error("Invalid API Endpoint URL.");
+  }
+  if (!settings.modelName) {
+    throw new Error("Model Name is required.");
+  }
+
+  // Simulate a successful test call
+  console.log("Simulating AI connection test with prompt: 'Hello, world!'");
+
+  return true;
+}

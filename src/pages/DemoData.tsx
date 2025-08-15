@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2, SlidersHorizontal, BrainCircuit } from 'lucide-react';
+import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2, SlidersHorizontal, BrainCircuit, Loader2, CheckCircle, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -11,7 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { showSuccess, showError } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
-import { analyzeSessionWithAI } from '@/utils/ai';
+import { analyzeSessionWithAI, testAiConnection } from '@/utils/ai';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -149,6 +149,8 @@ export default function DemoData() {
   const [modelName, setModelName] = useState(PRESETS.expertcity.model);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
+  const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
+  const [testMessage, setTestMessage] = useState('');
 
   useEffect(() => {
     const savedSettings = sessionStorage.getItem('aiSettings');
@@ -164,6 +166,11 @@ export default function DemoData() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    setTestStatus('idle');
+    setTestMessage('');
+  }, [apiKey, apiUrl, modelName, aiProvider]);
 
   const handleSaveAiSettings = () => {
     const settings = { provider: aiProvider, key: apiKey, url: apiUrl, model: modelName };
@@ -201,6 +208,20 @@ export default function DemoData() {
       showError(`Analysis failed: ${error.message}`);
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleTestConnection = async () => {
+    setTestStatus('testing');
+    setTestMessage('');
+    try {
+      await testAiConnection({ apiKey, apiUrl, modelName });
+      setTestStatus('success');
+      showSuccess("Connection successful!");
+    } catch (error: any) {
+      setTestStatus('error');
+      setTestMessage(error.message);
+      showError(`Connection failed: ${error.message}`);
     }
   };
 
@@ -333,7 +354,16 @@ export default function DemoData() {
                 <label htmlFor="model-name" className="text-sm font-medium">Model Name</label>
                 <Input id="model-name" placeholder="gpt-4o" value={modelName} onChange={e => setModelName(e.target.value)} disabled={aiProvider !== 'custom'} />
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex items-center justify-end gap-2">
+                <div className="flex items-center gap-2 mr-auto">
+                  {testStatus === 'testing' && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {testStatus === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}
+                  {testStatus === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
+                  {testMessage && <span className="text-sm text-red-500">{testMessage}</span>}
+                </div>
+                <Button variant="outline" onClick={handleTestConnection} disabled={testStatus === 'testing'}>
+                  {testStatus === 'testing' ? 'Testing...' : 'Test Connection'}
+                </Button>
                 <Button variant="outline" onClick={handleResetAiSettings}>Reset</Button>
                 <Button onClick={handleSaveAiSettings}>Save Settings</Button>
               </div>
