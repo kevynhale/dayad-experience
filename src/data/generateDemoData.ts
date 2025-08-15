@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { Faker, en, es, fr, de, pt_BR } from "@faker-js/faker";
 
 export type DemoData = {
   users: any[];
@@ -8,12 +8,12 @@ export type DemoData = {
   extensions: any[];
   roles: any[];
   dialPlans: any[];
-  // Add more as needed
+  products: any[];
 };
 
 const CURRENT_USER_ID = 1;
 
-function randomNANPNumber() {
+function randomNANPNumber(faker: Faker) {
   const areaCodes = [
     212, 213, 305, 312, 323, 347, 408, 415, 416, 425, 480, 512, 602, 617, 650, 702, 703, 704, 718, 786, 801, 818, 832, 858, 905, 917, 929, 972, 980
   ];
@@ -23,7 +23,6 @@ function randomNANPNumber() {
   return `+1 ${area} ${central} ${line}`;
 }
 
-// Helper to get initials
 function getInitials(name: string) {
     return name
       .split(" ")
@@ -34,19 +33,50 @@ function getInitials(name: string) {
 }
 
 export function generateDemoData(accountName: string, locale: string = 'en'): DemoData {
-  // Set faker locale for generated data
-  faker.setLocale(locale as any);
+  const localeMap: Record<string, any> = {
+    en,
+    es,
+    fr,
+    de,
+    pt: pt_BR,
+  };
+
+  const faker = new Faker({
+    locale: localeMap[locale] || en,
+  });
   
-  // Use accountName as a seed for deterministic data per account
   faker.seed(accountName.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
 
-  // Users
+  // --- Roles ---
+  const ROLES = [
+    { name: "Super admin", system: true, description: "All permissions, including managing other admins." },
+    { name: "Admin", system: true, description: "All permissions, except managing other admins and managing billing information." },
+    { name: "Member", system: true, description: "End user. Cannot access admin console." },
+    { name: "Customer Service", system: false, description: "Handles customer support." },
+    { name: "QA Tester", system: false, description: "Quality assurance and testing." },
+  ];
+
+  // --- Products ---
+  const PRODUCT_LIST = [
+    {
+      name: "GoTo Connect Standard Plus",
+      capabilities: ["phone", "video", "monitor", "call"],
+      total: 43,
+    },
+    {
+      name: "GoTo Webinar Lite",
+      capabilities: ["video", "monitor"],
+      total: 5,
+    },
+  ];
+
+  // --- Users ---
   const users = Array.from({ length: faker.number.int({ min: 30, max: 60 }) }).map((_, i) => ({
     id: i + 1,
     name: faker.person.fullName(),
     email: faker.internet.email(),
     status: faker.helpers.arrayElement(["Active", "Inactive", "Invite sent", "No products"]),
-    role: faker.helpers.arrayElement(["Super admin", "Admin", "Member", "Support", "QA"]),
+    role: faker.helpers.arrayElement(ROLES.map(r => r.name)),
     userGroups: [],
     products: [],
     capabilities: [],
@@ -54,7 +84,7 @@ export function generateDemoData(accountName: string, locale: string = 'en'): De
     avatar: faker.image.avatar(),
   }));
 
-  // User groups
+  // --- User groups ---
   const groupNames = ["Administrators", "Support", "Sales", "QA", "Managers", "Developers"];
   const userGroups = groupNames.map((name, i) => ({
     id: i + 1,
@@ -64,115 +94,85 @@ export function generateDemoData(accountName: string, locale: string = 'en'): De
     managers: [],
   }));
 
-  // Extensions
-  const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
-    extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
-    name: faker.company.name(),
-    type: faker.helpers.arrayElement(["Direct extension", "Dial plan", "Ring group"]),
-    omitFromDirectory: faker.datatype.boolean(),
-  }));
-
-  // Ensure current user has a direct extension
-  const currentUserExtension = users.find(u => u.id === CURRENT_USER_ID)?.extension;
-  if (currentUserExtension) {
-      const hasExtension = extensions.some(ext => ext.extension === currentUserExtension && ext.type === "Direct extension");
-      if (!hasExtension) {
-          extensions.push({
-              extension: currentUserExtension,
-              name: users.find(u => u.id === CURRENT_USER_ID)?.name || 'Current User',
-              type: "Direct extension",
-              omitFromDirectory: false,
-          });
-      }
-  }
-
-  // Dial plans (subset of extensions)
-  const dialPlans = extensions
-    .filter((ext) => ext.type === "Dial plan")
-    .map((ext) => ({
-      ...ext,
-      assignedPhoneNumbers: [],
-      callVolume: faker.number.int({ min: 0, max: 100 }),
-    }));
-
-  // Roles
-  const roles = [
-    { name: "Super admin", system: true, description: "All permissions" },
-    { name: "Admin", system: true, description: "Most permissions" },
-    { name: "Member", system: true, description: "End user" },
-    { name: "Support", system: false, description: "Support staff" },
-    { name: "QA", system: false, description: "Quality assurance" },
-  ];
-
-  // Assign userGroups to users
   users.forEach(user => {
     user.userGroups = faker.helpers.shuffle(userGroups.map(g => g.name)).slice(0, faker.number.int({ min: 0, max: 2 }));
   });
 
-  // Assign managers to groups
   userGroups.forEach(group => {
     group.managers = faker.helpers.shuffle(group.members).slice(0, faker.number.int({ min: 1, max: 3 }));
   });
 
-  // --- Phone numbers: generate and assign to dial plans/extensions ---
-  const allExtensions: { type: string; extension: string; name: string }[] = [
-    ...dialPlans.map((p) => ({
-      type: "Dial plan",
-      extension: p.extension,
-      name: p.name,
-    })),
-    ...extensions.map((e) => ({
-      type: e.type || "Extension",
-      extension: e.extension,
-      name: e.name,
-    })),
-  ];
+  // --- Add counts to roles and products ---
+  const rolesWithCounts = ROLES.map(role => ({
+    ...role,
+    users: users.filter(u => u.role === role.name).length,
+  }));
 
-  const count = Math.floor(10 + Math.random() * 11);
-  const phoneNumbers = Array.from({ length: count }).map((_, i) => {
-    const number = randomNANPNumber();
-    const name = number;
+  const productsWithCounts = PRODUCT_LIST.map(product => ({
+    ...product,
+    used: users.filter(u => u.products.includes(product.name)).length,
+  }));
+
+  // --- Extensions ---
+  const usedExtensions = new Set<string>();
+  const generateUniqueExtension = () => {
+    let ext: string;
+    do {
+      ext = faker.number.int({ min: 1000, max: 9999 }).toString();
+    } while (usedExtensions.has(ext));
+    usedExtensions.add(ext);
+    return ext;
+  };
+
+  const directExtensions = users.map(user => ({
+    extension: generateUniqueExtension(),
+    name: user.name,
+    type: "Direct extension",
+    omitFromDirectory: faker.datatype.boolean(),
+    userId: user.id,
+  }));
+
+  const dialPlans = Array.from({ length: faker.number.int({ min: 10, max: 20 }) }).map(() => ({
+    extension: generateUniqueExtension(),
+    name: faker.company.name(),
+    type: "Dial plan",
+    omitFromDirectory: faker.datatype.boolean(),
+    assignedPhoneNumbers: [],
+    callVolume: faker.number.int({ min: 0, max: 100 }),
+  }));
+
+  const extensions = [...directExtensions, ...dialPlans];
+
+  // --- Phone Numbers ---
+  const allExtensionsForRouting = extensions.map(e => ({ type: e.type, extension: e.extension, name: e.name }));
+  const phoneNumbers = Array.from({ length: faker.number.int({ min: 10, max: 20 }) }).map((_, i) => {
+    const number = randomNANPNumber(faker);
     const unconfigured = Math.random() < 0.2;
-    let routeTo: { type: string; extension: string; name: string } | null = null;
-    if (!unconfigured && allExtensions.length > 0) {
-      const ext = allExtensions[Math.floor(Math.random() * allExtensions.length)];
-      routeTo = ext;
-      if (ext.type === "Dial plan") {
-        const plan = dialPlans.find((p) => p.extension === ext.extension);
-        if (plan && Array.isArray(plan.assignedPhoneNumbers)) {
-          plan.assignedPhoneNumbers.push(number);
-        }
+    let routeTo = null;
+    if (!unconfigured && allExtensionsForRouting.length > 0) {
+      routeTo = faker.helpers.arrayElement(allExtensionsForRouting);
+      if (routeTo.type === "Dial plan") {
+        const plan = dialPlans.find(p => p.extension === routeTo.extension);
+        if (plan) plan.assignedPhoneNumbers.push(number);
       }
     }
     return {
       id: i + 1,
       number,
-      name,
-      callerId: Math.random() < 0.5 ? "-" : ["Honest Don's", "CCO", "Rene B", "Main Office"][Math.floor(Math.random() * 4)],
+      name: number,
+      callerId: faker.helpers.arrayElement(["-", faker.company.name(), faker.person.fullName()]),
       type: "2-way",
       routeTo,
     };
   });
 
-  // Inboxes
-  const INBOX_NAMES = [
-    "Support", "Sales", "Customer Success", "Billing", "Tech Support", "General Inquiries",
-    "VIP Clients", "Marketing", "Product Feedback", "Onboarding", "Renewals", "Escalations",
-    "Returns", "Partnerships", "Press", "Legal", "HR", "Recruiting", "IT Helpdesk", "Admin",
-    "Logistics", "Procurement", "Compliance", "Events", "Demo Requests", "Account Management",
-  ];
+  // --- Inboxes ---
   const inboxCount = faker.number.int({ min: 5, max: 15 });
-  const usedNames = new Set();
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
   let phoneIdx = 0;
 
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
-    let name = "";
-    do {
-      name = faker.helpers.arrayElement(INBOX_NAMES);
-    } while (usedNames.has(name));
-    usedNames.add(name);
-
+    const name = faker.commerce.department();
     const teamSize = faker.number.int({ min: 2, max: Math.min(8, users.length) });
     const teamUsers = faker.helpers.shuffle(users).slice(0, teamSize);
     const team = teamUsers.map((user) => ({
@@ -186,22 +186,12 @@ export function generateDemoData(accountName: string, locale: string = 'en'): De
     const channels = [];
     for (let c = 0; c < numChannels && phoneIdx < phoneNumbersPool.length; c++) {
       const pn = phoneNumbersPool[phoneIdx++];
-      channels.push({
-        type: "phone",
-        number: pn.number,
-        name: pn.name,
-      });
+      channels.push({ type: "phone", number: pn.number, name: pn.name });
     }
 
-    return {
-      id: i + 1,
-      name,
-      channels,
-      team,
-    };
+    return { id: i + 1, name, channels, team };
   });
 
-  // Ensure current user is in the first inbox's team
   const currentUser = users.find(u => u.id === CURRENT_USER_ID);
   if (currentUser && inboxes.length > 0) {
       if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
@@ -216,7 +206,8 @@ export function generateDemoData(accountName: string, locale: string = 'en'): De
     inboxes,
     phoneNumbers,
     extensions,
-    roles,
+    roles: rolesWithCounts,
     dialPlans,
+    products: productsWithCounts,
   };
 }
