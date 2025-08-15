@@ -46,6 +46,7 @@ export function AppSideNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const menuPopoverRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
   const { t } = useTranslation();
 
@@ -137,7 +138,9 @@ export function AppSideNav() {
     function handle(e: MouseEvent) {
       if (
         menuBtnRef.current &&
-        !menuBtnRef.current.contains(e.target as Node)
+        !menuBtnRef.current.contains(e.target as Node) &&
+        menuPopoverRef.current &&
+        !menuPopoverRef.current.contains(e.target as Node)
       ) {
         setMenuOpen(false);
       }
@@ -274,12 +277,12 @@ export function AppSideNav() {
               background: "transparent",
             }}
             onClick={() => setMenuOpen((v) => !v)}
-            onBlur={() => setTimeout(() => setMenuOpen(false), 120)}
           >
             <NineDotMenuIcon className="w-6 h-6" />
           </button>
           {menuOpen && menuPos && (
             <div
+              ref={menuPopoverRef}
               className="fixed z-50"
               style={{
                 left: menuPos.left,
@@ -297,34 +300,24 @@ export function AppSideNav() {
               <div
                 style={{
                   position: "absolute",
-                  left: -14,
-                  top: MENU_HEIGHT - 40,
-                  width: 18,
-                  height: 24,
+                  left: -7,
+                  top: MENU_HEIGHT - 28,
+                  width: 8,
+                  height: 16,
                   zIndex: 2,
                   pointerEvents: "none",
                 }}
               >
-                <svg width="18" height="24" viewBox="0 0 18 24" fill="none">
-                  <path
-                    d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
-                    fill="#fff"
-                    style={{ filter: "drop-shadow(0 2px 8px rgba(60,60,60,0.10))", transform: "rotate(180deg)", transformOrigin: "center" }}
-                  />
-                  <path
-                    d="M18 12c-7 0-12-6-12-12v24c0-6 5-12 12-12z"
-                    fill="#fff"
-                    style={{ transform: "rotate(180deg)", transformOrigin: "center" }}
-                  />
+                <svg width="8" height="16" viewBox="0 0 8 16" fill="none">
+                  <path d="M0 8L8 0V16L0 8Z" fill="white" />
                 </svg>
               </div>
               <div
-                className="rounded-2xl shadow-2xl border border-gray-100"
+                className="rounded-lg shadow-lg border border-gray-200"
                 style={{
                   background: "#fff",
-                  boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
-                  borderRadius: 16,
-                  padding: 0,
+                  borderRadius: 8,
+                  padding: "4px",
                   overflow: "hidden",
                   minWidth: 220,
                   maxWidth: 260,
@@ -334,23 +327,18 @@ export function AppSideNav() {
                 {NINE_DOT_MENU_ITEMS.map((item, idx) => {
                   const commonProps = {
                     key: item.label,
-                    className: `block w-full text-left px-6 py-3 text-[17px] font-normal text-black transition-colors ${hoveredIdx === idx ? "bg-gray-100" : ""}`,
+                    className: `block w-full text-left px-4 py-2 text-base font-normal text-black transition-colors rounded`,
                     style: {
-                      background: hoveredIdx === idx ? "#f5f6f7" : "transparent",
                       border: "none",
                       outline: "none",
                       cursor: "pointer",
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: 400,
-                      letterSpacing: 0,
-                      borderRadius: 0,
                       textDecoration: "none",
                       display: "block",
-                      minHeight: 44,
+                      minHeight: 40,
                     },
                     tabIndex: 0,
-                    onMouseEnter: () => setHoveredIdx(idx),
-                    onMouseLeave: () => setHoveredIdx(null),
                   };
 
                   if (item.href === "/") {
