@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
-import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
+import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle, ImageIcon } from "lucide-react";
 import { ConversationFilters } from "@/components/ConversationFilters";
 import { useUser } from "@/context/UserContext";
 import { useAccount } from "@/context/AccountContext";
@@ -180,7 +180,7 @@ export default function AllInboxes() {
             ? "none"
             : "0 2px 8px 0 rgba(60,60,60,0.06)",
           minHeight: 76,
-          marginBottom: '4px',
+          marginBottom: '6px',
           padding: "0.7rem 1rem 0.7rem 0.7rem",
           alignItems: "flex-start",
           borderRadius: 8,
@@ -210,7 +210,7 @@ export default function AllInboxes() {
         </span>
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="font-bold text-sm text-black truncate">{item.name}</span>
+            <span className={`${item.lastMessageFrom === 'contact' ? 'font-bold' : 'font-medium'} text-sm text-black truncate`}>{item.name}</span>
           </div>
           <div
             className="text-xs text-gray-600"
@@ -227,10 +227,14 @@ export default function AllInboxes() {
               wordBreak: "break-word",
             }}
           >
-            {item.lastMessageFrom !== 'contact' ? (
-              <span className="text-gray-900">{item.lastMessageUser || item.lastMessageFrom}: </span>
-            ) : null}
-            {item.lastMessage}
+            {item.attachment === 'image' ? (
+              <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
+            ) : (
+              <>
+                {item.lastMessageFrom !== 'contact' ? `${item.lastMessageUser || item.lastMessageFrom}: ` : ''}
+                {item.lastMessage}
+              </>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 min-w-[60px] pt-0.5">

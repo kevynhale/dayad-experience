@@ -307,7 +307,7 @@ export function ConversationLayout({
                       ? "none"
                       : "0 2px 8px 0 rgba(60,60,60,0.06)",
                     minHeight: 76,
-                    marginBottom: '4px',
+                    marginBottom: '6px',
                     padding: "0.7rem 1rem 0.7rem 0.7rem",
                     alignItems: "flex-start",
                   }}
@@ -319,7 +319,7 @@ export function ConversationLayout({
                   </span>
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-bold text-sm text-black truncate">{item.name}</span>
+                      <span className={`${item.lastMessageFrom === 'contact' ? 'font-bold' : 'font-medium'} text-sm text-black truncate`}>{item.name}</span>
                     </div>
                     <div
                       className="text-xs text-gray-600"
@@ -340,7 +340,7 @@ export function ConversationLayout({
                         <span className="flex items-center gap-1"><ImageIcon className="w-4 h-4" /> 1 image</span>
                       ) : (
                         <>
-                          {item.lastMessageFrom === 'user' ? 'you: ' : item.lastMessageFrom === 'team' ? `${item.lastMessageUser}: ` : ''}
+                          {item.lastMessageFrom !== 'contact' ? `${item.lastMessageUser || item.lastMessageFrom}: ` : ''}
                           {item.lastMessage}
                         </>
                       )}
