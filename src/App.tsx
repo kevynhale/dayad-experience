@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Routes, Route, useLocation, BrowserRouter } from "react-router-dom";
+import { Routes, Route, useLocation, Outlet } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import People from "./pages/People";
@@ -37,7 +37,6 @@ import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
 import LicenseDetail from './pages/LicenseDetail';
 import ResourceDetail from './pages/ResourceDetail';
 import RoleDetail from './pages/RoleDetail';
-import { Providers } from "./components/Providers";
 import { RecordingControlModal } from "./components/RecordingControlModal";
 import CreatePrototypeWizard from "./pages/CreatePrototypeWizard";
 import Prototypes from "./pages/Prototypes";
@@ -143,58 +142,9 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
   );
 }
 
-function useIsSpecialRoute() {
-  const location = useLocation();
-  const specialRoutes = [
-    /^\/phone-system\/dial-plans\/[^/]+\/edit$/,
-    /^\/softphone$/,
-    /^\/goto-workspace/,
-    /^\/app/
-  ];
-  return specialRoutes.some(regex => regex.test(location.pathname));
-}
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Providers>
-        <AppInner />
-      </Providers>
-    </BrowserRouter>
-  );
-}
-
-function AppInner() {
-  const isSpecialRoute = useIsSpecialRoute();
-
-  return (
-    <>
-      <Toaster />
-      <Sonner />
-      <SessionPlayer />
-      <RecordingControlModal />
-      <StopRecordingButton />
-      <RecordingCompleteToast />
-      <Routes>
-        <Route path="/app/*" element={<AppPage />} />
-        <Route path="/goto-workspace/create-prototype" element={<CreatePrototypeWizard />} />
-        <Route path="/goto-workspace/prototypes" element={<Prototypes />} />
-        <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
-        <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-        <Route path="/softphone" element={<Softphone />} />
-        <Route path="/*" element={isSpecialRoute ? null : <AdminLayout />} />
-      </Routes>
-    </>
-  );
-}
-
 function AdminLayout() {
   const location = useLocation();
   const showTertiary = location.pathname.startsWith("/people");
-  const showInboxTertiary = location.pathname.startsWith("/inbox");
-  const showDigitalWorkforceTertiary = location.pathname.startsWith("/digital-workforce");
-  const showJiveBillingTertiary = location.pathname.startsWith("/jive-billing");
-  const showSettingsTertiary = location.pathname.startsWith("/settings");
   const showHomeTertiary =
     location.pathname === "/" ||
     location.pathname === "/orders" ||
@@ -283,10 +233,6 @@ function AdminLayout() {
       <div className="flex flex-1 min-h-0 overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {showInboxTertiary && null}
-        {showDigitalWorkforceTertiary && null}
-        {showJiveBillingTertiary && null}
-        {showSettingsTertiary && null}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
@@ -296,33 +242,7 @@ function AdminLayout() {
             overflow: "hidden",
           }}
         >
-          <Routes>
-            <Route index element={<Products />} />
-            <Route path="orders" element={<PhoneSystemOrders />} />
-            <Route path="system-health" element={<SystemHealth />} />
-            <Route path="reports" element={<Reports />} />
-            <Route path="activity" element={<Activity />} />
-            <Route path="integrations" element={<Integrations />} />
-            <Route path="network" element={<Network />} />
-            <Route path="addons" element={<Addons />} />
-            <Route path="inbox/*" element={<Inbox />} />
-            <Route path="digital-workforce/*" element={<DigitalWorkforce />} />
-            <Route path="devices" element={<Devices />} />
-            <Route path="locations" element={<Locations />} />
-            <Route path="phone-system/*" element={<PhoneSystem />} />
-            <Route path="jive-billing/*" element={<JiveBilling />} />
-            <Route path="settings/*" element={<Settings />} />
-            <Route
-              path="people/*"
-              element={
-                <People
-                  sideNavExpanded={sideNavExpanded}
-                  onOpenTablePanel={handleOpenTablePanel}
-                />
-              }
-            />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Outlet context={{ sideNavExpanded, onOpenTablePanel }} />
         </div>
         <div
           style={{
@@ -359,6 +279,46 @@ function AdminLayout() {
         )}
       </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <Toaster />
+      <Sonner />
+      <SessionPlayer />
+      <RecordingControlModal />
+      <StopRecordingButton />
+      <RecordingCompleteToast />
+      <Routes>
+        <Route path="/app/*" element={<AppPage />} />
+        <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
+        <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+        <Route path="/softphone" element={<Softphone />} />
+        
+        {/* Admin Layout Routes */}
+        <Route path="/" element={<AdminLayout />}>
+          <Route index element={<Products />} />
+          <Route path="orders" element={<PhoneSystemOrders />} />
+          <Route path="system-health" element={<SystemHealth />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="activity" element={<Activity />} />
+          <Route path="integrations" element={<Integrations />} />
+          <Route path="network" element={<Network />} />
+          <Route path="addons" element={<Addons />} />
+          <Route path="inbox/*" element={<Inbox />} />
+          <Route path="digital-workforce/*" element={<DigitalWorkforce />} />
+          <Route path="devices" element={<Devices />} />
+          <Route path="locations" element={<Locations />} />
+          <Route path="phone-system/*" element={<PhoneSystem />} />
+          <Route path="jive-billing/*" element={<JiveBilling />} />
+          <Route path="settings/*" element={<Settings />} />
+          <Route path="people/*" element={<People />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 
