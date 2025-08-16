@@ -166,7 +166,7 @@ export default function ResourceDetail() {
               <p className="text-sm text-gray-500">Resource Details</p>
             </div>
           </div>
-          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+          <button onClick={() => navigate("/goto-workspace")} className="p-2 rounded-full hover:bg-gray-100">
             <X className="w-6 h-6" />
           </button>
         </header>
@@ -180,7 +180,7 @@ export default function ResourceDetail() {
                 {ALL_RESOURCES.map(item => (
                   <Link
                     key={item}
-                    to={`/resource-detail/${encodeURIComponent(item)}`}
+                    to={`/goto-workspace/resource-detail/${encodeURIComponent(item)}`}
                     className={`px-3 py-2 rounded-md text-sm font-medium ${
                       resourceName === item ? 'bg-gray-100 text-black' : 'text-gray-600 hover:bg-gray-50'
                     }`}

@@ -214,10 +214,11 @@ function AppInner() {
         <DataCustomizationProvider>
           <Routes>
             <Route path="/app/*" element={<AppPage />} />
-            <Route path="/goto-workspace" element={<GoToWorkspace />} />
-            <Route path="/license-detail/:licenseName" element={<LicenseDetail />} />
-            <Route path="/resource-detail/:resourceName" element={<ResourceDetail />} />
-            <Route path="/role-detail/:roleName" element={<RoleDetail />} />
+            <Route path="/goto-workspace" element={<GoToWorkspace />}>
+              <Route path="license-detail/:licenseName" element={<LicenseDetail />} />
+              <Route path="resource-detail/:resourceName" element={<ResourceDetail />} />
+              <Route path="role-detail/:roleName" element={<RoleDetail />} />
+            </Route>
             <Route path="*" element={<AdminLayout />} />
           </Routes>
         </DataCustomizationProvider>

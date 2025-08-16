@@ -221,7 +221,7 @@ export default function RoleDetail() {
               <p className="text-sm text-gray-500">Role Details</p>
             </div>
           </div>
-          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+          <button onClick={() => navigate("/goto-workspace")} className="p-2 rounded-full hover:bg-gray-100">
             <X className="w-6 h-6" />
           </button>
         </header>
@@ -235,7 +235,7 @@ export default function RoleDetail() {
                 {ALL_ROLES.map(item => (
                   <Link
                     key={item}
-                    to={`/role-detail/${encodeURIComponent(item)}`}
+                    to={`/goto-workspace/role-detail/${encodeURIComponent(item)}`}
                     className={`px-3 py-2 rounded-md text-sm font-medium ${
                       roleName === item ? 'bg-gray-100 text-black' : 'text-gray-600 hover:bg-gray-50'
                     }`}

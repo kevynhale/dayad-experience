@@ -51,7 +51,7 @@ export default function LicenseDetail() {
               <p className="text-sm text-gray-500">License & Add-on Details</p>
             </div>
           </div>
-          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+          <button onClick={() => navigate("/goto-workspace")} className="p-2 rounded-full hover:bg-gray-100">
             <X className="w-6 h-6" />
           </button>
         </header>
@@ -65,7 +65,7 @@ export default function LicenseDetail() {
                 {LICENSES_AND_ADDONS.filter(item => item.type === 'License').map(item => (
                   <Link
                     key={item.name}
-                    to={`/license-detail/${encodeURIComponent(item.name)}`}
+                    to={`/goto-workspace/license-detail/${encodeURIComponent(item.name)}`}
                     className={`px-3 py-2 rounded-md text-sm font-medium ${
                       licenseName === item.name ? 'bg-gray-100 text-black' : 'text-gray-600 hover:bg-gray-50'
                     }`}
@@ -79,7 +79,7 @@ export default function LicenseDetail() {
                 {LICENSES_AND_ADDONS.filter(item => item.type === 'Add-on').map(item => (
                   <Link
                     key={item.name}
-                    to={`/license-detail/${encodeURIComponent(item.name)}`}
+                    to={`/goto-workspace/license-detail/${encodeURIComponent(item.name)}`}
                     className={`px-3 py-2 rounded-md text-sm font-medium ${
                       licenseName === item.name ? 'bg-gray-100 text-black' : 'text-gray-600 hover:bg-gray-50'
                     }`}

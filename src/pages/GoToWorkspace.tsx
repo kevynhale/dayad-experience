@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useMemo, useRef } from 'react';
+import { X, Outlet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
@@ -110,6 +110,7 @@ export default function GoToWorkspace() {
           </footer>
         )}
       </div>
+      <Outlet />
     </div>
   );
 }
