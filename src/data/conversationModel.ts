@@ -73,13 +73,14 @@ export function generateConversations(
 
   for (let i = 0; i < count; i++) {
     const inbox = faker.helpers.arrayElement(userInboxes);
-    if (!inbox) continue;
-    if (!Array.isArray(inbox.team)) continue;
+    // Strict guard: skip if inbox or inbox.team is not a real array
+    if (!inbox || !Array.isArray(inbox.team)) continue;
 
     const channel = faker.helpers.arrayElement(["sms", "webchat", "email", "facebook", "whatsapp"]);
 
+    // Now we know inbox.team is always an array
     let assignedUser: any = undefined;
-    if (inbox.team && Array.isArray(inbox.team) && inbox.team.length > 0 && faker.datatype.boolean(0.7)) {
+    if (inbox.team.length > 0 && faker.datatype.boolean(0.7)) {
       assignedUser = faker.helpers.arrayElement(inbox.team);
     }
 
