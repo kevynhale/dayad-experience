@@ -1,5 +1,6 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
+import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataCustomizationContext";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -45,7 +46,7 @@ function getInitials(name: string) {
       .toUpperCase();
 }
 
-export function generateDemoData(accountName: string, fakerLocale: string = 'en', industry?: string): DemoData {
+export function generateDemoData(accountName: string, fakerLocale: string = 'en', industry?: string, config: CustomizationConfig = initialCustomizationConfig): DemoData {
   const faker = new Faker({
     locale: [localeMap[fakerLocale as keyof typeof localeMap] || en],
   });
@@ -157,7 +158,8 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     };
   });
 
-  const inboxCount = faker.number.int({ min: 3, max: currentIndustryData.inboxNames.length });
+  const inboxConfig = config.resourceConfig['Inbox'];
+  const inboxCount = faker.number.int({ min: inboxConfig.min || 3, max: inboxConfig.max || 7 });
   const usedNames = new Set();
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
   let phoneIdx = 0;
@@ -169,7 +171,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     } while (usedNames.has(name));
     usedNames.add(name);
 
-    const teamSize = faker.number.int({ min: 2, max: Math.min(8, users.length) });
+    const teamSize = faker.number.int({ min: inboxConfig.userRange?.min || 2, max: Math.min(inboxConfig.userRange?.max || 8, users.length) });
     const teamUsers = faker.helpers.shuffle(users).slice(0, teamSize);
     const team = teamUsers.map((user) => ({
       ...user,
@@ -178,7 +180,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       supervisor: faker.datatype.boolean(0.3),
     }));
 
-    const numChannels = faker.datatype.boolean(0.5) ? 0 : faker.number.int({ min: 1, max: 2 });
+    const numChannels = faker.number.int({ min: inboxConfig.channelRange?.min || 0, max: inboxConfig.channelRange?.max || 2 });
     const channels = [];
     for (let c = 0; c < numChannels && phoneIdx < phoneNumbersPool.length; c++) {
       const pn = phoneNumbersPool[phoneIdx++];

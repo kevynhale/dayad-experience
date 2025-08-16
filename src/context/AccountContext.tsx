@@ -3,6 +3,7 @@ import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import { generateDemoData, DemoData, INDUSTRIES } from "@/data/generateDemoData";
 import i18n from "@/i18n";
 import { REGIONS } from "@/pages/GoToWorkspace";
+import { CustomizationConfig } from "./DataCustomizationContext";
 
 type Account = {
   name: string;
@@ -42,6 +43,7 @@ type AccountContextType = {
   setCurrentAccount: (name: string) => void;
    DemoData;
   resetAccountData: () => void;
+  resetAccountDataWithConfig: (config: CustomizationConfig) => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
   switchIndustry: (industry: string) => void;
   currentRegion: string;
@@ -105,14 +107,24 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentAccountName, dataMap, key, currentRegion, accounts]);
 
+  const resetAccountDataWithConfig = useCallback((config: CustomizationConfig) => {
+    const account = accounts.find(acc => acc.name === currentAccountName);
+    const industry = account?.industry || INDUSTRIES[0];
+    setDataMap(prev => ({
+      ...prev,
+      [currentAccountName]: generateDemoData(currentAccountName + Date.now(), currentRegion.fakerLocale, industry, config),
+    }));
+    setKey(k => k + 1);
+  }, [currentAccountName, currentRegion.fakerLocale, accounts]);
+
   const resetAccountData = useCallback(() => {
     const account = accounts.find(acc => acc.name === currentAccountName);
     const industry = account?.industry || INDUSTRIES[0];
     setDataMap(prev => ({
       ...prev,
-      [currentAccountName]: generateDemoData(currentAccountName + Date.now(), currentRegion.fakerLocale, industry), // Use a new seed
+      [currentAccountName]: generateDemoData(currentAccountName + Date.now(), currentRegion.fakerLocale, industry),
     }));
-    setKey(k => k + 1); // Force re-render
+    setKey(k => k + 1);
   }, [currentAccountName, currentRegion.fakerLocale, accounts]);
 
   const switchRegion = useCallback((regionValue: string, lang: string, fakerLocale: string) => {
@@ -165,6 +177,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
         setCurrentAccount: setCurrentAccountName,
         data,
         resetAccountData,
+        resetAccountDataWithConfig,
         switchRegion,
         switchIndustry,
         currentRegion: currentRegion.value,
