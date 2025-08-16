@@ -14,6 +14,7 @@ import { RecordedSession } from '@/context/SessionRecordingContext';
 import { AiSettings } from '@/components/AiSettings';
 import { INDUSTRIES } from '@/data/generateDemoData';
 import pako from 'pako';
+import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -89,7 +90,7 @@ function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSes
   );
 }
 
-export default function DemoData() {
+export default function GoToWorkspace() {
   const navigate = useNavigate();
   const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
   const { currentUser, switchUser } = useUser();
@@ -263,7 +264,10 @@ export default function DemoData() {
     <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
-          <h1 className="text-2xl font-bold">Demo Data Control Panel</h1>
+          <div className="flex items-center gap-3">
+            <GoToGLogoIcon className="w-8 h-8" />
+            <h1 className="text-2xl font-bold">GoTo Workspace</h1>
+          </div>
           <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
             <X className="w-6 h-6" />
           </button>

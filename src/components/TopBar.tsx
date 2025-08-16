@@ -27,7 +27,9 @@ import {
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { GlobalSearchResults } from "./GlobalSearchResults";
+import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 
 const pbxOptions = [
@@ -516,12 +518,12 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                     type="button"
-                    onClick={() => { navigate('/demo-data'); setProfileOpen(false); }}
+                    onClick={() => { navigate('/goto-workspace'); setProfileOpen(false); }}
                   >
                     <span className="mr-3">
                       <Database className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
                     </span>
-                    <span className="flex-1 text-left">Demo Data</span>
+                    <span className="flex-1 text-left">GoTo Workspace</span>
                   </button>
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
