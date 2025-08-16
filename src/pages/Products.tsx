@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { Info, Phone, Video, Monitor, ChevronDown, ChevronUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Info, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAccount } from "@/context/AccountContext";
 import { useDataCustomization } from "@/context/DataCustomizationContext";
@@ -9,32 +7,20 @@ import { productDetails, ProductLabel, Product } from "@/components/ProductLabel
 import { directExtensions } from "@/data/extensionUserLinkModel";
 import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
-const CAPABILITY_ICONS: Record<string, JSX.Element> = {
-  phone: (
-    <span className="inline-flex items-center justify-center rounded bg-[#19a463] w-8 h-8 mr-1">
-      <Phone className="w-5 h-5 text-white" />
-    </span>
-  ),
-  video: (
-    <span className="inline-flex items-center justify-center rounded bg-[#f7931d] w-8 h-8 mr-1">
-      <Video className="w-5 h-5 text-white" />
-    </span>
-  ),
-  monitor: (
-    <span className="inline-flex items-center justify-center rounded bg-[#38649a] w-8 h-8 mr-1">
-      <Monitor className="w-5 h-5 text-white" />
-    </span>
-  ),
-  call: (
-    <span className="inline-flex items-center justify-center rounded bg-[#5b6bfa] w-8 h-8 mr-1">
-      <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-        <rect width="20" height="20" rx="4" fill="#5b6bfa"/>
-        <path d="M7 8.5C7 12.09 9.91 15 13.5 15H15V13.5C15 13.22 14.78 13 14.5 13H13.5C12.12 13 11 11.88 11 10.5V9.5C11 9.22 10.78 9 10.5 9H9C8.72 9 8.5 8.78 8.5 8.5V7H7V8.5Z" fill="white"/>
-      </svg>
-    </span>
-  ),
-};
+// Helper function to classify phone numbers
+function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
+  let international = 0;
+  for (const pn of phoneNumbers) {
+    const num = pn.number.replace(/[\s\-]/g, "");
+    if (!num.startsWith("+1")) {
+      international++;
+    }
+  }
+  return { international };
+}
 
 function LicenseBar({ used, total }: { used: number; total: number }) {
   const percent = total === 0 ? 0 : Math.min(100, (used / total) * 100);
@@ -51,37 +37,6 @@ function LicenseBar({ used, total }: { used: number; total: number }) {
   );
 }
 
-// Helper to classify phone numbers
-function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
-  const tollFreeAreaCodes = [
-    "800", "833", "844", "855", "866", "877", "888"
-  ];
-  let standard = 0;
-  let tollFree = 0;
-  let international = 0;
-
-  for (const pn of phoneNumbers) {
-    const num = pn.number.replace(/[\s\-]/g, "");
-    if (num.startsWith("+1")) {
-      let area = "";
-      const match = pn.number.match(/^\+1\s*(\d{3})/);
-      if (match) {
-        area = match[1];
-      } else {
-        area = num.slice(2, 5);
-      }
-      if (tollFreeAreaCodes.includes(area)) {
-        tollFree++;
-      } else {
-        standard++;
-      }
-    } else {
-      international++;
-    }
-  }
-  return { standard, tollFree, international };
-}
-
 export default function Products() {
   const [showBanner, setShowBanner] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -93,19 +48,15 @@ export default function Products() {
 
   const SUMMARY = [
     { label: "users", value: data.users.length },
-    { label: "direct extensions", value: directExtensions.length },
+    { label: "direct\nextensions", value: directExtensions.length },
     {
       label: "phone numbers",
       value: PHONE_NUMBERS.length,
-      sub: [
-        `${phoneNumberCounts.standard} standard`,
-        `${phoneNumberCounts.international} international`,
-        `${phoneNumberCounts.tollFree} toll-free`
-      ]
+      sub: phoneNumberCounts.international > 0 ? `${phoneNumberCounts.international} international` : null
     },
-    { label: "devices", value: 87 },
+    { label: "devices", value: 1 },
     { label: "dial plans", value: DIAL_PLANS_MODEL.length },
-    { label: "emergency locations", value: 8 },
+    { label: "emergency\nlocations", value: 1 },
   ];
 
   const { addons } = draftConfig;
@@ -145,16 +96,24 @@ export default function Products() {
   return (
     <div className="h-full overflow-y-auto p-8">
       <div className="max-w-6xl mx-auto">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-4xl font-bold">Your products</h1>
+          <a href="#" className="text-sm text-blue-600 border border-gray-300 rounded-md px-3 py-1.5 hover:bg-gray-50 flex items-center">
+            GoTo Admin quick start guide
+            <ExternalLink className="w-4 h-4 ml-2" />
+          </a>
+        </div>
+
         {showBanner && (
-          <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-6 relative" role="status" aria-live="polite">
+          <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-8 relative" role="status" aria-live="polite">
             <Info className="w-5 h-5 text-black flex-shrink-0" />
             <div className="text-sm text-gray-900 flex-1">
-              <a href="#" className="underline font-medium text-black">Resolve</a> is managed from another account.
+              <a href="#" className="underline font-medium text-black">Resolve</a> is managed from a separate account. Use the account selector to switch between your accounts.
             </div>
             <button
               type="button"
               onClick={() => setShowBanner(false)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-200 focus:outline-none"
+              className="p-1 rounded hover:bg-gray-200 focus:outline-none"
               aria-label="Close"
             >
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="black" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -162,22 +121,27 @@ export default function Products() {
           </div>
         )}
 
-        <h1 className="text-3xl font-bold mb-8">Your products</h1>
-
         <div className="mb-10">
-          <h2 className="text-xl font-semibold mb-6">GoTo Connect Summary</h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold">GoTo Connect Summary</h2>
+            <div className="flex items-center gap-4 text-sm text-blue-600 font-medium">
+              <a href="#" className="hover:underline">Show system health</a>
+              <a href="#" className="hover:underline">Order or port new numbers</a>
+              <a href="#" className="hover:underline">Adjust system settings</a>
+            </div>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
             {SUMMARY.map((item) => (
-              <div key={item.label} className="flex flex-col items-start">
-                <span className="text-3xl font-bold text-black">{item.value}</span>
-                <span className="text-base text-gray-700 font-medium">{item.label}</span>
-                {item.sub && (
-                  <span className="text-xs text-gray-500 font-normal mt-1" style={{ fontWeight: 400 }}>
-                    {(item.sub as string[]).map((s, idx) => (
-                      <div key={idx}>{s}</div>
-                    ))}
-                  </span>
-                )}
+              <div key={item.label} className="flex items-center gap-3">
+                <span className="text-4xl font-bold text-black">{item.value}</span>
+                <div className="flex flex-col">
+                  <span className="text-base text-gray-700 font-medium whitespace-pre-line leading-tight">{item.label}</span>
+                  {item.sub && (
+                    <span className="text-xs text-gray-500 font-normal mt-1">
+                      {item.sub}
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
