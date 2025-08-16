@@ -61,6 +61,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const stopRecording = useCallback(() => {
     if (stopFn.current) {
       stopFn.current();
+      stopFn.current = null; // Prevent re-entry
     }
     if (audioStreamRef.current) {
       audioStreamRef.current.getTracks().forEach(track => track.stop());
@@ -69,14 +70,17 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setIsRecording(false);
     
     setEvents(currentEvents => {
-      const newSession: RecordedSession = {
-        id: `session-${Date.now()}`,
-        events: currentEvents,
-        startTime: startTimeRef.current,
-        endTime: Date.now(),
-      };
-      setRecordedSessions(prev => [newSession, ...prev]);
-      return []; // Reset events
+      // Only create a session if there are events.
+      if (currentEvents.length > 0) {
+        const newSession: RecordedSession = {
+          id: `session-${Date.now()}`,
+          events: currentEvents,
+          startTime: startTimeRef.current,
+          endTime: Date.now(),
+        };
+        setRecordedSessions(prev => [newSession, ...prev]);
+      }
+      return []; // Always reset events
     });
   }, []);
 
