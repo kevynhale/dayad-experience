@@ -54,7 +54,7 @@ export function DataCustomizationStep() {
     switchIndustry(newIndustry);
   };
 
-  const handleAddonChange = (addon: keyof typeof draftConfig.addons) => {
+  const handleAddonChange = (addon: keyof Omit<typeof draftConfig.addons, 'integrations'>) => {
     setDraftConfig(prev => ({
       ...prev,
       addons: {
@@ -277,7 +277,7 @@ export function DataCustomizationStep() {
                   <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">Customer Engagement</Label>
                 </div>
                 {draftConfig.customerEngagementEnabled && (
-                  <RadioGroup value={draftConfig.customerEngagement} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, customerEngagement: value as 'Standard' | 'CX' | 'Automotive' }))} className="space-y-2 pl-6">
+                  <RadioGroup value={draftConfig.customerEngagement} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, customerEngagement: value as 'Standard' | 'CX' }))} className="space-y-2 pl-6">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="Standard" id="ce-standard" />
                       <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
@@ -285,10 +285,6 @@ export function DataCustomizationStep() {
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="CX" id="ce-cx" />
                       <Label htmlFor="ce-cx">Customer Engagement Pro I CX</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Automotive" id="ce-auto" />
-                      <Label htmlFor="ce-auto">CX Automotive</Label>
                     </div>
                   </RadioGroup>
                 )}
@@ -302,9 +298,27 @@ export function DataCustomizationStep() {
                   <Checkbox id="ai-receptionist" checked={draftConfig.addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
                   <Label htmlFor="ai-receptionist" className="flex items-center">AI Receptionist</Label>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="integrations-bundle" checked={draftConfig.addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
-                  <Label htmlFor="integrations-bundle" className="flex items-center">Integrations Bundle</Label>
+                <div>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <Checkbox
+                      id="integrations"
+                      checked={draftConfig.addons.integrationsEnabled}
+                      onCheckedChange={(checked) => setDraftConfig(prev => ({ ...prev, addons: { ...prev.addons, integrationsEnabled: Boolean(checked) } }))}
+                    />
+                    <Label htmlFor="integrations" className="text-sm font-medium text-gray-700 flex items-center">Integrations</Label>
+                  </div>
+                  {draftConfig.addons.integrationsEnabled && (
+                    <RadioGroup value={draftConfig.addons.integrations} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, addons: { ...prev.addons, integrations: value as 'Standard' | 'Automotive' } }))} className="space-y-2 pl-6">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Standard" id="int-standard" />
+                        <Label htmlFor="int-standard">Integrations</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Automotive" id="int-auto" />
+                        <Label htmlFor="int-auto">Automotive Integrations</Label>
+                      </div>
+                    </RadioGroup>
+                  )}
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
@@ -313,6 +327,10 @@ export function DataCustomizationStep() {
                 <div className="flex items-center space-x-2">
                   <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
                   <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
+                  <Label htmlFor="attendant-console" className="flex items-center">Attendant Console</Label>
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { X, ArrowLeft } from 'lucide-react';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
+import { ProductLabel } from '@/components/ProductLabel';
 
 const LICENSES_AND_ADDONS = [
   { name: 'GTC Standard', type: 'License' },
@@ -9,15 +10,30 @@ const LICENSES_AND_ADDONS = [
   { name: 'Customer Engagement', type: 'Add-on' },
   { name: 'Advanced Analytics', type: 'Add-on' },
   { name: 'AI Receptionist', type: 'Add-on' },
-  { name: 'Integrations Bundle', type: 'Add-on' },
+  { name: 'Integrations', type: 'Add-on' },
   { name: 'Webinars', type: 'Add-on' },
   { name: 'Meetings', type: 'Add-on' },
+  { name: 'Attendant Console', type: 'Add-on' },
 ];
+
+const productLabelMapping: Record<string, any> = {
+  'GTC Standard': 'Phone',
+  'CCaaS': 'Phone',
+  'Customer Engagement': 'Customer Engagement Pro',
+  'Advanced Analytics': 'Advanced Reporting and Analytics',
+  'AI Receptionist': 'AI Receptionist',
+  'Integrations': 'Integrations',
+  'Webinars': 'GoTo Webinar',
+  'Meetings': 'Meetings',
+  'Attendant Console': 'Attendant Console',
+};
 
 export default function LicenseDetail() {
   const { licenseName: encodedLicenseName } = useParams<{ licenseName: string }>();
   const licenseName = decodeURIComponent(encodedLicenseName || '');
   const navigate = useNavigate();
+
+  const productLabel = productLabelMapping[licenseName];
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 flex items-center justify-center">
@@ -75,6 +91,11 @@ export default function LicenseDetail() {
 
           {/* Main Content */}
           <main className="flex-1 overflow-y-auto p-8">
+            {productLabel && (
+              <div className="mb-8">
+                <ProductLabel product={productLabel} />
+              </div>
+            )}
             <div className="flex items-center justify-center h-full text-gray-500">
               <p>Details for {licenseName} will be displayed here.</p>
             </div>

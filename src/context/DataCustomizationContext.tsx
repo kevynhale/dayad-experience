@@ -17,13 +17,15 @@ export type ResourceConfig = Record<string, ResourceSettings>;
 export type CustomizationConfig = {
   license: 'GTC Standard' | 'CCaaS';
   customerEngagementEnabled: boolean;
-  customerEngagement: 'Standard' | 'CX' | 'Automotive';
+  customerEngagement: 'Standard' | 'CX';
   addons: {
     advancedAnalytics: boolean;
     aiReceptionist: boolean;
-    integrationsBundle: boolean;
+    integrationsEnabled: boolean;
+    integrations: 'Standard' | 'Automotive';
     webinars: boolean;
     meetings: boolean;
+    attendantConsole: boolean;
   };
   resourceConfig: ResourceConfig;
   selectedRoles: string[];
@@ -51,9 +53,11 @@ export const initialCustomizationConfig: CustomizationConfig = {
   addons: {
     advancedAnalytics: true,
     aiReceptionist: true,
-    integrationsBundle: true,
+    integrationsEnabled: true,
+    integrations: 'Standard',
     webinars: true,
     meetings: true,
+    attendantConsole: true,
   },
   resourceConfig: initialResourceConfig,
   selectedRoles: ALL_ROLES,
