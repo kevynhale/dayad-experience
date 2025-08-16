@@ -120,12 +120,12 @@ function ProfileDropdown({
             tabIndex={0}
             type="button"
             onClick={() => {
+              onClose();
               if (isRecording) {
                 stopRecording();
               } else {
                 showRecordingUI();
               }
-              onClose();
             }}
           >
             <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
