@@ -26,10 +26,10 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
 
   // Generate conversations when user or account data changes.
   useEffect(() => {
-    if (currentUser && data.inboxes) {
-      setConversations(generateConversations(currentUser, data.inboxes));
+    if (currentUser && data.inboxes && data.contacts) {
+      setConversations(generateConversations(currentUser, data.inboxes, data.contacts));
     }
-  }, [currentUser, data.inboxes]);
+  }, [currentUser, data.inboxes, data.contacts]);
 
   // Initialize localStorage on first load if it doesn't exist
   useEffect(() => {

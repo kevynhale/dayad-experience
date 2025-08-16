@@ -1,5 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { UserType } from "./initialModel";
+import { Contact } from "./contactsModel";
 
 export type Message = {
   id: string;
@@ -177,7 +178,8 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
 
 export function generateConversations(
   currentUser: UserType | null,
-  allInboxes: any[]
+  allInboxes: any[],
+  allContacts: Contact[]
 ): ConversationListItem[] {
   if (!currentUser) return [];
 
@@ -187,6 +189,7 @@ export function generateConversations(
 
   if (userInboxes.length === 0) return [];
 
+  const sharedContacts = allContacts.filter(c => c.type === 'Shared');
   const conversations: ConversationListItem[] = [];
   const count = faker.number.int({ min: 25, max: 50 });
 
@@ -217,19 +220,27 @@ export function generateConversations(
       group = "Last month"; // simplified for demo
     }
 
-    const hasContact = faker.datatype.boolean(0.9);
     let contactName: string;
     let number: string;
-    if (hasContact) {
-        contactName = faker.person.fullName();
-        number = faker.phone.number('+1##########');
+    const shouldUseExistingContact = faker.datatype.boolean(0.7) && sharedContacts.length > 0;
+
+    if (shouldUseExistingContact) {
+        const contact = faker.helpers.arrayElement(sharedContacts);
+        contactName = contact.name;
+        number = contact.phone;
     } else {
-        if (channel === 'email' || channel === 'facebook') {
-            contactName = faker.internet.email();
-            number = contactName;
+        const hasContact = faker.datatype.boolean(0.9);
+        if (hasContact) {
+            contactName = faker.person.fullName();
+            number = faker.phone.number('+1##########');
         } else {
-            contactName = faker.phone.number('+1##########');
-            number = contactName;
+            if (channel === 'email' || channel === 'facebook') {
+                contactName = faker.internet.email();
+                number = contactName;
+            } else {
+                contactName = faker.phone.number('+1##########');
+                number = contactName;
+            }
         }
     }
     
