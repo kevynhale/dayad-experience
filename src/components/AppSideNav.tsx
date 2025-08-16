@@ -26,6 +26,7 @@ import { WebinarsIconUnselected } from "./icons/WebinarsIconUnselected";
 import { WebinarsIconSelected } from "./icons/WebinarsIconSelected";
 import { AnalyticsIcon } from "./icons/AnalyticsIcon";
 import { useDataCustomization } from "@/context/DataCustomizationContext";
+import { useUser } from "@/context/UserContext";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -57,7 +58,7 @@ export function AppSideNav() {
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const { draftConfig } = useDataCustomization();
+  const { currentUser } = useUser();
 
   useEffect(() => {
     if (isMobile) {
@@ -73,6 +74,7 @@ export function AppSideNav() {
       key: "phone",
       to: "/app/phone",
       match: /^\/app(\/phone.*)?$/, // Match /app, /app/phone, and all /app/phone subpages
+      enabled: currentUser?.capabilities.includes("Phone"),
     },
     {
       label: t('appNav.inbox'),
@@ -81,6 +83,7 @@ export function AppSideNav() {
       key: "inbox",
       to: "/app/inbox",
       match: /^\/app\/inbox/,
+      enabled: currentUser?.capabilities.some(c => c.includes("Customer Engagement") || c.includes("Contact Center")),
     },
     {
       label: t('appNav.meetings'),
@@ -89,7 +92,7 @@ export function AppSideNav() {
       key: "meetings",
       to: "/app/meetings",
       match: /^\/app\/meetings/,
-      enabled: draftConfig.addons.meetings,
+      enabled: currentUser?.capabilities.includes("Meetings"),
     },
     {
       label: t('appNav.contacts'),
@@ -98,6 +101,7 @@ export function AppSideNav() {
       key: "contacts",
       to: "/app/contacts",
       match: /^\/app\/contacts/,
+      enabled: true, // Assuming contacts are always available
     },
     {
       label: t('appNav.contactCenter'),
@@ -106,6 +110,7 @@ export function AppSideNav() {
       key: "contact-center",
       to: "/app/contact-center",
       match: /^\/app\/contact-center/,
+      enabled: currentUser?.capabilities.includes("Contact Center Complete"),
     },
     {
       label: t('appNav.webinars'),
@@ -114,7 +119,7 @@ export function AppSideNav() {
       key: "webinars",
       to: "/app/webinars",
       match: /^\/app\/webinars/,
-      enabled: draftConfig.addons.webinars,
+      enabled: currentUser?.capabilities.includes("GoTo Webinar"),
     },
     {
       label: t('appNav.analytics'),
@@ -123,6 +128,7 @@ export function AppSideNav() {
       key: "analytics",
       to: "/app/analytics",
       match: /^\/app\/analytics/,
+      enabled: currentUser?.capabilities.includes("Advanced Reporting and Analytics"),
     },
   ];
 
