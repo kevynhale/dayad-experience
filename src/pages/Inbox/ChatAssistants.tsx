@@ -35,8 +35,8 @@ export default function ChatAssistants() {
       const updatedAssistants = chatAssistants.filter(a => a.id !== assistantToDelete.id);
       setChatAssistants(updatedAssistants);
       
-      const updatedInboxes = data.inboxes.map(inbox => {
-        if (inbox.settings.chatAssistant.assistantId === assistantToDelete.id) {
+      const updatedInboxes = (data.inboxes || []).map(inbox => {
+        if (inbox?.settings?.chatAssistant?.assistantId === assistantToDelete.id) {
           return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId: null } } };
         }
         return inbox;
@@ -62,12 +62,12 @@ export default function ChatAssistants() {
   };
 
   const handleAssign = (assistantId: string, inboxIds: number[]) => {
-    const updatedInboxes = data.inboxes.map(inbox => {
-      // If this inbox is now selected, assign the assistant
+    const updatedInboxes = (data.inboxes || []).map(inbox => {
+      if (!inbox || !inbox.settings || !inbox.settings.chatAssistant) return inbox;
+      
       if (inboxIds.includes(inbox.id)) {
         return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId } } };
       }
-      // If this inbox was previously assigned to this assistant but is no longer selected, unassign it
       if (inbox.settings.chatAssistant.assistantId === assistantId && !inboxIds.includes(inbox.id)) {
         return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId: null } } };
       }
