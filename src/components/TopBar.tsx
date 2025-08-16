@@ -171,13 +171,12 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
 
   // App menu items (from screenshot)
   const appMenuItems = [
+    { label: "GoTo Meeting", href: "#" },
+    { label: "GoTo Webinar", href: "#" },
     { label: "Administration", href: "/" },
     { label: "Analytics", href: "#" },
-    { label: "Web", href: "/app" }, // <-- updated to link to /app
-    { label: "Billing", href: "#" },
-    { label: "GoTo Meeting", href: "#" },
     { label: "Integrations", href: "#" },
-    { label: "GoTo Webinar", href: "#" },
+    { label: "Web", href: "/app" },
   ];
 
   const handleDownloadLastSession = () => {
@@ -320,56 +319,33 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             >
               <HelpCircle className={`w-4 h-4 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
-            {/* 3-dots grid icon with popover menu */}
+            {/* 9-dot grid icon with popover menu */}
             <Popover open={appsMenuOpen} onOpenChange={setAppsMenuOpen}>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="p-0 w-8 h-8"
+                  className={`p-0 w-8 h-8 ${appsMenuOpen ? "bg-blue-50" : ""}`}
                   aria-label="Apps"
                   tabIndex={0}
                 >
-                  <GridIcon className="w-4 h-4 text-black dark:text-white" />
+                  <GridIcon className={`w-4 h-4 ${appsMenuOpen ? "text-[#2c72de]" : "text-black dark:text-white"}`} />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
                 align="end"
                 sideOffset={8}
-                className="p-0 border-0 shadow-2xl rounded-2xl"
-                style={{
-                  minWidth: 220,
-                  maxWidth: 280,
-                  background: "#fff",
-                  boxShadow: "0 8px 32px 0 rgba(60,60,60,0.18), 0 1.5px 4px 0 rgba(60,60,60,0.08)",
-                  borderRadius: 16,
-                  padding: 0,
-                }}
+                className="p-2 border shadow-lg rounded-lg w-60"
               >
-                <div className="flex flex-col py-1" style={{ minWidth: 180 }}>
+                <div className="flex flex-col">
                   {appMenuItems.map((item) =>
                     item.href && item.href.startsWith("/")
                       ? (
                         <a
                           key={item.label}
                           href={item.href}
-                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
-                          style={{
-                            background: "none",
-                            border: "none",
-                            outline: "none",
-                            cursor: "pointer",
-                            fontSize: 15,
-                            fontWeight: 400,
-                            letterSpacing: 0,
-                            borderRadius: 0,
-                            paddingLeft: 18,
-                            paddingRight: 18,
-                            paddingTop: 10,
-                            paddingBottom: 10,
-                            textDecoration: "none",
-                            display: "block",
-                          }}
+                          className="w-full text-left px-3 py-2 text-sm font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-md"
+                          style={{ textDecoration: "none" }}
                           tabIndex={0}
                           onClick={e => {
                             e.preventDefault();
@@ -383,21 +359,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       : (
                         <button
                           key={item.label}
-                          className="w-full text-left px-[18px] py-[10px] text-[15px] font-normal text-black hover:bg-gray-50 focus:bg-gray-100 transition rounded-none"
-                          style={{
-                            background: "none",
-                            border: "none",
-                            outline: "none",
-                            cursor: "pointer",
-                            fontSize: 15,
-                            fontWeight: 400,
-                            letterSpacing: 0,
-                            borderRadius: 0,
-                            paddingLeft: 18,
-                            paddingRight: 18,
-                            paddingTop: 10,
-                            paddingBottom: 10,
-                          }}
+                          className="w-full text-left px-3 py-2 text-sm font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-md"
                           tabIndex={0}
                           onClick={() => setAppsMenuOpen(false)}
                         >
