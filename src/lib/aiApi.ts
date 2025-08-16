@@ -44,6 +44,48 @@ export async function testAiConnection(settings: AiApiSettings): Promise<TestRes
   }
 }
 
+export async function getAiChatCompletion(
+  settings: AiApiSettings,
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[],
+): Promise<TestResult> {
+  const { apiKey, apiUrl, modelName } = settings;
+
+  if (!apiKey || !apiUrl || !modelName) {
+    return { success: false, message: "AI settings are incomplete." };
+  }
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: modelName,
+        messages: messages,
+        max_tokens: 1024,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const errorMessage = data?.error?.message || response.statusText || 'Unknown error';
+      return { success: false, message: `API Error (${response.status}): ${errorMessage}` };
+    }
+
+    const content = data.choices?.[0]?.message?.content;
+    if (!content) {
+      return { success: false, message: "No content returned from AI." };
+    }
+
+    return { success: true, message: "Success", data: { content } };
+  } catch (error: any) {
+    return { success: false, message: `Network Error: ${error.message}` };
+  }
+}
+
 export async function analyzeSession(settings: AiApiSettings, events: any[]): Promise<TestResult> {
   const { apiKey, apiUrl, modelName } = settings;
 
