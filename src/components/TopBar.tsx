@@ -16,7 +16,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { useNavigate } from "react-router-dom";
-import { GridIcon } from "./icons/GridIcon";
 import { ProfileDropdown } from "./ProfileDropdown";
 
 const pbxOptions = [
@@ -25,6 +24,23 @@ const pbxOptions = [
   "PBX 2",
   "PBX 3",
 ];
+
+function NineDotMenuIcon({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      {[0, 1, 2].map((row) =>
+        [0, 1, 2].map((col) => (
+          <circle
+            key={row * 3 + col}
+            cx={6 + col * 6}
+            cy={6 + row * 6}
+            r={1.2}
+          />
+        ))
+      )}
+    </svg>
+  );
+}
 
 type TopBarProps = {
   setupOpen: boolean;
@@ -247,7 +263,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                   aria-label="Apps"
                   tabIndex={0}
                 >
-                  <GridIcon className={`w-4 h-4 ${appsMenuOpen ? "text-[#2c72de]" : "text-black dark:text-white"}`} />
+                  <NineDotMenuIcon className={`w-4 h-4 ${appsMenuOpen ? "text-[#2c72de]" : "text-black dark:text-white"}`} />
                 </Button>
               </PopoverTrigger>
               <PopoverContent

@@ -64,7 +64,7 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
 );
 
 const Header = ({ onAudioSettings, onWindowOptions }: { onAudioSettings: () => void; onWindowOptions: () => void }) => (
-  <div className="flex items-center justify-end p-1 bg-gray-100 border-b h-8">
+  <div className="flex items-center justify-end p-1 bg-white h-8">
     <Popover>
       <PopoverTrigger asChild>
         <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
@@ -305,9 +305,9 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   return (
     <div
-      className="fixed z-[100] w-full max-w-xs bg-white rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden"
+      className="fixed z-[100] w-full max-w-xs bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden"
       style={{
-        height: '600px',
+        height: '640px',
         top: position.y,
         left: position.x,
       }}
@@ -319,11 +319,14 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
         <div className="w-12"></div>
         <div className="text-xs text-gray-500"></div>
         <div className="flex items-center">
-          <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} />
+          {/* Placeholder for future icons */}
         </div>
       </div>
-      <div className="flex-1">
-        {renderContent()}
+      <div className="bg-white flex-1">
+        <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} />
+        <div className="h-[calc(100%-2rem)]">
+          {renderContent()}
+        </div>
       </div>
     </div>
   );
