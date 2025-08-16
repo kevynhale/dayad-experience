@@ -13,7 +13,7 @@ export function StopRecordingButton() {
   return (
     <Button
       variant="destructive"
-      className="fixed bottom-6 right-6 z-[998] rr-ignore rounded-full h-14 px-6 shadow-lg flex items-center justify-center gap-2"
+      className="fixed bottom-6 right-6 z-[998] rr-ignore session-stop-recording rounded-full h-14 px-6 shadow-lg flex items-center justify-center gap-2"
       onClick={stopRecording}
       aria-label="Stop Recording"
     >

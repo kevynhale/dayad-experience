@@ -56,7 +56,7 @@ export default function GoToWorkspace() {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black/30 backdrop-blur-sm flex items-center justify-center">
+    <div className="fixed inset-0 z-[200] bg-black/75 flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center gap-3">
