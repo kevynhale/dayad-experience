@@ -11,10 +11,14 @@ import { REGIONS } from '@/pages/GoToWorkspace';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
+
+const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue'];
+const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
 export function DataCustomizationStep() {
   const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
@@ -33,6 +37,9 @@ export function DataCustomizationStep() {
     aiReceptionist: true,
     integrationsBundle: true,
   });
+
+  const [selectedResources, setSelectedResources] = useState<string[]>(ALL_RESOURCES);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(ALL_ROLES);
 
   const users = data.users || [];
 
@@ -59,6 +66,18 @@ export function DataCustomizationStep() {
 
   const handleAddonChange = (addon: keyof typeof addons) => {
     setAddons(prev => ({ ...prev, [addon]: !prev[addon] }));
+  };
+
+  const handleResourceToggle = (resource: string) => {
+    setSelectedResources(prev =>
+      prev.includes(resource) ? prev.filter(r => r !== resource) : [...prev, resource]
+    );
+  };
+
+  const handleRoleToggle = (role: string) => {
+    setSelectedRoles(prev =>
+      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+    );
   };
 
   return (
@@ -217,6 +236,86 @@ export function DataCustomizationStep() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-2">User Configuration</h2>
+        <p className="text-gray-600 mb-6">
+          Define the resources and roles to be configured for the generated users.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <h3 className="font-medium mb-3">Resources</h3>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-full justify-between">
+                  {selectedResources.length === ALL_RESOURCES.length ? 'All Resources' : `${selectedResources.length} selected`}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0 z-[210]">
+                <div className="p-2 space-y-1">
+                  {ALL_RESOURCES.map(resource => (
+                    <Label key={resource} className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md">
+                      <Checkbox
+                        checked={selectedResources.includes(resource)}
+                        onCheckedChange={() => handleResourceToggle(resource)}
+                      />
+                      {resource}
+                    </Label>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <h3 className="font-medium mb-3">Roles</h3>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-full justify-between">
+                  {selectedRoles.length === ALL_ROLES.length ? 'All Roles' : `${selectedRoles.length} selected`}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0 z-[210]">
+                <div className="p-2 space-y-1">
+                  {ALL_ROLES.map(role => {
+                    const isCCRole = ['CC Admin', 'Agent', 'Supervisor'].includes(role);
+                    const isCERole = ['Employee', 'Manager'].includes(role);
+                    const ccDisabled = isCCRole && license !== 'CCaaS';
+                    const ceDisabled = isCERole && !customerEngagementEnabled;
+                    const disabled = ccDisabled || ceDisabled;
+                    
+                    const tooltipContent = ccDisabled ? "Requires CCaaS License" : ceDisabled ? "Requires Customer Engagement Add-on" : null;
+
+                    const item = (
+                      <Label className={`flex items-center gap-2 p-2 rounded-md ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}>
+                        <Checkbox
+                          checked={selectedRoles.includes(role)}
+                          onCheckedChange={() => handleRoleToggle(role)}
+                          disabled={disabled}
+                        />
+                        {role}
+                      </Label>
+                    );
+
+                    if (disabled) {
+                      return (
+                        <TooltipProvider key={role}>
+                          <Tooltip>
+                            <TooltipTrigger asChild><div className="w-full">{item}</div></TooltipTrigger>
+                            <TooltipContent><p>{tooltipContent}</p></TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      );
+                    }
+                    return item;
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </section>
