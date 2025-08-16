@@ -6,7 +6,6 @@ import EngageSettings from "./Inbox/EngageSettings";
 import ChatAssistants from "./Inbox/ChatAssistants";
 import React, { useState } from "react";
 import { useAccount } from "@/context/AccountContext";
-import CampaignsPageRoutes from "./app/inbox/Campaigns";
 import { CampaignProvider, useCampaigns } from "@/context/CampaignContext";
 import { EngageSettingsProvider } from "@/context/EngageSettingsContext";
 
