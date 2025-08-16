@@ -4,6 +4,11 @@ import RolesAndPermissions from "./RolesAndPermissions";
 import UserProfile from "./UserProfile";
 import UserGroups from "./UserGroups";
 import UserGroupProfile from "./UserGroupProfile";
+import Contacts from "./Contacts";
+import CreateContact from "./CreateContact";
+import ImportContacts from "./ImportContacts";
+import ContactGroups from "./ContactGroups";
+import CustomFields from "./CustomFields";
 
 type PeopleProps = {
   sideNavExpanded: boolean;
@@ -27,7 +32,11 @@ const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
       <Route path="groups" element={<UserGroups />} />
       <Route path="groups/:id" element={<UserGroupProfile />} />
       <Route path="roles/*" element={<RolesAndPermissions />} />
-      {/* Future: add more routes as needed */}
+      <Route path="contacts" element={<Contacts />} />
+      <Route path="contacts/new" element={<CreateContact />} />
+      <Route path="contacts/import" element={<ImportContacts />} />
+      <Route path="contact-groups" element={<ContactGroups />} />
+      <Route path="custom-fields" element={<CustomFields />} />
     </Routes>
   );
 };

@@ -1,0 +1,121 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ChevronDown, Plus, Calendar, X } from 'lucide-react';
+
+export default function CreateContact() {
+  const navigate = useNavigate();
+  const [showMore, setShowMore] = useState(false);
+
+  return (
+    <div className="p-8 overflow-y-auto h-full">
+      <h1 className="text-3xl font-bold mb-8">New shared contact</h1>
+      
+      <div className="max-w-3xl space-y-8">
+        <section>
+          <h2 className="text-xl font-semibold mb-4 border-b pb-2">Personal details</h2>
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <Label htmlFor="first-name">First name</Label>
+              <Input id="first-name" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="last-name">Last name</Label>
+              <Input id="last-name" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="birthday">Birthday</Label>
+              <div className="relative">
+                <Input id="birthday" placeholder="MM/DD/YYYY" />
+                <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="company">Company</Label>
+              <Input id="company" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="title">Title/Role</Label>
+              <Input id="title" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="website">Website URL</Label>
+              <Input id="website" />
+            </div>
+          </div>
+          <button onClick={() => setShowMore(!showMore)} className="flex items-center gap-1 text-sm text-blue-600 mt-4">
+            <ChevronDown className={`w-4 h-4 transition-transform ${showMore ? 'rotate-180' : ''}`} />
+            {showMore ? 'Show less' : 'Show more'}
+          </button>
+          {showMore && (
+            <div className="grid grid-cols-2 gap-6 mt-4">
+               {/* Hardcoded custom fields from screenshot */}
+               <div className="space-y-1"><Label>bla123</Label><Input /></div>
+               <div className="space-y-1"><Label>Preferred Vehicle Format</Label><Input /></div>
+               <div className="space-y-1"><Label>1000000001</Label><Input /></div>
+               <div className="space-y-1"><Label>Testing Rene2</Label><div className="relative"><Input placeholder="MM/DD/YYYY" /><Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /></div></div>
+               <div className="space-y-1"><Label>Next Appointment</Label><div className="relative"><Input placeholder="MM/DD/YYYY" /><Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /></div></div>
+               <div className="space-y-1"><Label>Vehicle Make</Label><Input /></div>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold mb-4 border-b pb-2">Contact information</h2>
+          <div className="space-y-4">
+            <div>
+              <Label>Phone number</Label>
+              <div className="flex items-center gap-2">
+                <Input placeholder="Default" className="flex-1" />
+                <Input placeholder="Ext." className="w-20" />
+                <select className="border rounded-md px-3 py-2"><option>Work</option></select>
+              </div>
+              <Button variant="link" className="p-0 h-auto text-blue-600 mt-2"><Plus className="w-4 h-4 mr-1" />Add phone number</Button>
+            </div>
+            <div>
+              <Label>Email address</Label>
+              <div className="flex items-center gap-2">
+                <Input className="flex-1" />
+                <select className="border rounded-md px-3 py-2"><option>Work</option></select>
+                <button><X className="w-4 h-4 text-gray-500" /></button>
+              </div>
+              <Button variant="link" className="p-0 h-auto text-blue-600 mt-2"><Plus className="w-4 h-4 mr-1" />Add email address</Button>
+            </div>
+            <div>
+              <Label>Address</Label>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Input placeholder="Street address" className="flex-1" />
+                  <select className="border rounded-md px-3 py-2"><option>Work</option></select>
+                </div>
+                <Input placeholder="Apt or suite" />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input placeholder="City" />
+                  <Input placeholder="State/Province" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input placeholder="Country" />
+                  <Input placeholder="Zip/Postal code" />
+                </div>
+              </div>
+              <Button variant="link" className="p-0 h-auto text-blue-600 mt-2"><Plus className="w-4 h-4 mr-1" />Add address</Button>
+            </div>
+            <div>
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea id="notes" className="min-h-[100px]" maxLength={280} />
+              <p className="text-xs text-gray-500 text-right mt-1">0/280</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="flex justify-end gap-2 mt-8">
+        <Button variant="outline" onClick={() => navigate('/people/contacts')}>Cancel</Button>
+        <Button>Save</Button>
+      </div>
+    </div>
+  );
+}
