@@ -178,9 +178,9 @@ export default function Products() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Name</th>
-                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Licenses</th>
-                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Capabilities</th>
+                <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Name</th>
+                <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Licenses</th>
+                <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Capabilities</th>
               </tr>
             </thead>
             <tbody>
