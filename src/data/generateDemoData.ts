@@ -197,7 +197,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
   const usersWithCE = users.filter(u => u.capabilities.some(c => c.includes('Customer Engagement') || c.includes('Contact Center')));
 
-  const chatAssistants = generateChatAssistants(faker, selectedIndustry);
+  const chatAssistants = generateChatAssistants(faker);
 
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
     let name = "";
@@ -246,7 +246,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
         },
         chatAssistant: {
           enabled: faker.datatype.boolean(),
-          assistantId: null,
+          assistantId: faker.datatype.boolean(0.3) ? faker.helpers.arrayElement(chatAssistants).id : null,
         },
         satisfactionSurvey: {
           enabled: faker.datatype.boolean(),
@@ -267,17 +267,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       },
     };
   });
-
-  if (chatAssistants.length > 0) {
-    inboxes.forEach(inbox => {
-      if (faker.datatype.boolean(0.4)) {
-        const randomAssistant = faker.helpers.arrayElement(chatAssistants);
-        if (inbox.settings && inbox.settings.chatAssistant) {
-          inbox.settings.chatAssistant.assistantId = randomAssistant.id;
-        }
-      }
-    });
-  }
 
   const currentUser = users.find(u => u.id === CURRENT_USER_ID);
   if (currentUser && inboxes.length > 0) {

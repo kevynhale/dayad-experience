@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useOutletContext } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Users from "./Users";
 import RolesAndPermissions from "./RolesAndPermissions";
 import UserProfile from "./UserProfile";
@@ -11,13 +11,12 @@ import ContactGroups from "./ContactGroups";
 import CustomFields from "./CustomFields";
 import ContactGroupDetail from "./ContactGroupDetail";
 
-type PeopleContext = {
+type PeopleProps = {
   sideNavExpanded: boolean;
   onOpenTablePanel: (props: any) => void;
 };
 
-const People = () => {
-  const { sideNavExpanded, onOpenTablePanel } = useOutletContext<PeopleContext>();
+const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="users" replace />} />

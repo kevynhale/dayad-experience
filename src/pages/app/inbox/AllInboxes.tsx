@@ -29,14 +29,12 @@ export default function AllInboxes() {
       });
   }, [conversations, status, team, inbox]);
 
-  const groupMap = useMemo(() => {
-    return filteredConversations.reduce((acc, item) => {
-      const group = item.group || "Other";
-      if (!acc[group]) acc[group] = [];
-      acc[group].push(item);
-      return acc;
-    }, {} as Record<string, ConversationListItemType[]>);
-  }, [filteredConversations]);
+  const groupMap = filteredConversations.reduce((acc, item) => {
+    const group = item.group || "Other";
+    if (!acc[group]) acc[group] = [];
+    acc[group].push(item);
+    return acc;
+  }, {} as Record<string, ConversationListItemType[]>);
 
   function renderConversation(item?: ConversationListItemType) {
     if (!item) return null;

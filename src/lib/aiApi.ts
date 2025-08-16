@@ -86,7 +86,6 @@ export async function getAiChatCompletion(
   }
 }
 
-
 export async function analyzeSession(settings: AiApiSettings, events: any[]): Promise<TestResult> {
   const { apiKey, apiUrl, modelName } = settings;
 

@@ -34,15 +34,7 @@ export default function ChatAssistants() {
     if (assistantToDelete) {
       const updatedAssistants = chatAssistants.filter(a => a.id !== assistantToDelete.id);
       setChatAssistants(updatedAssistants);
-      
-      const updatedInboxes = (data.inboxes || []).map(inbox => {
-        if (inbox?.settings?.chatAssistant?.assistantId === assistantToDelete.id) {
-          return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId: null } } };
-        }
-        return inbox;
-      });
-
-      updateAccountData({ chatAssistants: updatedAssistants, inboxes: updatedInboxes });
+      updateAccountData({ chatAssistants: updatedAssistants });
       setAssistantToDelete(null);
     }
   };
@@ -61,24 +53,7 @@ export default function ChatAssistants() {
     }
   };
 
-  const handleAssign = (assistantId: string, inboxIds: number[]) => {
-    const updatedInboxes = (data.inboxes || []).map(inbox => {
-      if (!inbox || !inbox.settings || !inbox.settings.chatAssistant) return inbox;
-      
-      if (inboxIds.includes(inbox.id)) {
-        return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId } } };
-      }
-      if (inbox.settings.chatAssistant.assistantId === assistantId && !inboxIds.includes(inbox.id)) {
-        return { ...inbox, settings: { ...inbox.settings, chatAssistant: { ...inbox.settings.chatAssistant, assistantId: null } } };
-      }
-      return inbox;
-    });
-    updateAccountData({ inboxes: updatedInboxes });
-  };
-
-  const inboxesUsingAssistant = assistantToDelete
-    ? (data.inboxes || []).filter(inbox => inbox?.settings?.chatAssistant?.assistantId === assistantToDelete.id)
-    : [];
+  const inboxesUsingAssistant = assistantToDelete ? data.inboxes.filter(inbox => inbox.settings.chatAssistant.assistantId === assistantToDelete.id) : [];
 
   return (
     <div className="p-8 flex flex-col h-full">
@@ -101,7 +76,6 @@ export default function ChatAssistants() {
           chatAssistants={chatAssistants}
           onDelete={handleDelete}
           onDuplicate={handleDuplicate}
-          onAssign={handleAssign}
         />
       </div>
       <AlertDialog open={!!assistantToDelete} onOpenChange={() => setAssistantToDelete(null)}>
