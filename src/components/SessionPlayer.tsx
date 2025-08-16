@@ -97,7 +97,13 @@ export function SessionPlayer() {
     window.removeEventListener('mouseup', handleSeekMouseUp);
     if (sliderRef.current) {
       const newTime = Number(sliderRef.current.value);
-      playerInstance.current?.seekTo(newTime);
+      if (playerInstance.current) {
+        if (isPlayerPlaying) {
+          playerInstance.current.play(newTime);
+        } else {
+          playerInstance.current.pause(newTime);
+        }
+      }
       if (audioRef.current) {
         audioRef.current.currentTime = newTime / 1000;
       }
