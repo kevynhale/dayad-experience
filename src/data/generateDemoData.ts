@@ -278,7 +278,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
   const customFields = generateCustomFields(faker);
 
-  const generateContacts = (count: number, type: 'Shared' | 'Company'): Contact[] => {
+  const generateContacts = (count: number, type: 'Shared' | 'Private'): Contact[] => {
     return Array.from({ length: count }).map((_, i) => {
         const firstName = faker.person.firstName();
         const lastName = faker.person.lastName();
@@ -311,9 +311,19 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     });
   }
 
+  const companyContacts: Contact[] = users.map(user => ({
+    id: `user-${user.id}`,
+    name: user.name,
+    type: 'Company',
+    phone: user.extension,
+    email: user.email,
+    avatar: user.avatar,
+  }));
+
   const contacts = [
+    ...companyContacts,
     ...generateContacts(faker.number.int({ min: 20, max: 30 }), 'Shared'),
-    ...generateContacts(faker.number.int({ min: 20, max: 30 }), 'Company')
+    ...generateContacts(faker.number.int({ min: 5, max: 15 }), 'Private')
   ];
 
   const contactGroups = generateContactGroups(faker, users, contacts);
