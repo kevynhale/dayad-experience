@@ -26,6 +26,7 @@ export function DataCustomizationStep() {
   const [region, setRegion] = useState(currentRegion);
 
   const [license, setLicense] = useState('CCaaS');
+  const [customerEngagementEnabled, setCustomerEngagementEnabled] = useState(true);
   const [customerEngagement, setCustomerEngagement] = useState('CX');
   const [addons, setAddons] = useState({
     advancedAnalytics: true,
@@ -176,21 +177,30 @@ export function DataCustomizationStep() {
             <h3 className="font-medium mb-3">Add-ons</h3>
             <div className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-gray-700 mb-2">Customer Engagement</p>
-                <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Standard" id="ce-standard" />
-                    <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="CX" id="ce-cx" />
-                    <Label htmlFor="ce-cx">Customer Engagement Pro I CX</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Automotive" id="ce-auto" />
-                    <Label htmlFor="ce-auto">CX Automotive</Label>
-                  </div>
-                </RadioGroup>
+                <div className="flex items-center space-x-2 mb-2">
+                  <Checkbox
+                    id="customer-engagement"
+                    checked={customerEngagementEnabled}
+                    onCheckedChange={(checked) => setCustomerEngagementEnabled(Boolean(checked))}
+                  />
+                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700">Customer Engagement</Label>
+                </div>
+                {customerEngagementEnabled && (
+                  <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2 pl-6">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Standard" id="ce-standard" />
+                      <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="CX" id="ce-cx" />
+                      <Label htmlFor="ce-cx">Customer Engagement Pro I CX</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Automotive" id="ce-auto" />
+                      <Label htmlFor="ce-auto">CX Automotive</Label>
+                    </div>
+                  </RadioGroup>
+                )}
               </div>
               <div className="border-t border-gray-200 pt-4 space-y-2">
                 <div className="flex items-center space-x-2">
