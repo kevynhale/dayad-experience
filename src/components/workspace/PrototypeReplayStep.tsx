@@ -1,10 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, Download as DownloadIcon, Trash2 } from 'lucide-react';
 import { useSessionRecording, RecordedSession } from '@/context/SessionRecordingContext';
 import { showSuccess, showError } from '@/utils/toast';
 import pako from 'pako';
 import { useNavigate } from 'react-router-dom';
+import { CreatePrototypeModal } from './CreatePrototypeModal';
 
 function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; }) {
   const duration = (session.endTime - session.startTime) / 1000;
@@ -45,6 +46,7 @@ export function PrototypeReplayStep() {
   const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const [isCreatePrototypeModalOpen, setIsCreatePrototypeModalOpen] = useState(false);
 
   const handleDownload = (session: RecordedSession) => {
     if (!session) return;
@@ -110,10 +112,20 @@ export function PrototypeReplayStep() {
 
   return (
     <div className="p-8">
+      <CreatePrototypeModal open={isCreatePrototypeModalOpen} onOpenChange={setIsCreatePrototypeModalOpen} />
       <h2 className="text-xl font-semibold mb-2">Prototype & Replay</h2>
       <p className="text-gray-600 mb-6">
         Record user sessions to capture interactions for analysis, or upload and replay existing sessions for debugging and demos.
       </p>
+      <div className="p-4 border border-gray-200 rounded-lg mb-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-medium">Create a prototype</h3>
+            <p className="text-sm text-gray-500">Use our AI-powered wizard to design and spec out a new prototype.</p>
+          </div>
+          <Button onClick={() => setIsCreatePrototypeModalOpen(true)}>Start Wizard</Button>
+        </div>
+      </div>
       <div className="p-4 border border-gray-200 rounded-lg">
         <div className="flex items-center justify-between">
           <div>
