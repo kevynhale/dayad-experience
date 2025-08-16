@@ -42,9 +42,9 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
   const { data } = useAccount();
   const [callingFrom, setCallingFrom] = useState(CALLING_FROM_NUMBERS[0].number);
 
-  const searchResults = data.users.filter(u => 
+  const searchResults = (data.users || []).filter(u => 
     u.name.toLowerCase().includes(input.toLowerCase()) || 
-    u.extension.includes(input)
+    (u.extension && u.extension.includes(input))
   ).slice(0, 6);
 
   const handleDial = () => {
