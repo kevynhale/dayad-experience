@@ -227,6 +227,39 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       name,
       channels,
       team,
+      settings: {
+        general: {
+          allowMoveConversation: faker.datatype.boolean(),
+        },
+        assignments: {
+          requireAssignment: faker.datatype.boolean(),
+          autoAssignFairly: faker.datatype.boolean(),
+          viewOthersConversations: faker.datatype.boolean(),
+          assignToOthers: faker.datatype.boolean(),
+        },
+        afterHours: {
+          enabled: faker.datatype.boolean(),
+        },
+        chatAssistant: {
+          enabled: faker.datatype.boolean(),
+        },
+        satisfactionSurvey: {
+          enabled: faker.datatype.boolean(),
+        },
+        readingTyping: {
+          showUserReads: faker.datatype.boolean(),
+          showTeamReads: faker.datatype.boolean(),
+          showTeamTyping: faker.datatype.boolean(),
+          showUserTyping: faker.datatype.boolean(),
+          autoResolveOnOptOut: faker.datatype.boolean(),
+        },
+        coBrowsing: {
+          enabled: faker.datatype.boolean(),
+        },
+        aiAnalysis: {
+          enabled: faker.datatype.boolean(),
+        },
+      },
     };
   });
 
