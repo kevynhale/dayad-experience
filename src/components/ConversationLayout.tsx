@@ -336,7 +336,7 @@ export function ConversationLayout({
       {showConversation && (
         <div
           className="flex-1 min-w-0 flex flex-col h-full"
-          style={{ background: BG_GRAY }}
+          style={{ background: BG_GRAY, paddingTop: 12, paddingRight: isMobile ? 6 : 12, paddingLeft: isMobile ? 12 : 0 }}
         >
           {!selectedId ? (
             <div className="flex flex-1 items-center justify-center">
@@ -348,7 +348,7 @@ export function ConversationLayout({
               )}
             </div>
           ) : (
-            <div className="flex-1 flex flex-row min-h-0 pt-3 pl-3">
+            <div className="flex-1 flex flex-row min-h-0">
               <div className="flex-1 min-w-0 bg-white h-full rounded-t-2xl">
                 {renderConversation ? renderConversation(selected, handleOpenContactInfo, handleOpenCreateContact) : null}
               </div>
