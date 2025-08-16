@@ -13,7 +13,7 @@ type ConversationContextType = {
 const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
 
 const ENGINES_CONFIG = [
-  { key: 'inbox', defaultInterval: 10000 },
+  { key: 'inbox', defaultInterval: 15000 },
   { key: 'calls', defaultInterval: 15000 },
   { key: 'user_status', defaultInterval: 2000 },
 ];
@@ -109,7 +109,7 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
                   : conv
               );
             });
-          }, states.inbox.interval || 10000);
+          }, states.inbox.interval || 15000);
         }
       }
     } catch (error) {

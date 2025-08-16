@@ -9,7 +9,7 @@ const ENGINES = [
     key: 'inbox',
     name: 'Inbox Engine',
     description: 'Simulates incoming and outgoing conversations across various channels like SMS, email, and webchat. It intelligently assigns conversations to team members and generates realistic message threads based on inbox type (e.g., Sales, Support).',
-    defaultInterval: 5000,
+    defaultInterval: 15000,
   },
   {
     key: 'calls',
