@@ -2,6 +2,10 @@ import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { X, ArrowLeft } from 'lucide-react';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
+import { useDataCustomization } from '@/context/DataCustomizationContext';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
 
@@ -9,6 +13,73 @@ export default function ResourceDetail() {
   const { resourceName: encodedResourceName } = useParams<{ resourceName: string }>();
   const resourceName = decodeURIComponent(encodedResourceName || '');
   const navigate = useNavigate();
+  const { resourceConfig, setResourceConfig } = useDataCustomization();
+
+  const config = resourceConfig[resourceName];
+
+  const handleInboxRangeChange = (key: 'min' | 'max', value: string) => {
+    const num = parseInt(value, 10);
+    if (!isNaN(num) && num >= 0) {
+      setResourceConfig(prev => ({
+        ...prev,
+        [resourceName]: { ...prev[resourceName], [key]: num }
+      }));
+    }
+  };
+
+  const renderContent = () => {
+    if (!config) {
+      return <p>Details for {resourceName} will be displayed here.</p>;
+    }
+
+    return (
+      <div className="space-y-8">
+        <section>
+          <h2 className="text-xl font-semibold mb-4">Account Setup</h2>
+          <div className="space-y-4">
+            <Label className="flex items-center gap-2 text-gray-600">
+              <Checkbox checked={true} disabled />
+              Enable resource for account
+            </Label>
+            {resourceName === 'Inbox' && (
+              <div className="pl-6 mt-2 space-y-2 text-sm">
+                <Label className="text-xs text-gray-500">Number of inboxes to create</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    className="w-20 h-8"
+                    placeholder="Min"
+                    value={config.min || ''}
+                    onChange={(e) => handleInboxRangeChange('min', e.target.value)}
+                  />
+                  <span>-</span>
+                  <Input
+                    type="number"
+                    className="w-20 h-8"
+                    placeholder="Max"
+                    value={config.max || ''}
+                    onChange={(e) => handleInboxRangeChange('max', e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+        <section>
+          <h2 className="text-xl font-semibold mb-4">Selected User Configuration</h2>
+          <div className="space-y-4">
+            <Label className="flex items-center gap-2">
+              <Checkbox
+                checked={config.userConfig}
+                onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resourceName]: { ...prev[resourceName], userConfig: Boolean(checked) } }))}
+              />
+              Configure for selected user
+            </Label>
+          </div>
+        </section>
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 flex items-center justify-center">
@@ -52,9 +123,7 @@ export default function ResourceDetail() {
 
           {/* Main Content */}
           <main className="flex-1 overflow-y-auto p-8">
-            <div className="flex items-center justify-center h-full text-gray-500">
-              <p>Details for {resourceName} will be displayed here.</p>
-            </div>
+            {renderContent()}
           </main>
         </div>
       </div>

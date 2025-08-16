@@ -42,6 +42,7 @@ import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
 import LicenseDetail from './pages/LicenseDetail';
 import ResourceDetail from './pages/ResourceDetail';
 import RoleDetail from './pages/RoleDetail';
+import { DataCustomizationProvider } from "./context/DataCustomizationContext";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -210,14 +211,16 @@ function AppInner() {
         />
         <StopRecordingButton />
         <RecordingCompleteToast />
-        <Routes>
-          <Route path="/app/*" element={<AppPage />} />
-          <Route path="/goto-workspace" element={<GoToWorkspace />} />
-          <Route path="/license-detail/:licenseName" element={<LicenseDetail />} />
-          <Route path="/resource-detail/:resourceName" element={<ResourceDetail />} />
-          <Route path="/role-detail/:roleName" element={<RoleDetail />} />
-          <Route path="*" element={<AdminLayout />} />
-        </Routes>
+        <DataCustomizationProvider>
+          <Routes>
+            <Route path="/app/*" element={<AppPage />} />
+            <Route path="/goto-workspace" element={<GoToWorkspace />} />
+            <Route path="/license-detail/:licenseName" element={<LicenseDetail />} />
+            <Route path="/resource-detail/:resourceName" element={<ResourceDetail />} />
+            <Route path="/role-detail/:roleName" element={<RoleDetail />} />
+            <Route path="*" element={<AdminLayout />} />
+          </Routes>
+        </DataCustomizationProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

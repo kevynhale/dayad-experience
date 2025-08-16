@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Link } from 'react-router-dom';
 import { showSuccess, showError } from '@/utils/toast';
+import { useDataCustomization } from '@/context/DataCustomizationContext';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -22,22 +23,10 @@ function getInitials(name: string) {
 const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
 const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
-const initialResourceConfig = ALL_RESOURCES.reduce((acc, resource) => {
-  const config: { enabled: boolean; userConfig: boolean; min?: number; max?: number } = {
-    enabled: true,
-    userConfig: true,
-  };
-  if (resource === 'Inbox') {
-    config.min = 3;
-    config.max = 7;
-  }
-  acc[resource] = config;
-  return acc;
-}, {} as Record<string, { enabled: boolean; userConfig: boolean; min?: number; max?: number }>);
-
 export function DataCustomizationStep() {
   const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
   const { currentUser, switchUser } = useUser();
+  const { resourceConfig, setResourceConfig } = useDataCustomization();
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
@@ -55,7 +44,6 @@ export function DataCustomizationStep() {
     meetings: true,
   });
 
-  const [resourceConfig, setResourceConfig] = useState(initialResourceConfig);
   const [selectedRoles, setSelectedRoles] = useState<string[]>(ALL_ROLES);
 
   const users = data.users || [];
@@ -92,19 +80,6 @@ export function DataCustomizationStep() {
   };
 
   const selectedResourcesCount = Object.values(resourceConfig).filter(r => r.enabled).length;
-
-  const handleInboxRangeChange = (key: 'min' | 'max', value: string) => {
-    const num = parseInt(value, 10);
-    if (!isNaN(num) && num >= 0) {
-      setResourceConfig(prev => {
-        const inboxConfig = prev['Inbox'] || { enabled: true, userConfig: true, min: 3, max: 7 };
-        return {
-          ...prev,
-          'Inbox': { ...inboxConfig, [key]: num }
-        };
-      });
-    }
-  };
 
   // --- Configuration Management ---
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -378,48 +353,11 @@ export function DataCustomizationStep() {
                     <div key={resource} className="p-2 hover:bg-gray-100 rounded-md">
                       <Label className="flex items-center gap-2">
                         <Checkbox
-                          checked={resourceConfig[resource].enabled}
+                          checked={resourceConfig[resource]?.enabled}
                           onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resource]: { ...prev[resource], enabled: Boolean(checked) } }))}
                         />
                         {resource}
                       </Label>
-                      {resourceConfig[resource].enabled && (
-                        <div className="pl-6 mt-2 space-y-2 text-sm">
-                          <Label className="flex items-center gap-2 text-gray-600">
-                            <Checkbox checked={true} disabled />
-                            Account setup
-                          </Label>
-                          {resource === 'Inbox' && (
-                            <div className="pl-6 mt-2 space-y-2 text-sm">
-                              <Label className="text-xs text-gray-500">Number of inboxes to create</Label>
-                              <div className="flex items-center gap-2">
-                                <Input
-                                  type="number"
-                                  className="w-16 h-8"
-                                  placeholder="Min"
-                                  value={resourceConfig['Inbox']?.min || ''}
-                                  onChange={(e) => handleInboxRangeChange('min', e.target.value)}
-                                />
-                                <span>-</span>
-                                <Input
-                                  type="number"
-                                  className="w-16 h-8"
-                                  placeholder="Max"
-                                  value={resourceConfig['Inbox']?.max || ''}
-                                  onChange={(e) => handleInboxRangeChange('max', e.target.value)}
-                                />
-                              </div>
-                            </div>
-                          )}
-                          <Label className="flex items-center gap-2">
-                            <Checkbox
-                              checked={resourceConfig[resource].userConfig}
-                              onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resource]: { ...prev[resource], userConfig: Boolean(checked) } }))}
-                            />
-                            Selected user configuration
-                          </Label>
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
