@@ -28,7 +28,6 @@ import React, { useState } from "react";
 import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
 import AppPage from "./pages/AppPage";
-import Softphone from "./pages/Softphone";
 import GoToWorkspace from "./pages/GoToWorkspace";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { SessionPlayer } from "./components/SessionPlayer";
@@ -147,7 +146,6 @@ function useIsSpecialRoute() {
   const location = useLocation();
   const specialRoutes = [
     /^\/phone-system\/dial-plans\/[^/]+\/edit$/,
-    /^\/softphone$/,
     /^\/goto-workspace/,
     /^\/app/
   ];
@@ -181,7 +179,6 @@ function AppInner() {
         <Route path="/goto-workspace/prototypes" element={<Prototypes />} />
         <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
         <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-        <Route path="/softphone" element={<Softphone />} />
         <Route path="/*" element={isSpecialRoute ? null : <AdminLayout />} />
       </Routes>
     </>

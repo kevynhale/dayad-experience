@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Phone, Mic, PhoneOff, ArrowLeft, Settings2, Video, Plus, Pause, GripHorizontal, User, X, Check, ChevronDown } from "lucide-react";
 import { useCall } from "@/hooks/useCall";
 import { useAccount } from "@/context/AccountContext";
@@ -193,9 +193,13 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
   );
 };
 
-export default function Softphone() {
+export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { callState, contact, timer, startCall, endCall } = useCall();
   const [view, setView] = useState<'dial' | 'call'>('dial');
+  const [position, setPosition] = useState({ x: window.innerWidth - 400, y: 100 });
+  const dragStartPos = useRef({ x: 0, y: 0 });
+  const dragStartOffset = useRef({ x: 0, y: 0 });
+  const isDragging = useRef(false);
 
   useEffect(() => {
     if (callState === 'connecting' || callState === 'active') {
@@ -213,35 +217,56 @@ export default function Softphone() {
     endCall();
   };
 
-  const renderActiveCallBar = () => {
-    if (callState !== 'active' && callState !== 'connecting') return null;
-    return (
-      <button className="w-full bg-green-600 text-white px-4 py-2 flex items-center justify-between" onClick={() => setView('call')}>
-        <div className="flex items-center gap-2">
-          <Phone className="w-4 h-4" />
-          <span className="font-semibold">{contact?.name}</span>
-        </div>
-        <span className="font-mono text-sm">{callState === 'active' ? formatTime(timer) : 'Connecting'}</span>
-      </button>
-    );
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    isDragging.current = true;
+    dragStartPos.current = { x: e.clientX, y: e.clientY };
+    dragStartOffset.current = { x: position.x, y: position.y };
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
   };
 
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging.current) return;
+    const dx = e.clientX - dragStartPos.current.x;
+    const dy = e.clientY - dragStartPos.current.y;
+    setPosition({
+      x: dragStartOffset.current.x + dx,
+      y: dragStartOffset.current.y + dy,
+    });
+  };
+
+  const handleMouseUp = () => {
+    isDragging.current = false;
+    window.removeEventListener('mousemove', handleMouseMove);
+    window.removeEventListener('mouseup', handleMouseUp);
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fafbfc]">
-      <div className="w-full max-w-xs mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden" style={{ height: '640px' }}>
-        <div className="flex items-center justify-between p-2 border-b">
-          <div className="flex items-center gap-2">
-            <button className="p-1"><Video className="w-5 h-5" /></button>
-            <button className="p-1"><User className="w-5 h-5" /></button>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="p-1"><Settings2 className="w-5 h-5" /></button>
-          </div>
+    <div
+      className="fixed z-[100] w-full max-w-xs bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden"
+      style={{
+        height: '640px',
+        top: position.y,
+        left: position.x,
+      }}
+    >
+      <div
+        className="flex items-center justify-between p-2 border-b cursor-move"
+        onMouseDown={handleMouseDown}
+      >
+        <div className="flex items-center gap-2">
+          <button className="p-1"><Video className="w-5 h-5" /></button>
+          <button className="p-1"><User className="w-5 h-5" /></button>
         </div>
-        {renderActiveCallBar()}
-        <div className="flex-1">
-          {view === 'dial' ? <DialView onDial={handleDial} /> : <CallView onHangup={handleHangup} onBack={() => setView('dial')} />}
+        <div className="flex items-center gap-2">
+          <button className="p-1"><Settings2 className="w-5 h-5" /></button>
+          <button className="p-1" onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
+      </div>
+      <div className="flex-1">
+        {view === 'dial' ? <DialView onDial={handleDial} /> : <CallView onHangup={handleHangup} onBack={() => setView('dial')} />}
       </div>
     </div>
   );
