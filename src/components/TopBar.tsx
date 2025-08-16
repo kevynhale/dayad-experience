@@ -21,6 +21,7 @@ import {
   Search,
   Circle,
   Download as DownloadIcon,
+  ChevronUp,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
@@ -31,13 +32,6 @@ import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
 import { GridIcon } from "./icons/GridIcon";
-
-const pbxOptions = [
-  "Search PBXs",
-  "PBX 1",
-  "PBX 2",
-  "PBX 3",
-];
 
 const THEME_OPTIONS = [
   { label: "Light", value: "light" },
@@ -79,7 +73,6 @@ type TopBarProps = {
 };
 
 export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPanel }: TopBarProps) {
-  const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
@@ -149,7 +142,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
       setActivePanel(panel);
       if (panel === "setup") setSetupOpen(true);
       else onOpenPanel(panel);
-      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel } }));
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: mode } }));
     }
   }
 
@@ -160,7 +153,8 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const isGoPilotSelected = activePanel === "gopilot";
 
   const filteredAccounts = accounts.filter(a =>
-    a.toLowerCase().includes(accountSearch.toLowerCase())
+    a.name.toLowerCase().includes(accountSearch.toLowerCase()) ||
+    a.domain.toLowerCase().includes(accountSearch.toLowerCase())
   );
 
   useEffect(() => {
@@ -203,24 +197,15 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
           <GoToLogo width="64" />
           <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
           <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
-          <select
-            className="border border-gray-300 dark:border-[#23272c] rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white dark:bg-[#23272c] min-w-[170px] text-gray-900 dark:text-white"
-            value={selectedPBX}
-            onChange={e => setSelectedPBX(e.target.value)}
-          >
-            {pbxOptions.map(opt => (
-              <option key={opt} value={opt}>{opt}</option>
-            ))}
-          </select>
           <Popover open={accountOpen} onOpenChange={setAccountOpen}>
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
-                className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
+                className="ml-2 px-2 py-1.5 h-8 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2 border border-gray-300 dark:border-gray-600 rounded-md"
                 aria-label="Select account"
               >
-                <span className="truncate max-w-[180px]">{currentAccount}</span>
-                <ChevronDown className="w-4 h-4" />
+                <span className="truncate max-w-[180px]">Search PBXs</span>
+                {accountOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-80 p-0 dark:bg-[#23272c]">
@@ -237,31 +222,30 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 </div>
               </div>
               <div className="py-2 max-h-80 overflow-y-auto">
-                <div className="px-4 pb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  My Accounts
-                </div>
                 {filteredAccounts.length === 0 ? (
                   <div className="px-4 py-2 text-gray-400">No accounts found.</div>
                 ) : (
                   filteredAccounts.map((account) => (
                     <button
-                      key={account}
+                      key={account.id}
                       className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
-                        currentAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
+                        currentAccount === account.name ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
                       }`}
                       onClick={() => {
-                        setCurrentAccount(account);
+                        setCurrentAccount(account.name);
                         setAccountOpen(false);
                         setAccountSearch("");
                       }}
                     >
-                      {account}
+                      <div className="font-medium truncate">{account.name}</div>
+                      <div className="text-sm text-gray-500">({account.domain})</div>
                     </button>
                   ))
                 )}
               </div>
             </PopoverContent>
           </Popover>
+          <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
           <div className="flex-1" />
           <Button
             variant="ghost"

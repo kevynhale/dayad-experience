@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from "react";
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
-import { generateDemoData, DemoData, INDUSTRIES } from "@/data/generateDemoData";
 import i18n from "@/i18n";
+import { CustomizationConfig, initialCustomizationConfig } from "./DataCustomizationContext";
+import { generateDemoData, DemoData, INDUSTRIES } from "@/data/generateDemoData";
 import { REGIONS } from "@/pages/GoToWorkspace";
-import { CustomizationConfig } from "./DataCustomizationContext";
 
 type Account = {
+  id: string;
   name: string;
+  domain: string;
   industry: string;
 };
 
@@ -33,12 +35,14 @@ function generateAccounts(faker: Faker): Account[] {
   return Array.from({ length: 5 }).map(() => {
     const industry = faker.helpers.arrayElement(INDUSTRIES);
     const name = industryNameGenerators[industry]();
-    return { name, industry };
+    const domain = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 25);
+    const id = faker.string.numeric(19);
+    return { id, name, domain, industry };
   });
 }
 
 type AccountContextType = {
-  accounts: string[];
+  accounts: Account[];
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
    DemoData;
@@ -172,7 +176,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   return (
     <AccountContext.Provider
       value={{
-        accounts: accounts.map(a => a.name),
+        accounts: accounts,
         currentAccount: currentAccountName,
         setCurrentAccount: setCurrentAccountName,
         data,
