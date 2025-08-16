@@ -235,7 +235,7 @@ export default function Products() {
                           <div className="flex flex-wrap gap-4">
                             {addonList.map(addon => (
                               <div key={addon} className="bg-gray-50 p-3 rounded-md">
-                                <ProductLabel product={addon} inUseCount={addonCounts[addon]} />
+                                <ProductLabel product={addon} />
                               </div>
                             ))}
                           </div>
