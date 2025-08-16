@@ -363,9 +363,8 @@ export default function InboxDetail() {
       </div>
       
       <Tabs defaultValue="general" className="w-full flex flex-col flex-1 min-h-0">
-        {/* Tabs List */}
-        <div className="px-0 border-b border-gray-200">
-          <TabsList className="flex items-end bg-transparent px-8 mb-0 border-0 rounded-none">
+        <div className="px-8 border-b border-gray-200">
+          <TabsList className="flex items-end bg-transparent p-0 mb-0 border-0 rounded-none">
             <TabsTrigger
               value="general"
               className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
@@ -387,290 +386,286 @@ export default function InboxDetail() {
           </TabsList>
         </div>
 
-        {/* Tab Content Area */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          {/* General Tab */}
-          <TabsContent value="general" className="w-full px-8 pt-6">
-            {/* Phone numbers section */}
-            <div className="mb-8">
-              <div className="text-lg font-semibold mb-1">Phone numbers</div>
-              <div className="text-sm text-gray-500 mb-3">
-                Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
-              </div>
-              <div className="flex items-center gap-2 mb-3">
-                <input
-                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  placeholder="Search"
-                  disabled
-                />
-                <div className="flex-1" />
-                <Button
-                  variant="outline"
-                  className="border border-gray-300 text-[#2563eb] font-medium px-4 py-2 text-base rounded"
-                  type="button"
-                >
-                  Add number
-                </Button>
-              </div>
-              <div className="border rounded-md overflow-hidden mb-2">
-                {inbox.channels && inbox.channels.length > 0 ? (
-                  <table className="w-full text-base">
-                    <thead className="sticky top-0 z-10 bg-white">
-                      <tr className="border-b border-gray-200">
-                        <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
-                        <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
-                        <th className="text-right font-medium px-6 py-3 w-12"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {inbox.channels
-                        .filter((ch) => ch.type === "phone")
-                        .map((ch, idx) => (
-                          <tr key={ch.number} className="border-b last:border-b-0 border-gray-100">
-                            <td className="px-6 py-3 flex items-center gap-2">
-                              <Phone className="w-4 h-4 text-blue-700" />
-                              {ch.number}
-                            </td>
-                            <td className="px-6 py-3">{ch.name}</td>
-                            <td className="px-6 py-3 text-right">
-                              <button
-                                className="p-1 rounded hover:bg-gray-100"
-                                aria-label="Remove"
-                                disabled
-                              >
-                                <X className="w-5 h-5 text-gray-400" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                ) : (
-                  <div className="text-gray-400 text-center py-8">No phone numbers assigned.</div>
-                )}
-              </div>
+        <TabsContent value="general" className="flex-1 min-h-0 overflow-y-auto w-full px-8 pt-6">
+          {/* Phone numbers section */}
+          <div className="mb-8">
+            <div className="text-lg font-semibold mb-1">Phone numbers</div>
+            <div className="text-sm text-gray-500 mb-3">
+              Choose numbers for sending campaigns and shared inbox messages. Team members can see messages for these numbers.
             </div>
-            {/* Inbox team section */}
-            <div>
-              <div className="text-lg font-semibold mb-1">Inbox team</div>
-              <div className="flex items-center gap-2 mb-3">
-                <input
-                  className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  placeholder="Search"
-                  value={teamSearch}
-                  onChange={e => {
-                    setTeamSearch(e.target.value);
-                    setPage(1);
-                  }}
-                />
-                <div className="flex-1" />
-                {/* Pills filter */}
-                <div className="flex items-center gap-2">
-                  {TEAM_FILTERS.map((f) => {
-                    const selected = roleFilter === f.value;
-                    return (
-                      <button
-                        key={f.value}
-                        type="button"
-                        className={`px-5 py-1.5 rounded-full text-base font-medium transition-colors
-                          ${selected
-                            ? "bg-[#2563eb] text-white"
-                            : "bg-[#d3e3f7] text-black hover:bg-[#c3d6f2]"
-                          }`}
-                        style={{
-                          fontWeight: 500,
-                          minWidth: 0,
-                          border: "none",
-                          outline: "none",
-                        }}
-                        onClick={() => setRoleFilter(selected ? "all" : (f.value as any))}
-                        tabIndex={0}
-                      >
-                        {f.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {/* Divider and seat count */}
-                <div className="h-6 w-px bg-gray-200 mx-2" />
-                <span className="flex items-center gap-1 text-gray-600 text-base">
-                  <Users className="w-4 h-4" />
-                  {seatsUsed} seats used
-                </span>
-              </div>
-              <div className="border rounded-md overflow-hidden">
+            <div className="flex items-center gap-2 mb-3">
+              <input
+                className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                placeholder="Search"
+                disabled
+              />
+              <div className="flex-1" />
+              <Button
+                variant="outline"
+                className="border border-gray-300 text-[#2563eb] font-medium px-4 py-2 text-base rounded"
+                type="button"
+              >
+                Add number
+              </Button>
+            </div>
+            <div className="border rounded-md overflow-hidden mb-2">
+              {inbox.channels && inbox.channels.length > 0 ? (
                 <table className="w-full text-base">
                   <thead className="sticky top-0 z-10 bg-white">
                     <tr className="border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 w-1/2 cursor-pointer select-none" onClick={() => setNameSort((s) => (s === "asc" ? "desc" : "asc"))}>
-                        <button
-                          className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
-                          type="button"
-                          tabIndex={0}
-                        >
-                          {nameSort === "asc" ? (
-                            <ArrowUp className="w-4 h-4 text-gray-500" />
-                          ) : (
-                            <ArrowDown className="w-4 h-4 text-gray-500" />
-                          )}
-                          Name
-                        </button>
-                      </th>
-                      <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
-                      <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/2">Number</th>
+                      <th className="text-left font-medium px-6 py-3 w-1/2">Name</th>
+                      <th className="text-right font-medium px-6 py-3 w-12"></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {pagedUsers.length === 0 ? (
-                      <tr>
-                        <td colSpan={3} className="text-center py-8 text-gray-400">
-                          No users found.
-                        </td>
-                      </tr>
-                    ) : (
-                      pagedUsers.map((user) => (
-                        <tr key={user.id} className="border-b last:border-b-0 border-gray-100">
-                          <td className="px-6 py-3 flex items-center gap-3">
-                            <Avatar className="w-9 h-9">
-                              {user.avatar ? (
-                                <AvatarImage src={user.avatar} alt={user.name} />
-                              ) : (
-                                <AvatarFallback>
-                                  {getInitials(user.name)}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <div>
-                              <div className="font-semibold text-black">{user.name}</div>
-                              <div className="text-xs text-gray-500">{user.email}</div>
-                            </div>
+                    {inbox.channels
+                      .filter((ch) => ch.type === "phone")
+                      .map((ch, idx) => (
+                        <tr key={ch.number} className="border-b last:border-b-0 border-gray-100">
+                          <td className="px-6 py-3 flex items-center gap-2">
+                            <Phone className="w-4 h-4 text-blue-700" />
+                            {ch.number}
                           </td>
+                          <td className="px-6 py-3">{ch.name}</td>
                           <td className="px-6 py-3 text-right">
-                            <input
-                              type="checkbox"
-                              checked={!!user.agent}
-                              onChange={e => handleRoleChange(user.id, "agent", e.target.checked)}
-                              className="w-5 h-5 accent-blue-600 cursor-pointer"
-                            />
-                          </td>
-                          <td className="px-6 py-3 text-right">
-                            <input
-                              type="checkbox"
-                              checked={!!user.supervisor}
-                              onChange={e => handleRoleChange(user.id, "supervisor", e.target.checked)}
-                              className="w-5 h-5 accent-blue-600 cursor-pointer"
-                            />
+                            <button
+                              className="p-1 rounded hover:bg-gray-100"
+                              aria-label="Remove"
+                              disabled
+                            >
+                              <X className="w-5 h-5 text-gray-400" />
+                            </button>
                           </td>
                         </tr>
-                      ))
-                    )}
+                      ))}
                   </tbody>
                 </table>
-                {/* Pagination */}
-                <div className="bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
-                  <div>
-                    <select
-                      className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
-                      value={pageSize}
-                      onChange={e => {
-                        setPageSize(Number(e.target.value));
-                        setPage(1);
+              ) : (
+                <div className="text-gray-400 text-center py-8">No phone numbers assigned.</div>
+              )}
+            </div>
+          </div>
+          {/* Inbox team section */}
+          <div>
+            <div className="text-lg font-semibold mb-1">Inbox team</div>
+            <div className="flex items-center gap-2 mb-3">
+              <input
+                className="w-64 border border-gray-300 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+                placeholder="Search"
+                value={teamSearch}
+                onChange={e => {
+                  setTeamSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+              <div className="flex-1" />
+              {/* Pills filter */}
+              <div className="flex items-center gap-2">
+                {TEAM_FILTERS.map((f) => {
+                  const selected = roleFilter === f.value;
+                  return (
+                    <button
+                      key={f.value}
+                      type="button"
+                      className={`px-5 py-1.5 rounded-full text-base font-medium transition-colors
+                        ${selected
+                          ? "bg-[#2563eb] text-white"
+                          : "bg-[#d3e3f7] text-black hover:bg-[#c3d6f2]"
+                        }`}
+                      style={{
+                        fontWeight: 500,
+                        minWidth: 0,
+                        border: "none",
+                        outline: "none",
                       }}
+                      onClick={() => setRoleFilter(selected ? "all" : (f.value as any))}
+                      tabIndex={0}
                     >
-                      {[10, 25, 50, 100].map(n => (
-                        <option key={n} value={n}>{`Show ${n}`}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="text-gray-600 text-base">
-                    {total === 0
-                      ? "0"
-                      : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                      disabled={page === 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      aria-label="Previous page"
-                      type="button"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
+                      {f.label}
                     </button>
-                    <button
-                      className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                      disabled={page === 1}
-                      onClick={() => setPage(1)}
-                      aria-label="First page"
-                      type="button"
-                    >
-                      &lt;&lt;
-                    </button>
-                    <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
-                    <button
-                      className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                      disabled={page === pageCount}
-                      onClick={() => setPage(pageCount)}
-                      aria-label="Last page"
-                      type="button"
-                    >
-                      &gt;&gt;
-                    </button>
-                    <button
-                      className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                      disabled={page === pageCount}
-                      onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                      aria-label="Next page"
-                      type="button"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                  );
+                })}
+              </div>
+              {/* Divider and seat count */}
+              <div className="h-6 w-px bg-gray-200 mx-2" />
+              <span className="flex items-center gap-1 text-gray-600 text-base">
+                <Users className="w-4 h-4" />
+                {seatsUsed} seats used
+              </span>
+            </div>
+            <div className="border rounded-md overflow-hidden">
+              <table className="w-full text-base">
+                <thead className="sticky top-0 z-10 bg-white">
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left font-medium px-6 py-3 w-1/2 cursor-pointer select-none" onClick={() => setNameSort((s) => (s === "asc" ? "desc" : "asc"))}>
+                      <button
+                        className="flex items-center gap-1 font-medium bg-transparent border-0 p-0 m-0"
+                        type="button"
+                        tabIndex={0}
+                      >
+                        {nameSort === "asc" ? (
+                          <ArrowUp className="w-4 h-4 text-gray-500" />
+                        ) : (
+                          <ArrowDown className="w-4 h-4 text-gray-500" />
+                        )}
+                        Name
+                      </button>
+                    </th>
+                    <th className="text-right font-medium px-6 py-3 w-1/4">Agent</th>
+                    <th className="text-right font-medium px-6 py-3 w-1/4">Supervisor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-8 text-gray-400">
+                        No users found.
+                      </td>
+                    </tr>
+                  ) : (
+                    pagedUsers.map((user) => (
+                      <tr key={user.id} className="border-b last:border-b-0 border-gray-100">
+                        <td className="px-6 py-3 flex items-center gap-3">
+                          <Avatar className="w-9 h-9">
+                            {user.avatar ? (
+                              <AvatarImage src={user.avatar} alt={user.name} />
+                            ) : (
+                              <AvatarFallback>
+                                {getInitials(user.name)}
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          <div>
+                            <div className="font-semibold text-black">{user.name}</div>
+                            <div className="text-xs text-gray-500">{user.email}</div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                          <input
+                            type="checkbox"
+                            checked={!!user.agent}
+                            onChange={e => handleRoleChange(user.id, "agent", e.target.checked)}
+                            className="w-5 h-5 accent-blue-600 cursor-pointer"
+                          />
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                          <input
+                            type="checkbox"
+                            checked={!!user.supervisor}
+                            onChange={e => handleRoleChange(user.id, "supervisor", e.target.checked)}
+                            className="w-5 h-5 accent-blue-600 cursor-pointer"
+                          />
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+              {/* Pagination */}
+              <div className="bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-1 py-3" style={{ minHeight: 56 }}>
+                <div>
+                  <select
+                    className="border border-gray-300 rounded px-2 py-1 text-base bg-white text-gray-900"
+                    value={pageSize}
+                    onChange={e => {
+                      setPageSize(Number(e.target.value));
+                      setPage(1);
+                    }}
+                  >
+                    {[10, 25, 50, 100].map(n => (
+                      <option key={n} value={n}>{`Show ${n}`}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="text-gray-600 text-base">
+                  {total === 0
+                    ? "0"
+                    : `${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                    type="button"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === 1}
+                    onClick={() => setPage(1)}
+                    aria-label="First page"
+                    type="button"
+                  >
+                    &lt;&lt;
+                  </button>
+                  <span className="text-base text-black">{`Page ${page} of ${pageCount}`}</span>
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === pageCount}
+                    onClick={() => setPage(pageCount)}
+                    aria-label="Last page"
+                    type="button"
+                  >
+                    &gt;&gt;
+                  </button>
+                  <button
+                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={page === pageCount}
+                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                    aria-label="Next page"
+                    type="button"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
-          </TabsContent>
-          {/* Settings Tab */}
-          <TabsContent value="settings" className="pt-0">
-            <InboxSettingsTab inbox={inbox} setInboxes={setInboxes} />
-          </TabsContent>
-          {/* Channels Tab */}
-          <TabsContent value="channels" className="pt-0">
-            <div className="flex w-full h-full min-h-[400px]">
-              {/* Sidebar */}
-              <div className="w-56 min-w-[180px] max-w-[220px] border-r border-gray-200 pt-8 pr-0">
-                <nav className="flex flex-col gap-0">
-                  {CHANNELS.map((ch) => (
-                    <button
-                      key={ch.key}
-                      className={`w-full text-left px-6 py-2 rounded-none font-medium text-base transition
-                        ${selectedChannel === ch.key
-                          ? "bg-blue-600 text-white"
-                          : "bg-transparent text-black hover:bg-gray-100"
-                        }`}
-                      style={{
-                        minHeight: 44,
-                        fontWeight: 500,
-                        outline: "none",
-                        border: "none",
-                        cursor: "pointer",
-                      }}
-                      onClick={() => setSelectedChannel(ch.key)}
-                      type="button"
-                    >
-                      {ch.label}
-                    </button>
-                  ))}
-                </nav>
-              </div>
-              {/* Content */}
-              <div className="flex-1 min-w-0 px-10 py-8">
-                {renderChannelContent()}
-              </div>
+          </div>
+        </TabsContent>
+        {/* Settings Tab */}
+        <TabsContent value="settings" className="pt-0 flex-1 min-h-0">
+          <InboxSettingsTab inbox={inbox} setInboxes={setInboxes} />
+        </TabsContent>
+        {/* Channels Tab */}
+        <TabsContent value="channels" className="pt-0 flex-1 min-h-0">
+          <div className="flex w-full h-full min-h-[400px]">
+            {/* Sidebar */}
+            <div className="w-56 min-w-[180px] max-w-[220px] border-r border-gray-200 pt-8 pr-0">
+              <nav className="flex flex-col gap-0">
+                {CHANNELS.map((ch) => (
+                  <button
+                    key={ch.key}
+                    className={`w-full text-left px-6 py-2 rounded-none font-medium text-base transition
+                      ${selectedChannel === ch.key
+                        ? "bg-blue-600 text-white"
+                        : "bg-transparent text-black hover:bg-gray-100"
+                      }`}
+                    style={{
+                      minHeight: 44,
+                      fontWeight: 500,
+                      outline: "none",
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => setSelectedChannel(ch.key)}
+                    type="button"
+                  >
+                    {ch.label}
+                  </button>
+                ))}
+              </nav>
             </div>
-          </TabsContent>
-        </Tabs>
-      </div>
+            {/* Content */}
+            <div className="flex-1 min-w-0 px-10 py-8">
+              {renderChannelContent()}
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
