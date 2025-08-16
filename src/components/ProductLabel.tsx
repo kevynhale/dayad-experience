@@ -9,7 +9,7 @@ import { AutomotiveIntegrationsProductIcon } from "./icons/products/AutomotiveIn
 import { AiReceptionistProductIcon } from "./icons/products/AiReceptionistProductIcon";
 import { WebinarsProductIcon } from "./icons/products/WebinarsProductIcon";
 
-type Product = 
+export type Product = 
   | "Phone"
   | "Customer Engagement Pro"
   | "Meetings"
@@ -20,7 +20,7 @@ type Product =
   | "AI Receptionist"
   | "GoTo Webinar";
 
-const productDetails: Record<Product, {
+export const productDetails: Record<Product, {
   title: string;
   description: string;
   color: string;
