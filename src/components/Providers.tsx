@@ -25,11 +25,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 <PrototypeProvider>
                   <CampaignProvider>
                     <EngageSettingsProvider>
-                      <ConversationProvider>
-                        <InboxFilterProvider>
-                          <CallProvider>{children}</CallProvider>
-                        </InboxFilterProvider>
-                      </ConversationProvider>
+                      <InboxFilterProvider>
+                        {children}
+                      </InboxFilterProvider>
                     </EngageSettingsProvider>
                   </CampaignProvider>
                 </PrototypeProvider>
