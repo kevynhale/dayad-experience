@@ -284,6 +284,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const { currentUser } = useUser();
+  const { isRecording, showRecordingUI, stopRecording, recordedSessions } = useSessionRecording();
 
   // For navigation on account change
   const navigate = useNavigate();
@@ -372,6 +373,22 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     { label: "Integrations", href: "#" },
     { label: "GoTo Webinar", href: "#" },
   ];
+
+  const handleDownloadLastSession = () => {
+    if (recordedSessions.length > 0) {
+        const lastSession = recordedSessions[0];
+        const json = JSON.stringify(lastSession.events);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `session-${lastSession.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+  };
 
   return (
     <>
