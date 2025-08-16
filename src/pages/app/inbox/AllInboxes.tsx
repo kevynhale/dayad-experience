@@ -6,18 +6,27 @@ import { ConversationFilters } from "@/components/ConversationFilters";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { useConversations } from "@/context/ConversationContext";
 import { ConversationListItem } from "@/components/ConversationListItem";
+import { useAccount } from "@/context/AccountContext";
+import { Contact } from "@/data/contactsModel";
 
 const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 
 export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [showContactPanel, setShowContactPanel] = useState(false);
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
   const { conversations, setConversations } = useConversations();
+  const { data } = useAccount();
 
   const filteredConversations = useMemo(() => {
     return conversations
       .filter(c => c.status === 'open')
+      .map(c => {
+        const contact = data.contacts.find(contact => contact.id === c.contactId);
+        return {
+          ...c,
+          name: contact ? contact.name : c.name,
+        };
+      })
       .filter(c => {
         if (status === 'unread' && !c.unread) return false;
         if (team.length > 0) {
@@ -27,7 +36,7 @@ export default function AllInboxes() {
         if (inbox.length > 0 && !inbox.includes(c.inboxId.toString())) return false;
         return true;
       });
-  }, [conversations, status, team, inbox]);
+  }, [conversations, status, team, inbox, data.contacts]);
 
   const groupMap = filteredConversations.reduce((acc, item) => {
     const group = item.group || "Other";
@@ -36,24 +45,14 @@ export default function AllInboxes() {
     return acc;
   }, {} as Record<string, ConversationListItemType[]>);
 
-  function renderConversation(item?: ConversationListItemType) {
+  function renderConversation(item?: ConversationListItemType, onOpenContactPanel?: (contact: Contact) => void, onOpenCreateContact?: () => void) {
     if (!item) return null;
     return <ConversationContent 
       item={item}
       onBack={() => setSelectedId(null)}
+      onOpenContactPanel={onOpenContactPanel}
+      onOpenCreateContact={onOpenCreateContact}
     />;
-  }
-
-  function renderContactPanel() {
-    return (
-      <div className="flex flex-col items-center justify-center h-full px-6">
-        <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-          <User className="w-8 h-8 text-gray-500" />
-        </span>
-        <div className="text-lg font-bold text-black mb-1">Contact Panel</div>
-        <div className="text-base text-gray-600">Contact details and actions go here.</div>
-      </div>
-    );
   }
 
   function handleToggleUnread(id: string) {
@@ -71,7 +70,6 @@ export default function AllInboxes() {
       );
     }
     setSelectedId(id);
-    setShowContactPanel(false);
   };
 
   return (
@@ -82,8 +80,6 @@ export default function AllInboxes() {
       selectedId={selectedId}
       onSelect={handleSelect}
       renderConversation={renderConversation}
-      showContactPanel={showContactPanel}
-      renderContactPanel={renderContactPanel}
       filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
       emptyState={
         <div className="flex flex-col items-center">

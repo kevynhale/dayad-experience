@@ -24,6 +24,7 @@ import {
   Plus,
   Download,
   X,
+  UserPlus,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
@@ -39,8 +40,10 @@ import { CloseConversationModal } from "./CloseConversationModal";
 import { faker } from "@faker-js/faker";
 import { useConversations } from "@/context/ConversationContext";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Contact } from "@/data/contactsModel";
 
-// Helper for initials
+// ... (helper functions remain the same) ...
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -50,7 +53,6 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-// Helper to group messages by date label
 function getDateLabel(date: Date, now: Date) {
   const d = new Date(date);
   const today = new Date(now);
@@ -65,8 +67,6 @@ function getDateLabel(date: Date, now: Date) {
   }
   return d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
 }
-
-// --- New Components for Image Attachments ---
 
 function ImageModal({ src, fileName, onClose }: { src: string | null; fileName: string | null; onClose: () => void }) {
   if (!src || !fileName) return null;
@@ -123,8 +123,6 @@ function ImageAttachment({ attachment, onImageClick }: { attachment: Message['at
     </div>
   );
 }
-
-// --- Message Bubble Components ---
 
 const ContactMessage = ({ message, contactName, onImageClick }: { message: Message; contactName: string; onImageClick: (url: string, fileName: string) => void }) => (
   <div className="flex items-start gap-3 mb-2">
@@ -202,9 +200,13 @@ function ClosedConversationFooter({ channelNumber, closedAt }: { channelNumber: 
 export function ConversationContent({
   item,
   onBack,
+  onOpenContactPanel,
+  onOpenCreateContact,
 }: {
   item: ConversationListItem;
   onBack?: () => void;
+  onOpenContactPanel?: (contact: Contact) => void;
+  onOpenCreateContact?: () => void;
 }) {
   const isMobile = useIsMobile();
   const { data } = useAccount();
@@ -230,6 +232,8 @@ export function ConversationContent({
   const channelNumber = inbox?.channels?.find((c: any) => c.type === 'phone')?.number || "+14387006367";
 
   const [unread, setUnread] = useState(item.unread);
+
+  const contact = useMemo(() => data.contacts.find(c => c.id === item.contactId), [data.contacts, item.contactId]);
 
   const formattedNumber = formatPhoneNumber(item.number);
 
@@ -344,32 +348,38 @@ export function ConversationContent({
             <ArrowLeft className="w-5 h-5" />
           </button>
         )}
-        <span
-          className="flex items-center justify-center rounded-full font-bold text-white mr-2 md:mr-4 flex-shrink-0"
-          style={{
-            width: 40,
-            height: 40,
-            background: "#a05a2c",
-            fontSize: 18,
-            fontFamily: "sans-serif",
-            userSelect: "none",
-          }}
-        >
-          {getInitials(item.name)}
-        </span>
-        <div className="flex flex-col min-w-0 mr-4">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-base text-black truncate max-w-[120px] sm:max-w-[200px]">{item.name}</span>
-            {!isClosed && (
-              <div className="hidden xl:flex items-center gap-2">
-                <Phone className="w-4 h-4 text-black opacity-80" />
-                <UserIcon className="w-4 h-4 text-black opacity-80" />
-                <ChevronDown className="w-4 h-4 text-black opacity-80" />
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className="flex items-center gap-2 p-1 rounded-md hover:bg-gray-100">
+              <Avatar className="w-10 h-10">
+                <AvatarImage src={contact?.avatar} />
+                <AvatarFallback>{getInitials(item.name)}</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col items-start min-w-0 mr-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-base text-black truncate max-w-[120px] sm:max-w-[200px]">{item.name}</span>
+                  {!isClosed && <UserIcon className="w-4 h-4 text-black opacity-80" />}
+                </div>
+                <span className="text-sm text-gray-500 truncate">{formattedNumber}</span>
               </div>
+              <ChevronDown className="w-4 h-4 text-black opacity-80" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-64 p-1">
+            {contact ? (
+              <Button variant="ghost" className="w-full justify-start" onClick={() => onOpenContactPanel && onOpenContactPanel(contact)}>Contact information</Button>
+            ) : (
+              <>
+                <div className="px-3 py-2 text-sm text-gray-500">0 contact match found</div>
+                <Button variant="ghost" className="w-full justify-start" disabled>Search for a contact</Button>
+                <Button variant="ghost" className="w-full justify-start" onClick={() => onOpenCreateContact && onOpenCreateContact()}>
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Create new contact
+                </Button>
+              </>
             )}
-          </div>
-          <span className="text-sm text-gray-500 truncate">{formattedNumber}</span>
-        </div>
+          </PopoverContent>
+        </Popover>
         <div className="flex-1" />
         {isClosed ? (
           <div className="flex items-center gap-2 text-sm text-gray-600">
