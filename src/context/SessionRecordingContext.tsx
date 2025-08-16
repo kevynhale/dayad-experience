@@ -29,7 +29,7 @@ const SessionRecordingContext = createContext<SessionRecordingContextType | unde
 export function SessionRecordingProvider({ children }: { children: React.ReactNode }) {
   const [isRecording, setIsRecording] = useState(false);
   const [events, setEvents] = useState<eventWithTime[]>([]);
-  const [startTime, setStartTime] = useState<number>(0);
+  const startTimeRef = useRef<number>(0);
   const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [eventsToPlay, setEventsToPlay] = useState<eventWithTime[]>([]);
@@ -40,7 +40,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
   const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
     setEvents([]);
-    setStartTime(Date.now());
+    startTimeRef.current = Date.now();
     setIsRecording(true);
     audioStreamRef.current = audioStream;
 
@@ -68,15 +68,17 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     }
     setIsRecording(false);
     
-    const newSession: RecordedSession = {
-      id: `session-${Date.now()}`,
-      events,
-      startTime,
-      endTime: Date.now(),
-    };
-    setRecordedSessions(prev => [newSession, ...prev]);
-    setEvents([]);
-  }, [events, startTime]);
+    setEvents(currentEvents => {
+      const newSession: RecordedSession = {
+        id: `session-${Date.now()}`,
+        events: currentEvents,
+        startTime: startTimeRef.current,
+        endTime: Date.now(),
+      };
+      setRecordedSessions(prev => [newSession, ...prev]);
+      return []; // Reset events
+    });
+  }, []);
 
   const playRecording = useCallback((eventsToPlay: eventWithTime[]) => {
     setEventsToPlay(eventsToPlay);
