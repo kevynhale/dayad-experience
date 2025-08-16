@@ -106,6 +106,7 @@ export default function InboxDetail() {
   const inboxId = Number(id);
   const { data } = useAccount();
   const realUsers = data.users;
+  const chatAssistants = data.chatAssistants || [];
   const { inboxes, setInboxes } = useInboxState();
   const { currentUser } = useUser();
   const { setInbox } = useInboxFilter();
@@ -701,7 +702,7 @@ export default function InboxDetail() {
         </TabsContent>
         {/* Settings Tab */}
         <TabsContent value="settings" className="pt-0 flex-1 min-h-0">
-          <InboxSettingsTab inbox={inbox} setInboxes={setInboxes} />
+          <InboxSettingsTab inbox={inbox} setInboxes={setInboxes} chatAssistants={chatAssistants} />
         </TabsContent>
         {/* Channels Tab */}
         <TabsContent value="channels" className="pt-0 flex-1 min-h-0">
