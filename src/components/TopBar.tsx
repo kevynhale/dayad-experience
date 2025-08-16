@@ -8,7 +8,6 @@ import {
   ShoppingCart,
   Bell,
   HelpCircle,
-  Grid,
   UserCircle2,
   PlusSquare,
   LogOut,
@@ -31,6 +30,7 @@ import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
+import { GridIcon } from "./icons/GridIcon";
 
 const pbxOptions = [
   "Search PBXs",
@@ -287,38 +287,38 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-8 h-8 ${isSetupSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-6 h-6 ${isSetupSelected ? "bg-blue-50" : ""}`}
               aria-label="Rocket"
               onClick={() => handlePanelIconClick("setup")}
             >
-              <Rocket className={`w-5 h-5 ${isSetupSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+              <Rocket className={`w-4 h-4 ${isSetupSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-8 h-8 ${isCartSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-6 h-6 ${isCartSelected ? "bg-blue-50" : ""}`}
               aria-label="Cart"
               onClick={() => handlePanelIconClick("cart")}
             >
-              <ShoppingCart className={`w-5 h-5 ${isCartSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+              <ShoppingCart className={`w-4 h-4 ${isCartSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-8 h-8 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-6 h-6 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
               aria-label="Notifications"
               onClick={() => handlePanelIconClick("notifications")}
             >
-              <Bell className={`w-5 h-5 ${isNotificationsSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+              <Bell className={`w-4 h-4 ${isNotificationsSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-8 h-8 ${isHelpSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-6 h-6 ${isHelpSelected ? "bg-blue-50" : ""}`}
               aria-label="Help"
               onClick={() => handlePanelIconClick("help")}
             >
-              <HelpCircle className={`w-5 h-5 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+              <HelpCircle className={`w-4 h-4 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
             </Button>
             {/* 3-dots grid icon with popover menu */}
             <Popover open={appsMenuOpen} onOpenChange={setAppsMenuOpen}>
@@ -326,11 +326,11 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="p-0 w-8 h-8"
+                  className="p-0 w-6 h-6"
                   aria-label="Apps"
                   tabIndex={0}
                 >
-                  <Grid className="w-5 h-5 text-black dark:text-white" strokeWidth={2} />
+                  <GridIcon className="w-4 h-4 text-black dark:text-white" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
