@@ -95,7 +95,7 @@ export default function Products() {
 
   return (
     <div className="h-full overflow-y-auto p-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto flex flex-col h-full">
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-4xl font-bold">Your products</h1>
           <a href="#" className="text-sm text-blue-600 border border-gray-300 rounded-md px-3 py-1.5 hover:bg-gray-50 flex items-center">
@@ -213,7 +213,7 @@ export default function Products() {
           </table>
         </div>
 
-        <div className="bg-gray-50 border border-gray-200 rounded-lg px-8 py-8 flex flex-col items-center text-center">
+        <div className="bg-gray-50 rounded-lg px-8 py-8 flex flex-col items-center text-center mt-auto">
           <div className="text-2xl font-bold mb-2">
             Boost your products with add-ons!{" "}
             <Badge className="ml-2 bg-yellow-300 text-black font-bold px-2 py-1 rounded text-xs align-middle" variant="secondary">
