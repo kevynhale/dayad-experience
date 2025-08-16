@@ -73,9 +73,11 @@ export function generateConversations(
 
   for (let i = 0; i < count; i++) {
     const inbox = faker.helpers.arrayElement(userInboxes);
+    if (!inbox || !Array.isArray(inbox.team)) continue; // Guard against undefined inbox or team
+
     const channel = faker.helpers.arrayElement(["sms", "webchat", "email", "facebook", "whatsapp"]);
     
-    const assignedUser = Array.isArray(inbox.team) && inbox.team.length > 0 && faker.datatype.boolean(0.7)
+    const assignedUser = inbox.team.length > 0 && faker.datatype.boolean(0.7)
       ? faker.helpers.arrayElement(inbox.team)
       : undefined;
 
