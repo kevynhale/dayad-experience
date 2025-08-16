@@ -58,11 +58,15 @@ export function generateConversations(
 ): ConversationListItem[] {
   if (!currentUser) return [];
 
-  const userInboxes = allInboxes.filter(inbox => 
-    inbox.team.some((member: any) => member.id === currentUser.id)
+  // Ensure allInboxes is always an array
+  const safeInboxes = Array.isArray(allInboxes) ? allInboxes : [];
+
+  const userInboxes = safeInboxes.filter(inbox => 
+    Array.isArray(inbox.team) && inbox.team.some((member: any) => member.id === currentUser.id)
   );
 
-  if (userInboxes.length === 0) return [];
+  // If no inboxes, return empty array
+  if (!userInboxes || userInboxes.length === 0) return [];
 
   const conversations: ConversationListItem[] = [];
   const count = faker.number.int({ min: 25, max: 50 });
@@ -71,7 +75,7 @@ export function generateConversations(
     const inbox = faker.helpers.arrayElement(userInboxes);
     const channel = faker.helpers.arrayElement(["sms", "webchat", "email", "facebook", "whatsapp"]);
     
-    const assignedUser = faker.datatype.boolean(0.7) && inbox.team.length > 0
+    const assignedUser = Array.isArray(inbox.team) && inbox.team.length > 0 && faker.datatype.boolean(0.7)
       ? faker.helpers.arrayElement(inbox.team)
       : undefined;
 
@@ -160,8 +164,8 @@ export function generateConversations(
           conv.unread = false;
           
           // Add closed info
-          const inbox = allInboxes.find((i: any) => i.id === conv.inboxId);
-          const team = inbox ? inbox.team : [currentUser];
+          const inbox = safeInboxes.find((i: any) => i.id === conv.inboxId);
+          const team = inbox && Array.isArray(inbox.team) ? inbox.team : [currentUser];
           const closedByUser = faker.helpers.arrayElement(team) as { name: string; avatar: string };
           conv.closedBy = closedByUser.name;
           conv.closedByUser = { name: closedByUser.name, avatar: closedByUser.avatar };
