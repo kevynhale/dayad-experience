@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
-import { UserType } from "./initialModel";
-import { Contact } from "./contactsModel";
+import { UserType } from "@/data/initialModel";
+import { Contact } from "@/data/contactsModel";
 
 export type ContactGroup = {
   id: string;

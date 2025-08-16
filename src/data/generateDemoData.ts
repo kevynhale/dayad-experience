@@ -2,9 +2,9 @@ import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
 import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataCustomizationContext";
 import { Product } from "@/components/ProductLabel";
-import { Contact } from "./contactsModel";
-import { generateContactGroups, ContactGroup } from "./contactGroupsModel";
-import { generateCustomFields, CustomField } from "./customFieldsModel";
+import { Contact } from "@/data/contactsModel";
+import { generateContactGroups, ContactGroup } from "@/data/contactGroupsModel";
+import { generateCustomFields, CustomField } from "@/data/customFieldsModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
