@@ -219,7 +219,7 @@ function AppInner() {
               <Route path="resource-detail/:resourceName" element={<ResourceDetail />} />
               <Route path="role-detail/:roleName" element={<RoleDetail />} />
             </Route>
-            <Route path="*" element={<AdminLayout />} />
+            <Route path="/*" element={<AdminLayout />} />
           </Routes>
         </DataCustomizationProvider>
       </TooltipProvider>
@@ -345,7 +345,7 @@ function AdminLayout() {
           }}
         >
           <Routes>
-            <Route index element={<Products />} />
+            <Route index element={<Index />} />
             <Route path="orders" element={<PhoneSystemOrders />} />
             <Route path="system-health" element={<SystemHealth />} />
             <Route path="reports" element={<Reports />} />
