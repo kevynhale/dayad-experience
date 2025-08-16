@@ -127,7 +127,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex ${expanded ? "items-center" : "items-center justify-center"} my-0.5 transition-colors
+              className={`relative my-0.5 transition-colors
                 ${active
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 hover:rounded-lg"
@@ -142,6 +142,14 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 marginRight: expanded ? marginRight : 0,
                 boxSizing: "border-box",
                 position: "relative",
+                // New properties:
+                display: "grid",
+                gridTemplateColumns: expanded ? "max-content auto" : "max-content",
+                alignItems: "center",
+                gap: "var(--goto-spacing-03)",
+                paddingInline: "var(--goto-spacing-03)",
+                font: "var(--goto-caption-small-strong)",
+                backgroundColor: "rgba(0, 0, 0, 0)",
               }}
             >
               <div
