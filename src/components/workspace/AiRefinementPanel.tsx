@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { X, Sparkles, Send, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AI_PERSONA_PROMPT, APP_CONTEXT_PROMPT } from '@/lib/aiPrompts';
+import { DETAILED_APP_CONTEXT } from '@/lib/aiDataModels';
 import { getAiChatCompletion, AiApiSettings } from '@/lib/aiApi';
 import { showError } from '@/utils/toast';
 
@@ -56,6 +57,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
       const initialApiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
         { role: 'system', content: AI_PERSONA_PROMPT },
         { role: 'system', content: APP_CONTEXT_PROMPT },
+        { role: 'system', content: DETAILED_APP_CONTEXT },
         { role: 'user', content: `Let's refine this ${field} statement:\n\n"${initialValue}"` }
       ];
 
@@ -89,6 +91,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
     const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
       { role: 'system', content: AI_PERSONA_PROMPT },
       { role: 'system', content: APP_CONTEXT_PROMPT },
+      { role: 'system', content: DETAILED_APP_CONTEXT },
       ...newMessages.map(msg => ({
         role: msg.sender === 'ai' ? 'assistant' : 'user',
         content: msg.text
@@ -124,6 +127,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
     const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
       { role: 'system', content: AI_PERSONA_PROMPT },
       { role: 'system', content: APP_CONTEXT_PROMPT },
+      { role: 'system', content: DETAILED_APP_CONTEXT },
       ...messages.map(msg => ({
         role: msg.sender === 'ai' ? 'assistant' : 'user',
         content: msg.text
