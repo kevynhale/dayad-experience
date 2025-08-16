@@ -81,39 +81,39 @@ export function CreateGroupModal({ isOpen, onClose, onCreateGroup }: CreateGroup
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
+      <DialogContent className={step === 1 ? "sm:max-w-lg" : "max-w-4xl h-[90vh] flex flex-col p-0"}>
         {step === 1 && (
           <>
-            <DialogHeader className="p-6 border-b">
-              <DialogTitle>Create a new group</DialogTitle>
+            <DialogHeader className="p-6 text-center">
+              <DialogTitle className="text-xl">Create a new group</DialogTitle>
             </DialogHeader>
-            <div className="p-6 space-y-6">
+            <div className="px-6 py-2 space-y-6">
               <div>
-                <Label htmlFor="group-name">Group name</Label>
-                <Input id="group-name" value={groupName} onChange={(e) => setGroupName(e.target.value)} />
+                <Label htmlFor="group-name" className="text-sm font-medium">Group name</Label>
+                <Input id="group-name" value={groupName} onChange={(e) => setGroupName(e.target.value)} className="mt-1" />
               </div>
               <div>
-                <Label>How do you want to add contacts to your group?</Label>
-                <RadioGroup value={addMethod} onValueChange={setAddMethod} className="mt-2 space-y-2">
-                  <div className="flex items-center space-x-2 p-4 border rounded-md">
-                    <RadioGroupItem value="import" id="import" disabled />
-                    <Label htmlFor="import" className="w-full">
-                      <p>Import shared contacts</p>
+                <Label className="text-sm font-medium">How do you want to add contacts to your group?</Label>
+                <RadioGroup value={addMethod} onValueChange={setAddMethod} className="mt-4 space-y-4">
+                  <div className="flex items-start space-x-3">
+                    <RadioGroupItem value="import" id="import" disabled className="mt-1" />
+                    <Label htmlFor="import" className="font-normal cursor-not-allowed opacity-50">
+                      <p className="font-semibold text-black">Import shared contacts</p>
                       <p className="text-sm text-gray-500">Upload a group of contacts from a CSV file.</p>
                     </Label>
                   </div>
-                  <div className="flex items-center space-x-2 p-4 border rounded-md">
-                    <RadioGroupItem value="select" id="select" />
-                    <Label htmlFor="select" className="w-full">
-                      <p>Select existing shared contacts</p>
+                  <div className="flex items-start space-x-3">
+                    <RadioGroupItem value="select" id="select" className="mt-1" />
+                    <Label htmlFor="select" className="font-normal">
+                      <p className="font-semibold text-black">Select existing shared contacts</p>
                       <p className="text-sm text-gray-500">Choose who to add from all your contacts.</p>
                     </Label>
                   </div>
                 </RadioGroup>
               </div>
             </div>
-            <DialogFooter className="p-6 border-t mt-auto">
-              <Button variant="outline" onClick={handleClose}>Cancel</Button>
+            <DialogFooter className="p-6 justify-end">
+              <Button variant="ghost" onClick={handleClose}>Cancel</Button>
               <Button onClick={() => setStep(2)} disabled={!groupName.trim()}>Next</Button>
             </DialogFooter>
           </>
