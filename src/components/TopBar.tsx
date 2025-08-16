@@ -76,6 +76,202 @@ type TopBarProps = {
   onOpenGoPilotPanel: () => void;
 };
 
+function ProfileDropdown({
+  open,
+  anchorRef,
+  onClose,
+  user,
+  accountName,
+}: {
+  open: boolean;
+  anchorRef: React.RefObject<HTMLDivElement>;
+  onClose: () => void;
+  user: { name: string; avatar: string; online: boolean };
+  accountName: string;
+}) {
+  const navigate = useNavigate();
+  const { isRecording, showRecordingUI, stopRecording, recordedSessions } = useSessionRecording();
+  // Position dropdown under avatar
+  const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (open && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setPos({
+        top: rect.bottom + 6,
+        left: rect.right - 260,
+      });
+    }
+  }, [open, anchorRef]);
+
+  if (!open || !pos) return null;
+
+  const handleDownloadLastSession = () => {
+    if (recordedSessions.length > 0) {
+        const lastSession = recordedSessions[0];
+        const json = JSON.stringify(lastSession.events);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `session-${lastSession.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+  };
+
+  return (
+    <div
+      className="fixed z-50 bg-white rounded-xl shadow-2xl border border-gray-100"
+      style={{
+        top: pos.top,
+        left: pos.left,
+        minWidth: 220,
+        maxWidth: 260,
+        width: 260,
+        padding: 0,
+        overflow: "hidden",
+      }}
+      tabIndex={-1}
+      role="menu"
+    >
+      {/* User info */}
+      <div className="flex flex-col items-center pt-4 pb-1 px-4">
+        <div className="relative">
+          <img
+            src={user.avatar}
+            alt={user.name}
+            className="w-11 h-11 rounded-full object-cover border border-gray-200"
+          />
+          {/* Online dot */}
+          <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-white rounded-full flex items-center justify-center">
+            <span className="w-1.5 h-1.5 bg-green-500 rounded-full border-2 border-white" />
+          </span>
+        </div>
+        <div className="mt-1 text-base font-semibold text-black">{user.name}</div>
+        <div className="text-xs text-gray-600 mb-1">Available</div>
+      </div>
+      {/* Set status */}
+      <button
+        className="flex items-center justify-between w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+        style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+        tabIndex={0}
+        type="button"
+      >
+        <span>Set status</span>
+        <ChevronRight className="w-4 h-4 text-gray-400" />
+      </button>
+      <div className="border-t border-gray-200" />
+      {/* Account section */}
+      <div className="px-4 pt-2 pb-1">
+        <div className="text-[10px] font-semibold text-gray-500 mb-1">Account</div>
+        <button
+          className="flex items-center justify-between w-full text-sm text-black hover:bg-gray-100 transition-colors rounded px-0 py-1"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="truncate max-w-[120px] text-left">{accountName}</span>
+          <ChevronRight className="w-4 h-4 text-gray-400" />
+        </button>
+      </div>
+      <div className="border-t border-gray-200" />
+      {/* Menu items */}
+      <div className="flex flex-col px-0 py-0">
+        <div className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors">
+          <button
+            className="flex items-center flex-1"
+            style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+            tabIndex={0}
+            type="button"
+            onClick={() => {
+              if (isRecording) {
+                stopRecording();
+              } else {
+                showRecordingUI();
+              }
+            }}
+          >
+            <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
+            <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
+          </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 -mr-2"
+            onClick={handleDownloadLastSession}
+            disabled={recordedSessions.length === 0}
+          >
+            <DownloadIcon className="w-5 h-5 text-gray-700" />
+          </Button>
+        </div>
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+          onClick={() => { navigate('/demo-data'); onClose(); }}
+        >
+          <Database className="w-4 h-4 mr-2 text-gray-500" />
+          <span className="flex-1 text-left">Demo Data</span>
+        </button>
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Edit Profile</span>
+          <ExternalLink className="w-4 h-4 ml-2 text-gray-500" />
+        </button>
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Keyboard shortcuts</span>
+        </button>
+        <Link
+          to="/app/settings"
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          onClick={onClose}
+        >
+          <span className="flex-1 text-left">Settings</span>
+        </Link>
+        <button
+          className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+          style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+          tabIndex={0}
+          type="button"
+        >
+          <span className="flex-1 text-left">Contact my admin</span>
+        </button>
+      </div>
+      <div className="border-t border-gray-200" />
+      {/* Sign out */}
+      <button
+        className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
+        style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
+        tabIndex={0}
+        type="button"
+      >
+        <span className="flex-1 text-left">Sign out</span>
+      </button>
+      <div className="border-t border-gray-200" />
+      {/* Version info */}
+      <div className="px-4 py-2 text-[10px] text-gray-500 font-semibold">
+        GoTo 0.679.3
+        <div className="font-normal text-gray-400">Agent state sync enabled</div>
+      </div>
+    </div>
+  );
+}
+
 export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPanel }: TopBarProps) {
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -84,7 +280,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
-  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -177,22 +372,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     { label: "Integrations", href: "#" },
     { label: "GoTo Webinar", href: "#" },
   ];
-
-  const handleDownloadLastSession = () => {
-    if (recordedSessions.length > 0) {
-        const lastSession = recordedSessions[0];
-        const json = JSON.stringify(lastSession.events);
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `session-${lastSession.id}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
-  };
 
   return (
     <>
@@ -494,7 +673,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                         if (isRecording) {
                           stopRecording();
                         } else {
-                          startRecording();
+                          showRecordingUI();
                         }
                       }}
                     >
