@@ -17,19 +17,42 @@ export function InfoBanner({ children, className = "", onClose }: InfoBannerProp
     if (onClose) onClose();
   };
 
+  const bannerStyle: React.CSSProperties = {
+    backgroundColor: 'var(--goto-surface-color-secondary)',
+    boxShadow: 'inset 0 0 0 1px var(--goto-border-color-default)',
+    minHeight: 'var(--goto-spacing-08)',
+    borderRadius: 'var(--goto-radius-medium)',
+    padding: 'calc(var(--goto-spacing-02)) calc(var(--goto-spacing-03))',
+    gap: 'var(--goto-spacing-03)',
+    color: 'var(--goto-type-color-default)',
+  };
+
+  const iconStyle: React.CSSProperties = {
+    width: 'var(--goto-spacing-06)',
+    height: 'var(--goto-spacing-06)',
+    flexShrink: 0,
+  };
+
   return (
     <div
-      className={`flex items-center gap-3 w-full bg-gray-50 rounded-lg px-3 py-2 mb-4 relative min-h-[2.5rem] ring-1 ring-inset ring-gray-200 ${className}`}
+      style={bannerStyle}
+      className={`flex items-center w-full mb-8 relative ${className}`}
       role="status"
       aria-live="polite"
     >
-      <Info className="w-6 h-6 text-black flex-shrink-0" />
+      <Info style={iconStyle} className="text-black" />
       <div className="text-sm text-gray-900 flex-1">{children}</div>
       {onClose && (
         <button
           type="button"
           onClick={handleClose}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-200 focus:outline-none"
+          className="p-1 rounded hover:bg-gray-200 focus:outline-none"
+          style={{
+            position: 'absolute',
+            right: 'var(--goto-spacing-03)',
+            top: '50%',
+            transform: 'translateY(-50%)',
+          }}
           aria-label="Close"
         >
           <X className="w-4 h-4 text-black" />
