@@ -76,7 +76,9 @@ export default function ChatAssistants() {
     updateAccountData({ inboxes: updatedInboxes });
   };
 
-  const inboxesUsingAssistant = assistantToDelete ? data.inboxes.filter(inbox => inbox.settings.chatAssistant.assistantId === assistantToDelete.id) : [];
+  const inboxesUsingAssistant = assistantToDelete
+    ? (data.inboxes || []).filter(inbox => inbox?.settings?.chatAssistant?.assistantId === assistantToDelete.id)
+    : [];
 
   return (
     <div className="p-8 flex flex-col h-full">
