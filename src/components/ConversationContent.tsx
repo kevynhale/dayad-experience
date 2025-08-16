@@ -42,7 +42,6 @@ import { useConversations } from "@/context/ConversationContext";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Contact } from "@/data/contactsModel";
-import { useContactPanel } from "@/context/ContactPanelContext";
 
 // ... (helper functions remain the same) ...
 function getInitials(name: string) {
@@ -201,16 +200,19 @@ function ClosedConversationFooter({ channelNumber, closedAt }: { channelNumber: 
 export function ConversationContent({
   item,
   onBack,
+  onOpenContactPanel,
+  onOpenCreateContact,
 }: {
   item: ConversationListItem;
   onBack?: () => void;
+  onOpenContactPanel?: (contact: Contact) => void;
+  onOpenCreateContact?: () => void;
 }) {
   const isMobile = useIsMobile();
   const { data } = useAccount();
   const { currentUser } = useUser();
   const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
   const { setConversations } = useConversations();
-  const { openContactInfo, openCreateContact } = useContactPanel();
 
   const threadRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -365,12 +367,12 @@ export function ConversationContent({
           </PopoverTrigger>
           <PopoverContent className="w-64 p-1">
             {contact ? (
-              <Button variant="ghost" className="w-full justify-start" onClick={() => openContactInfo(contact, item.id)}>Contact information</Button>
+              <Button variant="ghost" className="w-full justify-start" onClick={() => onOpenContactPanel && onOpenContactPanel(contact)}>Contact information</Button>
             ) : (
               <>
                 <div className="px-3 py-2 text-sm text-gray-500">0 contact match found</div>
                 <Button variant="ghost" className="w-full justify-start" disabled>Search for a contact</Button>
-                <Button variant="ghost" className="w-full justify-start" onClick={() => openCreateContact({ id: item.id, number: item.number })}>
+                <Button variant="ghost" className="w-full justify-start" onClick={() => onOpenCreateContact && onOpenCreateContact()}>
                   <UserPlus className="w-4 h-4 mr-2" />
                   Create new contact
                 </Button>
