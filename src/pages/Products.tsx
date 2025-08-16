@@ -177,9 +177,9 @@ export default function Products() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">
-              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Name</th>
-              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Licenses</th>
-              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Capabilities</th>
+              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Name</th>
+              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Licenses</th>
+              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Capabilities</th>
             </tr>
           </thead>
           <tbody>
@@ -199,8 +199,8 @@ export default function Products() {
                     const details = productDetails[c];
                     const Icon = details.icon;
                     return (
-                      <span key={c} className="inline-flex items-center justify-center rounded w-8 h-8" style={{ backgroundColor: details.color }}>
-                        <Icon className="w-5 h-5 text-white" />
+                      <span key={c} className="inline-flex items-center justify-center rounded w-6 h-6" style={{ backgroundColor: details.color }}>
+                        <Icon className="w-4 h-4 text-white" />
                       </span>
                     );
                   })}
@@ -222,7 +222,7 @@ export default function Products() {
                     {addonList.length > 0 && (
                       <>
                         <div className="text-sm font-semibold my-2">Add-ons</div>
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="flex flex-wrap gap-4">
                           {addonList.map(addon => (
                             <div key={addon} className="bg-gray-50 p-3 rounded-md">
                               <ProductLabel product={addon} />
