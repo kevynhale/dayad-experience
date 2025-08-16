@@ -14,6 +14,7 @@ export type DemoData = {
   extensions: any[];
   roles: any[];
   dialPlans: any[];
+  // Add more as needed
 };
 
 const CURRENT_USER_ID = 1;
@@ -36,6 +37,7 @@ function randomNANPNumber(faker: Faker) {
   return `+1 ${area} ${central} ${line}`;
 }
 
+// Helper to get initials
 function getInitials(name: string) {
     return name
       .split(" ")
@@ -81,6 +83,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     avatar: faker.image.avatar(),
   }));
 
+  // Assign capabilities based on config
   const { addons } = config;
   const availableCapabilities: Product[] = [];
   if (addons.phone) availableCapabilities.push("Phone");
@@ -226,12 +229,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   if (currentUser && inboxes.length > 0) {
       if (!inboxes[0].team.some((member: any) => member.id === CURRENT_USER_ID)) {
           inboxes[0].team.pop();
-          inboxes[0].team.push({
-            ...currentUser,
-            initials: getInitials(currentUser.name),
-            agent: true,
-            supervisor: false,
-          });
+          inboxes[0].team.push(currentUser);
       }
   }
 

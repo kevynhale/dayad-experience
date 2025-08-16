@@ -56,7 +56,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
 
       setMessages([{ sender: 'user', text: initialValue }]);
       
-      const initialApiMessages: { role: "user" | "system" | "assistant", content: string }[] = [
+      const initialApiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
         { role: 'system', content: AI_PERSONA_PROMPT },
         { role: 'system', content: APP_CONTEXT_PROMPT },
         { role: 'system', content: DETAILED_APP_CONTEXT },
@@ -90,7 +90,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
     setInput('');
     setIsLoading(true);
 
-    const apiMessages: { role: "user" | "system" | "assistant", content: string }[] = [
+    const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
       { role: 'system', content: AI_PERSONA_PROMPT },
       { role: 'system', content: APP_CONTEXT_PROMPT },
       { role: 'system', content: DETAILED_APP_CONTEXT },
@@ -126,7 +126,7 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
       "Improve user onboarding for new teams"
     `;
 
-    const apiMessages: { role: "user" | "system" | "assistant", content: string }[] = [
+    const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
       { role: 'system', content: AI_PERSONA_PROMPT },
       { role: 'system', content: APP_CONTEXT_PROMPT },
       { role: 'system', content: DETAILED_APP_CONTEXT },

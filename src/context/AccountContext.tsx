@@ -18,6 +18,7 @@ const localeMap = {
   de,
 };
 
+// Generate 5 random accounts with industry-specific names
 function generateAccounts(faker: Faker): Account[] {
   const industryNameGenerators: Record<string, () => string> = {
     Tech: () => `${faker.company.name()} ${faker.helpers.arrayElement(['Systems', 'Solutions', 'Innovations', 'Digital'])}`,
@@ -40,7 +41,7 @@ type AccountContextType = {
   accounts: string[];
   currentAccount: string;
   setCurrentAccount: (name: string) => void;
-  data: DemoData;
+   DemoData;
   resetAccountData: () => void;
   resetAccountDataWithConfig: (config: CustomizationConfig) => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
@@ -52,13 +53,14 @@ const AccountContext = createContext<AccountContextType | undefined>(undefined);
 
 const REGION_STORAGE_KEY = 'demoRegion';
 
+// Function to get the initial region from URL or localStorage
 const getInitialRegion = () => {
   const params = new URLSearchParams(window.location.search);
   const regionParam = params.get('region');
   if (regionParam) {
     const regionFromUrl = REGIONS.find(r => r.value === regionParam);
     if (regionFromUrl) {
-      localStorage.setItem(REGION_STORAGE_KEY, regionParam);
+      localStorage.setItem(REGION_STORAGE_KEY, regionParam); // Sync localStorage with URL
       return regionFromUrl;
     }
   }
@@ -71,7 +73,7 @@ const getInitialRegion = () => {
     }
   }
 
-  return REGIONS[0];
+  return REGIONS[0]; // Default
 };
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
@@ -92,7 +94,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     });
     return map;
   });
-  const [key, setKey] = useState(0);
+  const [key, setKey] = useState(0); // A key to force re-renders
 
   useEffect(() => {
     i18n.changeLanguage(currentRegion.lang);
@@ -130,7 +132,12 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     if (newRegion) {
       setCurrentRegion(newRegion);
       i18n.changeLanguage(lang);
-      localStorage.setItem(REGION_STORAGE_KEY, newRegion.value);
+      localStorage.setItem(REGION_STORAGE_KEY, newRegion.value); // Save to localStorage
+
+      // Update URL without reloading the page
+      const params = new URLSearchParams(window.location.search);
+      params.set('region', newRegion.value);
+      window.history.pushState({}, '', `${window.location.pathname}?${params.toString()}`);
 
       const faker = new Faker({ locale: [localeMap[fakerLocale as keyof typeof localeMap] || en] });
       const newAccounts = generateAccounts(faker);
