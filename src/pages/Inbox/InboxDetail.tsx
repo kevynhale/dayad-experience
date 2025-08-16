@@ -361,36 +361,34 @@ export default function InboxDetail() {
           </Button>
         </div>
       </div>
-      {/* Tabs */}
-      <div className="px-0 border-b border-gray-200">
-        <Tabs defaultValue="general" className="w-full">
-          <div className="flex items-end">
-            <TabsList className="flex items-end bg-transparent px-8 mb-0 border-0 rounded-none">
-              <TabsTrigger
-                value="general"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-              >
-                General
-              </TabsTrigger>
-              <TabsTrigger
-                value="settings"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-              >
-                Settings
-              </TabsTrigger>
-              <TabsTrigger
-                value="channels"
-                className="text-base font-medium px-0 py-3 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-              >
-                Channels
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </Tabs>
-      </div>
-      {/* Tab content */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <Tabs defaultValue="general" className="w-full">
+      
+      <Tabs defaultValue="general" className="w-full flex flex-col flex-1 min-h-0">
+        {/* Tabs List */}
+        <div className="px-0 border-b border-gray-200">
+          <TabsList className="flex items-end bg-transparent px-8 mb-0 border-0 rounded-none">
+            <TabsTrigger
+              value="general"
+              className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+            >
+              General
+            </TabsTrigger>
+            <TabsTrigger
+              value="settings"
+              className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+            >
+              Settings
+            </TabsTrigger>
+            <TabsTrigger
+              value="channels"
+              className="text-base font-medium px-0 py-3 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
+            >
+              Channels
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        {/* Tab Content Area */}
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {/* General Tab */}
           <TabsContent value="general" className="w-full px-8 pt-6">
             {/* Phone numbers section */}
