@@ -312,10 +312,35 @@ ${MARKDOWN_TEMPLATE}
     setIsLoading(false);
   };
 
+  // --- Editable Markdown Form with Live Preview ---
+  function MarkdownEditorWithPreview() {
+    return (
+      <div className="flex flex-col md:flex-row h-full w-full">
+        <div className="flex-1 flex flex-col p-4 border-r border-gray-200 min-w-[320px]">
+          <label className="font-semibold mb-2">Edit Proposal (Markdown)</label>
+          <Textarea
+            className="flex-1 min-h-[400px] font-mono text-base"
+            value={markdownContent}
+            onChange={e => setMarkdownContent(e.target.value)}
+            style={{ resize: "vertical" }}
+          />
+        </div>
+        <div className="flex-1 flex flex-col p-4 min-w-[320px] bg-gray-50">
+          <label className="font-semibold mb-2">Live Preview</label>
+          <div className="flex-1 overflow-y-auto prose prose-sm max-w-none bg-white rounded-lg p-4 border border-gray-200">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {markdownContent}
+            </ReactMarkdown>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const renderStepContent = () => {
     switch (step) {
       case 1: return <AiChat onGenerate={handleGenerateProposalFromChat} onSkip={() => setStep(2)} />;
-      case 2: return <Textarea value={markdownContent} onChange={(e) => setMarkdownContent(e.target.value)} className="w-full h-full resize-none border-0 rounded-none p-6 text-base" />;
+      case 2: return <MarkdownEditorWithPreview />;
       case 3: return (
         <div className="p-6">
           <Button onClick={handleGenerateSolutions} disabled={isLoading}>
