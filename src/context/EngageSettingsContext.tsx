@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useAccount } from './AccountContext';
+import { useAccount } from '@/context/AccountContext';
 
 export type EngageSettingsType = {
   includeCompany: boolean;
