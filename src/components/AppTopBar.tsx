@@ -4,14 +4,21 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   ChevronDown,
+  Rocket,
+  ShoppingCart,
+  Bell,
+  HelpCircle,
   Grid,
   UserCircle2,
+  PlusSquare,
   LogOut,
   ExternalLink,
   ChevronRight,
   Moon,
   User as UserIcon,
   Check,
+  Sun,
+  Laptop2,
   Search,
   Circle,
   Download as DownloadIcon,
@@ -19,10 +26,18 @@ import {
 import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
+
+const pbxOptions = [
+  "Search PBXs",
+  "PBX 1",
+  "PBX 2",
+  "PBX 3",
+];
 
 const THEME_OPTIONS = [
   { label: "Light", value: "light" },
@@ -56,17 +71,48 @@ function getInitialTheme(): "light" | "dark" | "auto" {
   return "light";
 }
 
-export function AppTopBar() {
+type TopBarProps = {
+  setupOpen: boolean;
+  setSetupOpen: (open: boolean) => void;
+  onOpenPanel: (mode: "setup" | "cart" | "notifications" | "help") => void;
+  onOpenGoPilotPanel: () => void;
+};
+
+export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPanel }: TopBarProps) {
+  const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
+  const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
   const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
 
+  // Account context
+  const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const { currentUser } = useUser();
-  const navigate = useNavigate();
-  const prevAccountRef = useRef(currentUser);
 
+  // For navigation on account change
+  const navigate = useNavigate();
+  const prevAccountRef = useRef(currentAccount);
+
+  // Track which right panel is open for icon state
+  const [activePanel, setActivePanel] = React.useState<null | "setup" | "cart" | "notifications" | "help" | "gopilot">(setupOpen ? "setup" : null);
+
+  // Listen for panel changes from App to update activePanel for all panel types
+  React.useEffect(() => {
+    function handlePanelChange(e: any) {
+      if (e?.detail?.panel) {
+        setActivePanel(e.detail.panel);
+      } else {
+        setActivePanel(null);
+      }
+    }
+    window.addEventListener("dyad-right-panel-change", handlePanelChange);
+    return () => window.removeEventListener("dyad-right-panel-change", handlePanelChange);
+  }, []);
+
+  // Set theme on mount and when theme changes
   React.useEffect(() => {
     setHtmlTheme(theme);
     if (theme === "auto") {
@@ -91,10 +137,43 @@ export function AppTopBar() {
     avatar: "",
   };
 
+  // Helper to handle icon click/toggle
+  function handlePanelIconClick(panel: "setup" | "cart" | "notifications" | "help") {
+    if (activePanel === panel) {
+      setActivePanel(null);
+      if (panel === "setup") setSetupOpen(false);
+      else onOpenPanel(null as any);
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+    } else {
+      setActivePanel(panel);
+      if (panel === "setup") setSetupOpen(true);
+      else onOpenPanel(panel);
+      window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel } }));
+    }
+  }
+
+  const isSetupSelected = activePanel === "setup";
+  const isCartSelected = activePanel === "cart";
+  const isNotificationsSelected = activePanel === "notifications";
+  const isHelpSelected = activePanel === "help";
+  const isGoPilotSelected = activePanel === "gopilot";
+
+  const filteredAccounts = accounts.filter(a =>
+    a.toLowerCase().includes(accountSearch.toLowerCase())
+  );
+
+  useEffect(() => {
+    if (prevAccountRef.current !== currentAccount) {
+      navigate("/");
+      prevAccountRef.current = currentAccount;
+    }
+  }, [currentAccount, navigate]);
+
+  // App menu items (from screenshot)
   const appMenuItems = [
     { label: "Administration", href: "/" },
     { label: "Analytics", href: "#" },
-    { label: "Web", href: "/app" },
+    { label: "Web", href: "/app" }, // <-- updated to link to /app
     { label: "Billing", href: "#" },
     { label: "GoTo Meeting", href: "#" },
     { label: "Integrations", href: "#" },
@@ -122,22 +201,126 @@ export function AppTopBar() {
       <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#181c20] border-b border-gray-200 dark:border-[#23272c]">
         <div className="flex items-center h-[46px] px-4 gap-4" style={{ minHeight: 46 }}>
           <GoToLogo width="64" />
+          <span className="ml-2 text-lg font-medium text-gray-900 dark:text-white">Admin</span>
           <div className="mx-4 h-8 border-l border-gray-300 dark:border-[#23272c]" />
-          <div className="relative w-72">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <Search className="w-5 h-5" />
-            </span>
-            <input
-              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-              placeholder="Search..."
-              type="text"
-              aria-label="Search"
-              style={{ fontSize: 16 }}
-            />
-          </div>
+          <select
+            className="border border-gray-300 dark:border-[#23272c] rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white dark:bg-[#23272c] min-w-[170px] text-gray-900 dark:text-white"
+            value={selectedPBX}
+            onChange={e => setSelectedPBX(e.target.value)}
+          >
+            {pbxOptions.map(opt => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </select>
+          <Popover open={accountOpen} onOpenChange={setAccountOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                className="ml-2 px-2 py-1.5 text-base font-normal text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] flex items-center gap-2"
+                aria-label="Select account"
+              >
+                <span className="truncate max-w-[180px]">{currentAccount}</span>
+                <ChevronDown className="w-4 h-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-80 p-0 dark:bg-[#23272c]">
+              <div className="p-2 border-b border-gray-200 dark:border-[#23272c]">
+                <div className="relative">
+                  <input
+                    className="w-full border border-gray-300 dark:border-[#23272c] rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 bg-white dark:bg-[#23272c] text-black dark:text-white"
+                    placeholder="Search..."
+                    value={accountSearch}
+                    onChange={e => setAccountSearch(e.target.value)}
+                    autoFocus
+                  />
+                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                </div>
+              </div>
+              <div className="py-2 max-h-80 overflow-y-auto">
+                <div className="px-4 pb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  My Accounts
+                </div>
+                {filteredAccounts.length === 0 ? (
+                  <div className="px-4 py-2 text-gray-400">No accounts found.</div>
+                ) : (
+                  filteredAccounts.map((account) => (
+                    <button
+                      key={account}
+                      className={`w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#23272c] ${
+                        currentAccount === account ? "bg-gray-50 dark:bg-[#23272c] font-semibold" : ""
+                      }`}
+                      onClick={() => {
+                        setCurrentAccount(account);
+                        setAccountOpen(false);
+                        setAccountSearch("");
+                      }}
+                    >
+                      {account}
+                    </button>
+                  ))
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
           <div className="flex-1" />
-          <ActiveCallChip />
+          <Button
+            variant="ghost"
+            className={`flex items-center gap-2 px-3 py-1.5 font-medium text-sm ${isGoPilotSelected ? "bg-blue-50" : ""}`}
+            onClick={() => {
+              if (isGoPilotSelected) {
+                window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
+              } else {
+                onOpenGoPilotPanel();
+                window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "gopilot" } }));
+              }
+            }}
+            aria-pressed={isGoPilotSelected}
+          >
+            <PlusSquare className="w-5 h-5 text-pink-500" />
+            <span
+              className="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent"
+            >
+              Ask GoPilot
+            </span>
+          </Button>
           <div className="flex items-center gap-2 ml-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`p-0 w-8 h-8 ${isSetupSelected ? "bg-blue-50" : ""}`}
+              aria-label="Rocket"
+              onClick={() => handlePanelIconClick("setup")}
+            >
+              <Rocket className={`w-5 h-5 ${isSetupSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`p-0 w-8 h-8 ${isCartSelected ? "bg-blue-50" : ""}`}
+              aria-label="Cart"
+              onClick={() => handlePanelIconClick("cart")}
+            >
+              <ShoppingCart className={`w-5 h-5 ${isCartSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`p-0 w-8 h-8 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
+              aria-label="Notifications"
+              onClick={() => handlePanelIconClick("notifications")}
+            >
+              <Bell className={`w-5 h-5 ${isNotificationsSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`p-0 w-8 h-8 ${isHelpSelected ? "bg-blue-50" : ""}`}
+              aria-label="Help"
+              onClick={() => handlePanelIconClick("help")}
+            >
+              <HelpCircle className={`w-5 h-5 ${isHelpSelected ? "text-blue-600" : "text-black dark:text-white"}`} strokeWidth={2} />
+            </Button>
+            {/* 3-dots grid icon with popover menu */}
             <Popover open={appsMenuOpen} onOpenChange={setAppsMenuOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -226,6 +409,7 @@ export function AppTopBar() {
               </PopoverContent>
             </Popover>
           </div>
+          {/* User Avatar with dropdown */}
           <Popover open={profileOpen} onOpenChange={setProfileOpen}>
             <PopoverTrigger asChild>
               <button
@@ -243,6 +427,7 @@ export function AppTopBar() {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c] z-[120]">
               <div className="flex flex-col">
+                {/* User info */}
                 <div className="flex items-center gap-3 px-5 pt-5 pb-4">
                   <Avatar className="w-8 h-8">
                     <AvatarImage src={user.avatar} alt={user.name} />
@@ -256,6 +441,7 @@ export function AppTopBar() {
                   </div>
                 </div>
                 <div className="border-t border-gray-200 dark:border-[#23272c]" />
+                {/* Menu items */}
                 <div className="flex flex-col py-1 relative">
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
@@ -267,6 +453,7 @@ export function AppTopBar() {
                     </span>
                     <span className="flex-1 text-left">GoTo Workspace</span>
                   </button>
+                  {/* Theme popover */}
                   <Popover open={themePopoverOpen} onOpenChange={setThemePopoverOpen}>
                     <PopoverTrigger asChild>
                       <button
