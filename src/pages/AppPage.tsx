@@ -19,6 +19,7 @@ import CampaignDetail from "./app/inbox/CampaignDetail";
 import DirectChats from "./app/inbox/DirectChats";
 import TeamChats from "./app/inbox/TeamChats";
 import AppSettings from "./app/Settings";
+import InboxPageLayout from "./app/inbox/InboxPageLayout";
 
 const TOPBAR_HEIGHT = 46;
 
@@ -83,7 +84,7 @@ const AppPage = () => (
       <Route index element={<Navigate to="phone" replace />} />
       <Route path="phone/*" element={<Phone />} />
       
-      <Route path="inbox">
+      <Route path="inbox" element={<InboxPageLayout />}>
         <Route index element={<Navigate to="all-inboxes" replace />} />
         <Route path="all-inboxes" element={<AllInboxes />} />
         <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
