@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown, Info } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Link } from 'react-router-dom';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -185,11 +186,19 @@ export function DataCustomizationStep() {
             <RadioGroup value={license} onValueChange={setLicense} className="space-y-2">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="GTC Standard" id="gtc" />
-                <Label htmlFor="gtc">GTC Standard</Label>
+                <Label htmlFor="gtc" className="flex items-center">GTC Standard
+                  <Link to="/license-detail/GTC%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
+                    <Info className="w-4 h-4" />
+                  </Link>
+                </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="CCaaS" id="ccaas" />
-                <Label htmlFor="ccaas">CCaaS</Label>
+                <Label htmlFor="ccaas" className="flex items-center">CCaaS
+                  <Link to="/license-detail/CCaaS" className="ml-2 text-gray-400 hover:text-gray-600">
+                    <Info className="w-4 h-4" />
+                  </Link>
+                </Label>
               </div>
             </RadioGroup>
           </div>
@@ -204,7 +213,11 @@ export function DataCustomizationStep() {
                     checked={customerEngagementEnabled}
                     onCheckedChange={(checked) => setCustomerEngagementEnabled(Boolean(checked))}
                   />
-                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700">Customer Engagement</Label>
+                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">Customer Engagement
+                    <Link to="/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
                 {customerEngagementEnabled && (
                   <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2 pl-6">
@@ -226,23 +239,43 @@ export function DataCustomizationStep() {
               <div className="border-t border-gray-200 pt-4 space-y-2">
                 <div className="flex items-center space-x-2">
                   <Checkbox id="advanced-analytics" checked={addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
-                  <Label htmlFor="advanced-analytics">Advanced Analytics</Label>
+                  <Label htmlFor="advanced-analytics" className="flex items-center">Advanced Analytics
+                    <Link to="/license-detail/Advanced%20Analytics" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="ai-receptionist" checked={addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
-                  <Label htmlFor="ai-receptionist">AI Receptionist</Label>
+                  <Label htmlFor="ai-receptionist" className="flex items-center">AI Receptionist
+                    <Link to="/license-detail/AI%20Receptionist" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="integrations-bundle" checked={addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
-                  <Label htmlFor="integrations-bundle">Integrations Bundle</Label>
+                  <Label htmlFor="integrations-bundle" className="flex items-center">Integrations Bundle
+                    <Link to="/license-detail/Integrations%20Bundle" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="webinars" checked={addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
-                  <Label htmlFor="webinars">Webinars</Label>
+                  <Label htmlFor="webinars" className="flex items-center">Webinars
+                    <Link to="/license-detail/Webinars" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="meetings" checked={addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
-                  <Label htmlFor="meetings">Meetings</Label>
+                  <Label htmlFor="meetings" className="flex items-center">Meetings
+                    <Link to="/license-detail/Meetings" className="ml-2 text-gray-400 hover:text-gray-600">
+                      <Info className="w-4 h-4" />
+                    </Link>
+                  </Label>
                 </div>
               </div>
             </div>

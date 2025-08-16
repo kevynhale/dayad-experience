@@ -39,6 +39,7 @@ import { SessionPlayer } from "./components/SessionPlayer";
 import { RecordingConfirmationModal } from "./components/RecordingConfirmationModal";
 import { StopRecordingButton } from "./components/StopRecordingButton";
 import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
+import LicenseDetail from './pages/LicenseDetail';
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -210,6 +211,7 @@ function AppInner() {
         <Routes>
           <Route path="/app/*" element={<AppPage />} />
           <Route path="/goto-workspace" element={<GoToWorkspace />} />
+          <Route path="/license-detail/:licenseName" element={<LicenseDetail />} />
           <Route path="*" element={<AdminLayout />} />
         </Routes>
       </TooltipProvider>
