@@ -36,6 +36,8 @@ export function DataCustomizationStep() {
     advancedAnalytics: true,
     aiReceptionist: true,
     integrationsBundle: true,
+    webinars: true,
+    meetings: true,
   });
 
   const [selectedResources, setSelectedResources] = useState<string[]>(ALL_RESOURCES);
@@ -233,6 +235,14 @@ export function DataCustomizationStep() {
                 <div className="flex items-center space-x-2">
                   <Checkbox id="integrations-bundle" checked={addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
                   <Label htmlFor="integrations-bundle">Integrations Bundle</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="webinars" checked={addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
+                  <Label htmlFor="webinars">Webinars</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="meetings" checked={addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
+                  <Label htmlFor="meetings">Meetings</Label>
                 </div>
               </div>
             </div>
