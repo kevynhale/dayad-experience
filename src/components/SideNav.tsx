@@ -98,19 +98,20 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
   const expandedWidth = 148;
   const collapsedWidth = 48;
   const navBtnHeight = 48;
-  const paddingLeft = 8;
-  const paddingRight = 7; // 8px minus 1px for border
+  const marginLeft = 8;
+  const marginRight = 7; // 8px minus 1px for border
 
   return (
     <nav
       className={`bg-black flex flex-col transition-all duration-200`}
       style={{
-        minWidth: expanded ? expandedWidth : collapsedWidth,
-        width: expanded ? expandedWidth : collapsedWidth,
-        maxWidth: expanded ? expandedWidth : collapsedWidth,
+        width: "auto",
+        minWidth: 0,
+        maxWidth: "none",
         height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
         borderRight: "1px solid #000",
         boxSizing: "border-box",
+        alignItems: "flex-start",
       }}
     >
       <div className="flex flex-col flex-1 gap-1 mt-2">
@@ -137,8 +138,8 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 width: expanded ? expandedWidth : collapsedWidth,
                 minWidth: expanded ? expandedWidth : collapsedWidth,
                 maxWidth: expanded ? expandedWidth : collapsedWidth,
-                paddingLeft: expanded ? paddingLeft : 0,
-                paddingRight: expanded ? paddingRight : 0,
+                marginLeft: expanded ? marginLeft : 0,
+                marginRight: expanded ? marginRight : 0,
                 boxSizing: "border-box",
                 position: "relative",
               }}
