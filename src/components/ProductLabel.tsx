@@ -7,6 +7,7 @@ import { IntegrationsProductIcon } from "./icons/products/IntegrationsProductIco
 import { AttendantConsoleProductIcon } from "./icons/products/AttendantConsoleProductIcon";
 import { AutomotiveIntegrationsProductIcon } from "./icons/products/AutomotiveIntegrationsProductIcon";
 import { AiReceptionistProductIcon } from "./icons/products/AiReceptionistProductIcon";
+import { WebinarsProductIcon } from "./icons/products/WebinarsProductIcon";
 
 type Product = 
   | "Phone"
@@ -16,7 +17,8 @@ type Product =
   | "Integrations"
   | "Attendant Console"
   | "Automotive Integrations"
-  | "AI Receptionist";
+  | "AI Receptionist"
+  | "GoTo Webinar";
 
 const productDetails: Record<Product, {
   title: string;
@@ -71,6 +73,12 @@ const productDetails: Record<Product, {
     description: "AI-powered call routing",
     color: "#000000",
     icon: AiReceptionistProductIcon,
+  },
+  "GoTo Webinar": {
+    title: "GoTo Webinar",
+    description: "Easily host engaging events",
+    color: "#00c0f3",
+    icon: WebinarsProductIcon,
   },
 };
 
