@@ -223,7 +223,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 <ChevronDown className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-80 p-0 dark:bg-[#23272c]">
+            <PopoverContent align="start" className="w-80 p-0 bg-white dark:bg-[#23272c] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
               <div className="p-2 border-b border-gray-200 dark:border-[#23272c]">
                 <div className="relative">
                   <input
@@ -336,7 +336,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
               <PopoverContent
                 align="end"
                 sideOffset={8}
-                className="p-2 border shadow-lg rounded-lg w-60"
+                className="p-2 bg-white dark:bg-[#23272c] border border-gray-200 dark:border-gray-700 shadow-lg rounded-lg w-60"
               >
                 <div className="flex flex-col">
                   {appMenuItems.map((item, idx) =>
@@ -396,7 +396,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 </Avatar>
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0 shadow-lg rounded-xl dark:bg-[#23272c] z-[120]">
+            <PopoverContent align="end" className="w-80 p-0 bg-white dark:bg-[#23272c] shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 z-[120]">
               <div className="flex flex-col">
                 {/* User info */}
                 <div className="flex items-center gap-3 px-5 pt-5 pb-4">
