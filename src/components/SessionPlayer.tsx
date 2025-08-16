@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import rrwebPlayer from 'rrweb-player';
 import 'rrweb-player/dist/style.css';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { Button } from './ui/button';
-import { X, Loader2, AlertTriangle, Play, Pause, Maximize } from 'lucide-react';
+import { X, Loader2, AlertTriangle, Play, Pause, Maximize, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -56,6 +56,7 @@ export function SessionPlayer() {
   const [speed, setSpeed] = useState(1);
   const isSeekingRef = useRef(false);
   const animationFrameId = useRef<number>();
+  const [isAiPanelCollapsed, setIsAiPanelCollapsed] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -90,7 +91,11 @@ export function SessionPlayer() {
   };
 
   const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCurrentTime(Number(e.target.value));
+    const newTime = Number(e.target.value);
+    setCurrentTime(newTime);
+    if (isSeekingRef.current && audioRef.current) {
+      audioRef.current.currentTime = newTime / 1000;
+    }
   };
 
   const handleSeekMouseUp = () => {
@@ -113,6 +118,10 @@ export function SessionPlayer() {
 
   const handleSeekMouseDown = () => {
     isSeekingRef.current = true;
+    if (isPlayerPlaying) {
+      playerInstance.current?.pause();
+      audioRef.current?.pause();
+    }
     window.addEventListener('mouseup', handleSeekMouseUp);
   };
 
@@ -134,7 +143,7 @@ export function SessionPlayer() {
     }
   }, [speed]);
 
-  useEffect(() => {
+  const initializePlayer = useCallback(() => {
     if (!isPlaying || !sessionToPlay || !playerContainerRef.current) {
       return;
     }
@@ -164,7 +173,6 @@ export function SessionPlayer() {
     const replayer = player.getReplayer();
     const meta = replayer.getMetaData();
     setTotalDuration(meta.totalTime);
-    setCurrentTime(0);
 
     const updateTime = () => {
       if (!isSeekingRef.current && playerInstance.current) {
@@ -200,6 +208,58 @@ export function SessionPlayer() {
     replayer.on('resume', onResume);
     replayer.on('finish', onFinish);
 
+    return () => {
+      if (player) {
+        const replayer = player.getReplayer();
+        replayer.off('start', onStart);
+        replayer.off('pause', onPause);
+        replayer.off('resume', onResume);
+        replayer.off('finish', onFinish);
+        player.pause();
+      }
+      stopUpdating();
+      playerInstance.current = null;
+    };
+  }, [isPlaying, sessionToPlay, speed]);
+
+  useEffect(() => {
+    const cleanup = initializePlayer();
+    return cleanup;
+  }, [initializePlayer]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setTimeout(() => {
+        if (playerContainerRef.current) {
+          const wasPlaying = isPlayerPlaying;
+          const time = currentTime;
+          
+          initializePlayer();
+          
+          if (playerInstance.current) {
+            if (wasPlaying) {
+              playerInstance.current.play(time);
+            } else {
+              playerInstance.current.pause(time);
+            }
+          }
+          if (audioRef.current) {
+            audioRef.current.currentTime = time / 1000;
+            if (wasPlaying) {
+              audioRef.current.play();
+            }
+          }
+        }
+      }, 100);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, [initializePlayer, isPlayerPlaying, currentTime]);
+
+  useEffect(() => {
+    if (!isPlaying || !sessionToPlay || !aiAvailable) return;
+
     const runAnalysis = async () => {
       try {
         const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
@@ -207,6 +267,8 @@ export function SessionPlayer() {
           const settings: AiApiSettings = JSON.parse(savedSettings);
           setIsAnalyzing(true);
           setAiError(null);
+          setAnalysis(null);
+          setScores(null);
           const analysisResult = await analyzeSession(settings, sessionToPlay.events);
           if (analysisResult.success && analysisResult.data) {
             setScores(analysisResult.data.scores || null);
@@ -222,28 +284,8 @@ export function SessionPlayer() {
       }
     };
 
-    if (aiAvailable) {
-      runAnalysis();
-    }
-
-    return () => {
-      if (player) {
-        const replayer = player.getReplayer();
-        replayer.off('start', onStart);
-        replayer.off('pause', onPause);
-        replayer.off('resume', onResume);
-        replayer.off('finish', onFinish);
-        player.pause();
-      }
-      stopUpdating();
-      playerInstance.current = null;
-      setAnalysis(null);
-      setScores(null);
-      setIsAnalyzing(false);
-      setAiError(null);
-      setIsPlayerPlaying(false);
-    };
-  }, [isPlaying, sessionToPlay, aiAvailable, speed]);
+    runAnalysis();
+  }, [isPlaying, sessionToPlay, aiAvailable]);
 
   if (!isPlaying) {
     return null;
@@ -262,7 +304,7 @@ export function SessionPlayer() {
         </Button>
         
         <div className="flex-1 flex flex-col min-h-0">
-          <div ref={playerContainerRef} className="flex-1 bg-gray-100 rounded-md overflow-hidden"></div>
+          <div ref={playerContainerRef} className="flex-1 bg-gray-100 rounded-md overflow-hidden flex items-center justify-center"></div>
           {sessionToPlay?.audioDataUrl && (
             <audio ref={audioRef} src={sessionToPlay.audioDataUrl} className="hidden" />
           )}
@@ -302,39 +344,49 @@ export function SessionPlayer() {
         </div>
 
         {aiAvailable && (
-          <div className="w-1/3 h-full flex flex-col border-l border-gray-200 pl-4">
-            <h2 className="text-lg font-bold mb-2 flex-shrink-0">AI Session Analysis</h2>
-            {isAnalyzing && (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-center text-gray-500">
-                  <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
-                  <p>Analyzing session...</p>
+          <div className={`relative transition-all duration-300 ${isAiPanelCollapsed ? 'w-10' : 'w-1/3'}`}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 bg-white border rounded-full h-6 w-6"
+              onClick={() => setIsAiPanelCollapsed(!isAiPanelCollapsed)}
+            >
+              {isAiPanelCollapsed ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </Button>
+            <div className={`h-full flex flex-col border-l border-gray-200 pl-4 transition-opacity duration-300 ${isAiPanelCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <h2 className="text-lg font-bold mb-2 flex-shrink-0">AI Session Analysis</h2>
+              {isAnalyzing && (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center text-gray-500">
+                    <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
+                    <p>Analyzing session...</p>
+                  </div>
                 </div>
-              </div>
-            )}
-            {aiError && (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-center text-red-600 bg-red-50 p-4 rounded-lg">
-                  <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
-                  <p className="font-semibold">Error</p>
-                  <p className="text-xs">{aiError}</p>
-                </div>
-              </div>
-            )}
-            {scores && (
-              <div className="grid grid-cols-2 gap-3 mb-4 flex-shrink-0">
-                <ScoreCard title="Usability Score" value={scores.usability} description="Overall ease of use" />
-                <ScoreCard title="Task Completion" value={scores.taskCompletion} description="Goal achievement" />
-                <ScoreCard title="Efficiency Score" value={scores.efficiency} description="Steps/time vs. ideal" />
-                <ScoreCard title="Error Score" value={scores.error} description="Friction/issues" />
-              </div>
-            )}
-            <div className="flex-1 overflow-y-auto prose prose-sm max-w-none">
-              {analysis && (
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {analysis}
-                </ReactMarkdown>
               )}
+              {aiError && (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center text-red-600 bg-red-50 p-4 rounded-lg">
+                    <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
+                    <p className="font-semibold">Error</p>
+                    <p className="text-xs">{aiError}</p>
+                  </div>
+                </div>
+              )}
+              {scores && (
+                <div className="grid grid-cols-2 gap-3 mb-4 flex-shrink-0">
+                  <ScoreCard title="Usability Score" value={scores.usability} description="Overall ease of use" />
+                  <ScoreCard title="Task Completion" value={scores.taskCompletion} description="Goal achievement" />
+                  <ScoreCard title="Efficiency Score" value={scores.efficiency} description="Steps/time vs. ideal" />
+                  <ScoreCard title="Error Score" value={scores.error} description="Friction/issues" />
+                </div>
+              )}
+              <div className="flex-1 overflow-y-auto prose prose-sm max-w-none">
+                {analysis && (
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {analysis}
+                  </ReactMarkdown>
+                )}
+              </div>
             </div>
           </div>
         )}
