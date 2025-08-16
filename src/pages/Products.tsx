@@ -122,15 +122,15 @@ export default function Products() {
         )}
 
         <div className="mb-10">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
             <h2 className="text-xl font-semibold">GoTo Connect Summary</h2>
-            <div className="flex items-center gap-4 text-sm text-blue-600 font-medium">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 text-sm text-blue-600 font-medium">
               <a href="#" className="hover:underline">Show system health</a>
               <a href="#" className="hover:underline">Order or port new numbers</a>
               <a href="#" className="hover:underline">Adjust system settings</a>
             </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {SUMMARY.map((item) => (
               <div key={item.label} className="flex items-center gap-3">
                 <span className="text-4xl font-bold text-black">{item.value}</span>
