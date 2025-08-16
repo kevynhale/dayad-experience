@@ -23,9 +23,17 @@ const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queu
 const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
 const initialResourceConfig = ALL_RESOURCES.reduce((acc, resource) => {
-  acc[resource] = { enabled: true, userConfig: true };
+  const config: { enabled: boolean; userConfig: boolean; min?: number; max?: number } = {
+    enabled: true,
+    userConfig: true,
+  };
+  if (resource === 'Inbox') {
+    config.min = 3;
+    config.max = 7;
+  }
+  acc[resource] = config;
   return acc;
-}, {} as Record<string, { enabled: boolean; userConfig: boolean }>);
+}, {} as Record<string, { enabled: boolean; userConfig: boolean; min?: number; max?: number }>);
 
 export function DataCustomizationStep() {
   const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
@@ -77,7 +85,26 @@ export function DataCustomizationStep() {
     setAddons(prev => ({ ...prev, [addon]: !prev[addon] }));
   };
 
+  const handleRoleToggle = (role: string) => {
+    setSelectedRoles(prev =>
+      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+    );
+  };
+
   const selectedResourcesCount = Object.values(resourceConfig).filter(r => r.enabled).length;
+
+  const handleInboxRangeChange = (key: 'min' | 'max', value: string) => {
+    const num = parseInt(value, 10);
+    if (!isNaN(num) && num >= 0) {
+      setResourceConfig(prev => {
+        const inboxConfig = prev['Inbox'] || { enabled: true, userConfig: true, min: 3, max: 7 };
+        return {
+          ...prev,
+          'Inbox': { ...inboxConfig, [key]: num }
+        };
+      });
+    }
+  };
 
   // --- Configuration Management ---
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -362,6 +389,28 @@ export function DataCustomizationStep() {
                             <Checkbox checked={true} disabled />
                             Account setup
                           </Label>
+                          {resource === 'Inbox' && (
+                            <div className="pl-6 mt-2 space-y-2 text-sm">
+                              <Label className="text-xs text-gray-500">Number of inboxes to create</Label>
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="number"
+                                  className="w-16 h-8"
+                                  placeholder="Min"
+                                  value={resourceConfig['Inbox']?.min || ''}
+                                  onChange={(e) => handleInboxRangeChange('min', e.target.value)}
+                                />
+                                <span>-</span>
+                                <Input
+                                  type="number"
+                                  className="w-16 h-8"
+                                  placeholder="Max"
+                                  value={resourceConfig['Inbox']?.max || ''}
+                                  onChange={(e) => handleInboxRangeChange('max', e.target.value)}
+                                />
+                              </div>
+                            </div>
+                          )}
                           <Label className="flex items-center gap-2">
                             <Checkbox
                               checked={resourceConfig[resource].userConfig}
