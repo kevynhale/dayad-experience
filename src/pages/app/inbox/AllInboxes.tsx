@@ -8,6 +8,8 @@ import { useConversations } from "@/context/ConversationContext";
 import { ConversationListItem } from "@/components/ConversationListItem";
 import { useAccount } from "@/context/AccountContext";
 import { Contact } from "@/data/contactsModel";
+import { ConversationContactPanel } from "@/components/ConversationContactPanel";
+import { CreateContactPanel } from "@/components/CreateContactPanel";
 
 const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 
@@ -15,7 +17,13 @@ export default function AllInboxes() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
   const { conversations, setConversations } = useConversations();
-  const { data } = useAccount();
+  const { data, updateAccountData } = useAccount();
+
+  const [contactPanel, setContactPanel] = useState<{
+    isOpen: boolean;
+    mode: 'info' | 'create' | null;
+    contact?: Contact;
+  }>({ isOpen: false, mode: null });
 
   const filteredConversations = useMemo(() => {
     return conversations
@@ -45,13 +53,36 @@ export default function AllInboxes() {
     return acc;
   }, {} as Record<string, ConversationListItemType[]>);
 
-  function renderConversation(item?: ConversationListItemType, onOpenContactPanel?: (contact: Contact) => void, onOpenCreateContact?: () => void) {
+  const handleOpenContactInfo = (contact: Contact) => {
+    setContactPanel({ isOpen: true, mode: 'info', contact });
+  };
+  
+  const handleOpenCreateContact = () => {
+    setContactPanel({ isOpen: true, mode: 'create' });
+  };
+
+  const handleCloseContactPanel = () => {
+    setContactPanel({ isOpen: false, mode: null });
+  };
+
+  const handleCreateContactSave = (newContact: Contact) => {
+    updateAccountData({ contacts: [newContact, ...data.contacts] });
+    setConversations(prev => prev.map(c => c.id === selectedId ? { ...c, contactId: newContact.id } : c));
+    setContactPanel({ isOpen: true, mode: 'info', contact: newContact });
+  };
+
+  const handleUnlinkContact = () => {
+    setConversations(prev => prev.map(c => c.id === selectedId ? { ...c, contactId: null } : c));
+    handleCloseContactPanel();
+  };
+
+  function renderConversation(item?: ConversationListItemType) {
     if (!item) return null;
     return <ConversationContent 
       item={item}
       onBack={() => setSelectedId(null)}
-      onOpenContactPanel={onOpenContactPanel}
-      onOpenCreateContact={onOpenCreateContact}
+      onOpenContactPanel={handleOpenContactInfo}
+      onOpenCreateContact={handleOpenCreateContact}
     />;
   }
 
@@ -70,34 +101,48 @@ export default function AllInboxes() {
       );
     }
     setSelectedId(id);
+    setContactPanel({ isOpen: false, mode: null });
   };
 
+  const selectedConversation = conversations.find(c => c.id === selectedId);
+
   return (
-    <ConversationLayout
-      list={filteredConversations}
-      groups={GROUPS}
-      groupMap={groupMap}
-      selectedId={selectedId}
-      onSelect={handleSelect}
-      renderConversation={renderConversation}
-      filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
-      emptyState={
-        <div className="flex flex-col items-center">
-          <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
-            <User className="w-8 h-8 text-gray-500" />
-          </span>
-          <div className="text-base text-gray-500">Select a conversation to read.</div>
+    <div className="flex h-full">
+      <ConversationLayout
+        list={filteredConversations}
+        groups={GROUPS}
+        groupMap={groupMap}
+        selectedId={selectedId}
+        onSelect={handleSelect}
+        renderConversation={renderConversation}
+        filters={<ConversationFilters status={status} setStatus={setStatus} team={team} setTeam={setTeam} inbox={inbox} setInbox={setInbox} />}
+        emptyState={
+          <div className="flex flex-col items-center">
+            <span className="flex items-center justify-center rounded-full bg-gray-200 w-16 h-16 mb-4">
+              <User className="w-8 h-8 text-gray-500" />
+            </span>
+            <div className="text-base text-gray-500">Select a conversation to read.</div>
+          </div>
+        }
+        showSearch={false}
+        renderListItem={(item, isSelected, onClick) => (
+          <ConversationListItem
+            item={item}
+            isSelected={isSelected}
+            onClick={onClick}
+            onToggleUnread={handleToggleUnread}
+          />
+        )}
+      />
+      {contactPanel.isOpen && (
+        <div className="pt-3 pr-3">
+          {contactPanel.mode === 'info' && contactPanel.contact ? (
+            <ConversationContactPanel contact={contactPanel.contact} onClose={handleCloseContactPanel} onUnlink={handleUnlinkContact} />
+          ) : contactPanel.mode === 'create' && selectedConversation ? (
+            <CreateContactPanel initialPhone={selectedConversation.number} onSave={handleCreateContactSave} onClose={handleCloseContactPanel} />
+          ) : null}
         </div>
-      }
-      showSearch={false}
-      renderListItem={(item, isSelected, onClick) => (
-        <ConversationListItem
-          item={item}
-          isSelected={isSelected}
-          onClick={onClick}
-          onToggleUnread={handleToggleUnread}
-        />
       )}
-    />
+    </div>
   );
 }

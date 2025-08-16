@@ -23,10 +23,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useAccount } from "@/context/AccountContext";
 import { formatPhoneNumber } from "@/lib/utils";
-import { ConversationContactPanel } from "./ConversationContactPanel";
-import { CreateContactPanel } from "./CreateContactPanel";
 import { Contact } from "@/data/contactsModel";
-import { useConversations } from "@/context/ConversationContext";
 
 export type ConversationListItem = {
   id: string;
@@ -56,7 +53,7 @@ export type ConversationLayoutProps = {
   groupMap: Record<string, ConversationListItem[]>;
   selectedId?: string | null;
   onSelect: (id: string | null) => void;
-  renderConversation?: (item: ConversationListItem | undefined, onOpenContactPanel: (contact: Contact) => void, onOpenCreateContact: () => void) => React.ReactNode;
+  renderConversation?: (item: ConversationListItem | undefined) => React.ReactNode;
   filters?: React.ReactNode;
   emptyState?: React.ReactNode;
   showSearch?: boolean;
@@ -146,14 +143,6 @@ export function ConversationLayout({
   const [sortDesc, setSortDesc] = React.useState(true);
   const { status, team, inbox, resetFilters } = useInboxFilter();
   const isMobile = useIsMobile();
-  const { data, updateAccountData } = useAccount();
-  const { setConversations } = useConversations();
-
-  const [contactPanel, setContactPanel] = useState<{
-    isOpen: boolean;
-    mode: 'info' | 'create' | null;
-    contact?: Contact;
-  }>({ isOpen: false, mode: null });
 
   const isFiltered = status !== 'all' || team.length > 0 || inbox.length > 0;
 
@@ -216,29 +205,6 @@ export function ConversationLayout({
     flex: "1 1 325px",
     minWidth: "250px",
     maxWidth: isMobile ? "100%" : "325px",
-  };
-
-  const handleOpenContactInfo = (contact: Contact) => {
-    setContactPanel({ isOpen: true, mode: 'info', contact });
-  };
-  
-  const handleOpenCreateContact = () => {
-    setContactPanel({ isOpen: true, mode: 'create' });
-  };
-
-  const handleCloseContactPanel = () => {
-    setContactPanel({ isOpen: false, mode: null });
-  };
-
-  const handleCreateContactSave = (newContact: Contact) => {
-    updateAccountData({ contacts: [newContact, ...data.contacts] });
-    setConversations(prev => prev.map(c => c.id === selectedId ? { ...c, contactId: newContact.id } : c));
-    setContactPanel({ isOpen: true, mode: 'info', contact: newContact });
-  };
-
-  const handleUnlinkContact = () => {
-    setConversations(prev => prev.map(c => c.id === selectedId ? { ...c, contactId: null } : c));
-    handleCloseContactPanel();
   };
 
   return (
@@ -348,19 +314,8 @@ export function ConversationLayout({
               )}
             </div>
           ) : (
-            <div className="flex-1 flex flex-row min-h-0 pt-3 pr-3">
-              <div className="flex-1 min-w-0 bg-white h-full rounded-t-2xl">
-                {renderConversation ? renderConversation(selected, handleOpenContactInfo, handleOpenCreateContact) : null}
-              </div>
-              {contactPanel.isOpen && (
-                <div className="ml-3">
-                  {contactPanel.mode === 'info' && contactPanel.contact ? (
-                    <ConversationContactPanel contact={contactPanel.contact} onClose={handleCloseContactPanel} onUnlink={handleUnlinkContact} />
-                  ) : contactPanel.mode === 'create' && selected ? (
-                    <CreateContactPanel initialPhone={selected.number} onSave={handleCreateContactSave} onClose={handleCloseContactPanel} />
-                  ) : null}
-                </div>
-              )}
+            <div className="flex-1 min-w-0 bg-white h-full pt-3 pl-3 rounded-t-2xl">
+              {renderConversation ? renderConversation(selected) : null}
             </div>
           )}
         </div>
