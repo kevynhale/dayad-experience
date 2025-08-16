@@ -95,10 +95,11 @@ export function SessionPlayer() {
     let onPause: (() => void) | undefined;
 
     if (audio) {
+      const replayer = player.getReplayer();
       onPlay = () => audio.play();
       onPause = () => audio.pause();
-      player.on('play', onPlay);
-      player.on('pause', onPause);
+      replayer.on('play', onPlay);
+      replayer.on('pause', onPause);
     }
 
     const runAnalysis = async () => {
@@ -129,8 +130,9 @@ export function SessionPlayer() {
 
     return () => {
       if (player) {
-        if (onPlay) player.off('play', onPlay);
-        if (onPause) player.off('pause', onPause);
+        const replayer = player.getReplayer();
+        if (onPlay) replayer.off('play', onPlay);
+        if (onPause) replayer.off('pause', onPause);
         player.pause();
       }
       playerInstance.current = null;
