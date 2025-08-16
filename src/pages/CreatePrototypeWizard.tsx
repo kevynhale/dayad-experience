@@ -13,6 +13,7 @@ import { getAiChatCompletion, AiApiSettings } from '@/lib/aiApi';
 import { showError, showSuccess } from '@/utils/toast';
 
 const AI_SETTINGS_KEY = 'aiApiSettings';
+const DRAFT_KEY = 'prototypeWizardDraft';
 
 const MARKDOWN_TEMPLATE = `
 # Software Product Proposal
