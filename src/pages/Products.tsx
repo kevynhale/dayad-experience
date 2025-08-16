@@ -130,8 +130,17 @@ export default function Products() {
     }
   }
 
-  const phoneCapability = capabilities.find(c => c === "Phone");
-  const phoneUsers = phoneCapability ? data.users.length : 0;
+  const capabilityCounts = capabilities.reduce((acc, cap) => {
+    acc[cap] = data.users.filter(user => user.capabilities.includes(cap)).length;
+    return acc;
+  }, {} as Record<Product, number>);
+
+  const addonCounts = addonList.reduce((acc, addon) => {
+    acc[addon] = data.users.filter(user => user.capabilities.includes(addon)).length;
+    return acc;
+  }, {} as Record<Product, number>);
+
+  const totalLicensesUsed = data.users.filter(user => user.capabilities.length > 0).length;
 
   return (
     <div className="h-full overflow-y-auto p-8">
@@ -192,7 +201,7 @@ export default function Products() {
                   </div>
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
-                  <LicenseBar used={phoneUsers} total={data.users.length} />
+                  <LicenseBar used={totalLicensesUsed} total={data.users.length} />
                 </td>
                 <td className="py-4 px-6 align-top min-w-[180px]">
                   <div className="flex items-center gap-2">
@@ -217,7 +226,7 @@ export default function Products() {
                     <div className="pl-10">
                       {capabilities.map(c => (
                         <div key={c} className="flex items-center justify-between py-2">
-                          <ProductLabel product={c} inUseCount={c === 'Phone' ? phoneUsers : 0} />
+                          <ProductLabel product={c} inUseCount={capabilityCounts[c]} />
                         </div>
                       ))}
                       {addonList.length > 0 && (
@@ -226,7 +235,7 @@ export default function Products() {
                           <div className="flex flex-wrap gap-4">
                             {addonList.map(addon => (
                               <div key={addon} className="bg-gray-50 p-3 rounded-md">
-                                <ProductLabel product={addon} />
+                                <ProductLabel product={addon} inUseCount={addonCounts[addon]} />
                               </div>
                             ))}
                           </div>

@@ -21,6 +21,13 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { userIdToExtension } from "@/data/extensionUserLinkModel";
+import { productDetails, Product } from "@/components/ProductLabel";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 type User = {
   id: number;
@@ -410,7 +417,7 @@ export function UserTable(props: UserTableProps) {
                       }
                       if (colKey === "capabilities") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>Capabilities</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Capabilities</th>
                         );
                       }
                       if (colKey === "extension") {
@@ -497,7 +504,30 @@ export function UserTable(props: UserTableProps) {
                         if (colKey === "capabilities") {
                           return (
                             <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              {(user.capabilities || []).join(", ")}
+                              <div className="flex items-center gap-2">
+                                {(user.capabilities || []).map(capability => {
+                                  const details = productDetails[capability as Product];
+                                  if (!details) return null;
+                                  const Icon = details.icon;
+                                  return (
+                                    <TooltipProvider key={capability}>
+                                      <Tooltip>
+                                        <TooltipTrigger>
+                                          <span
+                                            className="inline-flex items-center justify-center rounded w-6 h-6"
+                                            style={{ backgroundColor: details.color }}
+                                          >
+                                            <Icon className="w-4 h-4 text-white" />
+                                          </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                          <p>{details.title}</p>
+                                        </TooltipContent>
+                                      </Tooltip>
+                                    </TooltipProvider>
+                                  );
+                                })}
+                              </div>
                             </td>
                           );
                         }
