@@ -2,6 +2,7 @@ import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
 import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataCustomizationContext";
 import { Product } from "@/components/ProductLabel";
+import { Contact } from "./contactsModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -14,7 +15,7 @@ export type DemoData = {
   extensions: any[];
   roles: any[];
   dialPlans: any[];
-  // Add more as needed
+  contacts: Contact[];
 };
 
 const CURRENT_USER_ID = 1;
@@ -233,6 +234,27 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       }
   }
 
+  const generateContacts = (count: number, type: 'Shared' | 'Company'): Contact[] => {
+    return Array.from({ length: count }).map((_, i) => {
+        const firstName = faker.person.firstName();
+        const lastName = faker.person.lastName();
+        const name = `${firstName} ${lastName}`;
+        return {
+            id: faker.string.uuid(),
+            name,
+            type,
+            phone: faker.phone.number().split('x')[0].trim(),
+            email: faker.internet.email({ firstName, lastName }).toLowerCase(),
+            avatar: faker.image.avatar(),
+        };
+    });
+  }
+
+  const contacts = [
+    ...generateContacts(faker.number.int({ min: 20, max: 30 }), 'Shared'),
+    ...generateContacts(faker.number.int({ min: 20, max: 30 }), 'Company')
+  ];
+
   return {
     industry: selectedIndustry,
     users,
@@ -242,5 +264,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     extensions,
     roles,
     dialPlans,
+    contacts,
   };
 }

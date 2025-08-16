@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search } from "lucide-react";
-import { CONTACTS_MODEL, Contact } from "@/data/contactsModel";
+import { Contact } from "@/data/contactsModel";
 
 function getInitials(name: string) {
   return name
@@ -16,8 +16,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export function ContactsTable() {
-  const [contacts] = useState<Contact[]>(CONTACTS_MODEL);
+export function ContactsTable({ contacts }: { contacts: Contact[] }) {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const [page, setPage] = useState(1);

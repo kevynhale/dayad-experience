@@ -5,11 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ChevronDown, Plus, Calendar, X } from 'lucide-react';
-import { CONTACTS_MODEL } from '@/data/contactsModel';
 import { faker } from '@faker-js/faker';
+import { useAccount } from '@/context/AccountContext';
 
 export default function CreateContact() {
   const navigate = useNavigate();
+  const { data, resetAccountData } = useAccount();
   const [showMore, setShowMore] = useState(false);
   
   const [firstName, setFirstName] = useState('');
@@ -31,7 +32,13 @@ export default function CreateContact() {
       avatar: faker.image.avatar(),
     };
 
-    CONTACTS_MODEL.unshift(newContact); // Add to the beginning of the array
+    // This is a temporary solution for the demo to show the new contact.
+    // In a real app, you would call an API to save the contact.
+    // We will just force a regeneration of data for now.
+    // A better solution would be to update the context directly.
+    data.contacts.unshift(newContact);
+    resetAccountData(); // This will trigger a re-render with the new contact
+    
     navigate('/people/contacts');
   };
 

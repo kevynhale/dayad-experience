@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ContactsTable } from '@/components/ContactsTable';
 import { Plus, Download } from 'lucide-react';
+import { useAccount } from '@/context/AccountContext';
 
 export default function Contacts() {
   const navigate = useNavigate();
+  const { data } = useAccount();
 
   return (
     <div className="p-8 flex flex-col h-full">
@@ -23,7 +25,7 @@ export default function Contacts() {
         </div>
       </div>
       <div className="flex-1 overflow-hidden">
-        <ContactsTable />
+        <ContactsTable contacts={data.contacts} />
       </div>
     </div>
   );
