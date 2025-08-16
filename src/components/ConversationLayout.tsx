@@ -31,18 +31,18 @@ export type ConversationListItem = {
   contactName: string;
   lastMessage?: string;
   lastTime?: string;
-  date: Date;
+  date: Date; // Added for accurate sorting
   unread?: boolean;
   group?: string;
   meta?: string;
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
   assignedUser?: { avatar: string; name: string; id: number };
-  lastMessageFrom?: 'contact' | 'user' | 'team';
+  inboxId: number;
+  lastMessageFrom: 'contact' | 'user' | 'team';
   lastMessageUser?: string;
   attachment?: 'image' | 'file';
   messages: Message[];
-  inboxId: number;
 };
 
 export type ConversationLayoutProps = {
@@ -303,7 +303,7 @@ export function ConversationLayout({
               const channelNumber = data.inboxes.find((i: any) => i.id === item.inboxId)?.channels[0]?.number || item.number;
 
               if (renderListItem) {
-                return renderListItem(item, isSelected, () => onSelect(item.id));
+                return <React.Fragment key={item.id}>{renderListItem(item, isSelected, () => onSelect(item.id))}</React.Fragment>;
               }
               // Default rendering if no custom renderListItem
               return (

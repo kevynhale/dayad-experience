@@ -181,10 +181,10 @@ export function generateConversations(
   allInboxes: any[],
   allContacts: Contact[]
 ): ConversationListItem[] {
-  if (!currentUser) return [];
+  if (!currentUser || !allInboxes || !allContacts) return [];
 
   const userInboxes = allInboxes.filter(inbox => 
-    inbox.team.some((member: any) => member.id === currentUser.id)
+    inbox.team && Array.isArray(inbox.team) && inbox.team.some((member: any) => member.id === currentUser.id)
   );
 
   if (userInboxes.length === 0) return [];
