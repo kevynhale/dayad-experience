@@ -40,3 +40,33 @@ You have deep knowledge of the GoTo Admin Center and the GoTo App. Here is a sum
 
 When a user presents a problem, outcome, or solution, consider how it fits within this ecosystem. For example, if they mention "improving call routing," you should immediately think about Dial Plans. If they talk about "team messaging," you should think about Inboxes.
 `;
+
+export const SOLUTION_GENERATION_PROMPT = `
+Based on the provided product proposal and our conversation, generate 5 distinct and creative solution ideas.
+For each solution, provide a "title" and a brief "description".
+The solutions should be grounded in the GoTo application context you have.
+Your response MUST be a valid JSON array of objects, with each object having "title" and "description" keys.
+
+Example format:
+[
+  { "title": "Solution A Title", "description": "A brief description of solution A." },
+  { "title": "Solution B Title", "description": "A brief description of solution B." }
+]
+`;
+
+export const IMPLEMENTATION_DETAIL_PROMPT = `
+For the following solution, generate a plausible feature flag name and a detailed implementation breakdown in markdown.
+
+Solution Title: "{title}"
+Solution Description: "{description}"
+
+Your response MUST be a valid JSON object with two keys: "featureFlag" and "implementationDetails".
+- "featureFlag": A concise, snake_case string.
+- "implementationDetails": A markdown string outlining the steps, components, and considerations for building this feature within the GoTo ecosystem.
+
+Example format:
+{
+  "featureFlag": "enable_new_onboarding_flow",
+  "implementationDetails": "### Step 1: UI/UX Design\\n- Design a new welcome modal.\\n- Create mockups for the interactive tour.\\n\\n### Step 2: Frontend Development\\n- Build the WelcomeModal component in React.\\n- Integrate a tour library like Shepherd.js."
+}
+`;

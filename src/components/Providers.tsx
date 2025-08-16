@@ -10,6 +10,7 @@ import { InboxFilterProvider } from "@/context/InboxFilterContext";
 import { CallProvider } from "@/context/CallContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { PrototypeProvider } from "@/context/PrototypeContext";
 
 const queryClient = new QueryClient();
 
@@ -21,15 +22,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <UserProvider>
             <SessionRecordingProvider>
               <DataCustomizationProvider>
-                <CampaignProvider>
-                  <EngageSettingsProvider>
-                    <ConversationProvider>
-                      <InboxFilterProvider>
-                        <CallProvider>{children}</CallProvider>
-                      </InboxFilterProvider>
-                    </ConversationProvider>
-                  </EngageSettingsProvider>
-                </CampaignProvider>
+                <PrototypeProvider>
+                  <CampaignProvider>
+                    <EngageSettingsProvider>
+                      <ConversationProvider>
+                        <InboxFilterProvider>
+                          <CallProvider>{children}</CallProvider>
+                        </InboxFilterProvider>
+                      </ConversationProvider>
+                    </EngageSettingsProvider>
+                  </CampaignProvider>
+                </PrototypeProvider>
               </DataCustomizationProvider>
             </SessionRecordingProvider>
           </UserProvider>

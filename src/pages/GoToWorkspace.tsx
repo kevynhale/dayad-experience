@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { X } from 'lucide-react';
-import { Outlet, useNavigate, Routes, Route } from 'react-router-dom';
+import { Outlet, useNavigate, Routes, Route, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { AiSetupStep } from '@/components/workspace/AiSetupStep';
@@ -14,6 +14,7 @@ import CreatePrototypeWizard from './CreatePrototypeWizard';
 import LicenseDetail from './LicenseDetail';
 import ResourceDetail from './ResourceDetail';
 import RoleDetail from './RoleDetail';
+import Prototypes from './Prototypes';
 
 const STEPS = [
   { id: 'data', title: 'Data Customization' },
@@ -99,6 +100,12 @@ function WorkspaceMain() {
               {step.title}
             </button>
           ))}
+           <Link
+            to="/goto-workspace/prototypes"
+            className="pb-3 px-1 mr-8 text-base font-medium border-b-2 border-transparent text-gray-500 hover:text-black"
+          >
+            Prototypes
+          </Link>
         </nav>
 
         <main className="flex-1 overflow-y-auto">
@@ -128,6 +135,7 @@ export default function GoToWorkspace() {
         <Route path="role-detail/:roleName" element={<RoleDetail />} />
       </Route>
       <Route path="create-prototype" element={<CreatePrototypeWizard />} />
+      <Route path="prototypes" element={<Prototypes />} />
     </Routes>
   );
 }
