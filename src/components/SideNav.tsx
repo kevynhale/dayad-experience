@@ -225,7 +225,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
         <div className="flex-1" />
       </div>
       <button
-        className="flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-white/10 transition-colors"
+        className="flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-[var(--goto-interactive-color-persistent-hover)] transition-colors"
         onClick={() => setExpanded(!expanded)}
         style={{
           alignSelf: expanded ? "flex-start" : "center",
