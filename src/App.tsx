@@ -38,6 +38,7 @@ import { SessionRecordingProvider, useSessionRecording } from "./context/Session
 import { SessionPlayer } from "./components/SessionPlayer";
 import { RecordingConfirmationModal } from "./components/RecordingConfirmationModal";
 import { StopRecordingButton } from "./components/StopRecordingButton";
+import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -205,6 +206,7 @@ function AppInner() {
           onConfirm={confirmAndStartRecording}
         />
         <StopRecordingButton />
+        <RecordingCompleteToast />
         <Routes>
           <Route path="/app/*" element={<AppPage />} />
           <Route path="/demo-data" element={<DemoData />} />

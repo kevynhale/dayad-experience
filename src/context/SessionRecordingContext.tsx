@@ -23,6 +23,8 @@ type SessionRecordingContextType = {
   isConfirmationModalOpen: boolean;
   setIsConfirmationModalOpen: (open: boolean) => void;
   confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
+  lastRecordedSession: RecordedSession | null;
+  clearLastRecordedSession: () => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -35,6 +37,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const [isPlaying, setIsPlaying] = useState(false);
   const [sessionToPlay, setSessionToPlay] = useState<RecordedSession | null>(null);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
+  const [lastRecordedSession, setLastRecordedSession] = useState<RecordedSession | null>(null);
 
   const stopFn = useRef<(() => void) | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -99,6 +102,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
             audioDataUrl: audioDataUrl,
           };
           setRecordedSessions(prev => [newSession, ...prev]);
+          setLastRecordedSession(newSession);
         }
         eventsRef.current = [];
         isStoppingRef.current = false;
@@ -157,6 +161,10 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setRecordedSessions([]);
   }, []);
 
+  const clearLastRecordedSession = useCallback(() => {
+    setLastRecordedSession(null);
+  }, []);
+
   return (
     <SessionRecordingContext.Provider value={{ 
         isRecording, 
@@ -171,6 +179,8 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         isConfirmationModalOpen,
         setIsConfirmationModalOpen,
         confirmAndStartRecording,
+        lastRecordedSession,
+        clearLastRecordedSession,
     }}>
       {children}
     </SessionRecordingContext.Provider>
