@@ -112,7 +112,7 @@ export function SessionPlayer() {
 
   useEffect(() => {
     if (playerInstance.current) {
-      playerInstance.current.getReplayer().setSpeed(speed);
+      playerInstance.current.setConfig({ speed });
     }
     if (audioRef.current) {
       audioRef.current.playbackRate = speed;
@@ -140,10 +140,10 @@ export function SessionPlayer() {
         showController: false,
         width: container.clientWidth,
         height: container.clientHeight,
+        speed: speed,
       },
     });
     playerInstance.current = player;
-    player.getReplayer().setSpeed(speed);
 
     const replayer = player.getReplayer();
     const meta = replayer.getMetaData();
