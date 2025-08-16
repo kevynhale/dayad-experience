@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Switch } from '@/components/ui/switch';
+import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Info, ExternalLink } from 'lucide-react';
@@ -33,7 +33,7 @@ const SettingsRow = ({ title, description, checked, onCheckedChange, disabled, i
         </div>
       )}
     </div>
-    <Switch checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
+    <StyledSwitch checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
   </div>
 );
 

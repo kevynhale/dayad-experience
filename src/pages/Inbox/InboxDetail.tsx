@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowUp, ArrowDown, ExternalLink as ExtLink, Users } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { StyledSwitch } from "@/components/ui/StyledSwitch";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "../Inbox";
 import { InboxSettingsTab } from "@/components/InboxSettingsTab";
@@ -241,7 +241,7 @@ export default function InboxDetail() {
         <div>
           <div className="flex items-center gap-4 mb-2">
             <span className="text-2xl font-bold">{channel.title}</span>
-            <Switch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
+            <StyledSwitch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
           </div>
           <div className="text-base text-gray-700 mb-6">{channel.subtitle}</div>
         </div>
@@ -252,7 +252,7 @@ export default function InboxDetail() {
         <div>
           <div className="flex items-center gap-4 mb-2">
             <span className="text-2xl font-bold">{channel.title}</span>
-            <Switch checked={webchatEnabled} onCheckedChange={setWebchatEnabled} />
+            <StyledSwitch checked={webchatEnabled} onCheckedChange={setWebchatEnabled} />
           </div>
           <div className="text-base text-gray-700 mb-6">{channel.subtitle}</div>
         </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Switch } from "@/components/ui/switch";
+import { StyledSwitch } from "@/components/ui/StyledSwitch";
 import { Textarea } from "@/components/ui/textarea";
 import { InfoBanner } from "@/components/InfoBanner";
 import { PhoneMockup } from "@/components/PhoneMockup";
@@ -62,14 +62,14 @@ const EngageSettingsGeneral = () => {
                     <label htmlFor="include-company" className="font-medium text-black dark:text-white">{t('engageSettings.general.includeCompanyLabel')}</label>
                     <p className="text-sm text-gray-500 dark:text-gray-400">{t('engageSettings.general.includeCompanyDescription')}</p>
                   </div>
-                  <Switch id="include-company" checked={draftSettings.includeCompany} onCheckedChange={(v) => handleChange('includeCompany', v)} />
+                  <StyledSwitch id="include-company" checked={draftSettings.includeCompany} onCheckedChange={(v) => handleChange('includeCompany', v)} />
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div>
                     <label htmlFor="include-opt-out" className="font-medium text-black dark:text-white">{t('engageSettings.general.includeOptOutLabel')}</label>
                   </div>
-                  <Switch id="include-opt-out" checked={draftSettings.includeOptOut} onCheckedChange={(v) => handleChange('includeOptOut', v)} />
+                  <StyledSwitch id="include-opt-out" checked={draftSettings.includeOptOut} onCheckedChange={(v) => handleChange('includeOptOut', v)} />
                 </div>
                 
                 <div>
@@ -89,7 +89,7 @@ const EngageSettingsGeneral = () => {
                   <div>
                     <label htmlFor="send-confirmation" className="font-medium text-black dark:text-white">{t('engageSettings.general.sendConfirmationLabel')}</label>
                   </div>
-                  <Switch id="send-confirmation" checked={draftSettings.sendConfirmation} onCheckedChange={(v) => handleChange('sendConfirmation', v)} />
+                  <StyledSwitch id="send-confirmation" checked={draftSettings.sendConfirmation} onCheckedChange={(v) => handleChange('sendConfirmation', v)} />
                 </div>
                 
                 <div>
@@ -115,7 +115,7 @@ const EngageSettingsGeneral = () => {
                   <label htmlFor="message-assistant" className="font-medium text-black dark:text-white">{t('engageSettings.general.messageAssistantLabel')}</label>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{t('engageSettings.general.messageAssistantDescription')} <a href="#" className="text-blue-600 underline">{t('engageSettings.general.goToAiTerms')}</a>.</p>
                 </div>
-                <Switch id="message-assistant" checked={draftSettings.messageAssistant} onCheckedChange={(v) => handleChange('messageAssistant', v)} />
+                <StyledSwitch id="message-assistant" checked={draftSettings.messageAssistant} onCheckedChange={(v) => handleChange('messageAssistant', v)} />
               </div>
             </section>
           </div>

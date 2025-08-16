@@ -6,6 +6,7 @@ import { Info, Lock, ChevronDown, RefreshCw, X, ArrowLeft } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAccount } from "@/context/AccountContext";
 import { GoToGLogoIcon } from "@/components/icons/GoToGLogoIcon";
+import { StyledSwitch } from "@/components/ui/StyledSwitch";
 
 const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
