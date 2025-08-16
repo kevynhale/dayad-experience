@@ -11,16 +11,14 @@ export function StopRecordingButton() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-[998] rr-ignore">
-      <Button
-        variant="destructive"
-        className="rounded-full h-14 px-6 shadow-lg flex items-center justify-center gap-2"
-        onClick={stopRecording}
-        aria-label="Stop Recording"
-      >
-        <Square className="w-6 h-6 fill-white" />
-        <span className="text-lg font-semibold">Stop Recording</span>
-      </Button>
-    </div>
+    <Button
+      variant="destructive"
+      className="fixed bottom-6 right-6 z-[998] rr-ignore rounded-full h-14 px-6 shadow-lg flex items-center justify-center gap-2"
+      onClick={stopRecording}
+      aria-label="Stop Recording"
+    >
+      <Square className="w-6 h-6 fill-white" />
+      <span className="text-lg font-semibold">Stop Recording</span>
+    </Button>
   );
 }
