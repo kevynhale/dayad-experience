@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { record } from 'rrweb';
 import { eventWithTime } from '@rrweb/types';
 
@@ -38,20 +38,37 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
   const stopFn = useRef<(() => void) | null>(null);
 
+  useEffect(() => {
+    if (isRecording) {
+      // Start recording after the state update has rendered the UI
+      stopFn.current = record({
+        emit(event) {
+          setEvents(prev => [...prev, event]);
+        },
+        recordCanvas: true,
+        ...(audioStreamRef.current && { mediaStream: audioStreamRef.current }),
+        ignoreClass: 'rr-ignore',
+      });
+
+      // Return cleanup function to stop recording
+      return () => {
+        if (stopFn.current) {
+          stopFn.current();
+          stopFn.current = null;
+        }
+        if (audioStreamRef.current) {
+          audioStreamRef.current.getTracks().forEach(track => track.stop());
+          audioStreamRef.current = null;
+        }
+      };
+    }
+  }, [isRecording]);
+
   const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
     setEvents([]);
     startTimeRef.current = Date.now();
-    setIsRecording(true);
     audioStreamRef.current = audioStream;
-
-    stopFn.current = record({
-      emit(event) {
-        setEvents(prev => [...prev, event]);
-      },
-      recordCanvas: true,
-      ...(audioStream && { mediaStream: audioStream }),
-      ignoreClass: 'rr-ignore',
-    });
+    setIsRecording(true); // This will trigger the useEffect to start recording
   }, []);
 
   const startRecording = useCallback(() => {
@@ -59,18 +76,9 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   }, []);
 
   const stopRecording = useCallback(() => {
-    if (stopFn.current) {
-      stopFn.current();
-      stopFn.current = null; // Prevent re-entry
-    }
-    if (audioStreamRef.current) {
-      audioStreamRef.current.getTracks().forEach(track => track.stop());
-      audioStreamRef.current = null;
-    }
-    setIsRecording(false);
+    setIsRecording(false); // This will trigger the useEffect cleanup to stop recording
     
     setEvents(currentEvents => {
-      // Only create a session if there are events.
       if (currentEvents.length > 0) {
         const newSession: RecordedSession = {
           id: `session-${Date.now()}`,
@@ -80,7 +88,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         };
         setRecordedSessions(prev => [newSession, ...prev]);
       }
-      return []; // Always reset events
+      return [];
     });
   }, []);
 
