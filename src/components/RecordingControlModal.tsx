@@ -48,34 +48,36 @@ export function RecordingControlModal() {
     const audioContext = new AudioContext();
     audioContextRef.current = audioContext;
 
-    const analyser = audioContext.createAnalyser();
-    const source = audioContext.createMediaStreamSource(streamRef.current);
-    source.connect(analyser);
-    analyser.fftSize = 32;
-    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    audioContext.resume().then(() => {
+      const analyser = audioContext.createAnalyser();
+      const source = audioContext.createMediaStreamSource(streamRef.current!);
+      source.connect(analyser);
+      analyser.fftSize = 32;
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
-    let signalDetected = false;
-    const testStartTime = Date.now();
+      let signalDetected = false;
+      const testStartTime = Date.now();
 
-    const checkSignal = () => {
-      analyser.getByteFrequencyData(dataArray);
-      const sum = dataArray.reduce((a, b) => a + b, 0);
+      const checkSignal = () => {
+        analyser.getByteFrequencyData(dataArray);
+        const sum = dataArray.reduce((a, b) => a + b, 0);
 
-      if (sum > 10) {
-        signalDetected = true;
-      }
-
-      if (Date.now() - testStartTime > 3000) {
-        setTestResult(signalDetected ? 'success' : 'no_signal');
-        setIsTestingAudio(false);
-        if (animationFrameId.current) {
-          cancelAnimationFrame(animationFrameId.current);
+        if (sum > 10) {
+          signalDetected = true;
         }
-        return;
-      }
-      animationFrameId.current = requestAnimationFrame(checkSignal);
-    };
-    checkSignal();
+
+        if (Date.now() - testStartTime > 3000) {
+          setTestResult(signalDetected ? 'success' : 'no_signal');
+          setIsTestingAudio(false);
+          if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+          }
+          return;
+        }
+        animationFrameId.current = requestAnimationFrame(checkSignal);
+      };
+      checkSignal();
+    });
   }, [isTestingAudio]);
 
   useEffect(() => {
@@ -110,7 +112,7 @@ export function RecordingControlModal() {
     if (permissionGranted) {
       runAudioTest();
     }
-  }, [permissionGranted, runAudioTest]);
+  }, [permissionGranted, runAudioTest, selectedDevice]);
 
   useEffect(() => {
     if (recordingState === 'countdown') {
