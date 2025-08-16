@@ -96,12 +96,30 @@ export default function AllInboxes() {
 
   const handleSelect = (id: string | null) => {
     if (id) {
+      // Mark as read
       setConversations(prev =>
         prev.map(c => (c.id === id ? { ...c, unread: false } : c))
       );
     }
+    
+    // Set the new selected conversation
     setSelectedId(id);
-    setContactPanel({ isOpen: false, mode: null });
+
+    // If the panel is already open, update its content
+    if (contactPanel.isOpen && id) {
+      const newSelectedConversation = conversations.find(c => c.id === id);
+      if (newSelectedConversation) {
+        const contact = data.contacts.find(c => c.id === newSelectedConversation.contactId);
+        if (contact) {
+          setContactPanel({ isOpen: true, mode: 'info', contact });
+        } else {
+          setContactPanel({ isOpen: true, mode: 'create' });
+        }
+      }
+    } else if (!id) {
+        // If we are deselecting, close the panel
+        setContactPanel({ isOpen: false, mode: null });
+    }
   };
 
   const selectedConversation = conversations.find(c => c.id === selectedId);
