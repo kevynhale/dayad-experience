@@ -104,7 +104,7 @@ function getInitials(name: string) {
 // Status badge component matching screenshot
 function StatusBadge({ status }: { status: string }) {
   let style: React.CSSProperties = {};
-  let icon: React.ReactNode = null;
+  const showIcon = status === 'Invite sent';
 
   switch (status) {
     case "Active":
@@ -124,7 +124,6 @@ function StatusBadge({ status }: { status: string }) {
         backgroundColor: 'var(--goto-surface-color-warning-secondary)',
         color: 'var(--goto-type-color-warning)',
       };
-      icon = <RefreshCw className="w-4 h-4 ml-1 inline" style={{ color: 'var(--goto-icon-color-brand-default)' }} />;
       break;
     case "No products":
       style = {
@@ -140,20 +139,22 @@ function StatusBadge({ status }: { status: string }) {
   }
 
   return (
-    <span
-      className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-      style={{
-        ...style,
-        minWidth: 0,
-        fontWeight: 500,
-        letterSpacing: 0,
-        lineHeight: "18px",
-        whiteSpace: "nowrap",
-      }}
-    >
-      {status}
-      {icon}
-    </span>
+    <div className="flex items-center gap-2">
+      <span
+        className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
+        style={{
+          ...style,
+          minWidth: 0,
+          fontWeight: 500,
+          letterSpacing: 0,
+          lineHeight: "18px",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {status}
+      </span>
+      {showIcon && <RefreshCw className="w-4 h-4" style={{ color: 'var(--goto-icon-color-brand-default)' }} />}
+    </div>
   );
 }
 
@@ -462,125 +463,128 @@ export function UserTable(props: UserTableProps) {
                       </td>
                     </tr>
                   )}
-                  {paged.map((user) => (
-                    <tr
-                      key={user.id}
-                      className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c] cursor-pointer transition"
-                      onClick={() => props.onRowClick && props.onRowClick(user)}
-                      tabIndex={0}
-                      style={{ userSelect: "none" }}
-                    >
-                      {columnOrder.map((colKey) => {
-                        if (!visible[colKey]) return null;
-                        if (colKey === "name") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-2">
-                                <SquareCheckbox
-                                  checked={selected.includes(user.id)}
-                                  onCheckedChange={() => toggleSelect(user.id)}
-                                  aria-label={`Select ${user.name}`}
-                                  className="w-4 h-4"
-                                  iconClassName="w-3 h-3"
-                                  onClick={e => e.stopPropagation()}
-                                />
-                                <Avatar className="w-8 h-8">
-                                  {user.avatar ? (
-                                    <AvatarImage src={user.avatar} alt={user.name} />
-                                  ) : (
-                                    <AvatarFallback>
-                                      {getInitials(user.name)}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                                <span className="font-medium text-black dark:text-white">{user.name}</span>
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "email") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              {user.email}
-                            </td>
-                          );
-                        }
-                        if (colKey === "status") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              <StatusBadge status={user.status} />
-                            </td>
-                          );
-                        }
-                        if (colKey === "role") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              {user.role}
-                            </td>
-                          );
-                        }
-                        if (colKey === "userGroups") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
-                              <div className="flex items-center gap-1 flex-wrap">
-                                {(user.userGroups || []).map((groupName) => (
-                                  <span
-                                    key={groupName}
-                                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-                                    style={{
-                                      backgroundColor: 'var(--goto-surface-color-secondary)',
-                                      color: 'var(--goto-type-color-secondary)',
-                                      fontWeight: 500,
-                                    }}
-                                  >
-                                    {groupName}
-                                  </span>
-                                ))}
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "capabilities") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              <div className="flex items-center gap-2">
-                                {(user.capabilities || []).map(capability => {
-                                  const details = productDetails[capability as Product];
-                                  if (!details) return null;
-                                  const Icon = details.icon;
-                                  return (
-                                    <TooltipProvider key={capability}>
-                                      <Tooltip>
-                                        <TooltipTrigger>
-                                          <span
-                                            className="inline-flex items-center justify-center rounded w-6 h-6"
-                                            style={{ backgroundColor: details.color }}
-                                          >
-                                            <Icon className="w-4 h-4 text-white" />
-                                          </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <p>{details.title}</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                                  );
-                                })}
-                              </div>
-                            </td>
-                          );
-                        }
-                        if (colKey === "extension") {
-                          return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              {user.extension}
-                            </td>
-                          );
-                        }
-                        return null;
-                      })}
-                    </tr>
-                  ))}
+                  {paged.map((user) => {
+                    const status = (user.capabilities || []).length === 0 ? "No products" : user.status;
+                    return (
+                      <tr
+                        key={user.id}
+                        className="border-b border-gray-100 dark:border-[#23272c] hover:bg-gray-50 dark:hover:bg-[#23272c] cursor-pointer transition"
+                        onClick={() => props.onRowClick && props.onRowClick(user)}
+                        tabIndex={0}
+                        style={{ userSelect: "none" }}
+                      >
+                        {columnOrder.map((colKey) => {
+                          if (!visible[colKey]) return null;
+                          if (colKey === "name") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                <div className="flex items-center gap-2">
+                                  <SquareCheckbox
+                                    checked={selected.includes(user.id)}
+                                    onCheckedChange={() => toggleSelect(user.id)}
+                                    aria-label={`Select ${user.name}`}
+                                    className="w-4 h-4"
+                                    iconClassName="w-3 h-3"
+                                    onClick={e => e.stopPropagation()}
+                                  />
+                                  <Avatar className="w-8 h-8">
+                                    {user.avatar ? (
+                                      <AvatarImage src={user.avatar} alt={user.name} />
+                                    ) : (
+                                      <AvatarFallback>
+                                        {getInitials(user.name)}
+                                      </AvatarFallback>
+                                    )}
+                                  </Avatar>
+                                  <span className="font-medium text-black dark:text-white">{user.name}</span>
+                                </div>
+                              </td>
+                            );
+                          }
+                          if (colKey === "email") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
+                                {user.email}
+                              </td>
+                            );
+                          }
+                          if (colKey === "status") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
+                                <StatusBadge status={status} />
+                              </td>
+                            );
+                          }
+                          if (colKey === "role") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
+                                {user.role}
+                              </td>
+                            );
+                          }
+                          if (colKey === "userGroups") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                                <div className="flex items-center gap-1 flex-wrap">
+                                  {(user.userGroups || []).map((groupName) => (
+                                    <span
+                                      key={groupName}
+                                      className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
+                                      style={{
+                                        backgroundColor: 'var(--goto-surface-color-secondary)',
+                                        color: 'var(--goto-type-color-secondary)',
+                                        fontWeight: 500,
+                                      }}
+                                    >
+                                      {groupName}
+                                    </span>
+                                  ))}
+                                </div>
+                              </td>
+                            );
+                          }
+                          if (colKey === "capabilities") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
+                                <div className="flex items-center gap-2">
+                                  {(user.capabilities || []).map(capability => {
+                                    const details = productDetails[capability as Product];
+                                    if (!details) return null;
+                                    const Icon = details.icon;
+                                    return (
+                                      <TooltipProvider key={capability}>
+                                        <Tooltip>
+                                          <TooltipTrigger>
+                                            <span
+                                              className="inline-flex items-center justify-center rounded w-6 h-6"
+                                              style={{ backgroundColor: details.color }}
+                                            >
+                                              <Icon className="w-4 h-4 text-white" />
+                                            </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                            <p>{details.title}</p>
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </TooltipProvider>
+                                    );
+                                  })}
+                                </div>
+                              </td>
+                            );
+                          }
+                          if (colKey === "extension") {
+                            return (
+                              <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
+                                {user.extension}
+                              </td>
+                            );
+                          }
+                          return null;
+                        })}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
