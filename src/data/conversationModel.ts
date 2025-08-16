@@ -24,6 +24,7 @@ export type ConversationListItem = {
   name: string;
   number: string;
   contactName: string;
+  contactId?: string | null;
   lastMessage?: string;
   lastTime?: string;
   date: Date; // Added for accurate sorting
@@ -222,12 +223,14 @@ export function generateConversations(
 
     let contactName: string;
     let number: string;
+    let contactId: string | null = null;
     const shouldUseExistingContact = faker.datatype.boolean(0.7) && sharedContacts.length > 0;
 
     if (shouldUseExistingContact) {
         const contact = faker.helpers.arrayElement(sharedContacts);
         contactName = contact.name;
         number = contact.phone;
+        contactId = contact.id;
     } else {
         const hasContact = faker.datatype.boolean(0.9);
         if (hasContact) {
@@ -258,6 +261,7 @@ export function generateConversations(
       name: contactName,
       number: number,
       contactName: contactName,
+      contactId: contactId,
       lastMessage: lastMessageText,
       lastTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: date,

@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Message } from "@/data/conversationModel";
 import {
   Tooltip,
@@ -29,6 +29,7 @@ export type ConversationListItem = {
   name: string;
   number: string;
   contactName: string;
+  contactId?: string | null;
   lastMessage?: string;
   lastTime?: string;
   date: Date; // Added for accurate sorting
