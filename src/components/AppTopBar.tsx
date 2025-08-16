@@ -6,72 +6,18 @@ import {
   ChevronDown,
   ChevronUp,
   MapPin,
-  ChevronRight,
-  ExternalLink,
   Search,
   X,
-  Database,
-  Circle,
-  Download as DownloadIcon,
-  Grid3x3,
+  UserCircle2,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
-import { Link, useNavigate } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
-import { useSessionRecording } from "@/context/SessionRecordingContext";
-import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
-import { GridIcon } from "./icons/GridIcon";
 import { CalendarIcon } from "./icons/CalendarIcon";
 import { HelpIcon } from "./icons/HelpIcon";
-
-const pbxOptions = [
-  "Search PBXs",
-  "PBX 1",
-  "PBX 2",
-  "PBX 3",
-];
-
-const THEME_OPTIONS = [
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "Auto (syncs with OS settings)", value: "auto" },
-];
-
-function setHtmlTheme(theme: "light" | "dark" | "auto") {
-  const root = document.documentElement;
-  if (theme === "dark") {
-    root.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  } else if (theme === "light") {
-    root.classList.remove("dark");
-    localStorage.setItem("theme", "light");
-  } else {
-    // auto: follow OS
-    localStorage.setItem("theme", "auto");
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }
-}
-
-function getInitialTheme(): "light" | "dark" | "auto" {
-  if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark" || stored === "light" || stored === "auto") return stored;
-  return "light";
-}
-
-type TopBarProps = {
-  setupOpen: boolean;
-  setSetupOpen: (open: boolean) => void;
-  onOpenPanel: (mode: "setup" | "cart" | "notifications" | "help") => void;
-  onOpenGoPilotPanel: () => void;
-};
+import { ProfileDropdown } from "./ProfileDropdown";
 
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -106,6 +52,7 @@ export function AppTopBar() {
 
   const user = currentUser || {
     name: "User",
+    email: "user@example.com",
     avatar: "",
     online: false,
   };
@@ -200,25 +147,23 @@ export function AppTopBar() {
           <MapPin className="w-4 h-4 text-black" />
           <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
-        <div className="relative" ref={avatarRef}>
-          <img
-            src={user.avatar}
-            alt={user.name}
-            className="w-7 h-7 rounded-full object-cover border border-gray-200 cursor-pointer"
-            onClick={() => setProfileDropdownOpen((v) => !v)}
-            aria-label="Open profile menu"
-            tabIndex={0}
-            style={{ outline: "none" }}
-          />
-          <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border-2 border-white rounded-full" />
-          <ProfileDropdown
-            open={profileDropdownOpen}
-            anchorRef={avatarRef}
-            onClose={() => setProfileDropdownOpen(false)}
-            user={{...user, online: true}}
-            accountName={currentAccount}
-          />
-        </div>
+        <Popover open={profileDropdownOpen} onOpenChange={setProfileDropdownOpen}>
+          <PopoverTrigger asChild>
+            <div ref={avatarRef} className="relative">
+              <img
+                src={user.avatar}
+                alt={user.name}
+                className="w-7 h-7 rounded-full object-cover border border-gray-200 cursor-pointer"
+                onClick={() => setProfileDropdownOpen((v) => !v)}
+                aria-label="Open profile menu"
+                tabIndex={0}
+                style={{ outline: "none" }}
+              />
+              <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border-2 border-white rounded-full" />
+            </div>
+          </PopoverTrigger>
+          <ProfileDropdown user={user} onClose={() => setProfileDropdownOpen(false)} />
+        </Popover>
       </div>
     </header>
   );

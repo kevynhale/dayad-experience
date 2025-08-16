@@ -10,27 +10,14 @@ import {
   HelpCircle,
   UserCircle2,
   PlusSquare,
-  LogOut,
-  ExternalLink,
-  ChevronRight,
-  Moon,
-  User as UserIcon,
-  Check,
-  Sun,
-  Laptop2,
   Search,
-  Circle,
-  Download as DownloadIcon,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
-import { Link, useNavigate } from "react-router-dom";
-import { GlobalSearchResults } from "./GlobalSearchResults";
-import { ActiveCallChip } from "./ActiveCallChip";
-import { useSessionRecording } from "@/context/SessionRecordingContext";
-import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
+import { useNavigate } from "react-router-dom";
 import { GridIcon } from "./icons/GridIcon";
+import { ProfileDropdown } from "./ProfileDropdown";
 
 const pbxOptions = [
   "Search PBXs",
@@ -38,38 +25,6 @@ const pbxOptions = [
   "PBX 2",
   "PBX 3",
 ];
-
-const THEME_OPTIONS = [
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "Auto (syncs with OS settings)", value: "auto" },
-];
-
-function setHtmlTheme(theme: "light" | "dark" | "auto") {
-  const root = document.documentElement;
-  if (theme === "dark") {
-    root.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  } else if (theme === "light") {
-    root.classList.remove("dark");
-    localStorage.setItem("theme", "light");
-  } else {
-    // auto: follow OS
-    localStorage.setItem("theme", "auto");
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }
-}
-
-function getInitialTheme(): "light" | "dark" | "auto" {
-  if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark" || stored === "light" || stored === "auto") return stored;
-  return "light";
-}
 
 type TopBarProps = {
   setupOpen: boolean;
@@ -82,12 +37,9 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [selectedPBX, setSelectedPBX] = useState(pbxOptions[0]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [themePopoverOpen, setThemePopoverOpen] = useState(false);
-  const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
   const [appsMenuHoveredIdx, setAppsMenuHoveredIdx] = useState<number | null>(null);
-  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -112,25 +64,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     window.addEventListener("dyad-right-panel-change", handlePanelChange);
     return () => window.removeEventListener("dyad-right-panel-change", handlePanelChange);
   }, []);
-
-  // Set theme on mount and when theme changes
-  React.useEffect(() => {
-    setHtmlTheme(theme);
-    if (theme === "auto") {
-      const mql = window.matchMedia("(prefers-color-scheme: dark)");
-      const handler = (e: MediaQueryListEvent) => {
-        if (localStorage.getItem("theme") === "auto") {
-          if (e.matches) {
-            document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
-        }
-      };
-      mql.addEventListener("change", handler);
-      return () => mql.removeEventListener("change", handler);
-    }
-  }, [theme]);
 
   const user = currentUser || {
     name: "User",
@@ -179,22 +112,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
     { label: "Integrations", href: "#" },
     { label: "Web", href: "/app" },
   ];
-
-  const handleDownloadLastSession = () => {
-    if (recordedSessions.length > 0) {
-        const lastSession = recordedSessions[0];
-        const json = JSON.stringify(lastSession.events);
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `session-${lastSession.id}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
-  };
 
   return (
     <>
@@ -396,130 +313,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 </Avatar>
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0 bg-white dark:bg-[#23272c] shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 z-[120]">
-              <div className="flex flex-col">
-                {/* User info */}
-                <div className="flex items-center gap-3 px-5 pt-5 pb-4">
-                  <Avatar className="w-8 h-8">
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback>
-                      <UserCircle2 className="w-6 h-6 text-gray-400" />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="font-semibold text-lg text-gray-900 dark:text-white">{user.name}</div>
-                    <div className="text-sm text-gray-500 dark:text-gray-400">{user.email}</div>
-                  </div>
-                </div>
-                <div className="border-t border-gray-200 dark:border-[#23272c]" />
-                {/* Menu items */}
-                <div className="flex flex-col py-1 relative">
-                  <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                    onClick={() => { navigate('/goto-workspace'); setProfileOpen(false); }}
-                  >
-                    <span className="mr-3">
-                      <GoToGLogoIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                    </span>
-                    <span className="flex-1 text-left">GoTo Workspace</span>
-                  </button>
-                  {/* Theme popover */}
-                  <Popover open={themePopoverOpen} onOpenChange={setThemePopoverOpen}>
-                    <PopoverTrigger asChild>
-                      <button
-                        className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                        type="button"
-                        onClick={() => setThemePopoverOpen((v) => !v)}
-                      >
-                        <span className="mr-3">
-                          <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                        </span>
-                        <span className="flex-1 text-left">Theme</span>
-                        <ChevronRight className="w-4 h-4 text-gray-400" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      side="left"
-                      sideOffset={8}
-                      className="w-64 p-0 shadow-lg rounded-md dark:bg-[#23272c]"
-                    >
-                      <div className="flex flex-col divide-y divide-gray-100 dark:divide-[#23272c]">
-                        {THEME_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.value}
-                            className={`flex items-center w-full px-4 py-2 text-base text-gray-900 dark:text-white transition
-                              ${theme === opt.value ? "bg-gray-100 dark:bg-[#23272c] font-normal" : ""}
-                              hover:bg-gray-100 dark:hover:bg-[#23272c]`}
-                            type="button"
-                            onClick={() => {
-                              setTheme(opt.value as "light" | "dark" | "auto");
-                              setThemePopoverOpen(false);
-                            }}
-                          >
-                            <span className="w-5 flex items-center justify-center mr-2">
-                              {theme === opt.value ? (
-                                <Check className="w-4 h-4 text-black dark:text-white" />
-                              ) : null}
-                            </span>
-                            <span className="flex-1 text-left">{opt.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                  <div className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group">
-                    <button
-                      className="flex items-center flex-1"
-                      type="button"
-                      onClick={() => {
-                        if (isRecording) {
-                          stopRecording();
-                        } else {
-                          startRecording();
-                        }
-                      }}
-                    >
-                      <span className="mr-3">
-                        <Circle className={`w-5 h-5 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-700 dark:text-gray-300'} group-hover:text-black dark:group-hover:text-white`} />
-                      </span>
-                      <span className="flex-1 text-left">{isRecording ? 'Stop Recording' : 'Start Recording'}</span>
-                    </button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="w-8 h-8 -mr-2"
-                      onClick={handleDownloadLastSession}
-                      disabled={recordedSessions.length === 0}
-                    >
-                      <DownloadIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-                    </Button>
-                  </div>
-                  <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                  >
-                    <span className="mr-3">
-                      <UserIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                    </span>
-                    <span className="flex-1 text-left">Manage profile</span>
-                    <ExternalLink className="w-4 h-4 text-gray-400" />
-                  </button>
-                  <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                  >
-                    <span className="mr-3">
-                      <LogOut className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                    </span>
-                    <span className="flex-1 text-left">Sign out</span>
-                  </button>
-                </div>
-                <div className="border-t border-gray-200 dark:border-[#23272c]" />
-                <div className="px-5 py-2 text-xs text-gray-400 dark:text-gray-500">Version: 1.249.0</div>
-              </div>
-            </PopoverContent>
+            <ProfileDropdown user={user} onClose={() => setProfileOpen(false)} />
           </Popover>
         </div>
       </header>
