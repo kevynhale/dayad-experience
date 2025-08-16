@@ -314,7 +314,7 @@ export function ConversationLayout({
               )}
             </div>
           ) : (
-            <div className="flex-1 min-w-0 bg-white h-full pt-3 pl-3 rounded-t-2xl">
+            <div className="flex-1 min-w-0 bg-[#f7f7f7] h-full pt-3 pl-3 rounded-t-2xl">
               {renderConversation ? renderConversation(selected) : null}
             </div>
           )}
