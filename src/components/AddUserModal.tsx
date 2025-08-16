@@ -1,75 +1,66 @@
 import React from "react";
-import { X, ChevronUp, ChevronDown, Info, Plus, Upload, ChevronLeft } from "lucide-react";
+import { X, ChevronUp, ChevronDown, Info, Plus, Upload, ChevronLeft, Waves, LayoutGrid, Phone, Video } from "lucide-react";
 
-const PRODUCTS = [
+const PRODUCTS_DATA = [
   {
-    name: "GoTo Connect Standard",
-    description: "Unified phone and meeting software.",
-    licensesUsed: 211,
-    licensesTotal: 250,
-    capabilities: [
-      { icon: "phone", color: "#4CAF50", label: "Phone" },
-      { icon: "video", color: "#FF9800", label: "Meetings" },
-      { icon: "console", color: "#3F51B5", label: "Attendant console" },
-    ],
+    name: "GoTo Connect CX",
+    description: "Unified platform for phones, meetings, and your digital channels.",
+    licensesInUse: 466,
+    totalLicenses: 500, // Assuming a total for the progress bar
+    capabilities: ["phone", "console", "engagement", "meetings"],
     features: [
       {
+        key: "phone",
         name: "Phone",
         description: "Cloud calls on any device.",
-        licensesUsed: 211,
+        licensesInUse: 466,
         icon: "phone",
         color: "#4CAF50",
       },
       {
-        name: "Meetings",
-        description: "Online meetings on any device.",
-        licensesUsed: 101,
-        icon: "video",
-        color: "#FF9800",
-      },
-      {
+        key: "console",
         name: "Attendant console",
-        description: "Call management in one simple view",
-        licensesUsed: 25,
-        licensesTotal: 250,
+        description: "Call management in one simple view.",
+        licensesInUse: 28,
         icon: "console",
         color: "#3F51B5",
+      },
+      {
+        key: "engagement",
+        name: "Customer Engagement Pro",
+        description: "Multi-channel shared inbox and pro SMS campaigns.",
+        licensesInUse: 29,
+        icon: "engagement",
+        color: "#00c0f3",
+      },
+      {
+        key: "meetings",
+        name: "Meetings",
+        description: "Online meetings on any device.",
+        licensesInUse: 334,
+        icon: "meetings",
+        color: "#FF9800",
       },
     ],
   },
 ];
 
 function CapabilityIcon({ icon, color }: { icon: string; color: string }) {
-  if (icon === "phone") {
-    return (
-      <span className="inline-flex items-center justify-center rounded bg-[#4CAF50] w-7 h-7 mr-1">
-        <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.72 19.72 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13 1.05.37 2.07.72 3.06a2 2 0 0 1-.45 2.11l-1.27 1.27a16 16 0 0 0 6.29 6.29l1.27-1.27a2 2 0 0 1 2.11-.45c.99.35 2.01.59 3.06.72A2 2 0 0 1 22 16.92z" stroke="#fff" strokeWidth="2" />
-        </svg>
-      </span>
-    );
-  }
-  if (icon === "video") {
-    return (
-      <span className="inline-flex items-center justify-center rounded bg-[#FF9800] w-7 h-7 mr-1">
-        <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-          <rect x="2" y="7" width="15" height="10" rx="2" stroke="#fff" strokeWidth="2"/>
-          <path d="M17 9l4-2v10l-4-2" stroke="#fff" strokeWidth="2"/>
-        </svg>
-      </span>
-    );
-  }
-  if (icon === "console") {
-    return (
-      <span className="inline-flex items-center justify-center rounded bg-[#3F51B5] w-7 h-7 mr-1">
-        <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="18" height="18" rx="2" stroke="#fff" strokeWidth="2"/>
-          <path d="M7 9l5 5-5 5" stroke="#fff" strokeWidth="2"/>
-        </svg>
-      </span>
-    );
-  }
-  return null;
+  const icons: Record<string, React.ReactNode> = {
+    phone: <Phone className="w-4 h-4 text-white" />,
+    console: <LayoutGrid className="w-4 h-4 text-white" />,
+    engagement: <Waves className="w-4 h-4 text-white" />,
+    meetings: <Video className="w-4 h-4 text-white" />,
+  };
+
+  return (
+    <span
+      className="inline-flex items-center justify-center rounded"
+      style={{ background: color, width: 28, height: 28 }}
+    >
+      {icons[icon]}
+    </span>
+  );
 }
 
 const EXTENSIONS = ["0444", "0445", "0446", "0447"];
@@ -122,6 +113,15 @@ export function AddUserModal({
 }) {
   const [step, setStep] = React.useState(1);
   const [expanded, setExpanded] = React.useState(true);
+
+  // Step 1 state
+  const [selectedProducts, setSelectedProducts] = React.useState<Record<string, boolean>>({
+    'GoTo Connect CX': true,
+    'phone': true,
+    'console': true,
+    'engagement': true,
+    'meetings': true,
+  });
 
   // Step 2 state
   const [users, setUsers] = React.useState([
@@ -179,6 +179,26 @@ export function AddUserModal({
 
   // Step 1: Product selection
   function renderStep1() {
+    const handleProductCheck = (productName: string) => {
+      const isChecked = !selectedProducts[productName];
+      const newSelected = { ...selectedProducts, [productName]: isChecked };
+      const product = PRODUCTS_DATA.find(p => p.name === productName);
+      if (product) {
+        product.features.forEach(f => {
+          newSelected[f.key] = isChecked;
+        });
+      }
+      setSelectedProducts(newSelected);
+    };
+  
+    const handleFeatureCheck = (featureKey: string) => {
+      const newSelected = { ...selectedProducts, [featureKey]: !selectedProducts[featureKey] };
+      const product = PRODUCTS_DATA[0];
+      const anyFeatureSelected = product.features.some(f => newSelected[f.key]);
+      newSelected[product.name] = anyFeatureSelected;
+      setSelectedProducts(newSelected);
+    };
+
     return (
       <div className="flex-1 overflow-auto px-8 py-8">
         <h1 className="text-3xl font-bold mb-2">1. Select products <span className="font-normal text-gray-500">(optional)</span></h1>
@@ -188,80 +208,70 @@ export function AddUserModal({
         {/* Table */}
         <div className="border-t border-gray-200">
           <div className="flex items-center text-gray-500 text-base font-medium py-4 px-2" style={{ borderBottom: "1px solid #e5e7eb" }}>
-            <div className="w-1/2 pl-2">Full name</div>
+            <div className="w-1/2 pl-8">Full Name</div>
             <div className="w-1/4 text-left">Licenses</div>
             <div className="w-1/4 text-left">Capabilities</div>
           </div>
-          {/* Product row */}
-          <div className="flex flex-col">
-            <div className="flex items-center py-4 px-2 border-b border-gray-200 group">
-              <input type="checkbox" className="w-5 h-5 mr-4" />
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-lg text-black">GoTo Connect Standard</div>
-                <div className="text-gray-500 text-base">Unified phone and meeting software.</div>
-              </div>
-              <div className="w-1/4 flex items-center">
-                <div className="flex-1 mr-3">
-                  <div className="w-full h-3 bg-gray-200 rounded-full">
-                    <div className="h-3 bg-blue-600 rounded-full" style={{ width: "80%" }} />
+          {/* Product rows */}
+          {PRODUCTS_DATA.map(product => {
+            const isChecked = !!selectedProducts[product.name];
+            const progress = (product.licensesInUse / (product.totalLicenses || 500)) * 100;
+            return (
+              <React.Fragment key={product.name}>
+                <div className="flex items-center py-4 px-2 border-b border-gray-200 group">
+                  <input type="checkbox" className="w-5 h-5 mr-4" checked={isChecked} onChange={() => handleProductCheck(product.name)} />
+                  <div className="w-1/2">
+                    <div className="font-semibold text-lg text-black">{product.name}</div>
+                    <div className="text-gray-500 text-base">{product.description}</div>
+                  </div>
+                  <div className="w-1/4 flex items-center">
+                    <div className="flex-1 mr-3">
+                      <div className="w-full h-2 bg-gray-200 rounded-full">
+                        <div className="h-2 bg-blue-600 rounded-full" style={{ width: `${progress}%` }} />
+                      </div>
+                    </div>
+                    <span className="text-base text-gray-700 font-medium">{product.licensesInUse} in use</span>
+                  </div>
+                  <div className="w-1/4 flex items-center gap-2">
+                    {product.capabilities.map(cap => <CapabilityIcon key={cap} icon={cap} color={product.features.find(f => f.key === cap)?.color || '#ccc'} />)}
+                    <button
+                      className="ml-2 p-1 rounded hover:bg-gray-100"
+                      aria-label={expanded ? "Collapse" : "Expand"}
+                      onClick={() => setExpanded((v) => !v)}
+                      type="button"
+                    >
+                      {expanded ? (
+                        <ChevronUp className="w-5 h-5 text-gray-500" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-gray-500" />
+                      )}
+                    </button>
                   </div>
                 </div>
-                <span className="text-base text-gray-700 font-medium">211 in use</span>
-              </div>
-              <div className="w-1/4 flex items-center gap-2">
-                <CapabilityIcon icon="phone" color="#4CAF50" />
-                <CapabilityIcon icon="video" color="#FF9800" />
-                <CapabilityIcon icon="console" color="#3F51B5" />
-                <button
-                  className="ml-2 p-1 rounded hover:bg-gray-100"
-                  aria-label={expanded ? "Collapse" : "Expand"}
-                  onClick={() => setExpanded((v) => !v)}
-                  type="button"
-                >
-                  {expanded ? (
-                    <ChevronUp className="w-5 h-5 text-gray-500" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-500" />
-                  )}
-                </button>
-              </div>
-            </div>
-            {/* Features (expandable) */}
-            {expanded && (
-              <div className="pl-12 pr-2 pb-2">
-                {/* Phone */}
-                <div className="flex items-center py-2">
-                  <input type="checkbox" className="w-5 h-5 mr-4" />
-                  <CapabilityIcon icon="phone" color="#4CAF50" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-base text-black">Phone</div>
-                    <div className="text-gray-500 text-base">Cloud calls on any device.</div>
-                    <div className="text-gray-400 text-sm">Licenses in use: 211</div>
+                {/* Features (expandable) */}
+                {expanded && (
+                  <div className="pl-12 pr-2 pb-2">
+                    {product.features.map(feature => (
+                      <div key={feature.key} className="flex items-center py-3 border-b border-gray-100 last:border-b-0">
+                        <input type="checkbox" className="w-5 h-5 mr-4" checked={!!selectedProducts[feature.key]} onChange={() => handleFeatureCheck(feature.key)} />
+                        <div className="w-1/2 flex items-center">
+                          <CapabilityIcon icon={feature.icon} color={feature.color} />
+                          <div className="ml-2">
+                            <div className="font-medium text-base text-black">{feature.name}</div>
+                            <div className="text-gray-500 text-base">{feature.description}</div>
+                          </div>
+                        </div>
+                        <div className="w-1/4">
+                          <span className="text-gray-500 text-base">Licenses in use: {feature.licensesInUse}</span>
+                        </div>
+                        <div className="w-1/4" />
+                      </div>
+                    ))}
                   </div>
-                </div>
-                {/* Meetings */}
-                <div className="flex items-center py-2">
-                  <input type="checkbox" className="w-5 h-5 mr-4" />
-                  <CapabilityIcon icon="video" color="#FF9800" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-base text-black">Meetings</div>
-                    <div className="text-gray-500 text-base">Online meetings on any device.</div>
-                    <div className="text-gray-400 text-sm">Licenses in use: 101</div>
-                  </div>
-                </div>
-                {/* Attendant console */}
-                <div className="flex items-center py-2">
-                  <input type="checkbox" className="w-5 h-5 mr-4" />
-                  <CapabilityIcon icon="console" color="#3F51B5" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-base text-black">Attendant console</div>
-                    <div className="text-gray-500 text-base">Call management in one simple view</div>
-                    <div className="text-gray-400 text-sm">Licenses: 25/250</div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     );
