@@ -20,7 +20,6 @@ import {
   Sun,
   Laptop2,
   Search,
-  Database,
   Circle,
   Download as DownloadIcon,
 } from "lucide-react";
@@ -31,6 +30,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
+import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
 
 const pbxOptions = [
   "Search PBXs",
@@ -521,7 +521,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                     onClick={() => { navigate('/goto-workspace'); setProfileOpen(false); }}
                   >
                     <span className="mr-3">
-                      <Database className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
+                      <GoToGLogoIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
                     </span>
                     <span className="flex-1 text-left">GoTo Workspace</span>
                   </button>
