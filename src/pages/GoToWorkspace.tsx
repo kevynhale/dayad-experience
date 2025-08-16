@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { X, Outlet } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { X } from 'lucide-react';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { AiSetupStep } from '@/components/workspace/AiSetupStep';
