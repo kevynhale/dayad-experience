@@ -8,11 +8,12 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError } from '@/utils/toast';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { RecordedSession } from '@/context/SessionRecordingContext';
 import { AiSettings } from '@/components/AiSettings';
 import { INDUSTRIES } from '@/data/generateDemoData';
+import pako from 'pako';
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -185,7 +186,18 @@ export default function DemoData() {
 
   const handleDownload = (session: RecordedSession) => {
     if (!session) return;
-    const json = JSON.stringify(session);
+    
+    const compressedEvents = pako.deflate(JSON.stringify(session.events));
+    
+    const downloadableSession = {
+      id: session.id,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      audioDataUrl: session.audioDataUrl,
+      compressedEvents: Array.from(compressedEvents), 
+    };
+
+    const json = JSON.stringify(downloadableSession);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -206,12 +218,35 @@ export default function DemoData() {
       try {
         const content = e.target?.result;
         if (typeof content === 'string') {
-          const session = JSON.parse(content);
+          const uploadedData = JSON.parse(content);
+          
+          let events;
+          if (uploadedData.compressedEvents) {
+            const compressedArray = new Uint8Array(uploadedData.compressedEvents);
+            const decompressedString = pako.inflate(compressedArray, { to: 'string' });
+            events = JSON.parse(decompressedString);
+          } else {
+            events = uploadedData.events;
+          }
+
+          if (!events) {
+            throw new Error("No session events found in the file.");
+          }
+
+          const session: RecordedSession = {
+            id: uploadedData.id || `uploaded-session-${Date.now()}`,
+            startTime: uploadedData.startTime,
+            endTime: uploadedData.endTime,
+            audioDataUrl: uploadedData.audioDataUrl,
+            events: events,
+          };
+
           playRecording(session);
           showSuccess('Session playback started.');
         }
       } catch (error) {
-        console.error("Failed to parse session file", error);
+        console.error("Failed to parse or decompress session file", error);
+        showError("Failed to load session file. It may be corrupted.");
       }
     };
     reader.readAsText(file);
