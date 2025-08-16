@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 
 type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
 export type Contact = { name: string; number: string; avatar?: string };
@@ -13,13 +13,69 @@ type CallContextType = {
   endCall: () => void;
 };
 
-export const CallContext = createContext<CallContextType | undefined>(undefined);
+const CallContext = createContext<CallContextType | undefined>(undefined);
+
+const STORAGE_KEY = 'liveCallState';
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const [callState, setCallState] = useState<CallState>('idle');
   const [contact, setContact] = useState<Contact | null>(null);
   const [timer, setTimer] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Function to update state from storage data
+  const updateStateFromStorage = ( any) => {
+    if (data) {
+      setCallState(data.callState || 'idle');
+      setContact(data.contact || null);
+      setTimer(data.timer || 0);
+    } else {
+      setCallState('idle');
+      setContact(null);
+      setTimer(0);
+    }
+  };
+
+  // Effect to sync state TO localStorage
+  useEffect(() => {
+    try {
+      const stateToStore = JSON.stringify({ callState, contact, timer });
+      localStorage.setItem(STORAGE_KEY, stateToStore);
+    } catch (error) {
+      console.error("Could not save call state to localStorage", error);
+    }
+  }, [callState, contact, timer]);
+
+  // Effect to sync state FROM localStorage on changes from other tabs
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY && event.newValue) {
+        try {
+          const newState = JSON.parse(event.newValue);
+          updateStateFromStorage(newState);
+        } catch (error) {
+          console.error("Could not parse call state from localStorage", error);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  // Effect to load initial state from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedState = localStorage.getItem(STORAGE_KEY);
+      if (savedState) {
+        updateStateFromStorage(JSON.parse(savedState));
+      }
+    } catch (error) {
+      console.error("Could not load initial call state from localStorage", error);
+    }
+  }, []);
 
   const stopTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -36,11 +92,21 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }, 1000);
   }, [stopTimer]);
 
+  // Effect to manage the timer based on callState
+  useEffect(() => {
+    if (callState === 'active' && !intervalRef.current) {
+      startTimer();
+    } else if (callState !== 'active') {
+      stopTimer();
+    }
+  }, [callState, startTimer, stopTimer]);
+
   const endCall = useCallback(() => {
     stopTimer();
     setCallState('idle');
     setContact(null);
     setTimer(0);
+    localStorage.removeItem(STORAGE_KEY);
   }, [stopTimer]);
 
   const receiveCall = useCallback((contact: Contact) => {
@@ -51,23 +117,16 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const startCall = useCallback((contact: Contact) => {
     setContact(contact);
     setCallState('connecting');
-    // Simulate connection time
     setTimeout(() => {
       setCallState('active');
-      startTimer();
     }, 2000);
-  }, [startTimer]);
+  }, []);
 
   const answerCall = useCallback(() => {
     if (callState === 'incoming') {
       setCallState('active');
-      startTimer();
     }
-  }, [callState, startTimer]);
-
-  useEffect(() => {
-    return () => stopTimer();
-  }, [stopTimer]);
+  }, [callState]);
 
   return (
     <CallContext.Provider value={{ callState, contact, timer, receiveCall, startCall, answerCall, endCall }}>
