@@ -38,11 +38,11 @@ export default function AllContacts() {
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold text-black">Contacts</h1>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => navigate('/people/contacts/new')}>
+            <Button variant="ghost" onClick={() => navigate('/app/contacts/new')}>
               <Plus className="w-4 h-4 mr-2" />
               Create contact
             </Button>
-            <Button variant="outline" onClick={() => navigate('/people/contacts/import')} className="text-green-600 border-gray-300 hover:text-green-700">
+            <Button variant="outline" onClick={() => navigate('/app/contacts/import')} className="text-green-600 border-gray-300 hover:text-green-700">
               <Download className="w-4 h-4 mr-2 text-green-600" />
               Import contacts
             </Button>

@@ -33,7 +33,8 @@ export function AppContactsTable({ contacts, onRowClick }: { contacts: Contact[]
       c.name.toLowerCase().includes(search.toLowerCase()) ||
       c.email.toLowerCase().includes(search.toLowerCase()) ||
       c.phone.toLowerCase().includes(search.toLowerCase())
-    );
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const total = filteredContacts.length;
   const pageCount = Math.ceil(total / rowsPerPage);
@@ -44,10 +45,10 @@ export function AppContactsTable({ contacts, onRowClick }: { contacts: Contact[]
       <div className="mb-4">
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="bg-transparent p-0 space-x-2 h-auto">
-            <TabsTrigger value="all" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">All</TabsTrigger>
-            <TabsTrigger value="company" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Company contacts</TabsTrigger>
-            <TabsTrigger value="shared" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Shared contacts</TabsTrigger>
-            <TabsTrigger value="private" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Private contacts</TabsTrigger>
+            <TabsTrigger value="all" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-[#1b8756] data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">All</TabsTrigger>
+            <TabsTrigger value="company" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-[#1b8756] data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Company contacts</TabsTrigger>
+            <TabsTrigger value="shared" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-[#1b8756] data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Shared contacts</TabsTrigger>
+            <TabsTrigger value="private" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-[#1b8756] data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Private contacts</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>

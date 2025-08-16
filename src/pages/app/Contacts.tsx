@@ -3,6 +3,8 @@ import AllContacts from "./contacts/AllContacts";
 import ContactGroups from "./contacts/Groups";
 import Segments from "./contacts/Segments";
 import ContactSettings from "./contacts/Settings";
+import CreateContact from "./contacts/CreateContact";
+import ImportContacts from "./contacts/ImportContacts";
 
 const AppContacts = () => (
   <Routes>
@@ -11,6 +13,8 @@ const AppContacts = () => (
     <Route path="groups" element={<ContactGroups />} />
     <Route path="segments" element={<Segments />} />
     <Route path="settings" element={<ContactSettings />} />
+    <Route path="new" element={<CreateContact />} />
+    <Route path="import" element={<ImportContacts />} />
   </Routes>
 );
 

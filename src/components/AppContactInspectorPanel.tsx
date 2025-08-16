@@ -121,7 +121,7 @@ export function AppContactInspectorPanel({ contact, onClose, onSave, onDelete }:
             <Button onClick={handleSave}>Save</Button>
           </div>
         ) : (
-          <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => setIsEditing(true)}>Edit contact</Button>
+          <Button className="w-full bg-[#1b8756] hover:bg-[#176e47]" onClick={() => setIsEditing(true)}>Edit contact</Button>
         )}
       </div>
     </div>
