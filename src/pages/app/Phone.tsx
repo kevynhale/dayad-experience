@@ -5,25 +5,28 @@ import { CallDetailsPanel } from "@/components/CallDetailsPanel";
 import { VoicemailList, Voicemail } from "@/components/VoicemailList";
 import { VoicemailDetailsPanel } from "@/components/VoicemailDetailsPanel";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { BrowserFrame } from "@/components/BrowserFrame";
 
 function CallsPage() {
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
 
   return (
-    <PhoneStandardLayout
-      middle={
-        <CallList
-          selectedId={selectedCall ? selectedCall.id : null}
-          onSelect={setSelectedCall}
-        />
-      }
-      right={
-        <CallDetailsPanel
-          call={selectedCall}
-          onClose={() => setSelectedCall(null)}
-        />
-      }
-    />
+    <BrowserFrame>
+      <PhoneStandardLayout
+        middle={
+          <CallList
+            selectedId={selectedCall ? selectedCall.id : null}
+            onSelect={setSelectedCall}
+          />
+        }
+        right={
+          <CallDetailsPanel
+            call={selectedCall}
+            onClose={() => setSelectedCall(null)}
+          />
+        }
+      />
+    </BrowserFrame>
   );
 }
 
@@ -31,28 +34,32 @@ function VoicemailsPage() {
   const [selectedVoicemail, setSelectedVoicemail] = useState<Voicemail | null>(null);
 
   return (
-    <PhoneStandardLayout
-      middle={
-        <VoicemailList
-          selectedId={selectedVoicemail ? selectedVoicemail.id : null}
-          onSelect={setSelectedVoicemail}
-        />
-      }
-      right={
-        <VoicemailDetailsPanel
-          voicemail={selectedVoicemail}
-          onClose={() => setSelectedVoicemail(null)}
-        />
-      }
-    />
+    <BrowserFrame>
+      <PhoneStandardLayout
+        middle={
+          <VoicemailList
+            selectedId={selectedVoicemail ? selectedVoicemail.id : null}
+            onSelect={setSelectedVoicemail}
+          />
+        }
+        right={
+          <VoicemailDetailsPanel
+            voicemail={selectedVoicemail}
+            onClose={() => setSelectedVoicemail(null)}
+          />
+        }
+      />
+    </BrowserFrame>
   );
 }
 
 function Fax() {
   return (
-    <div className="flex items-center justify-center h-full w-full">
-      <h1 className="text-4xl font-bold">Fax</h1>
-    </div>
+    <BrowserFrame>
+      <div className="flex items-center justify-center h-full w-full">
+        <h1 className="text-4xl font-bold">Fax</h1>
+      </div>
+    </BrowserFrame>
   );
 }
 
