@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
 import { ContactsInspectorPanel } from "@/components/ContactsInspectorPanel";
 import { MeetingsInspectorPanel } from "@/components/MeetingsInspectorPanel";
-import { DialpadIcon } from "./icons/DialpadIcon";
+import { GridIcon } from "./icons/GridIcon";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | "inbox" | "contacts" | "meetings" | string;
@@ -135,7 +135,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
             type="button"
             onClick={onOpenSoftphone}
           >
-            <DialpadIcon className="w-4 h-4 mr-2" />
+            <GridIcon className="w-4 h-4 mr-2" />
             <span>Dial</span>
           </button>
         </div>
