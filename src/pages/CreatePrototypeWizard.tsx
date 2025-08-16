@@ -202,7 +202,7 @@ export default function CreatePrototypeWizard() {
               <p className="text-sm text-gray-500">AI-Powered Wizard</p>
             </div>
           </div>
-          <button onClick={() => navigate("/goto-workspace")} className="p-2 rounded-full hover:bg-gray-100">
+          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
             <X className="w-6 h-6" />
           </button>
         </header>
