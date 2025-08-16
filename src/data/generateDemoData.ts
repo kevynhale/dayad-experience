@@ -4,6 +4,7 @@ import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataC
 import { Product } from "@/components/ProductLabel";
 import { Contact } from "./contactsModel";
 import { generateContactGroups, ContactGroup } from "./contactGroupsModel";
+import { generateCustomFields, CustomField } from "./customFieldsModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -18,6 +19,7 @@ export type DemoData = {
   dialPlans: any[];
   contacts: Contact[];
   contactGroups: ContactGroup[];
+  customFields: CustomField[];
 };
 
 const CURRENT_USER_ID = 1;
@@ -258,6 +260,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   ];
 
   const contactGroups = generateContactGroups(faker, users, contacts);
+  const customFields = generateCustomFields(faker);
 
   return {
     industry: selectedIndustry,
@@ -270,5 +273,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     dialPlans,
     contacts,
     contactGroups,
+    customFields,
   };
 }

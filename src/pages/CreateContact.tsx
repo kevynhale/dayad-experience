@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ChevronDown, Plus, Calendar, X } from 'lucide-react';
 import { faker } from '@faker-js/faker';
 import { useAccount } from '@/context/AccountContext';
+import { CustomField } from '@/data/customFieldsModel';
 
 export default function CreateContact() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function CreateContact() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [customFieldValues, setCustomFieldValues] = useState<Record<string, string>>({});
 
   const isSaveDisabled = !firstName.trim();
 
@@ -30,16 +32,53 @@ export default function CreateContact() {
       phone: phone,
       email: email,
       avatar: faker.image.avatar(),
+      customFields: customFieldValues,
     };
 
-    // This is a temporary solution for the demo to show the new contact.
-    // In a real app, you would call an API to save the contact.
-    // We will just force a regeneration of data for now.
-    // A better solution would be to update the context directly.
-    data.contacts.unshift(newContact);
-    resetAccountData(); // This will trigger a re-render with the new contact
+    data.contacts.unshift(newContact as any);
+    resetAccountData();
     
     navigate('/people/contacts');
+  };
+
+  const handleCustomFieldChange = (id: string, value: string) => {
+    setCustomFieldValues(prev => ({ ...prev, [id]: value }));
+  };
+
+  const renderCustomField = (field: CustomField) => {
+    switch (field.type) {
+      case 'Date':
+        return (
+          <div className="relative">
+            <Input 
+              id={field.id} 
+              placeholder="MM/DD/YYYY" 
+              value={customFieldValues[field.id] || ''}
+              onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
+            />
+            <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          </div>
+        );
+      case 'Yes/No':
+        return (
+          <div className="flex items-center space-x-4 pt-2">
+            <div className="flex items-center space-x-2">
+              <input type="radio" id={`${field.id}-yes`} name={field.id} value="Yes" onChange={(e) => handleCustomFieldChange(field.id, e.target.value)} />
+              <Label htmlFor={`${field.id}-yes`}>Yes</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input type="radio" id={`${field.id}-no`} name={field.id} value="No" onChange={(e) => handleCustomFieldChange(field.id, e.target.value)} />
+              <Label htmlFor={`${field.id}-no`}>No</Label>
+            </div>
+          </div>
+        );
+      default:
+        return <Input 
+          id={field.id} 
+          value={customFieldValues[field.id] || ''}
+          onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
+        />;
+    }
   };
 
   return (
@@ -93,13 +132,12 @@ export default function CreateContact() {
             </button>
             {showMore && (
               <div className="grid grid-cols-2 gap-6 mt-4">
-                 {/* Hardcoded custom fields from screenshot */}
-                 <div className="space-y-1"><Label>bla123</Label><Input /></div>
-                 <div className="space-y-1"><Label>Preferred Vehicle Format</Label><Input /></div>
-                 <div className="space-y-1"><Label>1000000001</Label><Input /></div>
-                 <div className="space-y-1"><Label>Testing Rene2</Label><div className="relative"><Input placeholder="MM/DD/YYYY" /><Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /></div></div>
-                 <div className="space-y-1"><Label>Next Appointment</Label><div className="relative"><Input placeholder="MM/DD/YYYY" /><Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /></div></div>
-                 <div className="space-y-1"><Label>Vehicle Make</Label><Input /></div>
+                 {data.customFields.map(field => (
+                   <div key={field.id} className="space-y-1">
+                     <Label htmlFor={field.id}>{field.name}</Label>
+                     {renderCustomField(field)}
+                   </div>
+                 ))}
               </div>
             )}
           </section>
