@@ -129,8 +129,8 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
               to={item.to}
               className={`relative my-0.5 transition-colors
                 ${active
-                  ? "bg-white rounded-lg"
-                  : "bg-transparent hover:bg-white/10 hover:rounded-lg"
+                  ? "bg-white"
+                  : "bg-transparent hover:bg-white/10"
                 }`}
               style={{
                 minHeight: navBtnHeight,
@@ -150,6 +150,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 font: "var(--goto-caption-medium)",
                 width: "inherit",
                 backgroundColor: active ? "#fff" : "rgba(0, 0, 0, 0)",
+                borderRadius: "var(--goto-radius-medium)",
               }}
             >
               <div
