@@ -28,22 +28,16 @@ export default function GoToWorkspace() {
   const [engineSettingsDirty, setEngineSettingsDirty] = useState(false);
   const dataEnginesStepRef = useRef<{ handleSave: () => void }>(null);
 
-  const handleNext = () => {
-    if (currentStep < STEPS.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
   const handleSave = () => {
     if (STEPS[currentStep].id === 'engines' && dataEnginesStepRef.current) {
       dataEnginesStepRef.current.handleSave();
     }
+  };
+
+  const handleDiscard = () => {
+    // This would ideally reset the state in the child component.
+    // For now, we can just reset the dirty flag.
+    setEngineSettingsDirty(false);
   };
 
   const renderStepContent = () => {
@@ -62,7 +56,7 @@ export default function GoToWorkspace() {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-white/90 backdrop-blur-sm flex items-center justify-center">
+    <div className="fixed inset-0 z-[200] bg-black/30 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col">
         <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -81,7 +75,7 @@ export default function GoToWorkspace() {
               onClick={() => setCurrentStep(index)}
               className={`pb-3 px-1 mr-8 text-base font-medium border-b-2 ${
                 currentStep === index
-                  ? 'border-blue-600 text-blue-600'
+                  ? 'border-black text-black'
                   : 'border-transparent text-gray-500 hover:text-black'
               }`}
             >
@@ -94,22 +88,14 @@ export default function GoToWorkspace() {
           {renderStepContent()}
         </main>
 
-        <footer className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0 h-[89px]">
-          <span className="text-sm text-gray-500">
-            Step {currentStep + 1} of {STEPS.length}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
-            {currentStep > 0 && (
-              <Button variant="outline" onClick={handleBack}>Back</Button>
-            )}
-            {currentStep < STEPS.length - 1 ? (
-              <Button onClick={handleNext}>Next</Button>
-            ) : (
-              <Button onClick={handleSave} disabled={!engineSettingsDirty}>Save</Button>
-            )}
-          </div>
-        </footer>
+        {STEPS[currentStep].id === 'engines' && engineSettingsDirty && (
+          <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0 h-[89px]">
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={handleDiscard}>Discard</Button>
+              <Button onClick={handleSave}>Save Changes</Button>
+            </div>
+          </footer>
+        )}
       </div>
     </div>
   );

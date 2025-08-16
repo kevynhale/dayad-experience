@@ -443,6 +443,16 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 <div className="border-t border-gray-200 dark:border-[#23272c]" />
                 {/* Menu items */}
                 <div className="flex flex-col py-1 relative">
+                  <button
+                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
+                    type="button"
+                    onClick={() => { navigate('/goto-workspace'); setProfileOpen(false); }}
+                  >
+                    <span className="mr-3">
+                      <GoToGLogoIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
+                    </span>
+                    <span className="flex-1 text-left">GoTo Workspace</span>
+                  </button>
                   {/* Theme popover */}
                   <Popover open={themePopoverOpen} onOpenChange={setThemePopoverOpen}>
                     <PopoverTrigger asChild>
@@ -515,16 +525,6 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       <DownloadIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
                     </Button>
                   </div>
-                  <button
-                    className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
-                    type="button"
-                    onClick={() => { navigate('/goto-workspace'); setProfileOpen(false); }}
-                  >
-                    <span className="mr-3">
-                      <GoToGLogoIcon className="w-5 h-5 text-gray-700 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white" />
-                    </span>
-                    <span className="flex-1 text-left">GoTo Workspace</span>
-                  </button>
                   <button
                     className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
                     type="button"
