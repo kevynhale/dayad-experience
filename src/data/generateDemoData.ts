@@ -5,6 +5,7 @@ import { Product } from "@/components/ProductLabel";
 import { Contact } from "@/data/contactsModel";
 import { generateContactGroups, ContactGroup } from "@/data/contactGroupsModel";
 import { generateCustomFields, CustomField } from "@/data/customFieldsModel";
+import { generateChatAssistants, ChatAssistant } from "@/data/chatAssistantsModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -20,6 +21,7 @@ export type DemoData = {
   contacts: Contact[];
   contactGroups: ContactGroup[];
   customFields: CustomField[];
+  chatAssistants: ChatAssistant[];
 };
 
 const CURRENT_USER_ID = 1;
@@ -195,6 +197,8 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
   const usersWithCE = users.filter(u => u.capabilities.some(c => c.includes('Customer Engagement') || c.includes('Contact Center')));
 
+  const chatAssistants = generateChatAssistants(faker);
+
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
     let name = "";
     do {
@@ -242,6 +246,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
         },
         chatAssistant: {
           enabled: faker.datatype.boolean(),
+          assistantId: faker.datatype.boolean(0.3) ? faker.helpers.arrayElement(chatAssistants).id : null,
         },
         satisfactionSurvey: {
           enabled: faker.datatype.boolean(),
@@ -325,5 +330,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     contacts,
     contactGroups,
     customFields,
+    chatAssistants,
   };
 }
