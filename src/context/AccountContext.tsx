@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useMemo, useCallback, useEf
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import { generateDemoData, DemoData, INDUSTRIES } from "@/data/generateDemoData";
 import i18n from "@/i18n";
-import { REGIONS } from "@/pages/DemoData";
+import { REGIONS } from "@/pages/GoToWorkspace";
 
 type Account = {
   name: string;
