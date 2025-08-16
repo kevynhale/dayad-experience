@@ -25,6 +25,7 @@ import { ContactsIconSelected } from "./icons/ContactsIconSelected";
 import { WebinarsIconUnselected } from "./icons/WebinarsIconUnselected";
 import { WebinarsIconSelected } from "./icons/WebinarsIconSelected";
 import { AnalyticsIcon } from "./icons/AnalyticsIcon";
+import { useDataCustomization } from "@/context/DataCustomizationContext";
 
 const GOTO_GREEN = "#1b8756";
 
@@ -56,6 +57,7 @@ export function AppSideNav() {
   const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const { draftConfig } = useDataCustomization();
 
   useEffect(() => {
     if (isMobile) {
@@ -87,6 +89,7 @@ export function AppSideNav() {
       key: "meetings",
       to: "/app/meetings",
       match: /^\/app\/meetings/,
+      enabled: draftConfig.addons.meetings,
     },
     {
       label: t('appNav.contacts'),
@@ -111,6 +114,7 @@ export function AppSideNav() {
       key: "webinars",
       to: "/app/webinars",
       match: /^\/app\/webinars/,
+      enabled: draftConfig.addons.webinars,
     },
     {
       label: t('appNav.analytics'),
@@ -190,7 +194,7 @@ export function AppSideNav() {
       }}
     >
       <div className="flex flex-col flex-1 gap-0 mt-2">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter(item => item.enabled !== false).map((item) => {
           const active = isActive(item);
           const Icon = active && item.solidIcon ? item.solidIcon : item.icon;
           if (expanded) {

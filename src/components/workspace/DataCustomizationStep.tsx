@@ -261,7 +261,7 @@ export function DataCustomizationStep() {
 
           <div className="p-4 border border-gray-200 rounded-lg">
             <div className="flex items-center mb-3">
-              <h3 className="font-medium">Add-ons</h3>
+              <h3 className="font-medium">Capabilities</h3>
               <Link to="/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
                 <Info className="w-4 h-4" />
               </Link>
@@ -289,7 +289,22 @@ export function DataCustomizationStep() {
                   </RadioGroup>
                 )}
               </div>
-              <div className="border-t border-gray-200 pt-4 space-y-2">
+              <div className="flex items-center space-x-2">
+                <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
+                <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
+                <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
+                <Label htmlFor="attendant-console" className="flex items-center">Attendant Console</Label>
+              </div>
+            </div>
+            <div className="border-t border-gray-200 pt-4 mt-4">
+              <h3 className="font-medium mb-3">Add-ons</h3>
+              <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <Checkbox id="advanced-analytics" checked={draftConfig.addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
                   <Label htmlFor="advanced-analytics" className="flex items-center">Advanced Analytics</Label>
@@ -319,18 +334,6 @@ export function DataCustomizationStep() {
                       </div>
                     </RadioGroup>
                   )}
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
-                  <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
-                  <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
-                  <Label htmlFor="attendant-console" className="flex items-center">Attendant Console</Label>
                 </div>
               </div>
             </div>
