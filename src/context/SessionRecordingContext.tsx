@@ -29,7 +29,7 @@ const SessionRecordingContext = createContext<SessionRecordingContextType | unde
 
 export function SessionRecordingProvider({ children }: { children: React.ReactNode }) {
   const [isRecording, setIsRecording] = useState(false);
-  const [events, setEvents] = useState<eventWithTime[]>([]);
+  const eventsRef = useRef<eventWithTime[]>([]);
   const startTimeRef = useRef<number>(0);
   const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -47,7 +47,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       return;
     }
 
-    setEvents([]);
+    eventsRef.current = [];
     startTimeRef.current = Date.now();
     setIsRecording(true);
 
@@ -64,7 +64,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       if (!stopFn.current) {
         stopFn.current = record({
           emit(event) {
-            setEvents(prev => [...prev, event]);
+            eventsRef.current.push(event);
           },
           recordCanvas: true,
           ignoreClass: 'rr-ignore',
@@ -90,19 +90,17 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       setIsRecording(false);
 
       const saveSession = (audioDataUrl: string | null) => {
-        setEvents(currentEvents => {
-          if (currentEvents.length > 0) {
-            const newSession: RecordedSession = {
-              id: `session-${Date.now()}`,
-              events: currentEvents,
-              startTime: startTimeRef.current,
-              endTime: Date.now(),
-              audioDataUrl: audioDataUrl,
-            };
-            setRecordedSessions(prev => [newSession, ...prev]);
-          }
-          return [];
-        });
+        if (eventsRef.current.length > 0) {
+          const newSession: RecordedSession = {
+            id: `session-${Date.now()}`,
+            events: eventsRef.current,
+            startTime: startTimeRef.current,
+            endTime: Date.now(),
+            audioDataUrl: audioDataUrl,
+          };
+          setRecordedSessions(prev => [newSession, ...prev]);
+        }
+        eventsRef.current = [];
         isStoppingRef.current = false;
       };
 
@@ -167,7 +165,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         isConfirmationModalOpen,
         setIsConfirmationModalOpen,
         confirmAndStartRecording,
-        downloadAudio: () => {}, // No-op, download is handled elsewhere
     }}>
       {children}
     </SessionRecordingContext.Provider>
