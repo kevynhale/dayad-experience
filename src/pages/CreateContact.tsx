@@ -5,13 +5,35 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ChevronDown, Plus, Calendar, X } from 'lucide-react';
+import { CONTACTS_MODEL } from '@/data/contactsModel';
+import { faker } from '@faker-js/faker';
 
 export default function CreateContact() {
   const navigate = useNavigate();
   const [showMore, setShowMore] = useState(false);
+  
   const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
 
   const isSaveDisabled = !firstName.trim();
+
+  const handleSave = () => {
+    if (isSaveDisabled) return;
+
+    const newContact = {
+      id: faker.string.uuid(),
+      name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+      type: 'Shared' as const,
+      phone: phone,
+      email: email,
+      avatar: faker.image.avatar(),
+    };
+
+    CONTACTS_MODEL.unshift(newContact); // Add to the beginning of the array
+    navigate('/people/contacts');
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -32,7 +54,11 @@ export default function CreateContact() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="last-name">Last name</Label>
-                <Input id="last-name" />
+                <Input 
+                  id="last-name" 
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="birthday">Birthday</Label>
@@ -77,7 +103,12 @@ export default function CreateContact() {
               <div>
                 <Label>Phone number</Label>
                 <div className="flex items-center gap-2">
-                  <Input placeholder="Default" className="flex-1" />
+                  <Input 
+                    placeholder="Default" 
+                    className="flex-1" 
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
                   <Input placeholder="Ext." className="w-20" />
                   <select className="border rounded-md px-3 py-2"><option>Work</option></select>
                 </div>
@@ -86,7 +117,11 @@ export default function CreateContact() {
               <div>
                 <Label>Email address</Label>
                 <div className="flex items-center gap-2">
-                  <Input className="flex-1" />
+                  <Input 
+                    className="flex-1" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                   <select className="border rounded-md px-3 py-2"><option>Work</option></select>
                   <button><X className="w-4 h-4 text-gray-500" /></button>
                 </div>
@@ -123,7 +158,7 @@ export default function CreateContact() {
 
       <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex justify-end gap-2">
         <Button variant="outline" onClick={() => navigate('/people/contacts')}>Discard</Button>
-        <Button disabled={isSaveDisabled}>Save</Button>
+        <Button disabled={isSaveDisabled} onClick={handleSave}>Save</Button>
       </div>
     </div>
   );
