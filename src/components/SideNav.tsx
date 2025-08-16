@@ -94,14 +94,23 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
     },
   ];
 
+  // Style constants
+  const expandedWidth = 148;
+  const collapsedWidth = 48;
+  const navBtnHeight = 48;
+  const paddingLeft = 8;
+  const paddingRight = 7; // 8px minus 1px for border
+
   return (
     <nav
-      className={`bg-black flex flex-col transition-all duration-200 ${
-        expanded ? "w-44" : "w-16"
-      }`}
+      className={`bg-black flex flex-col transition-all duration-200`}
       style={{
-        minWidth: expanded ? 176 : 64,
+        minWidth: expanded ? expandedWidth : collapsedWidth,
+        width: expanded ? expandedWidth : collapsedWidth,
+        maxWidth: expanded ? expandedWidth : collapsedWidth,
         height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
+        borderRight: "1px solid #000",
+        boxSizing: "border-box",
       }}
     >
       <div className="flex flex-col flex-1 gap-1 mt-2">
@@ -117,27 +126,40 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
             <Link
               key={item.label}
               to={item.to}
-              className={`relative flex ${expanded ? "items-center" : "items-center justify-center"} my-0.5 mx-1.5 px-2 transition-colors
+              className={`relative flex ${expanded ? "items-center" : "items-center justify-center"} my-0.5 transition-colors
                 ${active
                   ? "bg-white rounded-lg"
                   : "bg-transparent hover:bg-white/10 hover:rounded-lg"
                 }`}
-              style={{ minHeight: 48, height: 48 }}
+              style={{
+                minHeight: navBtnHeight,
+                height: navBtnHeight,
+                width: expanded ? expandedWidth : collapsedWidth,
+                minWidth: expanded ? expandedWidth : collapsedWidth,
+                maxWidth: expanded ? expandedWidth : collapsedWidth,
+                paddingLeft: expanded ? paddingLeft : 0,
+                paddingRight: expanded ? paddingRight : 0,
+                boxSizing: "border-box",
+                position: "relative",
+              }}
             >
               <div
-                className={`flex items-center justify-center relative ${expanded ? "mr-2" : ""}`}
+                className={`flex items-center justify-center relative`}
                 style={{
                   width: 32,
                   height: 32,
                   marginLeft: 0,
+                  minWidth: 32,
+                  minHeight: 32,
                 }}
               >
                 <Icon
-                  className={`${
-                    active ? "text-blue-600" : "text-white"
-                  } w-6 h-6`}
+                  className={`${active ? "text-blue-600" : "text-white"}`}
                   strokeWidth={active ? 2.2 : 1.7}
                   fill={active ? "currentColor" : "none"}
+                  width={24}
+                  height={24}
+                  style={{ width: 24, height: 24 }}
                 />
                 {/* Show "New" label on icon in collapsed mode, absolutely positioned */}
                 {item.new && !expanded && (
@@ -195,7 +217,15 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
       <button
         className="flex items-center mb-6 mx-2 rounded-2xl px-2 py-2 hover:bg-white/10 transition-colors"
         onClick={() => setExpanded(!expanded)}
-        style={{ alignSelf: expanded ? "flex-start" : "center" }}
+        style={{
+          alignSelf: expanded ? "flex-start" : "center",
+          width: expanded ? expandedWidth - 16 : collapsedWidth - 16,
+          minWidth: expanded ? expandedWidth - 16 : collapsedWidth - 16,
+          height: navBtnHeight,
+          minHeight: navBtnHeight,
+          paddingLeft: 0,
+          paddingRight: 0,
+        }}
       >
         <span className="flex items-center justify-center w-8 h-8">
           {expanded ? (
