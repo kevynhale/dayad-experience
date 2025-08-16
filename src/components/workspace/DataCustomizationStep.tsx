@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Link } from 'react-router-dom';
+import { showSuccess, showError } from '@/utils/toast';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -20,6 +21,11 @@ function getInitials(name: string) {
 
 const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
 const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
+
+const initialResourceConfig = ALL_RESOURCES.reduce((acc, resource) => {
+  acc[resource] = { enabled: true, userConfig: true };
+  return acc;
+}, {} as Record<string, { enabled: boolean; userConfig: boolean }>);
 
 export function DataCustomizationStep() {
   const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
@@ -41,7 +47,7 @@ export function DataCustomizationStep() {
     meetings: true,
   });
 
-  const [selectedResources, setSelectedResources] = useState<string[]>(ALL_RESOURCES);
+  const [resourceConfig, setResourceConfig] = useState(initialResourceConfig);
   const [selectedRoles, setSelectedRoles] = useState<string[]>(ALL_ROLES);
 
   const users = data.users || [];
@@ -71,16 +77,74 @@ export function DataCustomizationStep() {
     setAddons(prev => ({ ...prev, [addon]: !prev[addon] }));
   };
 
-  const handleResourceToggle = (resource: string) => {
-    setSelectedResources(prev =>
-      prev.includes(resource) ? prev.filter(r => r !== resource) : [...prev, resource]
-    );
+  const selectedResourcesCount = Object.values(resourceConfig).filter(r => r.enabled).length;
+
+  // --- Configuration Management ---
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getCurrentConfig = () => ({
+    userId: currentUser?.id || null,
+    region: currentRegion,
+    industry: data.industry,
+    license,
+    customerEngagementEnabled,
+    customerEngagement,
+    addons,
+    resourceConfig,
+    selectedRoles,
+  });
+
+  const applyConfig = (config: any) => {
+    try {
+      if (config.userId) switchUser(config.userId);
+      const regionData = REGIONS.find(r => r.value === config.region);
+      if (regionData) switchRegion(regionData.value, regionData.lang, regionData.fakerLocale);
+      if (config.industry) switchIndustry(config.industry);
+      if (config.license) setLicense(config.license);
+      if (typeof config.customerEngagementEnabled === 'boolean') setCustomerEngagementEnabled(config.customerEngagementEnabled);
+      if (config.customerEngagement) setCustomerEngagement(config.customerEngagement);
+      if (config.addons) setAddons(config.addons);
+      if (config.resourceConfig) setResourceConfig(config.resourceConfig);
+      if (config.selectedRoles) setSelectedRoles(config.selectedRoles);
+      showSuccess("Configuration loaded successfully!");
+    } catch (error) {
+      showError("Failed to apply configuration. The file might be invalid.");
+      console.error("Error applying config:", error);
+    }
   };
 
-  const handleRoleToggle = (role: string) => {
-    setSelectedRoles(prev =>
-      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
-    );
+  const handleDownload = () => {
+    const config = getCurrentConfig();
+    const json = JSON.stringify(config, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'goto_demo_config.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result;
+        if (typeof content === 'string') {
+          const newConfig = JSON.parse(content);
+          applyConfig(newConfig);
+        }
+      } catch (error) {
+        showError("Failed to read or parse the configuration file.");
+      }
+    };
+    reader.readAsText(file);
+    // Reset file input to allow uploading the same file again
+    event.target.value = '';
   };
 
   return (
@@ -277,20 +341,37 @@ export function DataCustomizationStep() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
-                  {selectedResources.length === ALL_RESOURCES.length ? 'All Resources' : `${selectedResources.length} selected`}
+                  {selectedResourcesCount === ALL_RESOURCES.length ? 'All Resources' : `${selectedResourcesCount} selected`}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[--radix-popover-trigger-width] p-0 z-[210]">
                 <div className="p-2 space-y-1">
                   {ALL_RESOURCES.map(resource => (
-                    <Label key={resource} className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md">
-                      <Checkbox
-                        checked={selectedResources.includes(resource)}
-                        onCheckedChange={() => handleResourceToggle(resource)}
-                      />
-                      {resource}
-                    </Label>
+                    <div key={resource} className="p-2 hover:bg-gray-100 rounded-md">
+                      <Label className="flex items-center gap-2">
+                        <Checkbox
+                          checked={resourceConfig[resource].enabled}
+                          onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resource]: { ...prev[resource], enabled: Boolean(checked) } }))}
+                        />
+                        {resource}
+                      </Label>
+                      {resourceConfig[resource].enabled && (
+                        <div className="pl-6 mt-2 space-y-2 text-sm">
+                          <Label className="flex items-center gap-2 text-gray-600">
+                            <Checkbox checked={true} disabled />
+                            Account setup
+                          </Label>
+                          <Label className="flex items-center gap-2">
+                            <Checkbox
+                              checked={resourceConfig[resource].userConfig}
+                              onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resource]: { ...prev[resource], userConfig: Boolean(checked) } }))}
+                            />
+                            Selected user configuration
+                          </Label>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </PopoverContent>
@@ -354,6 +435,17 @@ export function DataCustomizationStep() {
       <section>
         <h2 className="text-xl font-semibold mb-3">Global Actions</h2>
         <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
+          <div>
+            <h3 className="font-medium">Configuration Management</h3>
+            <p className="text-sm text-gray-500">Save or load your demo data configuration.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleDownload}>Download Config</Button>
+            <Button variant="outline" onClick={() => fileInputRef.current?.click()}>Upload Config</Button>
+            <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />
+          </div>
+        </div>
+        <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between mt-4">
           <div>
             <h3 className="font-medium">Reset All Data</h3>
             <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
