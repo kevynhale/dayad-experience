@@ -12,10 +12,10 @@ import { useAccount } from '@/context/AccountContext';
 import { showSuccess } from '@/utils/toast';
 
 const STEPS = [
-  { id: 'ai', title: 'AI Setup' },
   { id: 'data', title: 'Data Customization' },
   { id: 'engines', title: 'Data Engines' },
   { id: 'replay', title: 'Prototype & Replay' },
+  { id: 'ai', title: 'AI Setup' },
 ];
 
 export const REGIONS = [
