@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,13 @@ const STEPS = [
   { id: 'data', title: 'Data Customization' },
   { id: 'engines', title: 'Data Engines' },
   { id: 'replay', title: 'Prototype & Replay' },
+];
+
+export const REGIONS = [
+  { value: 'en-US', label: 'United States (English)', lang: 'en', fakerLocale: 'en' },
+  { value: 'es-ES', label: 'Spain (Spanish)', lang: 'es', fakerLocale: 'es' },
+  { value: 'pt-BR', label: 'Brazil (Portuguese)', lang: 'pt', fakerLocale: 'pt_BR' },
+  { value: 'fr-FR', label: 'France (French)', lang: 'fr', fakerLocale: 'fr' },
 ];
 
 export default function GoToWorkspace() {
