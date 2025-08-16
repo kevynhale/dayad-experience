@@ -14,37 +14,22 @@ import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Link } from 'react-router-dom';
 import { showSuccess, showError } from '@/utils/toast';
-import { useDataCustomization } from '@/context/DataCustomizationContext';
+import { useDataCustomization, ALL_ROLES, ALL_RESOURCES } from '@/context/DataCustomizationContext';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
 
-const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
-const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
-
 export function DataCustomizationStep() {
-  const { data, resetAccountData, switchRegion, switchIndustry, currentRegion } = useAccount();
+  const { data, switchRegion, switchIndustry, currentRegion } = useAccount();
   const { currentUser, switchUser } = useUser();
-  const { resourceConfig, setResourceConfig } = useDataCustomization();
+  const { draftConfig, setDraftConfig } = useDataCustomization();
+
   const [userSearch, setUserSearch] = useState('');
   const [userOpen, setUserOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
-
-  const [license, setLicense] = useState('CCaaS');
-  const [customerEngagementEnabled, setCustomerEngagementEnabled] = useState(true);
-  const [customerEngagement, setCustomerEngagement] = useState('CX');
-  const [addons, setAddons] = useState({
-    advancedAnalytics: true,
-    aiReceptionist: true,
-    integrationsBundle: true,
-    webinars: true,
-    meetings: true,
-  });
-
-  const [selectedRoles, setSelectedRoles] = useState<string[]>(ALL_ROLES);
 
   const users = data.users || [];
 
@@ -69,31 +54,35 @@ export function DataCustomizationStep() {
     switchIndustry(newIndustry);
   };
 
-  const handleAddonChange = (addon: keyof typeof addons) => {
-    setAddons(prev => ({ ...prev, [addon]: !prev[addon] }));
+  const handleAddonChange = (addon: keyof typeof draftConfig.addons) => {
+    setDraftConfig(prev => ({
+      ...prev,
+      addons: {
+        ...prev.addons,
+        [addon]: !prev.addons[addon],
+      },
+    }));
   };
 
   const handleRoleToggle = (role: string) => {
-    setSelectedRoles(prev =>
-      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
-    );
+    setDraftConfig(prev => {
+      const currentRoles = prev.selectedRoles || [];
+      const newSelectedRoles = currentRoles.includes(role)
+        ? currentRoles.filter(r => r !== role)
+        : [...currentRoles, role];
+      return { ...prev, selectedRoles: newSelectedRoles };
+    });
   };
 
-  const selectedResourcesCount = Object.values(resourceConfig).filter(r => r.enabled).length;
+  const selectedResourcesCount = Object.values(draftConfig.resourceConfig).filter(r => r.enabled).length;
 
-  // --- Configuration Management ---
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getCurrentConfig = () => ({
     userId: currentUser?.id || null,
     region: currentRegion,
     industry: data.industry,
-    license,
-    customerEngagementEnabled,
-    customerEngagement,
-    addons,
-    resourceConfig,
-    selectedRoles,
+    ...draftConfig,
   });
 
   const applyConfig = (config: any) => {
@@ -102,12 +91,17 @@ export function DataCustomizationStep() {
       const regionData = REGIONS.find(r => r.value === config.region);
       if (regionData) switchRegion(regionData.value, regionData.lang, regionData.fakerLocale);
       if (config.industry) switchIndustry(config.industry);
-      if (config.license) setLicense(config.license);
-      if (typeof config.customerEngagementEnabled === 'boolean') setCustomerEngagementEnabled(config.customerEngagementEnabled);
-      if (config.customerEngagement) setCustomerEngagement(config.customerEngagement);
-      if (config.addons) setAddons(config.addons);
-      if (config.resourceConfig) setResourceConfig(config.resourceConfig);
-      if (config.selectedRoles) setSelectedRoles(config.selectedRoles);
+      
+      setDraftConfig(prev => ({
+        ...prev,
+        license: config.license || prev.license,
+        customerEngagementEnabled: typeof config.customerEngagementEnabled === 'boolean' ? config.customerEngagementEnabled : prev.customerEngagementEnabled,
+        customerEngagement: config.customerEngagement || prev.customerEngagement,
+        addons: config.addons || prev.addons,
+        resourceConfig: config.resourceConfig || prev.resourceConfig,
+        selectedRoles: config.selectedRoles || prev.selectedRoles,
+      }));
+
       showSuccess("Configuration loaded successfully!");
     } catch (error) {
       showError("Failed to apply configuration. The file might be invalid.");
@@ -145,7 +139,6 @@ export function DataCustomizationStep() {
       }
     };
     reader.readAsText(file);
-    // Reset file input to allow uploading the same file again
     event.target.value = '';
   };
 
@@ -254,7 +247,7 @@ export function DataCustomizationStep() {
                 <Info className="w-4 h-4" />
               </Link>
             </div>
-            <RadioGroup value={license} onValueChange={setLicense} className="space-y-2">
+            <RadioGroup value={draftConfig.license} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, license: value as 'GTC Standard' | 'CCaaS' }))} className="space-y-2">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="GTC Standard" id="gtc" />
                 <Label htmlFor="gtc" className="flex items-center">GTC Standard</Label>
@@ -278,13 +271,13 @@ export function DataCustomizationStep() {
                 <div className="flex items-center space-x-2 mb-2">
                   <Checkbox
                     id="customer-engagement"
-                    checked={customerEngagementEnabled}
-                    onCheckedChange={(checked) => setCustomerEngagementEnabled(Boolean(checked))}
+                    checked={draftConfig.customerEngagementEnabled}
+                    onCheckedChange={(checked) => setDraftConfig(prev => ({ ...prev, customerEngagementEnabled: Boolean(checked) }))}
                   />
                   <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">Customer Engagement</Label>
                 </div>
-                {customerEngagementEnabled && (
-                  <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2 pl-6">
+                {draftConfig.customerEngagementEnabled && (
+                  <RadioGroup value={draftConfig.customerEngagement} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, customerEngagement: value as 'Standard' | 'CX' | 'Automotive' }))} className="space-y-2 pl-6">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="Standard" id="ce-standard" />
                       <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
@@ -302,23 +295,23 @@ export function DataCustomizationStep() {
               </div>
               <div className="border-t border-gray-200 pt-4 space-y-2">
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="advanced-analytics" checked={addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
+                  <Checkbox id="advanced-analytics" checked={draftConfig.addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
                   <Label htmlFor="advanced-analytics" className="flex items-center">Advanced Analytics</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="ai-receptionist" checked={addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
+                  <Checkbox id="ai-receptionist" checked={draftConfig.addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
                   <Label htmlFor="ai-receptionist" className="flex items-center">AI Receptionist</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="integrations-bundle" checked={addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
+                  <Checkbox id="integrations-bundle" checked={draftConfig.addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
                   <Label htmlFor="integrations-bundle" className="flex items-center">Integrations Bundle</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="webinars" checked={addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
+                  <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
                   <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="meetings" checked={addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
+                  <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
                   <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
                 </div>
               </div>
@@ -353,8 +346,8 @@ export function DataCustomizationStep() {
                     <div key={resource} className="p-2 hover:bg-gray-100 rounded-md">
                       <Label className="flex items-center gap-2">
                         <Checkbox
-                          checked={resourceConfig[resource]?.enabled}
-                          onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resource]: { ...prev[resource], enabled: Boolean(checked) } }))}
+                          checked={draftConfig.resourceConfig[resource]?.enabled}
+                          onCheckedChange={(checked) => setDraftConfig(prev => ({ ...prev, resourceConfig: { ...prev.resourceConfig, [resource]: { ...prev.resourceConfig[resource], enabled: Boolean(checked) } } }))}
                         />
                         {resource}
                       </Label>
@@ -374,7 +367,7 @@ export function DataCustomizationStep() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
-                  {selectedRoles.length === ALL_ROLES.length ? 'All Roles' : `${selectedRoles.length} selected`}
+                  {draftConfig.selectedRoles.length === ALL_ROLES.length ? 'All Roles' : `${draftConfig.selectedRoles.length} selected`}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
@@ -383,8 +376,8 @@ export function DataCustomizationStep() {
                   {ALL_ROLES.map(role => {
                     const isCCRole = ['CC Admin', 'Agent', 'Supervisor'].includes(role);
                     const isCERole = ['Employee', 'Manager'].includes(role);
-                    const ccDisabled = isCCRole && license !== 'CCaaS';
-                    const ceDisabled = isCERole && !customerEngagementEnabled;
+                    const ccDisabled = isCCRole && draftConfig.license !== 'CCaaS';
+                    const ceDisabled = isCERole && !draftConfig.customerEngagementEnabled;
                     const disabled = ccDisabled || ceDisabled;
                     
                     const tooltipContent = ccDisabled ? "Requires CCaaS License" : ceDisabled ? "Requires Customer Engagement Add-on" : null;
@@ -392,7 +385,7 @@ export function DataCustomizationStep() {
                     const item = (
                       <Label className={`flex items-center gap-2 p-2 rounded-md ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}>
                         <Checkbox
-                          checked={selectedRoles.includes(role)}
+                          checked={draftConfig.selectedRoles.includes(role)}
                           onCheckedChange={() => handleRoleToggle(role)}
                           disabled={disabled}
                         />
@@ -437,7 +430,7 @@ export function DataCustomizationStep() {
             <h3 className="font-medium">Reset All Data</h3>
             <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
           </div>
-          <Button variant="destructive" onClick={resetAccountData}>Reset Data</Button>
+          <Button variant="destructive" onClick={() => resetAccountDataWithConfig(draftConfig)}>Reset Data</Button>
         </div>
       </section>
     </div>
