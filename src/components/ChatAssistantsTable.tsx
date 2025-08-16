@@ -15,7 +15,7 @@ type ChatAssistantsTableProps = {
   onAssign: (assistantId: string, inboxIds: number[]) => void;
 };
 
-function AssignToInboxDropdown({ assistant, inboxesByAssistant, allInboxes, onAssign }: { assistant: ChatAssistant; inboxesByAssistant: Map<string, string[]>; allInboxes: any[]; onAssign: (inboxIds: number[]) => void; }) {
+function AssignToInboxDropdown({ assistant, allInboxes, onAssign, chatAssistants }: { assistant: ChatAssistant; allInboxes: any[]; onAssign: (inboxIds: number[]) => void; chatAssistants: ChatAssistant[] }) {
   const [open, setOpen] = useState(false);
   const assignedInboxIds = useMemo(() => {
     return allInboxes.filter(inbox => inbox.settings.chatAssistant.assistantId === assistant.id).map(inbox => inbox.id);
@@ -103,19 +103,6 @@ export function ChatAssistantsTable({ chatAssistants, onDelete, onDuplicate, onA
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
-  const inboxesByAssistant = useMemo(() => {
-    const map = new Map<string, string[]>();
-    data.inboxes.forEach(inbox => {
-      if (inbox.settings.chatAssistant.assistantId) {
-        if (!map.has(inbox.settings.chatAssistant.assistantId)) {
-          map.set(inbox.settings.chatAssistant.assistantId, []);
-        }
-        map.get(inbox.settings.chatAssistant.assistantId)!.push(inbox.name);
-      }
-    });
-    return map;
-  }, [data.inboxes]);
-
   const filteredAssistants = chatAssistants.filter(a =>
     a.name.toLowerCase().includes(search.toLowerCase())
   );
@@ -155,9 +142,9 @@ export function ChatAssistantsTable({ chatAssistants, onDelete, onDuplicate, onA
                 <TableCell>
                   <AssignToInboxDropdown
                     assistant={assistant}
-                    inboxesByAssistant={inboxesByAssistant}
                     allInboxes={data.inboxes}
                     onAssign={(inboxIds) => handleAssign(assistant.id, inboxIds)}
+                    chatAssistants={chatAssistants}
                   />
                 </TableCell>
                 <TableCell>
