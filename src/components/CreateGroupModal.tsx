@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search } from 'lucide-react';
-import { CONTACTS_MODEL } from '@/data/contactsModel';
+import { useAccount } from '@/context/AccountContext';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -20,6 +20,7 @@ type CreateGroupModalProps = {
 };
 
 export function CreateGroupModal({ isOpen, onClose, onCreateGroup }: CreateGroupModalProps) {
+  const { data } = useAccount();
   const [step, setStep] = useState(1);
   const [groupName, setGroupName] = useState('');
   const [addMethod, setAddMethod] = useState('select');
@@ -28,7 +29,7 @@ export function CreateGroupModal({ isOpen, onClose, onCreateGroup }: CreateGroup
   const [page, setPage] = useState(1);
   const rowsPerPage = 25;
 
-  const sharedContacts = useMemo(() => CONTACTS_MODEL.filter(c => c.type === 'Shared'), []);
+  const sharedContacts = useMemo(() => data.contacts.filter(c => c.type === 'Shared'), [data.contacts]);
 
   const filteredContacts = useMemo(() =>
     sharedContacts.filter(c =>
@@ -75,7 +76,7 @@ export function CreateGroupModal({ isOpen, onClose, onCreateGroup }: CreateGroup
 
   const handleCreate = () => {
     onCreateGroup({ name: groupName, contacts: selectedContactIds });
-    resetState();
+    handleClose();
   };
 
   return (

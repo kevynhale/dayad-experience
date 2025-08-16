@@ -4,28 +4,29 @@ import { Plus } from 'lucide-react';
 import { ContactGroupsTable } from '@/components/ContactGroupsTable';
 import { CreateGroupModal } from '@/components/CreateGroupModal';
 import { useAccount } from '@/context/AccountContext';
-import { generateContactGroups, ContactGroup } from '@/data/contactGroupsModel';
-import { Faker, en } from '@faker-js/faker';
+import { ContactGroup } from '@/data/contactGroupsModel';
+import { faker } from '@faker-js/faker';
 
 export default function ContactGroups() {
-  const { data } = useAccount();
-  
-  const fakerInstance = useMemo(() => new Faker({ locale: [en] }), []);
-
-  const [groups, setGroups] = useState<ContactGroup[]>(() => {
-    return generateContactGroups(fakerInstance, data.users);
-  });
+  const { data, resetAccountData } = useAccount();
+  const [groups, setGroups] = useState<ContactGroup[]>(data.contactGroups || []);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  React.useEffect(() => {
+    setGroups(data.contactGroups || []);
+  }, [data.contactGroups]);
 
   const handleCreateGroup = (newGroupData: { name: string; contacts: string[] }) => {
     const newGroup: ContactGroup = {
-      id: fakerInstance.string.uuid(),
+      id: faker.string.uuid(),
       name: newGroupData.name,
       dateCreated: new Date(),
       createdBy: data.users[0]?.name || 'Admin', // Default to first user
       contacts: newGroupData.contacts,
     };
     setGroups(prev => [newGroup, ...prev]);
+    // In a real app, you'd update the context/backend here.
+    // For the demo, we can just add to local state.
     setIsModalOpen(false);
   };
 

@@ -3,6 +3,7 @@ import i18n from "@/i18n";
 import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataCustomizationContext";
 import { Product } from "@/components/ProductLabel";
 import { Contact } from "./contactsModel";
+import { generateContactGroups, ContactGroup } from "./contactGroupsModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -16,6 +17,7 @@ export type DemoData = {
   roles: any[];
   dialPlans: any[];
   contacts: Contact[];
+  contactGroups: ContactGroup[];
 };
 
 const CURRENT_USER_ID = 1;
@@ -255,6 +257,8 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     ...generateContacts(faker.number.int({ min: 20, max: 30 }), 'Company')
   ];
 
+  const contactGroups = generateContactGroups(faker, users, contacts);
+
   return {
     industry: selectedIndustry,
     users,
@@ -265,5 +269,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     roles,
     dialPlans,
     contacts,
+    contactGroups,
   };
 }

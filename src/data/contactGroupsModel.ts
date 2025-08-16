@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { UserType } from "./initialModel";
-import { Contact, CONTACTS_MODEL } from "./contactsModel";
+import { Contact } from "./contactsModel";
 
 export type ContactGroup = {
   id: string;
@@ -10,9 +10,9 @@ export type ContactGroup = {
   contacts: string[]; // Array of contact IDs
 };
 
-export function generateContactGroups(faker: Faker, users: UserType[]): ContactGroup[] {
+export function generateContactGroups(faker: Faker, users: UserType[], contacts: Contact[]): ContactGroup[] {
   const groupCount = faker.number.int({ min: 5, max: 10 });
-  const sharedContacts = CONTACTS_MODEL.filter(c => c.type === 'Shared');
+  const sharedContacts = contacts.filter(c => c.type === 'Shared');
 
   if (users.length === 0 || sharedContacts.length === 0) {
     return [];
