@@ -148,7 +148,7 @@ export async function analyzeSession(settings: AiApiSettings, events: any[]): Pr
       const cleanedContent = content.replace(/^```json\n/, '').replace(/\n```$/, '');
       const parsedData = JSON.parse(cleanedContent);
       if (parsedData.scores && parsedData.analysis) {
-        return { success: true, message: "Analysis successful",  parsedData };
+        return { success: true, message: "Analysis successful", data: parsedData };
       } else {
         return { success: false, message: "AI response is missing 'scores' or 'analysis' key." };
       }
