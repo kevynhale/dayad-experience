@@ -30,6 +30,13 @@ function ScoreCard({ title, value, description }: { title: string; value: number
   );
 }
 
+function formatTime(ms: number) {
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+  const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+  return `${minutes}:${seconds}`;
+}
+
 export function SessionPlayer() {
   const { isPlaying, sessionToPlay, closePlayer } = useSessionRecording();
   const playerContainerRef = useRef<HTMLDivElement>(null);
@@ -42,10 +49,11 @@ export function SessionPlayer() {
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [isPlayerPlaying, setIsPlayerPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(0);
+  const isSeekingRef = useRef(false);
+  const animationFrameId = useRef<number>();
 
-  // This effect ensures that if the component unmounts for any reason (like navigation),
-  // the global 'isPlaying' state is reset. This prevents the player overlay from
-  // persisting and blocking the UI during subsequent actions like starting a new recording.
   useEffect(() => {
     return () => {
       closePlayer();
@@ -76,7 +84,19 @@ export function SessionPlayer() {
       playerInstance.current.play();
       audioRef.current?.play();
     }
-    setIsPlayerPlaying(!isPlayerPlaying);
+  };
+
+  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCurrentTime(Number(e.target.value));
+  };
+
+  const handleSeekEnd = (e: React.MouseEvent<HTMLInputElement>) => {
+    isSeekingRef.current = false;
+    const newTime = Number((e.target as HTMLInputElement).value);
+    playerInstance.current?.seek(newTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime / 1000;
+    }
   };
 
   useEffect(() => {
@@ -85,7 +105,6 @@ export function SessionPlayer() {
     }
 
     const container = playerContainerRef.current;
-    // Clear previous player instance
     if (playerInstance.current) {
       playerInstance.current.pause();
     }
@@ -105,17 +124,43 @@ export function SessionPlayer() {
     });
     playerInstance.current = player;
 
-    const audio = audioRef.current;
-    let onFinish: (() => void) | undefined;
-
     const replayer = player.getReplayer();
-    onFinish = () => {
+    const meta = replayer.getMetaData();
+    setTotalDuration(meta.totalTime);
+    setCurrentTime(0);
+
+    const updateTime = () => {
+      if (!isSeekingRef.current && playerInstance.current) {
+        setCurrentTime(playerInstance.current.getCurrentTime());
+      }
+      animationFrameId.current = requestAnimationFrame(updateTime);
+    };
+
+    const startUpdating = () => {
+      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+      animationFrameId.current = requestAnimationFrame(updateTime);
+    };
+
+    const stopUpdating = () => {
+      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+    };
+
+    const onStart = () => { setIsPlayerPlaying(true); startUpdating(); };
+    const onPause = () => { setIsPlayerPlaying(false); stopUpdating(); };
+    const onResume = () => { setIsPlayerPlaying(true); startUpdating(); };
+    const onFinish = () => {
       setIsPlayerPlaying(false);
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
+      stopUpdating();
+      setCurrentTime(meta.totalTime);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
       }
     };
+
+    replayer.on('start', onStart);
+    replayer.on('pause', onPause);
+    replayer.on('resume', onResume);
     replayer.on('finish', onFinish);
 
     const runAnalysis = async () => {
@@ -147,9 +192,13 @@ export function SessionPlayer() {
     return () => {
       if (player) {
         const replayer = player.getReplayer();
-        if (onFinish) replayer.off('finish', onFinish);
+        replayer.off('start', onStart);
+        replayer.off('pause', onPause);
+        replayer.off('resume', onResume);
+        replayer.off('finish', onFinish);
         player.pause();
       }
+      stopUpdating();
       playerInstance.current = null;
       setAnalysis(null);
       setScores(null);
@@ -184,6 +233,20 @@ export function SessionPlayer() {
             <Button onClick={handleTogglePlay} size="lg" className="rounded-full w-16 h-16">
               {isPlayerPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8" />}
             </Button>
+          </div>
+          <div className="flex items-center gap-2 px-4 py-1">
+            <span className="text-xs font-mono text-gray-600">{formatTime(currentTime)}</span>
+            <input
+              type="range"
+              min="0"
+              max={totalDuration || 0}
+              value={currentTime}
+              onChange={handleSeekChange}
+              onMouseDown={() => isSeekingRef.current = true}
+              onMouseUp={handleSeekEnd}
+              className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <span className="text-xs font-mono text-gray-600">{formatTime(totalDuration)}</span>
           </div>
         </div>
 
