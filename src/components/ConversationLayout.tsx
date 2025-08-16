@@ -335,7 +335,7 @@ export function ConversationLayout({
       )}
       {showConversation && (
         <div
-          className="flex-1 min-w-0 flex flex-row h-full"
+          className="flex-1 min-w-0 flex flex-col h-full"
           style={{ background: BG_GRAY }}
         >
           {!selectedId ? (
@@ -348,14 +348,12 @@ export function ConversationLayout({
               )}
             </div>
           ) : (
-            <>
-              <div className="flex-1 min-w-0 flex flex-col h-full pt-3 pl-3">
-                <div className="flex-1 min-h-0">
-                  {renderConversation ? renderConversation(selected, handleOpenContactInfo, handleOpenCreateContact) : null}
-                </div>
+            <div className="flex-1 flex flex-row min-h-0 pt-3 pr-3">
+              <div className="flex-1 min-w-0 bg-white h-full rounded-t-2xl">
+                {renderConversation ? renderConversation(selected, handleOpenContactInfo, handleOpenCreateContact) : null}
               </div>
               {contactPanel.isOpen && (
-                <div className="pt-3 pr-3">
+                <div className="ml-3">
                   {contactPanel.mode === 'info' && contactPanel.contact ? (
                     <ConversationContactPanel contact={contactPanel.contact} onClose={handleCloseContactPanel} onUnlink={handleUnlinkContact} />
                   ) : contactPanel.mode === 'create' && selected ? (
@@ -363,7 +361,7 @@ export function ConversationLayout({
                   ) : null}
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       )}
