@@ -3,7 +3,7 @@ import rrwebPlayer from 'rrweb-player';
 import 'rrweb-player/dist/style.css';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { Button } from './ui/button';
-import { X, Loader2, AlertTriangle } from 'lucide-react';
+import { X, Loader2, AlertTriangle, Play, Pause } from 'lucide-react';
 import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -41,6 +41,7 @@ export function SessionPlayer() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
+  const [isPlayerPlaying, setIsPlayerPlaying] = useState(false);
 
   // This effect ensures that if the component unmounts for any reason (like navigation),
   // the global 'isPlaying' state is reset. This prevents the player overlay from
@@ -65,6 +66,19 @@ export function SessionPlayer() {
     }
   }, []);
 
+  const handleTogglePlay = () => {
+    if (!playerInstance.current) return;
+
+    if (isPlayerPlaying) {
+      playerInstance.current.pause();
+      audioRef.current?.pause();
+    } else {
+      playerInstance.current.play();
+      audioRef.current?.play();
+    }
+    setIsPlayerPlaying(!isPlayerPlaying);
+  };
+
   useEffect(() => {
     if (!isPlaying || !sessionToPlay || !playerContainerRef.current) {
       return;
@@ -83,7 +97,8 @@ export function SessionPlayer() {
       target: container,
       props: {
         events: sessionToPlay.events,
-        autoPlay: true,
+        autoPlay: false,
+        showController: false,
         width: container.clientWidth,
         height: container.clientHeight,
       },
@@ -91,23 +106,17 @@ export function SessionPlayer() {
     playerInstance.current = player;
 
     const audio = audioRef.current;
-    let onPlay: (() => void) | undefined;
-    let onPause: (() => void) | undefined;
-    let onSeek: ((timeOffset: number) => void) | undefined;
+    let onFinish: (() => void) | undefined;
 
-    if (audio) {
-      const replayer = player.getReplayer();
-      onPlay = () => audio.play();
-      onPause = () => audio.pause();
-      onSeek = (timeOffset: number) => {
-        if (audio) {
-          audio.currentTime = timeOffset / 1000;
-        }
-      };
-      replayer.on('play', onPlay);
-      replayer.on('pause', onPause);
-      replayer.on('seek', onSeek);
-    }
+    const replayer = player.getReplayer();
+    onFinish = () => {
+      setIsPlayerPlaying(false);
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    };
+    replayer.on('finish', onFinish);
 
     const runAnalysis = async () => {
       try {
@@ -138,9 +147,7 @@ export function SessionPlayer() {
     return () => {
       if (player) {
         const replayer = player.getReplayer();
-        if (onPlay) replayer.off('play', onPlay);
-        if (onPause) replayer.off('pause', onPause);
-        if (onSeek) replayer.off('seek', onSeek);
+        if (onFinish) replayer.off('finish', onFinish);
         player.pause();
       }
       playerInstance.current = null;
@@ -148,6 +155,7 @@ export function SessionPlayer() {
       setScores(null);
       setIsAnalyzing(false);
       setAiError(null);
+      setIsPlayerPlaying(false);
     };
   }, [isPlaying, sessionToPlay, aiAvailable]);
 
@@ -170,8 +178,13 @@ export function SessionPlayer() {
         <div className="flex-1 flex flex-col min-h-0">
           <div ref={playerContainerRef} className="flex-1 bg-gray-100 rounded-md overflow-hidden"></div>
           {sessionToPlay?.audioDataUrl && (
-            <audio ref={audioRef} src={sessionToPlay.audioDataUrl} controls className="w-full mt-2" />
+            <audio ref={audioRef} src={sessionToPlay.audioDataUrl} className="hidden" />
           )}
+          <div className="mt-2 flex items-center justify-center">
+            <Button onClick={handleTogglePlay} size="lg" className="rounded-full w-16 h-16">
+              {isPlayerPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8" />}
+            </Button>
+          </div>
         </div>
 
         {aiAvailable && (
