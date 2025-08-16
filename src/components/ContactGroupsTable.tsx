@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,6 +10,7 @@ export function ContactGroupsTable({ groups }: { groups: ContactGroup[] }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(25);
+  const navigate = useNavigate();
 
   const filteredGroups = groups.filter(g =>
     g.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -42,7 +44,7 @@ export function ContactGroupsTable({ groups }: { groups: ContactGroup[] }) {
           </TableHeader>
           <TableBody>
             {pagedGroups.map(group => (
-              <TableRow key={group.id}>
+              <TableRow key={group.id} onClick={() => navigate(`/people/contact-groups/${group.id}`)} className="cursor-pointer">
                 <TableCell className="font-medium text-black">{group.name}</TableCell>
                 <TableCell className="text-black">{group.dateCreated.toLocaleDateString()}</TableCell>
                 <TableCell className="text-black">{group.createdBy}</TableCell>

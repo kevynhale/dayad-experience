@@ -9,6 +9,7 @@ import CreateContact from "./CreateContact";
 import ImportContacts from "./ImportContacts";
 import ContactGroups from "./ContactGroups";
 import CustomFields from "./CustomFields";
+import ContactGroupDetail from "./ContactGroupDetail";
 
 type PeopleProps = {
   sideNavExpanded: boolean;
@@ -36,6 +37,7 @@ const People = ({ sideNavExpanded, onOpenTablePanel }: PeopleProps) => {
       <Route path="contacts/new" element={<CreateContact />} />
       <Route path="contacts/import" element={<ImportContacts />} />
       <Route path="contact-groups" element={<ContactGroups />} />
+      <Route path="contact-groups/:groupId" element={<ContactGroupDetail />} />
       <Route path="custom-fields" element={<CustomFields />} />
     </Routes>
   );
