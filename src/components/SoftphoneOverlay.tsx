@@ -245,25 +245,24 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   return (
     <div
-      className="fixed z-[100] w-full max-w-xs bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden"
+      className="fixed z-[100] w-full max-w-xs bg-white rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden"
       style={{
-        height: '640px',
+        height: '600px',
         top: position.y,
         left: position.x,
       }}
     >
       <div
-        className="flex items-center justify-between p-2 border-b cursor-move"
+        className="flex items-center justify-between p-2 bg-gray-100 border-b cursor-move"
         onMouseDown={handleMouseDown}
       >
-        <div className="flex items-center gap-2">
-          <button className="p-1"><Video className="w-5 h-5" /></button>
-          <button className="p-1"><User className="w-5 h-5" /></button>
+        <div className="flex items-center gap-1">
+          <button onClick={onClose} className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"></button>
+          <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+          <div className="w-3 h-3 bg-green-500 rounded-full"></div>
         </div>
-        <div className="flex items-center gap-2">
-          <button className="p-1"><Settings2 className="w-5 h-5" /></button>
-          <button className="p-1" onClick={onClose}><X className="w-5 h-5" /></button>
-        </div>
+        <div className="text-xs text-gray-500">GoTo Softphone</div>
+        <div className="w-12"></div>
       </div>
       <div className="flex-1">
         {view === 'dial' ? <DialView onDial={handleDial} /> : <CallView onHangup={handleHangup} onBack={() => setView('dial')} />}

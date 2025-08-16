@@ -9,7 +9,8 @@ import Phone from "./app/Phone";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
-import React from "react";
+import React, { useState } from "react";
+import { SoftphoneOverlay } from "@/components/SoftphoneOverlay";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -42,7 +43,7 @@ const getAppTabFromPath = (pathname: string) => {
   return "";
 };
 
-function AppLayout() {
+function AppLayout({ onOpenSoftphone }: { onOpenSoftphone: () => void }) {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
 
@@ -64,7 +65,7 @@ function AppLayout() {
               height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
             }}
           >
-            <AppInspectorPanel tab={tab} />
+            <AppInspectorPanel tab={tab} onOpenSoftphone={onOpenSoftphone} />
           </div>
         )}
         <div className="flex-1 min-h-0 flex">
@@ -77,33 +78,40 @@ function AppLayout() {
   );
 }
 
-const AppPage = () => (
-  <Routes>
-    <Route path="/" element={<AppLayout />}>
-      <Route index element={<Navigate to="phone" replace />} />
-      <Route path="phone/*" element={<Phone />} />
-      
-      <Route path="inbox">
-        <Route index element={<Navigate to="all-inboxes" replace />} />
-        <Route path="all-inboxes" element={<AllInboxes />} />
-        <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
-        <Route path="campaigns/:id" element={<CampaignDetail />} />
-        <Route path="closed-conversations" element={<ClosedConversations />} />
-        <Route path="direct-chats" element={<DirectChats />} />
-        <Route path="team-chats" element={<TeamChats />} />
-        <Route path="*" element={<Navigate to="all-inboxes" replace />} />
-      </Route>
+const AppPage = () => {
+  const [isSoftphoneOpen, setIsSoftphoneOpen] = useState(false);
 
-      <Route path="meetings/*" element={<AppMeetings />} />
-      <Route path="engage/*" element={<AppEngage />} />
-      <Route path="contacts/*" element={<AppContacts />} />
-      <Route path="contact-center/*" element={<AppContactCenter />} />
-      <Route path="webinars/*" element={<AppWebinars />} />
-      <Route path="analytics/*" element={<AppAnalytics />} />
-      <Route path="settings/*" element={<AppSettings />} />
-      <Route path="*" element={<AppHome />} />
-    </Route>
-  </Routes>
-);
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<AppLayout onOpenSoftphone={() => setIsSoftphoneOpen(true)} />}>
+          <Route index element={<Navigate to="phone" replace />} />
+          <Route path="phone/*" element={<Phone />} />
+          
+          <Route path="inbox">
+            <Route index element={<Navigate to="all-inboxes" replace />} />
+            <Route path="all-inboxes" element={<AllInboxes />} />
+            <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
+            <Route path="campaigns/:id" element={<CampaignDetail />} />
+            <Route path="closed-conversations" element={<ClosedConversations />} />
+            <Route path="direct-chats" element={<DirectChats />} />
+            <Route path="team-chats" element={<TeamChats />} />
+            <Route path="*" element={<Navigate to="all-inboxes" replace />} />
+          </Route>
+
+          <Route path="meetings/*" element={<AppMeetings />} />
+          <Route path="engage/*" element={<AppEngage />} />
+          <Route path="contacts/*" element={<AppContacts />} />
+          <Route path="contact-center/*" element={<AppContactCenter />} />
+          <Route path="webinars/*" element={<AppWebinars />} />
+          <Route path="analytics/*" element={<AppAnalytics />} />
+          <Route path="settings/*" element={<AppSettings />} />
+          <Route path="*" element={<AppHome />} />
+        </Route>
+      </Routes>
+      <SoftphoneOverlay isOpen={isSoftphoneOpen} onClose={() => setIsSoftphoneOpen(false)} />
+    </>
+  );
+};
 
 export default AppPage;
