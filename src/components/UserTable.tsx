@@ -103,32 +103,47 @@ function getInitials(name: string) {
 
 // Status badge component matching screenshot
 function StatusBadge({ status }: { status: string }) {
-  let bg = "";
-  let text = "";
+  let style: React.CSSProperties = {};
   let icon: React.ReactNode = null;
 
-  if (status === "Active") {
-    bg = "bg-green-50";
-    text = "text-green-800";
-  } else if (status === "Inactive") {
-    bg = "bg-gray-100";
-    text = "text-gray-700";
-  } else if (status === "Invite sent") {
-    bg = "bg-yellow-50";
-    text = "text-yellow-900";
-    icon = <RefreshCw className="w-4 h-4 ml-1 text-yellow-500 inline" />;
-  } else if (status === "No products") {
-    bg = "bg-red-50";
-    text = "text-red-700";
-  } else {
-    bg = "bg-gray-100";
-    text = "text-gray-700";
+  switch (status) {
+    case "Active":
+      style = {
+        backgroundColor: 'var(--goto-surface-color-success-secondary)',
+        color: 'var(--goto-type-color-success)',
+      };
+      break;
+    case "Inactive":
+      style = {
+        backgroundColor: 'var(--goto-surface-color-secondary)',
+        color: 'var(--goto-type-color-secondary)',
+      };
+      break;
+    case "Invite sent":
+      style = {
+        backgroundColor: 'var(--goto-surface-color-warning-secondary)',
+        color: 'var(--goto-type-color-warning)',
+      };
+      icon = <RefreshCw className="w-4 h-4 ml-1 inline" style={{ color: 'var(--goto-icon-color-brand-default)' }} />;
+      break;
+    case "No products":
+      style = {
+        backgroundColor: 'var(--goto-surface-color-danger-secondary)',
+        color: 'var(--goto-type-color-danger)',
+      };
+      break;
+    default:
+      style = {
+        backgroundColor: 'var(--goto-surface-color-secondary)',
+        color: 'var(--goto-type-color-secondary)',
+      };
   }
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${bg} ${text}`}
+      className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
       style={{
+        ...style,
         minWidth: 0,
         fontWeight: 500,
         letterSpacing: 0,
@@ -506,8 +521,22 @@ export function UserTable(props: UserTableProps) {
                         }
                         if (colKey === "userGroups") {
                           return (
-                            <td key={colKey} className={`${cellPad} ${rowPad} text-black dark:text-white`}>
-                              {(user.userGroups || []).join(", ")}
+                            <td key={colKey} className={`${cellPad} ${rowPad}`}>
+                              <div className="flex items-center gap-1 flex-wrap">
+                                {(user.userGroups || []).map((groupName) => (
+                                  <span
+                                    key={groupName}
+                                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
+                                    style={{
+                                      backgroundColor: 'var(--goto-surface-color-secondary)',
+                                      color: 'var(--goto-type-color-secondary)',
+                                      fontWeight: 500,
+                                    }}
+                                  >
+                                    {groupName}
+                                  </span>
+                                ))}
+                              </div>
                             </td>
                           );
                         }
