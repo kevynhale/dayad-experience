@@ -85,8 +85,11 @@ export function SessionPlayer() {
       playerInstance.current.pause();
       audioRef.current?.pause();
     } else {
-      playerInstance.current.play();
-      audioRef.current?.play();
+      playerInstance.current.play(currentTime);
+      if (audioRef.current) {
+        audioRef.current.currentTime = currentTime / 1000;
+        audioRef.current.play();
+      }
     }
   };
 
