@@ -243,7 +243,7 @@ export function DataCustomizationStep() {
           <div className="p-4 border border-gray-200 rounded-lg">
             <div className="flex items-center mb-3">
               <h3 className="font-medium">Account License</h3>
-              <Link to="/license-detail/GTC%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
+              <Link to="/goto-workspace/license-detail/GTC%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
                 <Info className="w-4 h-4" />
               </Link>
             </div>
@@ -262,7 +262,7 @@ export function DataCustomizationStep() {
           <div className="p-4 border border-gray-200 rounded-lg">
             <div className="flex items-center mb-3">
               <h3 className="font-medium">Capabilities</h3>
-              <Link to="/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
+              <Link to="/goto-workspace/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
                 <Info className="w-4 h-4" />
               </Link>
             </div>
@@ -350,7 +350,7 @@ export function DataCustomizationStep() {
           <div className="p-4 border border-gray-200 rounded-lg">
             <div className="flex items-center mb-3">
               <h3 className="font-medium">Resources</h3>
-              <Link to="/resource-detail/Inbox" className="ml-2 text-gray-400 hover:text-gray-600">
+              <Link to="/goto-workspace/resource-detail/Inbox" className="ml-2 text-gray-400 hover:text-gray-600">
                 <Info className="w-4 h-4" />
               </Link>
             </div>
@@ -381,7 +381,7 @@ export function DataCustomizationStep() {
           <div className="p-4 border border-gray-200 rounded-lg">
             <div className="flex items-center mb-3">
               <h3 className="font-medium">Roles</h3>
-              <Link to="/role-detail/Super%20Admin" className="ml-2 text-gray-400 hover:text-gray-600">
+              <Link to="/goto-workspace/role-detail/Super%20Admin" className="ml-2 text-gray-400 hover:text-gray-600">
                 <Info className="w-4 h-4" />
               </Link>
             </div>
