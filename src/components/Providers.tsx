@@ -11,6 +11,7 @@ import { CallProvider } from "@/providers/CallProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PrototypeProvider } from "@/context/PrototypeContext";
+import { CallHistoryProvider } from "@/context/CallHistoryContext";
 
 const queryClient = new QueryClient();
 
@@ -27,7 +28,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     <EngageSettingsProvider>
                       <ConversationProvider>
                         <InboxFilterProvider>
-                          <CallProvider>{children}</CallProvider>
+                          <CallHistoryProvider>
+                            <CallProvider>{children}</CallProvider>
+                          </CallHistoryProvider>
                         </InboxFilterProvider>
                       </ConversationProvider>
                     </EngageSettingsProvider>

@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { IncomingCallIcon } from "./icons/calls/IncomingCallIcon";
 import { OutgoingCallIcon } from "./icons/calls/OutgoingCallIcon";
 import { MissedCallIcon } from "./icons/calls/MissedCallIcon";
+import { useCallHistory, Call } from "@/context/CallHistoryContext";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -13,66 +14,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export type Call = {
-  id: number;
-  name: string;
-  type: "missed" | "outgoing" | "incoming";
-  time: string; // e.g. "06:07 PM"
-  from: string;
-  to: string;
-  unread: boolean;
-  duration: string | null;
-  date: Date;
-};
-
-// Generate random calls over the last 6 months
-function randomCalls(): Call[] {
-  const NAMES = [
-    "Kevyn Hale", "Ava Smith", "Liam Johnson", "Olivia Brown", "Noah Lee",
-    "Emma Wilson", "Mason Clark", "Sophia Lewis", "Lucas Walker", "Mia Hall"
-  ];
-  const TYPES: Array<Call["type"]> = ["missed", "outgoing", "incoming"];
-  const now = new Date();
-  const calls: Call[] = [];
-  const count = Math.floor(15 + Math.random() * 16); // 15–30 calls
-
-  for (let i = 0; i < count; i++) {
-    // Random date in last 6 months
-    const daysAgo = Math.floor(Math.random() * 10); // Keep it recent for "This Week"
-    const date = new Date(now);
-    date.setDate(now.getDate() - daysAgo);
-    date.setHours(Math.floor(Math.random() * 24), Math.floor(Math.random() * 60));
-    const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-    // Random name/type
-    const name = NAMES[Math.floor(Math.random() * NAMES.length)];
-    const type = TYPES[Math.floor(Math.random() * TYPES.length)];
-    const from = type === "incoming" ? "(801) 900-4621" : "1022";
-    const to = type === "incoming" ? "1022" : "(801) 900-4621";
-    const unread = Math.random() < 0.3 && type === "missed"; // 30% of missed calls are unread
-    let duration: string | null = null;
-    if (type !== "missed") {
-      const min = Math.floor(Math.random() * 5);
-      const sec = Math.floor(Math.random() * 60);
-      duration = `${min.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
-    }
-    calls.push({
-      id: i + 1,
-      name,
-      type,
-      time,
-      from,
-      to,
-      unread,
-      duration,
-      date,
-    });
-  }
-
-  // Sort by date descending (most recent first)
-  calls.sort((a, b) => b.date.getTime() - a.date.getTime());
-  return calls;
-}
+export { type Call };
 
 // Group calls by date label (Today, Yesterday, This Week, etc.)
 function getDateLabel(date: Date, now: Date) {
@@ -105,16 +47,12 @@ type CallListProps = {
 };
 
 export function CallList({ selectedId, onSelect }: CallListProps) {
-  const [calls, setCalls] = useState<Call[]>(() => randomCalls());
+  const { calls, updateCall } = useCallHistory();
 
   // Handle selecting a call: mark as read if unread
   function handleSelect(call: Call) {
     if (call.unread) {
-      setCalls((prev) =>
-        prev.map((c) =>
-          c.id === call.id ? { ...c, unread: false } : c
-        )
-      );
+      updateCall(call.id, { unread: false });
     }
     onSelect(selectedId === call.id ? null : call);
   }

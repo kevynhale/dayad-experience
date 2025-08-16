@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { CallContext, Contact } from "@/context/CallContext";
+import { useCallHistory } from "@/context/CallHistoryContext";
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const [callState, setCallState] = useState<"idle" | "incoming" | "connecting" | "active">('idle');
   const [contact, setContact] = useState<Contact | null>(null);
   const [timer, setTimer] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { addCallToHistory } = useCallHistory();
 
   const stopTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -31,11 +33,22 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   }, [callState, startTimer, stopTimer]);
 
   const endCall = useCallback(() => {
+    if (callState === 'active' && contact) {
+      const mins = Math.floor(timer / 60).toString().padStart(2, '0');
+      const secs = (timer % 60).toString().padStart(2, '0');
+      addCallToHistory({
+        name: contact.name,
+        type: 'outgoing', // Assuming all user-initiated calls are outgoing for now
+        from: '1022',
+        to: contact.number,
+        duration: `${mins}:${secs}`,
+      });
+    }
     stopTimer();
     setCallState('idle');
     setContact(null);
     setTimer(0);
-  }, [stopTimer]);
+  }, [stopTimer, callState, contact, timer, addCallToHistory]);
 
   const receiveCall = useCallback((contact: Contact) => {
     setContact(contact);
