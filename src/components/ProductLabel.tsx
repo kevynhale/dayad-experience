@@ -99,9 +99,10 @@ export const productDetails: Record<Product, {
 
 type ProductLabelProps = {
   product: Product;
+  inUseCount?: number;
 };
 
-export function ProductLabel({ product }: ProductLabelProps) {
+export function ProductLabel({ product, inUseCount }: ProductLabelProps) {
   const details = productDetails[product];
   const Icon = details.icon;
 
@@ -114,7 +115,12 @@ export function ProductLabel({ product }: ProductLabelProps) {
         <Icon className="w-4 h-4 text-white" />
       </div>
       <div>
-        <div className="font-semibold text-sm">{details.title}</div>
+        <div className="text-sm">
+          {details.title}
+          {inUseCount !== undefined && (
+            <span className="text-gray-500 ml-2">({inUseCount} in use)</span>
+          )}
+        </div>
         <div className="text-xs text-gray-500">{details.description}</div>
       </div>
     </div>

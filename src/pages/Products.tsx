@@ -177,16 +177,16 @@ export default function Products() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">
-              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Name</th>
-              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Licenses</th>
-              <th className="text-left font-bold py-4 px-6 bg-white text-black text-base">Capabilities</th>
+              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Name</th>
+              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Licenses</th>
+              <th className="text-left font-normal text-xs py-4 px-6 bg-white text-gray-500">Capabilities</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td className="py-4 px-6 align-top min-w-[220px]">
                 <div className="flex flex-col">
-                  <span className="font-semibold text-base text-black">{draftConfig.licenseName}</span>
+                  <span className="text-base text-black">{draftConfig.licenseName}</span>
                   <span className="text-gray-500 text-sm">Unified phone and meeting software.</span>
                 </div>
               </td>
@@ -216,14 +216,13 @@ export default function Products() {
                   <div className="pl-10">
                     {capabilities.map(c => (
                       <div key={c} className="flex items-center justify-between py-2">
-                        <ProductLabel product={c} />
-                        <span className="text-sm">{c === 'Phone' ? `${phoneUsers} in use` : '0 in use'}</span>
+                        <ProductLabel product={c} inUseCount={c === 'Phone' ? phoneUsers : 0} />
                       </div>
                     ))}
                     {addonList.length > 0 && (
                       <>
                         <div className="text-sm font-semibold my-2">Add-ons</div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4">
                           {addonList.map(addon => (
                             <div key={addon} className="bg-gray-50 p-3 rounded-md">
                               <ProductLabel product={addon} />
