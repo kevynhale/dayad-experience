@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -36,7 +36,7 @@ export function RecordingControlModal() {
   const [testResult, setTestResult] = useState<'success' | 'no_signal' | null>(null);
   const animationFrameId = useRef<number>();
 
-  const runAudioTest = () => {
+  const runAudioTest = useCallback(() => {
     if (!streamRef.current || isTestingAudio) return;
     setIsTestingAudio(true);
     setTestResult(null);
@@ -60,6 +60,9 @@ export function RecordingControlModal() {
         setTestResult('success');
         setIsTestingAudio(false);
         audioContext.close();
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
         return;
       }
 
@@ -67,12 +70,15 @@ export function RecordingControlModal() {
         if (!signalDetected) setTestResult('no_signal');
         setIsTestingAudio(false);
         audioContext.close();
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
         return;
       }
       animationFrameId.current = requestAnimationFrame(checkSignal);
     };
     checkSignal();
-  };
+  }, [isTestingAudio]);
 
   useEffect(() => {
     if (recordingState === 'setup' && audioEnabled) {
@@ -101,7 +107,7 @@ export function RecordingControlModal() {
       streamRef.current = null;
       setPermissionGranted(null);
     }
-  }, [recordingState, audioEnabled, selectedDevice]);
+  }, [recordingState, audioEnabled, selectedDevice, runAudioTest]);
 
   useEffect(() => {
     if (recordingState === 'countdown') {

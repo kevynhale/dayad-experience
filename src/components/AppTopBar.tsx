@@ -23,7 +23,7 @@ function ProfileDropdown({
   accountName: string;
 }) {
   const navigate = useNavigate();
-  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
+  const { isRecording, showRecordingUI, stopRecording, recordedSessions } = useSessionRecording();
   // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -123,8 +123,9 @@ function ProfileDropdown({
               if (isRecording) {
                 stopRecording();
               } else {
-                startRecording();
+                showRecordingUI();
               }
+              onClose();
             }}
           >
             <Circle className={`w-4 h-4 mr-2 ${isRecording ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
