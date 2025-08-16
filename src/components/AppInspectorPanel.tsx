@@ -1,10 +1,11 @@
 import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
-import { Phone, Voicemail, Printer, Users, Grid3x3, ChevronDown, ChevronRight } from "lucide-react";
+import { Phone, Voicemail, Printer, Users, ChevronDown, ChevronRight } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { InboxInspectorPanel } from "@/components/InboxInspectorPanel";
 import { ContactsInspectorPanel } from "@/components/ContactsInspectorPanel";
 import { MeetingsInspectorPanel } from "@/components/MeetingsInspectorPanel";
+import { DialpadIcon } from "./icons/DialpadIcon";
 
 type AppInspectorPanelProps = {
   tab?: "phone" | "inbox" | "contacts" | "meetings" | string;
@@ -134,7 +135,7 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
             type="button"
             onClick={onOpenSoftphone}
           >
-            <Grid3x3 className="w-6 h-6 mr-2" />
+            <DialpadIcon className="w-4 h-4 mr-2" />
             <span>Dial</span>
           </button>
         </div>
