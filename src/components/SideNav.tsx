@@ -130,7 +130,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
               className={`relative my-0.5 transition-colors
                 ${active
                   ? "bg-white"
-                  : "bg-transparent hover:bg-white/10"
+                  : "bg-transparent hover:bg-[var(--goto-interactive-color-persistent-hover)]"
                 }`}
               style={{
                 minHeight: navBtnHeight,
