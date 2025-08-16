@@ -73,13 +73,16 @@ export function generateConversations(
 
   for (let i = 0; i < count; i++) {
     const inbox = faker.helpers.arrayElement(userInboxes);
-    if (!inbox || !Array.isArray(inbox.team)) continue; // Guard against undefined inbox or team
+    // Strict guard: skip if inbox or inbox.team is not a real array
+    if (!inbox || !Array.isArray(inbox.team)) continue;
 
     const channel = faker.helpers.arrayElement(["sms", "webchat", "email", "facebook", "whatsapp"]);
-    
-    const assignedUser = inbox.team.length > 0 && faker.datatype.boolean(0.7)
-      ? faker.helpers.arrayElement(inbox.team)
-      : undefined;
+
+    // Defensive: only access .length if inbox.team is an array
+    let assignedUser: any = undefined;
+    if (Array.isArray(inbox.team) && inbox.team.length > 0 && faker.datatype.boolean(0.7)) {
+      assignedUser = faker.helpers.arrayElement(inbox.team);
+    }
 
     const messages = generateMessageThread(inbox.name, inbox.team, currentUser);
     const lastMessage = messages[messages.length - 1];
