@@ -1,5 +1,5 @@
 import React from "react";
-import { useCall } from "@/context/CallContext";
+import { useCall } from "@/hooks/useCall";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Phone, PhoneOff, Mic, Pause, ChevronUp } from "lucide-react";

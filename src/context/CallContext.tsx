@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useState, useEffect, useRef, useCallback } from "react";
 
 type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
-type Contact = { name: string; number: string; avatar?: string };
+export type Contact = { name: string; number: string; avatar?: string };
 
 type CallContextType = {
   callState: CallState;
@@ -13,7 +13,7 @@ type CallContextType = {
   endCall: () => void;
 };
 
-const CallContext = createContext<CallContextType | undefined>(undefined);
+export const CallContext = createContext<CallContextType | undefined>(undefined);
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const [callState, setCallState] = useState<CallState>('idle');
@@ -74,12 +74,4 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       {children}
     </CallContext.Provider>
   );
-}
-
-export function useCall() {
-  const context = useContext(CallContext);
-  if (context === undefined) {
-    throw new Error("useCall must be used within a CallProvider");
-  }
-  return context;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Phone, Mic, PhoneOff, ArrowLeft, Settings2, Video, Plus, Pause, GripHorizontal, User, X, Check, ChevronDown } from "lucide-react";
-import { useCall } from "@/context/CallContext";
+import { useCall } from "@/hooks/useCall";
 import { useAccount } from "@/context/AccountContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
