@@ -104,7 +104,7 @@ function getInitials(name: string) {
 // Status badge component matching screenshot
 function StatusBadge({ status }: { status: string }) {
   let style: React.CSSProperties = {};
-  let icon: React.ReactNode = null;
+  const showIcon = status === 'Invite sent';
   const textColor = 'var(--goto-type-color-default)';
 
   switch (status) {
@@ -125,7 +125,6 @@ function StatusBadge({ status }: { status: string }) {
         backgroundColor: 'var(--goto-surface-color-warning-secondary)',
         color: textColor,
       };
-      icon = <RefreshCw className="w-4 h-4 ml-1 inline" style={{ color: 'var(--goto-icon-color-brand-default)' }} />;
       break;
     case "No products":
       style = {
@@ -153,7 +152,7 @@ function StatusBadge({ status }: { status: string }) {
       }}
     >
       {status}
-      {icon}
+      {showIcon && <RefreshCw className="w-4 h-4 ml-1 inline" style={{ color: 'var(--goto-icon-color-brand-default)' }} />}
     </span>
   );
 }
@@ -166,7 +165,17 @@ export function UserTable(props: UserTableProps) {
   const [visible, setVisible] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
   const [columnOrder, setColumnOrder] = useState<ColumnKey[]>([...DEFAULT_ORDER]);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-  const [nameSort, setNameSort] = useState<"asc" | "desc">("asc");
+  const [sortConfig, setSortConfig] = useState<{ key: ColumnKey; direction: 'asc' | 'desc' }>({ key: 'name', direction: 'asc' });
+
+  const columns: { key: ColumnKey; label: string }[] = [
+    { key: "name", label: "Name" },
+    { key: "email", label: "Email" },
+    { key: "status", label: "Status" },
+    { key: "role", label: "Role" },
+    { key: "userGroups", label: "User groups" },
+    { key: "capabilities", label: "Capabilities" },
+    { key: "extension", label: "Extension" },
+  ];
 
   // Filtering and sorting
   const filtered = props.users.filter(
@@ -176,10 +185,25 @@ export function UserTable(props: UserTableProps) {
       u.role.toLowerCase().includes(search.toLowerCase()) ||
       (u.userGroups || []).join(",").toLowerCase().includes(search.toLowerCase())
   );
+
   const sorted = [...filtered].sort((a, b) => {
-    if (nameSort === "asc") return a.name.localeCompare(b.name);
-    return b.name.localeCompare(a.name);
+    const aValue = a[sortConfig.key];
+    const bValue = b[sortConfig.key];
+
+    let comparison = 0;
+    if (Array.isArray(aValue) && Array.isArray(bValue)) {
+        comparison = aValue.length - bValue.length;
+    } else if (typeof aValue === 'string' && typeof bValue === 'string') {
+        comparison = aValue.localeCompare(bValue);
+    } else if (aValue < bValue) {
+        comparison = -1;
+    } else if (aValue > bValue) {
+        comparison = 1;
+    }
+
+    return sortConfig.direction === 'asc' ? comparison : -comparison;
   });
+
   const total = sorted.length;
   const pageCount = Math.ceil(total / rowsPerPage);
   const paged = sorted.slice((page - 1) * rowsPerPage, page * rowsPerPage);
@@ -202,9 +226,13 @@ export function UserTable(props: UserTableProps) {
     setSelected(selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id]);
   }
 
-  function handleNameSort() {
-    setNameSort((prev) => (prev === "asc" ? "desc" : "asc"));
-  }
+  const handleSort = (key: ColumnKey) => {
+    let direction: 'asc' | 'desc' = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+        direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
 
   // Table row/column padding
   const rowPad = density === "compact" ? "py-2" : "py-3";
@@ -387,14 +415,18 @@ export function UserTable(props: UserTableProps) {
               }}
             >
               <table className="w-full text-sm" style={{ minWidth: 900 }}>
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#23272c]">
                   <tr className="border-t border-b border-gray-200 dark:border-[#23272c]">
                     {columnOrder.map((colKey) => {
                       if (!visible[colKey]) return null;
-                      if (colKey === "name") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] bg-white dark:bg-[#23272c]`} style={headerStyle}>
-                            <div className="flex items-center gap-2">
+                      const col = columns.find(c => c.key === colKey)!;
+                      return (
+                        <th key={colKey} className={`${cellPad} ${rowPad} text-left bg-white dark:bg-[#23272c]`} style={headerStyle}>
+                          <button
+                            onClick={() => handleSort(col.key)}
+                            className="flex items-center gap-2 p-0 m-0 bg-transparent border-0 focus:outline-none"
+                          >
+                            {col.key === 'name' && (
                               <SquareCheckbox
                                 checked={allSelected}
                                 indeterminate={someSelected}
@@ -403,55 +435,18 @@ export function UserTable(props: UserTableProps) {
                                 className="w-4 h-4"
                                 iconClassName="w-3 h-3"
                               />
-                              <button
-                                type="button"
-                                onClick={handleNameSort}
-                                className="p-0 m-0 bg-transparent border-0 focus:outline-none flex items-center"
-                                aria-label="Sort by name"
-                                tabIndex={0}
-                              >
-                                {nameSort === "asc" ? (
-                                  <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                ) : (
-                                  <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
-                                )}
-                              </button>
-                              <span>Name</span>
-                            </div>
-                          </th>
-                        );
-                      }
-                      if (colKey === "email") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Email</th>
-                        );
-                      }
-                      if (colKey === "status") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Status</th>
-                        );
-                      }
-                      if (colKey === "role") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Role</th>
-                        );
-                      }
-                      if (colKey === "userGroups") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>User groups</th>
-                        );
-                      }
-                      if (colKey === "capabilities") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Capabilities</th>
-                        );
-                      }
-                      if (colKey === "extension") {
-                        return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Extension</th>
-                        );
-                      }
-                      return null;
+                            )}
+                            <span>{col.label}</span>
+                            {sortConfig.key === col.key && (
+                              sortConfig.direction === 'asc' ? (
+                                <ArrowUp className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                              ) : (
+                                <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
+                              )
+                            )}
+                          </button>
+                        </th>
+                      );
                     })}
                   </tr>
                 </thead>
