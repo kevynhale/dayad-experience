@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ContactsTable } from '@/components/ContactsTable';
-import { Plus } from 'lucide-react';
+import { Plus, Download } from 'lucide-react';
 
 export default function Contacts() {
   const navigate = useNavigate();
@@ -10,13 +10,14 @@ export default function Contacts() {
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Contacts</h1>
+        <h1 className="text-3xl font-bold text-black">Contacts</h1>
         <div className="flex items-center gap-2">
-          <Button onClick={() => navigate('/people/contacts/new')}>
+          <Button variant="ghost" onClick={() => navigate('/people/contacts/new')}>
             <Plus className="w-4 h-4 mr-2" />
             Create contact
           </Button>
-          <Button variant="outline" onClick={() => navigate('/people/contacts/import')}>
+          <Button variant="outline" onClick={() => navigate('/people/contacts/import')} className="text-blue-600 border-gray-300 hover:text-blue-700">
+            <Download className="w-4 h-4 mr-2 text-blue-600" />
             Import contacts
           </Button>
         </div>

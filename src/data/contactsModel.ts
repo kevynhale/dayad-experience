@@ -9,16 +9,26 @@ export type Contact = {
   avatar: string;
 };
 
-export const CONTACTS_MODEL: Contact[] = Array.from({ length: 45 }).map((_, i) => {
-    const firstName = faker.person.firstName();
-    const lastName = faker.person.lastName();
-    const name = `${firstName} ${lastName}`;
-    return {
-        id: faker.string.uuid(),
-        name,
-        type: faker.helpers.arrayElement(['Shared', 'Company']),
-        phone: faker.phone.number(),
-        email: faker.internet.email({ firstName, lastName }).toLowerCase(),
-        avatar: faker.image.avatar(),
-    };
-});
+const generateContacts = (count: number, type: 'Shared' | 'Company'): Contact[] => {
+    return Array.from({ length: count }).map((_, i) => {
+        const firstName = faker.person.firstName();
+        const lastName = faker.person.lastName();
+        const name = `${firstName} ${lastName}`;
+        return {
+            id: faker.string.uuid(),
+            name,
+            type,
+            phone: faker.phone.number().split('x')[0].trim(), // Ensure no extension
+            email: faker.internet.email({ firstName, lastName }).toLowerCase(),
+            avatar: faker.image.avatar(),
+        };
+    });
+}
+
+const sharedContactsCount = faker.number.int({ min: 20, max: 30 });
+const companyContactsCount = faker.number.int({ min: 20, max: 30 });
+
+export const CONTACTS_MODEL: Contact[] = [
+    ...generateContacts(sharedContactsCount, 'Shared'),
+    ...generateContacts(companyContactsCount, 'Company')
+];

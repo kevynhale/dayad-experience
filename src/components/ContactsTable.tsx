@@ -41,25 +41,25 @@ export function ContactsTable() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="company">Company contacts</TabsTrigger>
-            <TabsTrigger value="shared">Shared contacts</TabsTrigger>
+          <TabsList className="bg-transparent p-0 space-x-2 h-auto">
+            <TabsTrigger value="all" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">All</TabsTrigger>
+            <TabsTrigger value="company" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Company contacts</TabsTrigger>
+            <TabsTrigger value="shared" className="px-4 py-1.5 rounded-full text-sm font-medium data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-800 data-[state=inactive]:hover:bg-gray-200">Shared contacts</TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="relative w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <Input 
-            placeholder="Search contact" 
-            className="pl-10"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
       </div>
-      <div className="flex-1 overflow-y-auto border rounded-lg">
+      <div className="relative w-72 mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <Input 
+          placeholder="Search contact" 
+          className="pl-10 bg-gray-100 rounded-md border-none"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+      <div className="flex-1 overflow-y-auto border border-gray-200 rounded-lg">
         <Table>
           <TableHeader className="sticky top-0 bg-white">
             <TableRow>
@@ -80,12 +80,12 @@ export function ContactsTable() {
                       <AvatarImage src={contact.avatar} />
                       <AvatarFallback>{getInitials(contact.name)}</AvatarFallback>
                     </Avatar>
-                    <span className="font-medium">{contact.name}</span>
+                    <span className="font-medium text-black">{contact.name}</span>
                   </div>
                 </TableCell>
-                <TableCell>{contact.type}</TableCell>
-                <TableCell>{contact.phone}</TableCell>
-                <TableCell>{contact.email}</TableCell>
+                <TableCell className="text-black">{contact.type}</TableCell>
+                <TableCell className="text-black">{contact.phone}</TableCell>
+                <TableCell className="text-black">{contact.email}</TableCell>
               </TableRow>
             ))}
           </TableBody>
