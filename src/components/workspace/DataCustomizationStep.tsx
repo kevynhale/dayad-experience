@@ -8,6 +8,9 @@ import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { INDUSTRIES } from '@/data/generateDemoData';
 import { REGIONS } from '@/pages/GoToWorkspace';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -21,6 +24,14 @@ export function DataCustomizationStep() {
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
+
+  const [license, setLicense] = useState('CCaaS');
+  const [customerEngagement, setCustomerEngagement] = useState('CX');
+  const [addons, setAddons] = useState({
+    advancedAnalytics: true,
+    aiReceptionist: true,
+    integrationsBundle: true,
+  });
 
   const users = data.users || [];
 
@@ -43,6 +54,10 @@ export function DataCustomizationStep() {
 
   const handleIndustryChange = (newIndustry: string) => {
     switchIndustry(newIndustry);
+  };
+
+  const handleAddonChange = (addon: keyof typeof addons) => {
+    setAddons(prev => ({ ...prev, [addon]: !prev[addon] }));
   };
 
   return (
@@ -136,6 +151,66 @@ export function DataCustomizationStep() {
           </div>
         </div>
       </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-2">License & Add-ons</h2>
+        <p className="text-gray-600 mb-6">
+          Configure the account license and select add-ons to tailor the demo experience.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <h3 className="font-medium mb-3">Account License</h3>
+            <RadioGroup value={license} onValueChange={setLicense} className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="GTC Standard" id="gtc" />
+                <Label htmlFor="gtc">GTC Standard</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="CCaaS" id="ccaas" />
+                <Label htmlFor="ccaas">CCaaS</Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <h3 className="font-medium mb-3">Add-ons</h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Customer Engagement</p>
+                <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Standard" id="ce-standard" />
+                    <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="CX" id="ce-cx" />
+                    <Label htmlFor="ce-cx">Customer Engagement Pro I CX</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Automotive" id="ce-auto" />
+                    <Label htmlFor="ce-auto">CX Automotive</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              <div className="border-t border-gray-200 pt-4 space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="advanced-analytics" checked={addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
+                  <Label htmlFor="advanced-analytics">Advanced Analytics</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="ai-receptionist" checked={addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
+                  <Label htmlFor="ai-receptionist">AI Receptionist</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="integrations-bundle" checked={addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
+                  <Label htmlFor="integrations-bundle">Integrations Bundle</Label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section>
         <h2 className="text-xl font-semibold mb-3">Global Actions</h2>
         <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
