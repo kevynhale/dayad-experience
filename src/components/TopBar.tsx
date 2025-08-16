@@ -86,6 +86,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [theme, setTheme] = React.useState<"light" | "dark" | "auto">(getInitialTheme());
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
+  const [appsMenuHoveredIdx, setAppsMenuHoveredIdx] = useState<number | null>(null);
   const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
 
   // Account context
@@ -338,15 +339,19 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 className="p-2 border shadow-lg rounded-lg w-60"
               >
                 <div className="flex flex-col">
-                  {appMenuItems.map((item) =>
+                  {appMenuItems.map((item, idx) =>
                     item.href && item.href.startsWith("/")
                       ? (
                         <a
                           key={item.label}
                           href={item.href}
-                          className="w-full text-left px-3 py-2 text-sm font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-md"
+                          className={`w-full text-left px-3 py-2 text-sm font-normal text-black transition rounded-md ${
+                            appsMenuHoveredIdx === idx ? "bg-gray-100" : ""
+                          }`}
                           style={{ textDecoration: "none" }}
                           tabIndex={0}
+                          onMouseEnter={() => setAppsMenuHoveredIdx(idx)}
+                          onMouseLeave={() => setAppsMenuHoveredIdx(null)}
                           onClick={e => {
                             e.preventDefault();
                             setAppsMenuOpen(false);
@@ -359,8 +364,12 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                       : (
                         <button
                           key={item.label}
-                          className="w-full text-left px-3 py-2 text-sm font-normal text-black hover:bg-gray-100 focus:bg-gray-100 transition rounded-md"
+                          className={`w-full text-left px-3 py-2 text-sm font-normal text-black transition rounded-md ${
+                            appsMenuHoveredIdx === idx ? "bg-gray-100" : ""
+                          }`}
                           tabIndex={0}
+                          onMouseEnter={() => setAppsMenuHoveredIdx(idx)}
+                          onMouseLeave={() => setAppsMenuHoveredIdx(null)}
                           onClick={() => setAppsMenuOpen(false)}
                         >
                           {item.label}
