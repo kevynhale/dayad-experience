@@ -142,14 +142,14 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 marginRight: expanded ? marginRight : 0,
                 boxSizing: "border-box",
                 position: "relative",
-                // New properties:
                 display: "grid",
                 gridTemplateColumns: expanded ? "max-content auto" : "max-content",
                 alignItems: "center",
                 gap: "var(--goto-spacing-03)",
                 paddingInline: "var(--goto-spacing-03)",
                 font: "var(--goto-caption-small-strong)",
-                backgroundColor: "rgba(0, 0, 0, 0)",
+                width: "inherit",
+                backgroundColor: active ? "#fff" : "rgba(0, 0, 0, 0)",
               }}
             >
               <div
