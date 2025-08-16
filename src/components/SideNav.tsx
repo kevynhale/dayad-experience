@@ -147,7 +147,7 @@ export function SideNav({ expanded, setExpanded }: SideNavProps) {
                 alignItems: "center",
                 gap: "var(--goto-spacing-03)",
                 paddingInline: "var(--goto-spacing-03)",
-                font: "var(--goto-caption-small-strong)",
+                font: "var(--goto-caption-medium)",
                 width: "inherit",
                 backgroundColor: active ? "#fff" : "rgba(0, 0, 0, 0)",
               }}
