@@ -5,19 +5,21 @@ import { ContactGroupsTable } from '@/components/ContactGroupsTable';
 import { CreateGroupModal } from '@/components/CreateGroupModal';
 import { useAccount } from '@/context/AccountContext';
 import { generateContactGroups, ContactGroup } from '@/data/contactGroupsModel';
-import { faker } from '@faker-js/faker';
+import { Faker, en } from '@faker-js/faker';
 
 export default function ContactGroups() {
   const { data } = useAccount();
+  
+  const fakerInstance = useMemo(() => new Faker({ locale: [en] }), []);
+
   const [groups, setGroups] = useState<ContactGroup[]>(() => {
-    const fakerInstance = new faker.constructor({ locale: [faker.locale.en] });
     return generateContactGroups(fakerInstance, data.users);
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleCreateGroup = (newGroupData: { name: string; contacts: string[] }) => {
     const newGroup: ContactGroup = {
-      id: faker.string.uuid(),
+      id: fakerInstance.string.uuid(),
       name: newGroupData.name,
       dateCreated: new Date(),
       createdBy: data.users[0]?.name || 'Admin', // Default to first user
