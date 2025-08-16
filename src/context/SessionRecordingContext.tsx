@@ -10,14 +10,9 @@ export type RecordedSession = {
   audioDataUrl?: string | null;
 };
 
-type RecordingState = 'idle' | 'setup' | 'countdown' | 'recording' | 'complete';
-
 type SessionRecordingContextType = {
-  recordingState: RecordingState;
-  showRecordingUI: () => void;
-  cancelRecording: () => void;
-  startCountdown: () => void;
-  startActualRecording: (audioStream: MediaStream | null) => void;
+  isRecording: boolean;
+  startRecording: () => void;
   stopRecording: () => void;
   recordedSessions: RecordedSession[];
   playRecording: (session: RecordedSession) => void;
@@ -25,43 +20,31 @@ type SessionRecordingContextType = {
   sessionToPlay: RecordedSession | null;
   closePlayer: () => void;
   clearRecordings: () => void;
+  isConfirmationModalOpen: boolean;
+  setIsConfirmationModalOpen: (open: boolean) => void;
+  confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
   lastRecordedSession: RecordedSession | null;
-  closeRecordingUI: () => void;
-  timer: number;
+  clearLastRecordedSession: () => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
 
 export function SessionRecordingProvider({ children }: { children: React.ReactNode }) {
-  const [recordingState, setRecordingState] = useState<RecordingState>('idle');
   const [isRecording, setIsRecording] = useState(false);
   const eventsRef = useRef<eventWithTime[]>([]);
   const startTimeRef = useRef<number>(0);
   const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [sessionToPlay, setSessionToPlay] = useState<RecordedSession | null>(null);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const [lastRecordedSession, setLastRecordedSession] = useState<RecordedSession | null>(null);
-  const [timer, setTimer] = useState(0);
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const stopFn = useRef<(() => void) | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const isStoppingRef = useRef(false);
 
-  const showRecordingUI = useCallback(() => {
-    setRecordingState('setup');
-  }, []);
-
-  const cancelRecording = useCallback(() => {
-    setRecordingState('idle');
-  }, []);
-
-  const startCountdown = useCallback(() => {
-    setRecordingState('countdown');
-  }, []);
-
-  const startActualRecording = useCallback((audioStream: MediaStream | null = null) => {
+  const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
     if (stopFn.current) {
       console.warn("Recording already in progress. Ignoring start request.");
       return;
@@ -69,7 +52,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
     eventsRef.current = [];
     startTimeRef.current = Date.now();
-    setRecordingState('recording');
     setIsRecording(true);
 
     if (audioStream) {
@@ -94,6 +76,10 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     }, 50);
   }, []);
 
+  const startRecording = useCallback(() => {
+    setIsConfirmationModalOpen(true);
+  }, []);
+
   const stopRecording = useCallback(() => {
     if (!stopFn.current || isStoppingRef.current) {
       return;
@@ -105,7 +91,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
     const handleStop = (audioBlob: Blob | null) => {
       setIsRecording(false);
-      setRecordingState('complete');
 
       const saveSession = (audioDataUrl: string | null) => {
         if (eventsRef.current.length > 0) {
@@ -146,24 +131,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
       handleStop(null);
     }
   }, []);
-
-  useEffect(() => {
-    if (recordingState === 'recording') {
-      timerIntervalRef.current = setInterval(() => {
-        setTimer(Math.floor((Date.now() - startTimeRef.current) / 1000));
-      }, 1000);
-    } else {
-      if (timerIntervalRef.current) {
-        clearInterval(timerIntervalRef.current);
-      }
-      setTimer(0);
-    }
-    return () => {
-      if (timerIntervalRef.current) {
-        clearInterval(timerIntervalRef.current);
-      }
-    };
-  }, [recordingState]);
   
   useEffect(() => {
     return () => {
@@ -183,7 +150,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     });
     setSessionToPlay(session);
     setIsPlaying(true);
-    setRecordingState('idle');
   }, []);
 
   const closePlayer = useCallback(() => {
@@ -195,28 +161,26 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setRecordedSessions([]);
   }, []);
 
-  const closeRecordingUI = useCallback(() => {
-    setRecordingState('idle');
+  const clearLastRecordedSession = useCallback(() => {
     setLastRecordedSession(null);
   }, []);
 
   return (
     <SessionRecordingContext.Provider value={{ 
-        recordingState,
-        showRecordingUI,
-        cancelRecording,
-        startCountdown,
-        startActualRecording,
-        stopRecording,
+        isRecording, 
+        startRecording, 
+        stopRecording, 
         recordedSessions, 
         playRecording, 
         isPlaying, 
         sessionToPlay,
         closePlayer, 
         clearRecordings,
+        isConfirmationModalOpen,
+        setIsConfirmationModalOpen,
+        confirmAndStartRecording,
         lastRecordedSession,
-        closeRecordingUI,
-        timer,
+        clearLastRecordedSession,
     }}>
       {children}
     </SessionRecordingContext.Provider>

@@ -23,7 +23,7 @@ function ProfileDropdown({
   accountName: string;
 }) {
   const navigate = useNavigate();
-  const { isRecording, showRecordingUI, stopRecording, recordedSessions } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
   // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -120,11 +120,10 @@ function ProfileDropdown({
             tabIndex={0}
             type="button"
             onClick={() => {
-              onClose();
               if (isRecording) {
                 stopRecording();
               } else {
-                showRecordingUI();
+                startRecording();
               }
             }}
           >

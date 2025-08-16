@@ -98,7 +98,7 @@ export default function DemoData() {
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
-  const { recordingState, showRecordingUI, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
@@ -255,7 +255,7 @@ export default function DemoData() {
   const handleStartRecording = () => {
     navigate(-1); // Close the demo data panel first
     setTimeout(() => {
-      showRecordingUI(); // This will now open the modal
+      startRecording(); // This will now open the modal
     }, 100); // A small delay to ensure the panel is closed
   };
 
@@ -282,7 +282,7 @@ export default function DemoData() {
                   <p className="text-sm text-gray-500">Capture user interactions and replay them for debugging or demos.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {recordingState === 'recording' ? (
+                  {isRecording ? (
                     <Button onClick={stopRecording} variant="destructive">Stop Session</Button>
                   ) : (
                     <Button onClick={handleStartRecording}>Start Session</Button>
@@ -291,7 +291,7 @@ export default function DemoData() {
                   <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />
                 </div>
               </div>
-              {recordingState === 'recording' && <p className="text-sm text-green-600 mt-2">Recording in progress...</p>}
+              {isRecording && <p className="text-sm text-green-600 mt-2">Recording in progress...</p>}
             </div>
             
             {recordedSessions.length > 0 && (
