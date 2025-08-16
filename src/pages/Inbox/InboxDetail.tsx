@@ -383,18 +383,21 @@ export default function InboxDetail() {
         </div>
         <div className="flex items-center gap-4">
           {isEditingName ? (
-            <div className="flex items-center gap-2">
-              <Input
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                onBlur={handleNameSave}
-                onKeyDown={(e) => e.key === 'Enter' && handleNameSave()}
-                className="text-4xl font-bold h-14"
-                autoFocus
-              />
-              <Button size="sm" onClick={handleNameSave}>Save</Button>
-              <Button size="sm" variant="ghost" onClick={() => { setIsEditingName(false); setDraftName(inbox.name); }}>Cancel</Button>
-            </div>
+            <Input
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+              onBlur={handleNameSave}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleNameSave();
+                if (e.key === 'Escape') {
+                  setIsEditingName(false);
+                  setDraftName(inbox.name);
+                }
+              }}
+              className="text-4xl font-bold h-auto py-1 px-2"
+              autoFocus
+              onFocus={(e) => e.target.select()}
+            />
           ) : (
             <h1 className="text-4xl font-bold text-black flex items-center">
               {inbox.name}
@@ -406,7 +409,7 @@ export default function InboxDetail() {
           <div className="flex-1" />
           <Button
             variant="outline"
-            className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
+            className="border-blue-600 text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium px-4 py-2 text-base rounded flex items-center gap-2"
             onClick={handleGoToInbox}
             disabled={!isUserMember}
             title={!isUserMember ? "You are not a member of this inbox" : "Go to inbox"}
@@ -434,7 +437,7 @@ export default function InboxDetail() {
       
       <Tabs defaultValue="general" className="w-full flex flex-col flex-1 min-h-0">
         <div className="px-8 border-b border-gray-200">
-          <TabsList className="flex items-end bg-transparent p-0 mb-0 border-0 rounded-none">
+          <TabsList className="flex items-end bg-transparent p-0 mb-0 border-0 rounded-none justify-start">
             <TabsTrigger
               value="general"
               className="text-base font-medium px-0 py-3 mr-8 border-b-2 bg-transparent rounded-none data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
