@@ -4,27 +4,28 @@ import { X, ArrowLeft } from 'lucide-react';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { productDetails, Product } from '@/components/ProductLabel';
 
-const LICENSES_AND_ADDONS = [
-  { name: 'GTC Standard', type: 'License' },
-  { name: 'CCaaS', type: 'License' },
-  { name: 'Customer Engagement', type: 'Add-on' },
-  { name: 'Advanced Analytics', type: 'Add-on' },
-  { name: 'AI Receptionist', type: 'Add-on' },
-  { name: 'Integrations', type: 'Add-on' },
-  { name: 'Webinars', type: 'Add-on' },
-  { name: 'Meetings', type: 'Add-on' },
-  { name: 'Attendant Console', type: 'Add-on' },
+const CAPABILITIES = [
+  { name: 'Customer Engagement' },
+  { name: 'Contact Center Complete' },
+  { name: 'Meetings' },
+];
+
+const ADDONS = [
+  { name: 'Advanced Analytics' },
+  { name: 'AI Receptionist' },
+  { name: 'Integrations' },
+  { name: 'Webinars' },
+  { name: 'Attendant Console' },
 ];
 
 const productLabelMapping: Record<string, any> = {
-  'GTC Standard': 'Phone',
-  'CCaaS': 'Phone',
   'Customer Engagement': 'Customer Engagement Pro',
+  'Contact Center Complete': 'Contact Center Complete',
+  'Meetings': 'Meetings',
   'Advanced Analytics': 'Advanced Reporting and Analytics',
   'AI Receptionist': 'AI Receptionist',
   'Integrations': 'Integrations',
   'Webinars': 'GoTo Webinar',
-  'Meetings': 'Meetings',
   'Attendant Console': 'Attendant Console',
 };
 
@@ -48,7 +49,7 @@ export default function LicenseDetail() {
             <GoToGLogoIcon className="w-8 h-8" />
             <div>
               <h1 className="text-2xl font-bold">{licenseName || 'Details'}</h1>
-              <p className="text-sm text-gray-500">License & Add-on Details</p>
+              <p className="text-sm text-gray-500">Capability & Add-on Details</p>
             </div>
           </div>
           <button onClick={() => navigate("/goto-workspace")} className="p-2 rounded-full hover:bg-gray-100">
@@ -60,9 +61,9 @@ export default function LicenseDetail() {
           {/* Sidebar */}
           <aside className="w-64 border-r border-gray-200 flex-shrink-0 overflow-y-auto">
             <div className="p-4">
-              <h2 className="text-lg font-semibold mb-2">Licenses</h2>
+              <h2 className="text-lg font-semibold mb-2">Capabilities</h2>
               <nav className="flex flex-col gap-1">
-                {LICENSES_AND_ADDONS.filter(item => item.type === 'License').map(item => (
+                {CAPABILITIES.map(item => (
                   <Link
                     key={item.name}
                     to={`/goto-workspace/license-detail/${encodeURIComponent(item.name)}`}
@@ -76,7 +77,7 @@ export default function LicenseDetail() {
               </nav>
               <h2 className="text-lg font-semibold mt-4 mb-2">Add-ons</h2>
               <nav className="flex flex-col gap-1">
-                {LICENSES_AND_ADDONS.filter(item => item.type === 'Add-on').map(item => (
+                {ADDONS.map(item => (
                   <Link
                     key={item.name}
                     to={`/goto-workspace/license-detail/${encodeURIComponent(item.name)}`}

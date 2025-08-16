@@ -15,7 +15,7 @@ export type ResourceSettings = {
 export type ResourceConfig = Record<string, ResourceSettings>;
 
 export type CustomizationConfig = {
-  license: 'GTC Standard' | 'CCaaS';
+  licenseName: string;
   customerEngagementEnabled: boolean;
   customerEngagement: 'Standard' | 'CX';
   addons: {
@@ -26,6 +26,7 @@ export type CustomizationConfig = {
     webinars: boolean;
     meetings: boolean;
     attendantConsole: boolean;
+    contactCenterComplete: boolean;
   };
   resourceConfig: ResourceConfig;
   selectedRoles: string[];
@@ -47,7 +48,7 @@ export const initialResourceConfig: ResourceConfig = ALL_RESOURCES.reduce((acc, 
 }, {} as ResourceConfig);
 
 export const initialCustomizationConfig: CustomizationConfig = {
-  license: 'CCaaS',
+  licenseName: 'GoTo Connect Standard',
   customerEngagementEnabled: true,
   customerEngagement: 'CX',
   addons: {
@@ -58,6 +59,7 @@ export const initialCustomizationConfig: CustomizationConfig = {
     webinars: true,
     meetings: true,
     attendantConsole: true,
+    contactCenterComplete: true,
   },
   resourceConfig: initialResourceConfig,
   selectedRoles: ALL_ROLES,

@@ -8,6 +8,7 @@ import { AttendantConsoleProductIcon } from "./icons/products/AttendantConsolePr
 import { AutomotiveIntegrationsProductIcon } from "./icons/products/AutomotiveIntegrationsProductIcon";
 import { AiReceptionistProductIcon } from "./icons/products/AiReceptionistProductIcon";
 import { WebinarsProductIcon } from "./icons/products/WebinarsProductIcon";
+import { ContactCenterProductIcon } from "./icons/products/ContactCenterProductIcon";
 
 export type Product = 
   | "Phone"
@@ -18,7 +19,8 @@ export type Product =
   | "Attendant Console"
   | "Automotive Integrations"
   | "AI Receptionist"
-  | "GoTo Webinar";
+  | "GoTo Webinar"
+  | "Contact Center Complete";
 
 export const productDetails: Record<Product, {
   title: string;
@@ -79,6 +81,12 @@ export const productDetails: Record<Product, {
     description: "Easily host engaging events",
     color: "#00c0f3",
     icon: WebinarsProductIcon,
+  },
+  "Contact Center Complete": {
+    title: "Contact Center Complete",
+    description: "Multi-channel shared inbox and pro SMS campaigns.",
+    color: "#00c0f3",
+    icon: ContactCenterProductIcon,
   },
 };
 
