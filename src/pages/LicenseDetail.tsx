@@ -11,13 +11,13 @@ const CAPABILITIES = [
   { name: 'Contact Center Complete' },
   { name: 'Meetings' },
   { name: 'Webinars' },
+  { name: 'Attendant Console' },
 ];
 
 const ADDONS = [
   { name: 'Advanced Analytics' },
   { name: 'AI Receptionist' },
   { name: 'Integrations' },
-  { name: 'Attendant Console' },
 ];
 
 const productLabelMapping: Record<string, any> = {
