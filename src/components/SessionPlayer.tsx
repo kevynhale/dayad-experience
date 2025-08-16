@@ -3,7 +3,7 @@ import rrwebPlayer from 'rrweb-player';
 import 'rrweb-player/dist/style.css';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
 import { Button } from './ui/button';
-import { X, Loader2, AlertTriangle, Play, Pause } from 'lucide-react';
+import { X, Loader2, AlertTriangle, Play, Pause, Maximize } from 'lucide-react';
 import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -42,6 +42,7 @@ export function SessionPlayer() {
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number> | null>(null);
@@ -51,6 +52,7 @@ export function SessionPlayer() {
   const [isPlayerPlaying, setIsPlayerPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [totalDuration, setTotalDuration] = useState(0);
+  const [speed, setSpeed] = useState(1);
   const isSeekingRef = useRef(false);
   const animationFrameId = useRef<number>();
 
@@ -99,6 +101,24 @@ export function SessionPlayer() {
     }
   };
 
+  const handleFullscreen = () => {
+    if (!modalRef.current) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      modalRef.current.requestFullscreen();
+    }
+  };
+
+  useEffect(() => {
+    if (playerInstance.current) {
+      playerInstance.current.getReplayer().setSpeed(speed);
+    }
+    if (audioRef.current) {
+      audioRef.current.playbackRate = speed;
+    }
+  }, [speed]);
+
   useEffect(() => {
     if (!isPlaying || !sessionToPlay || !playerContainerRef.current) {
       return;
@@ -123,6 +143,7 @@ export function SessionPlayer() {
       },
     });
     playerInstance.current = player;
+    player.getReplayer().setSpeed(speed);
 
     const replayer = player.getReplayer();
     const meta = replayer.getMetaData();
@@ -206,14 +227,14 @@ export function SessionPlayer() {
       setAiError(null);
       setIsPlayerPlaying(false);
     };
-  }, [isPlaying, sessionToPlay, aiAvailable]);
+  }, [isPlaying, sessionToPlay, aiAvailable, speed]);
 
   if (!isPlaying) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm flex items-center justify-center">
+    <div ref={modalRef} className="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white rounded-lg shadow-2xl p-4 relative flex gap-4 w-[95vw] h-[90vh] overflow-hidden">
         <Button
           variant="ghost"
@@ -229,12 +250,10 @@ export function SessionPlayer() {
           {sessionToPlay?.audioDataUrl && (
             <audio ref={audioRef} src={sessionToPlay.audioDataUrl} className="hidden" />
           )}
-          <div className="mt-2 flex items-center justify-center">
-            <Button onClick={handleTogglePlay} size="lg" className="rounded-full w-16 h-16">
-              {isPlayerPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8" />}
+          <div className="flex items-center gap-4 px-2 py-2">
+            <Button onClick={handleTogglePlay} size="icon" className="rounded-full w-8 h-8">
+              {isPlayerPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </Button>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-1">
             <span className="text-xs font-mono text-gray-600">{formatTime(currentTime)}</span>
             <input
               type="range"
@@ -244,9 +263,25 @@ export function SessionPlayer() {
               onChange={handleSeekChange}
               onMouseDown={() => isSeekingRef.current = true}
               onMouseUp={handleSeekEnd}
-              className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600 flex-1"
             />
             <span className="text-xs font-mono text-gray-600">{formatTime(totalDuration)}</span>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3].map(rate => (
+                <Button
+                  key={rate}
+                  variant={speed === rate ? 'secondary' : 'ghost'}
+                  size="sm"
+                  className="text-xs px-2 h-7"
+                  onClick={() => setSpeed(rate)}
+                >
+                  {rate}x
+                </Button>
+              ))}
+            </div>
+            <Button variant="ghost" size="icon" onClick={handleFullscreen}>
+              <Maximize className="w-5 h-5" />
+            </Button>
           </div>
         </div>
 
