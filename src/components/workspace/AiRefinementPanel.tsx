@@ -4,6 +4,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { X, Sparkles, Send, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AI_PERSONA_PROMPT, APP_CONTEXT_PROMPT } from '@/lib/aiPrompts';
+import { getAiChatCompletion, AiApiSettings } from '@/lib/aiApi';
+import { showError } from '@/utils/toast';
 
 type Message = {
   sender: 'user' | 'ai';
@@ -17,83 +19,131 @@ type AiRefinementPanelProps = {
   onApply: (field: 'problem' | 'outcome' | 'solution', refinedText: string) => void;
 };
 
-const MOCK_AI_QUESTIONS = {
-  problem: [
-    "That's a good start. To really nail down the problem, could you describe a specific scenario where a user experiences this? For example, what job is the user trying to do when they get stuck?",
-    "Interesting. Who is the primary user this problem affects? Are there secondary users we should also consider?",
-    "How frequently does this problem occur? Is it a minor annoyance or a major blocker for users?",
-    "What are users doing right now to work around this problem? Understanding their current behavior can reveal a lot.",
-  ],
-  outcome: [
-    "Measurable outcomes are key. How would we know if we've successfully achieved this? Could we tie this to a metric like 'time to first value' or 'feature adoption rate'?",
-    "That's a clear outcome. From the business perspective, how does achieving this outcome contribute to our larger goals, like revenue or user retention?",
-    "What would be the earliest, most basic indicator that we're on the right track with this outcome?",
-    "Let's think about the counter-metrics. If we achieve this outcome, is there anything that could unintentionally get worse? For example, could it increase support tickets?",
-  ],
-  solution: [
-    "This solution seems plausible. Have you considered the potential technical constraints or how this might affect other parts of the user journey, like the initial setup for new accounts?",
-    "What's the simplest possible version of this solution we could build to test our hypothesis? Let's think in terms of an MVP.",
-    "How does this solution align with our existing design patterns and components in the GoTo app? Consistency is important for usability.",
-    "Are there any alternative solutions we've considered? It's good practice to explore a few options before committing.",
-  ],
-};
+const AI_SETTINGS_KEY = 'aiApiSettings';
 
 export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiRefinementPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
-  const questionIndexRef = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const aiSettingsRef = useRef<AiApiSettings | null>(null);
 
   useEffect(() => {
-    // Simulate initial AI response
-    setTimeout(() => {
-      setMessages([
-        { sender: 'user', text: initialValue },
-        { sender: 'ai', text: MOCK_AI_QUESTIONS[field][0] }
-      ]);
-      questionIndexRef.current = 1;
+    try {
+      const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
+      if (savedSettings) {
+        aiSettingsRef.current = JSON.parse(savedSettings);
+      }
+    } catch (e) {
+      console.error("Failed to load AI settings", e);
+    }
+  }, []);
+
+  useEffect(() => {
+    const getInitialResponse = async () => {
+      if (!aiSettingsRef.current?.apiKey) {
+        setMessages([
+          { sender: 'user', text: initialValue },
+          { sender: 'ai', text: "AI settings are not configured. Please configure them in the Workspace settings." }
+        ]);
+        setIsLoading(false);
+        return;
+      }
+
+      setMessages([{ sender: 'user', text: initialValue }]);
+      
+      const initialApiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
+        { role: 'system', content: AI_PERSONA_PROMPT },
+        { role: 'system', content: APP_CONTEXT_PROMPT },
+        { role: 'user', content: `Let's refine this ${field} statement:\n\n"${initialValue}"` }
+      ];
+
+      const result = await getAiChatCompletion(aiSettingsRef.current, initialApiMessages);
+
+      if (result.success && result.data.content) {
+        setMessages(prev => [...prev, { sender: 'ai', text: result.data.content }]);
+      } else {
+        const errorMessage = `Error: ${result.message}`;
+        setMessages(prev => [...prev, { sender: 'ai', text: errorMessage }]);
+        showError(`AI Error: ${result.message}`);
+      }
       setIsLoading(false);
-    }, 1000);
+    };
+
+    getInitialResponse();
   }, [field, initialValue]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim() || !aiSettingsRef.current) return;
+    
     const newMessages: Message[] = [...messages, { sender: 'user', text: input }];
     setMessages(newMessages);
     setInput('');
     setIsLoading(true);
 
-    // Simulate AI response by cycling through questions
-    setTimeout(() => {
-      const questions = MOCK_AI_QUESTIONS[field];
-      const nextQuestion = questions[questionIndexRef.current % questions.length];
-      questionIndexRef.current += 1;
-      setMessages(prev => [...prev, { sender: 'ai', text: nextQuestion }]);
-      setIsLoading(false);
-    }, 1500);
+    const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
+      { role: 'system', content: AI_PERSONA_PROMPT },
+      { role: 'system', content: APP_CONTEXT_PROMPT },
+      ...newMessages.map(msg => ({
+        role: msg.sender === 'ai' ? 'assistant' : 'user',
+        content: msg.text
+      }))
+    ];
+
+    const result = await getAiChatCompletion(aiSettingsRef.current, apiMessages);
+
+    if (result.success && result.data.content) {
+      setMessages(prev => [...prev, { sender: 'ai', text: result.data.content }]);
+    } else {
+      const errorMessage = `Error: ${result.message}`;
+      setMessages(prev => [...prev, { sender: 'ai', text: errorMessage }]);
+      showError(`AI Error: ${result.message}`);
+    }
+    setIsLoading(false);
   };
 
-  const handleApply = () => {
+  const handleApply = async () => {
+    if (!aiSettingsRef.current) {
+      showError("Cannot apply refinement without AI settings.");
+      return;
+    }
     setIsApplying(true);
-    // Simulate a summarization process
-    setTimeout(() => {
-      const userMessages = messages
-        .filter(m => m.sender === 'user')
-        .map(m => m.text)
-        .join('\n\n');
-      
-      const summary = `Based on our discussion, the refined ${field} statement is as follows:\n\n"${userMessages}"\n\nThis synthesized statement captures the key details and considerations we've explored, providing a solid foundation for the next steps.`;
-      
-      onApply(field, summary);
-      setIsApplying(false);
+
+    const summarizationPrompt = `
+      Based on our entire conversation so far, please synthesize the user's input into a single, refined ${field} statement.
+      Your final output should be ONLY the refined statement itself, enclosed in quotation marks. Do not add any extra commentary or explanation.
+      For example, if the refined statement is "Improve user onboarding for new teams", your entire response should be:
+      "Improve user onboarding for new teams"
+    `;
+
+    const apiMessages: { role: 'system' | 'user' | 'assistant', content: string }[] = [
+      { role: 'system', content: AI_PERSONA_PROMPT },
+      { role: 'system', content: APP_CONTEXT_PROMPT },
+      ...messages.map(msg => ({
+        role: msg.sender === 'ai' ? 'assistant' : 'user',
+        content: msg.text
+      })),
+      { role: 'user', content: summarizationPrompt }
+    ];
+
+    const result = await getAiChatCompletion(aiSettingsRef.current, apiMessages);
+
+    if (result.success && result.data.content) {
+      let refinedText = result.data.content.trim();
+      if (refinedText.startsWith('"') && refinedText.endsWith('"')) {
+        refinedText = refinedText.substring(1, refinedText.length - 1);
+      }
+      onApply(field, refinedText);
       onClose();
-    }, 2000);
+    } else {
+      showError(`Failed to summarize: ${result.message}`);
+    }
+    setIsApplying(false);
   };
 
   return (
