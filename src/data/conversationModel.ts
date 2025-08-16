@@ -139,7 +139,10 @@ export function generateConversations(
         : undefined,
       inboxId: inbox.id,
       lastMessageFrom,
-      lastMessageUser: lastMessageFrom === 'user, text: lastMessage.userName === currentUser.name ? 'You' : (lastMessageFrom === 'team' ? lastMessage.userName : undefined),
+      lastMessageUser:
+        lastMessageFrom === 'user'
+          ? (lastMessage.userName === currentUser.name ? 'You' : lastMessage.userName)
+          : (lastMessageFrom === 'team' ? lastMessage.userName : undefined),
       attachment,
       messages,
       status: 'open',
