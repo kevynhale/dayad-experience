@@ -178,8 +178,8 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                   borderRadius: 0,
                   minHeight: 33,
                   height: 33,
-                  fontWeight: 700,
-                  fontSize: 15,
+                  fontWeight: 600,
+                  fontSize: 14,
                   textDecoration: "none",
                   cursor: "pointer",
                   paddingTop: 0,
@@ -210,8 +210,8 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
                 <span
                   style={{
                     color: active ? "#fff" : "#111",
-                    fontWeight: 700,
-                    fontSize: 15,
+                    fontWeight: 600,
+                    fontSize: 14,
                     letterSpacing: 0,
                   }}
                 >
@@ -231,8 +231,8 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           className="flex items-center gap-2 w-full pl-4 pr-3 py-0 bg-transparent border-0 focus:outline-none"
           style={{
             minHeight: 33,
-            fontWeight: 700,
-            fontSize: 15,
+            fontWeight: 600,
+            fontSize: 14,
             textAlign: "left",
             cursor: "pointer",
             background: "none",
@@ -261,8 +261,8 @@ export function AppInspectorPanel({ tab = "phone", ext = "1022", number = "+1 43
           className="flex items-center gap-2 w-full pl-4 pr-3 py-0 bg-transparent border-0 focus:outline-none"
           style={{
             minHeight: 33,
-            fontWeight: 700,
-            fontSize: 15,
+            fontWeight: 600,
+            fontSize: 14,
             textAlign: "left",
             cursor: "pointer",
             background: "none",
