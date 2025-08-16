@@ -17,16 +17,33 @@ type AiRefinementPanelProps = {
   onApply: (field: 'problem' | 'outcome' | 'solution', refinedText: string) => void;
 };
 
-const MOCK_AI_RESPONSES = {
-  problem: "That's a good start. To really nail down the problem, could you describe a specific scenario where a user experiences this? For example, what job is the user trying to do when they get stuck?",
-  outcome: "Measurable outcomes are key. How would we know if we've successfully achieved this? Could we tie this to a metric like 'time to first value' or 'feature adoption rate'?",
-  solution: "This solution seems plausible. Have you considered the potential technical constraints or how this might affect other parts of the user journey, like the initial setup for new accounts?",
+const MOCK_AI_QUESTIONS = {
+  problem: [
+    "That's a good start. To really nail down the problem, could you describe a specific scenario where a user experiences this? For example, what job is the user trying to do when they get stuck?",
+    "Interesting. Who is the primary user this problem affects? Are there secondary users we should also consider?",
+    "How frequently does this problem occur? Is it a minor annoyance or a major blocker for users?",
+    "What are users doing right now to work around this problem? Understanding their current behavior can reveal a lot.",
+  ],
+  outcome: [
+    "Measurable outcomes are key. How would we know if we've successfully achieved this? Could we tie this to a metric like 'time to first value' or 'feature adoption rate'?",
+    "That's a clear outcome. From the business perspective, how does achieving this outcome contribute to our larger goals, like revenue or user retention?",
+    "What would be the earliest, most basic indicator that we're on the right track with this outcome?",
+    "Let's think about the counter-metrics. If we achieve this outcome, is there anything that could unintentionally get worse? For example, could it increase support tickets?",
+  ],
+  solution: [
+    "This solution seems plausible. Have you considered the potential technical constraints or how this might affect other parts of the user journey, like the initial setup for new accounts?",
+    "What's the simplest possible version of this solution we could build to test our hypothesis? Let's think in terms of an MVP.",
+    "How does this solution align with our existing design patterns and components in the GoTo app? Consistency is important for usability.",
+    "Are there any alternative solutions we've considered? It's good practice to explore a few options before committing.",
+  ],
 };
 
 export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiRefinementPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isApplying, setIsApplying] = useState(false);
+  const questionIndexRef = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,10 +51,11 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
     setTimeout(() => {
       setMessages([
         { sender: 'user', text: initialValue },
-        { sender: 'ai', text: MOCK_AI_RESPONSES[field] }
+        { sender: 'ai', text: MOCK_AI_QUESTIONS[field][0] }
       ]);
+      questionIndexRef.current = 1;
       setIsLoading(false);
-    }, 1500);
+    }, 1000);
   }, [field, initialValue]);
 
   useEffect(() => {
@@ -51,19 +69,31 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
     setInput('');
     setIsLoading(true);
 
-    // Simulate AI response
+    // Simulate AI response by cycling through questions
     setTimeout(() => {
-      setMessages(prev => [...prev, { sender: 'ai', text: `That's a great point. Building on that, what if we also considered the impact on mobile users? How would this solution adapt to a smaller screen?` }]);
+      const questions = MOCK_AI_QUESTIONS[field];
+      const nextQuestion = questions[questionIndexRef.current % questions.length];
+      questionIndexRef.current += 1;
+      setMessages(prev => [...prev, { sender: 'ai', text: nextQuestion }]);
       setIsLoading(false);
     }, 1500);
   };
 
   const handleApply = () => {
-    const lastAiMessage = messages.filter(m => m.sender === 'ai').pop();
-    if (lastAiMessage) {
-      onApply(field, lastAiMessage.text);
-    }
-    onClose();
+    setIsApplying(true);
+    // Simulate a summarization process
+    setTimeout(() => {
+      const userMessages = messages
+        .filter(m => m.sender === 'user')
+        .map(m => m.text)
+        .join('\n\n');
+      
+      const summary = `Based on our discussion, the refined ${field} statement is as follows:\n\n"${userMessages}"\n\nThis synthesized statement captures the key details and considerations we've explored, providing a solid foundation for the next steps.`;
+      
+      onApply(field, summary);
+      setIsApplying(false);
+      onClose();
+    }, 2000);
   };
 
   return (
@@ -127,7 +157,10 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
           </Button>
         </div>
         <div className="flex justify-end">
-          <Button onClick={handleApply}>Apply Refinement</Button>
+          <Button onClick={handleApply} disabled={isApplying}>
+            {isApplying && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            Apply Refinement
+          </Button>
         </div>
       </footer>
     </div>
