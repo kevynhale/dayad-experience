@@ -93,7 +93,7 @@ export function SessionPlayer() {
   const handleSeekEnd = (e: React.MouseEvent<HTMLInputElement>) => {
     isSeekingRef.current = false;
     const newTime = Number((e.target as HTMLInputElement).value);
-    playerInstance.current?.seek(newTime);
+    playerInstance.current?.seekTo(newTime);
     if (audioRef.current) {
       audioRef.current.currentTime = newTime / 1000;
     }
@@ -131,7 +131,7 @@ export function SessionPlayer() {
 
     const updateTime = () => {
       if (!isSeekingRef.current && playerInstance.current) {
-        setCurrentTime(playerInstance.current.getCurrentTime());
+        setCurrentTime(playerInstance.current.getReplayer().getCurrentTime());
       }
       animationFrameId.current = requestAnimationFrame(updateTime);
     };
