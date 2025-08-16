@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { X } from 'lucide-react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, Routes, Route } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { AiSetupStep } from '@/components/workspace/AiSetupStep';
@@ -10,6 +10,7 @@ import { PrototypeReplayStep } from '@/components/workspace/PrototypeReplayStep'
 import { useDataCustomization, initialCustomizationConfig } from '@/context/DataCustomizationContext';
 import { useAccount } from '@/context/AccountContext';
 import { showSuccess } from '@/utils/toast';
+import CreatePrototypeWizard from './CreatePrototypeWizard';
 
 const STEPS = [
   { id: 'data', title: 'Data Customization' },
@@ -25,7 +26,7 @@ export const REGIONS = [
   { value: 'fr-FR', label: 'France (French)', lang: 'fr', fakerLocale: 'fr' },
 ];
 
-export default function GoToWorkspace() {
+function WorkspaceMain() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [engineSettingsDirty, setEngineSettingsDirty] = useState(false);
@@ -112,5 +113,18 @@ export default function GoToWorkspace() {
       </div>
       <Outlet />
     </div>
+  );
+}
+
+export default function GoToWorkspace() {
+  return (
+    <Routes>
+      <Route path="/" element={<WorkspaceMain />}>
+        <Route path="license-detail/:licenseName" element={<LicenseDetail />} />
+        <Route path="resource-detail/:resourceName" element={<ResourceDetail />} />
+        <Route path="role-detail/:roleName" element={<RoleDetail />} />
+      </Route>
+      <Route path="create-prototype" element={<CreatePrototypeWizard />} />
+    </Routes>
   );
 }
