@@ -16,9 +16,10 @@ export type ResourceConfig = Record<string, ResourceSettings>;
 
 export type CustomizationConfig = {
   licenseName: string;
-  customerEngagementEnabled: boolean;
-  customerEngagement: 'Standard' | 'CX';
   addons: {
+    phone: boolean;
+    customerEngagementStandard: boolean;
+    customerEngagementPro: boolean;
     advancedAnalytics: boolean;
     aiReceptionist: boolean;
     integrationsEnabled: boolean;
@@ -49,9 +50,10 @@ export const initialResourceConfig: ResourceConfig = ALL_RESOURCES.reduce((acc, 
 
 export const initialCustomizationConfig: CustomizationConfig = {
   licenseName: 'GoTo Connect Standard',
-  customerEngagementEnabled: true,
-  customerEngagement: 'CX',
   addons: {
+    phone: true,
+    customerEngagementStandard: true,
+    customerEngagementPro: true,
     advancedAnalytics: true,
     aiReceptionist: true,
     integrationsEnabled: true,

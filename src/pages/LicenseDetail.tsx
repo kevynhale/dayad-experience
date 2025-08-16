@@ -5,27 +5,31 @@ import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { productDetails, Product } from '@/components/ProductLabel';
 
 const CAPABILITIES = [
-  { name: 'Customer Engagement' },
+  { name: 'Phone' },
+  { name: 'Customer Engagement Standard' },
+  { name: 'Customer Engagement Pro' },
   { name: 'Contact Center Complete' },
   { name: 'Meetings' },
+  { name: 'Webinars' },
 ];
 
 const ADDONS = [
   { name: 'Advanced Analytics' },
   { name: 'AI Receptionist' },
   { name: 'Integrations' },
-  { name: 'Webinars' },
   { name: 'Attendant Console' },
 ];
 
 const productLabelMapping: Record<string, any> = {
-  'Customer Engagement': 'Customer Engagement Pro',
+  'Phone': 'Phone',
+  'Customer Engagement Standard': 'Customer Engagement Standard',
+  'Customer Engagement Pro': 'Customer Engagement Pro',
   'Contact Center Complete': 'Contact Center Complete',
   'Meetings': 'Meetings',
+  'Webinars': 'GoTo Webinar',
   'Advanced Analytics': 'Advanced Reporting and Analytics',
   'AI Receptionist': 'AI Receptionist',
   'Integrations': 'Integrations',
-  'Webinars': 'GoTo Webinar',
   'Attendant Console': 'Attendant Console',
 };
 

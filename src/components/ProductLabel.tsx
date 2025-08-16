@@ -13,6 +13,7 @@ import { ContactCenterProductIcon } from "./icons/products/ContactCenterProductI
 export type Product = 
   | "Phone"
   | "Customer Engagement Pro"
+  | "Customer Engagement Standard"
   | "Meetings"
   | "Advanced Reporting and Analytics"
   | "Integrations"
@@ -36,6 +37,12 @@ export const productDetails: Record<Product, {
   },
   "Customer Engagement Pro": {
     title: "Customer Engagement Pro",
+    description: "Multi-channel shared inbox and pro SMS campaigns.",
+    color: "#00c0f3",
+    icon: CustomerEngagementProductIcon,
+  },
+  "Customer Engagement Standard": {
+    title: "Customer Engagement Standard",
     description: "Multi-channel shared inbox and pro SMS campaigns.",
     color: "#00c0f3",
     icon: CustomerEngagementProductIcon,

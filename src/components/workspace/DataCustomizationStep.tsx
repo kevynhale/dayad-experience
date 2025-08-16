@@ -54,7 +54,7 @@ export function DataCustomizationStep() {
     switchIndustry(newIndustry);
   };
 
-  const handleAddonChange = (addon: keyof Omit<typeof draftConfig.addons, 'integrations'>) => {
+  const handleAddonChange = (addon: keyof typeof draftConfig.addons) => {
     setDraftConfig(prev => ({
       ...prev,
       addons: {
@@ -95,8 +95,6 @@ export function DataCustomizationStep() {
       setDraftConfig(prev => ({
         ...prev,
         licenseName: config.licenseName || prev.licenseName,
-        customerEngagementEnabled: typeof config.customerEngagementEnabled === 'boolean' ? config.customerEngagementEnabled : prev.customerEngagementEnabled,
-        customerEngagement: config.customerEngagement || prev.customerEngagement,
         addons: config.addons || prev.addons,
         resourceConfig: config.resourceConfig || prev.resourceConfig,
         selectedRoles: config.selectedRoles || prev.selectedRoles,
@@ -255,30 +253,26 @@ export function DataCustomizationStep() {
               <h3 className="font-medium">Capabilities</h3>
             </div>
             <div className="space-y-4">
-              <div>
-                <div className="flex items-center space-x-2 mb-2">
-                  <Checkbox
-                    id="customer-engagement"
-                    checked={draftConfig.customerEngagementEnabled}
-                    onCheckedChange={(checked) => setDraftConfig(prev => ({ ...prev, customerEngagementEnabled: Boolean(checked) }))}
-                  />
-                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">CE and CC</Label>
-                  <Link to="/goto-workspace/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
-                    <Info className="w-4 h-4" />
-                  </Link>
-                </div>
-                {draftConfig.customerEngagementEnabled && (
-                  <RadioGroup value={draftConfig.customerEngagement} onValueChange={(value) => setDraftConfig(prev => ({ ...prev, customerEngagement: value as 'Standard' | 'CX' }))} className="space-y-2 pl-6">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Standard" id="ce-standard" />
-                      <Label htmlFor="ce-standard">Customer Engagement Standard</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="CX" id="ce-cx" />
-                      <Label htmlFor="ce-cx">Customer Engagement Pro I CX</Label>
-                    </div>
-                  </RadioGroup>
-                )}
+              <div className="flex items-center space-x-2">
+                <Checkbox id="phone" checked={draftConfig.addons.phone} onCheckedChange={() => handleAddonChange('phone')} />
+                <Label htmlFor="phone" className="flex items-center">Phone</Label>
+                <Link to="/goto-workspace/license-detail/Phone" className="ml-2 text-gray-400 hover:text-gray-600">
+                  <Info className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="customer-engagement-standard" checked={draftConfig.addons.customerEngagementStandard} onCheckedChange={() => handleAddonChange('customerEngagementStandard')} />
+                <Label htmlFor="customer-engagement-standard" className="flex items-center">Customer Engagement Standard</Label>
+                <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
+                  <Info className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="customer-engagement-pro" checked={draftConfig.addons.customerEngagementPro} onCheckedChange={() => handleAddonChange('customerEngagementPro')} />
+                <Label htmlFor="customer-engagement-pro" className="flex items-center">Customer Engagement Pro I CX</Label>
+                <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Pro" className="ml-2 text-gray-400 hover:text-gray-600">
+                  <Info className="w-4 h-4" />
+                </Link>
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox id="contact-center-complete" checked={draftConfig.addons.contactCenterComplete} onCheckedChange={() => handleAddonChange('contactCenterComplete')} />
@@ -291,6 +285,13 @@ export function DataCustomizationStep() {
                 <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
                 <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
                 <Link to="/goto-workspace/license-detail/Meetings" className="ml-2 text-gray-400 hover:text-gray-600">
+                  <Info className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
+                <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
+                <Link to="/goto-workspace/license-detail/Webinars" className="ml-2 text-gray-400 hover:text-gray-600">
                   <Info className="w-4 h-4" />
                 </Link>
               </div>
@@ -338,13 +339,6 @@ export function DataCustomizationStep() {
                     </div>
                   </RadioGroup>
                 )}
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
-                <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
-                <Link to="/goto-workspace/license-detail/Webinars" className="ml-2 text-gray-400 hover:text-gray-600">
-                  <Info className="w-4 h-4" />
-                </Link>
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
@@ -415,10 +409,10 @@ export function DataCustomizationStep() {
                     const isCCRole = ['CC Admin', 'Agent', 'Supervisor'].includes(role);
                     const isCERole = ['Employee', 'Manager'].includes(role);
                     const ccDisabled = isCCRole && !draftConfig.addons.contactCenterComplete;
-                    const ceDisabled = isCERole && !draftConfig.customerEngagementEnabled;
+                    const ceDisabled = isCERole && !(draftConfig.addons.customerEngagementStandard || draftConfig.addons.customerEngagementPro);
                     const disabled = ccDisabled || ceDisabled;
                     
-                    const tooltipContent = ccDisabled ? "Requires Contact Center Complete" : ceDisabled ? "Requires CE and CC" : null;
+                    const tooltipContent = ccDisabled ? "Requires Contact Center Complete" : ceDisabled ? "Requires Customer Engagement" : null;
 
                     const item = (
                       <Label className={`flex items-center gap-2 p-2 rounded-md ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}>
