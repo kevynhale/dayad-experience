@@ -9,6 +9,7 @@ import { PHONE_NUMBERS } from "@/data/phoneNumbersModel";
 import { DIAL_PLANS_MODEL } from "@/data/extensionsModel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { InfoBanner } from "@/components/InfoBanner";
 
 // Helper function to classify phone numbers
 function classifyPhoneNumbers(phoneNumbers: typeof PHONE_NUMBERS) {
@@ -105,20 +106,9 @@ export default function Products() {
         </div>
 
         {showBanner && (
-          <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-8 relative" role="status" aria-live="polite">
-            <Info className="w-5 h-5 text-black flex-shrink-0" />
-            <div className="text-sm text-gray-900 flex-1">
-              <a href="#" className="underline font-medium text-black">Resolve</a> is managed from a separate account. Use the account selector to switch between your accounts.
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowBanner(false)}
-              className="p-1 rounded hover:bg-gray-200 focus:outline-none"
-              aria-label="Close"
-            >
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="black" strokeWidth="2" strokeLinecap="round" /></svg>
-            </button>
-          </div>
+          <InfoBanner onClose={() => setShowBanner(false)}>
+            <a href="#" className="underline font-medium text-black">Resolve</a> is managed from a separate account. Use the account selector to switch between your accounts.
+          </InfoBanner>
         )}
 
         <div className="mb-10">
