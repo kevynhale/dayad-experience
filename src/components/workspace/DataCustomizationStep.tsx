@@ -182,29 +182,31 @@ export function DataCustomizationStep() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="p-4 border border-gray-200 rounded-lg">
-            <h3 className="font-medium mb-3">Account License</h3>
+            <div className="flex items-center mb-3">
+              <h3 className="font-medium">Account License</h3>
+              <Link to="/license-detail/GTC%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
+                <Info className="w-4 h-4" />
+              </Link>
+            </div>
             <RadioGroup value={license} onValueChange={setLicense} className="space-y-2">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="GTC Standard" id="gtc" />
-                <Label htmlFor="gtc" className="flex items-center">GTC Standard
-                  <Link to="/license-detail/GTC%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
-                    <Info className="w-4 h-4" />
-                  </Link>
-                </Label>
+                <Label htmlFor="gtc" className="flex items-center">GTC Standard</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="CCaaS" id="ccaas" />
-                <Label htmlFor="ccaas" className="flex items-center">CCaaS
-                  <Link to="/license-detail/CCaaS" className="ml-2 text-gray-400 hover:text-gray-600">
-                    <Info className="w-4 h-4" />
-                  </Link>
-                </Label>
+                <Label htmlFor="ccaas" className="flex items-center">CCaaS</Label>
               </div>
             </RadioGroup>
           </div>
 
           <div className="p-4 border border-gray-200 rounded-lg">
-            <h3 className="font-medium mb-3">Add-ons</h3>
+            <div className="flex items-center mb-3">
+              <h3 className="font-medium">Add-ons</h3>
+              <Link to="/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
+                <Info className="w-4 h-4" />
+              </Link>
+            </div>
             <div className="space-y-4">
               <div>
                 <div className="flex items-center space-x-2 mb-2">
@@ -213,11 +215,7 @@ export function DataCustomizationStep() {
                     checked={customerEngagementEnabled}
                     onCheckedChange={(checked) => setCustomerEngagementEnabled(Boolean(checked))}
                   />
-                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">Customer Engagement
-                    <Link to="/license-detail/Customer%20Engagement" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="customer-engagement" className="text-sm font-medium text-gray-700 flex items-center">Customer Engagement</Label>
                 </div>
                 {customerEngagementEnabled && (
                   <RadioGroup value={customerEngagement} onValueChange={setCustomerEngagement} className="space-y-2 pl-6">
@@ -239,43 +237,23 @@ export function DataCustomizationStep() {
               <div className="border-t border-gray-200 pt-4 space-y-2">
                 <div className="flex items-center space-x-2">
                   <Checkbox id="advanced-analytics" checked={addons.advancedAnalytics} onCheckedChange={() => handleAddonChange('advancedAnalytics')} />
-                  <Label htmlFor="advanced-analytics" className="flex items-center">Advanced Analytics
-                    <Link to="/license-detail/Advanced%20Analytics" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="advanced-analytics" className="flex items-center">Advanced Analytics</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="ai-receptionist" checked={addons.aiReceptionist} onCheckedChange={() => handleAddonChange('aiReceptionist')} />
-                  <Label htmlFor="ai-receptionist" className="flex items-center">AI Receptionist
-                    <Link to="/license-detail/AI%20Receptionist" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="ai-receptionist" className="flex items-center">AI Receptionist</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="integrations-bundle" checked={addons.integrationsBundle} onCheckedChange={() => handleAddonChange('integrationsBundle')} />
-                  <Label htmlFor="integrations-bundle" className="flex items-center">Integrations Bundle
-                    <Link to="/license-detail/Integrations%20Bundle" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="integrations-bundle" className="flex items-center">Integrations Bundle</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="webinars" checked={addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
-                  <Label htmlFor="webinars" className="flex items-center">Webinars
-                    <Link to="/license-detail/Webinars" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="meetings" checked={addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
-                  <Label htmlFor="meetings" className="flex items-center">Meetings
-                    <Link to="/license-detail/Meetings" className="ml-2 text-gray-400 hover:text-gray-600">
-                      <Info className="w-4 h-4" />
-                    </Link>
-                  </Label>
+                  <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
                 </div>
               </div>
             </div>
@@ -290,7 +268,12 @@ export function DataCustomizationStep() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="p-4 border border-gray-200 rounded-lg">
-            <h3 className="font-medium mb-3">Resources</h3>
+            <div className="flex items-center mb-3">
+              <h3 className="font-medium">Resources</h3>
+              <Link to="/resource-detail/Inbox" className="ml-2 text-gray-400 hover:text-gray-600">
+                <Info className="w-4 h-4" />
+              </Link>
+            </div>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
@@ -307,9 +290,6 @@ export function DataCustomizationStep() {
                         onCheckedChange={() => handleResourceToggle(resource)}
                       />
                       {resource}
-                      <Link to={`/resource-detail/${encodeURIComponent(resource)}`} className="ml-auto text-gray-400 hover:text-gray-600">
-                        <Info className="w-4 h-4" />
-                      </Link>
                     </Label>
                   ))}
                 </div>
@@ -317,7 +297,12 @@ export function DataCustomizationStep() {
             </Popover>
           </div>
           <div className="p-4 border border-gray-200 rounded-lg">
-            <h3 className="font-medium mb-3">Roles</h3>
+            <div className="flex items-center mb-3">
+              <h3 className="font-medium">Roles</h3>
+              <Link to="/role-detail/Super%20Admin" className="ml-2 text-gray-400 hover:text-gray-600">
+                <Info className="w-4 h-4" />
+              </Link>
+            </div>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
@@ -344,9 +329,6 @@ export function DataCustomizationStep() {
                           disabled={disabled}
                         />
                         {role}
-                        <Link to={`/role-detail/${encodeURIComponent(role)}`} className="ml-auto text-gray-400 hover:text-gray-600">
-                          <Info className="w-4 h-4" />
-                        </Link>
                       </Label>
                     );
 
