@@ -12,7 +12,7 @@ type RecordingConfirmationModalProps = {
 };
 
 export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: RecordingConfirmationModalProps) {
-  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(true);
   const [permissionGranted, setPermissionGranted] = useState<boolean | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDevice, setSelectedDevice] = useState<string>('');
@@ -125,12 +125,14 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
       streamRef.current = null;
     }
     onOpenChange(false);
-    setAudioEnabled(false);
+    setAudioEnabled(true); // Reset to default
     setPermissionGranted(null);
     setCountdown(null);
     setIsTestingAudio(false);
     setTestResult(null);
   };
+
+  const isReadyDisabled = audioEnabled && testResult !== 'success';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -196,7 +198,7 @@ export function RecordingConfirmationModal({ open, onOpenChange, onConfirm }: Re
         {countdown === null && (
           <DialogFooter>
             <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-            <Button onClick={handleStart}>Ready</Button>
+            <Button onClick={handleStart} disabled={isReadyDisabled}>Ready</Button>
           </DialogFooter>
         )}
       </DialogContent>
