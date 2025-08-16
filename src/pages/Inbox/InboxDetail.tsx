@@ -7,6 +7,7 @@ import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical,
 import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "../Inbox";
+import { InboxSettingsTab } from "@/components/InboxSettingsTab";
 
 function getInitials(name: string) {
   return name
@@ -388,10 +389,10 @@ export default function InboxDetail() {
         </Tabs>
       </div>
       {/* Tab content */}
-      <div className="px-8 pt-6">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <Tabs defaultValue="general" className="w-full">
           {/* General Tab */}
-          <TabsContent value="general" className="w-full">
+          <TabsContent value="general" className="w-full px-8 pt-6">
             {/* Phone numbers section */}
             <div className="mb-8">
               <div className="text-lg font-semibold mb-1">Phone numbers</div>
@@ -632,8 +633,8 @@ export default function InboxDetail() {
             </div>
           </TabsContent>
           {/* Settings Tab */}
-          <TabsContent value="settings" className="pt-6">
-            <div className="p-8 text-gray-500">Settings for this inbox will appear here.</div>
+          <TabsContent value="settings" className="pt-0">
+            <InboxSettingsTab inbox={inbox} setInboxes={setInboxes} />
           </TabsContent>
           {/* Channels Tab */}
           <TabsContent value="channels" className="pt-0">
