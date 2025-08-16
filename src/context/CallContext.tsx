@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useState, useEffect, useRef, useCallback } from "react";
 
 type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
 export type Contact = { name: string; number: string; avatar?: string };
@@ -13,7 +13,7 @@ type CallContextType = {
   endCall: () => void;
 };
 
-const CallContext = createContext<CallContextType | undefined>(undefined);
+export const CallContext = createContext<CallContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'liveCallState';
 
