@@ -70,6 +70,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
             eventsRef.current.push(event);
           },
           recordCanvas: true,
+          blockClass: 'rr-block',
           ignoreClass: 'rr-ignore session-stop-recording',
         });
       }
