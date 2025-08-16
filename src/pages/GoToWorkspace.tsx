@@ -11,6 +11,9 @@ import { useDataCustomization, initialCustomizationConfig } from '@/context/Data
 import { useAccount } from '@/context/AccountContext';
 import { showSuccess } from '@/utils/toast';
 import CreatePrototypeWizard from './CreatePrototypeWizard';
+import LicenseDetail from './LicenseDetail';
+import ResourceDetail from './ResourceDetail';
+import RoleDetail from './RoleDetail';
 
 const STEPS = [
   { id: 'data', title: 'Data Customization' },
