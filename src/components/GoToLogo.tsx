@@ -8,7 +8,7 @@ export function GoToLogo(props: React.SVGProps<SVGSVGElement>) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      className={`rr-block ${className || ''}`.trim()}
+      className={`${className || ''}`.trim()}
       {...rest}
     >
         <g clipPath="url(#goto-black-yellow_svg__a)">
