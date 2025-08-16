@@ -35,13 +35,21 @@ export function SessionPlayer() {
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
 
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number> | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
+
+  // This effect ensures that if the component unmounts for any reason (like navigation),
+  // the global 'isPlaying' state is reset. This prevents the player overlay from
+  // persisting and blocking the UI during subsequent actions like starting a new recording.
+  useEffect(() => {
+    return () => {
+      closePlayer();
+    };
+  }, [closePlayer]);
 
   useEffect(() => {
     const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
@@ -58,73 +66,74 @@ export function SessionPlayer() {
   }, []);
 
   useEffect(() => {
-    if (isPlaying && sessionToPlay && playerContainerRef.current) {
-      const container = playerContainerRef.current;
+    if (!isPlaying || !sessionToPlay || !playerContainerRef.current) {
+      return;
+    }
 
-      if (playerInstance.current) {
-        playerInstance.current.pause();
-      }
-      while (container.firstChild) {
-        container.removeChild(container.firstChild);
-      }
+    const container = playerContainerRef.current;
+    // Clear previous player instance
+    if (playerInstance.current) {
+      playerInstance.current.pause();
+    }
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
 
-      playerInstance.current = new rrwebPlayer({
-        target: container,
-        props: {
-          events: sessionToPlay.events,
-          autoPlay: true,
-          width: container.clientWidth,
-          height: container.clientHeight,
-        },
-      });
+    const player = new rrwebPlayer({
+      target: container,
+      props: {
+        events: sessionToPlay.events,
+        autoPlay: true,
+        width: container.clientWidth,
+        height: container.clientHeight,
+      },
+    });
+    playerInstance.current = player;
 
-      if (sessionToPlay.audioDataUrl) {
-        setAudioUrl(sessionToPlay.audioDataUrl);
-      }
+    const audio = audioRef.current;
+    let onPlay: (() => void) | undefined;
+    let onPause: (() => void) | undefined;
 
-      const player = playerInstance.current;
-      const audio = audioRef.current;
+    if (audio) {
+      onPlay = () => audio.play();
+      onPause = () => audio.pause();
+      player.on('play', onPlay);
+      player.on('pause', onPause);
+    }
 
-      if (audio) {
-        const onPlay = () => audio.play();
-        const onPause = () => audio.pause();
-        player.on('play', onPlay);
-        player.on('pause', onPause);
-      }
-
-      const runAnalysis = async () => {
-        try {
-          const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
-          if (savedSettings) {
-            const settings: AiApiSettings = JSON.parse(savedSettings);
-            setIsAnalyzing(true);
-            setAiError(null);
-            const analysisResult = await analyzeSession(settings, sessionToPlay.events);
-            if (analysisResult.success && analysisResult.data) {
-              setScores(analysisResult.data.scores || null);
-              setAnalysis(analysisResult.data.analysis || "No analysis text provided.");
-            } else {
-              setAiError(`Analysis failed: ${analysisResult.message}`);
-            }
-            setIsAnalyzing(false);
+    const runAnalysis = async () => {
+      try {
+        const savedSettings = localStorage.getItem(AI_SETTINGS_KEY);
+        if (savedSettings) {
+          const settings: AiApiSettings = JSON.parse(savedSettings);
+          setIsAnalyzing(true);
+          setAiError(null);
+          const analysisResult = await analyzeSession(settings, sessionToPlay.events);
+          if (analysisResult.success && analysisResult.data) {
+            setScores(analysisResult.data.scores || null);
+            setAnalysis(analysisResult.data.analysis || "No analysis text provided.");
+          } else {
+            setAiError(`Analysis failed: ${analysisResult.message}`);
           }
-        } catch (error) {
-          console.error("Error during AI analysis:", error);
-          setAiError("An unexpected error occurred during analysis.");
+          setIsAnalyzing(false);
         }
-      };
-
-      if (aiAvailable) {
-        runAnalysis();
+      } catch (error) {
+        console.error("Error during AI analysis:", error);
+        setAiError("An unexpected error occurred during analysis.");
       }
+    };
+
+    if (aiAvailable) {
+      runAnalysis();
     }
 
     return () => {
-      if (playerInstance.current) {
-        playerInstance.current.pause();
-        playerInstance.current = null;
+      if (player) {
+        if (onPlay) player.off('play', onPlay);
+        if (onPause) player.off('pause', onPause);
+        player.pause();
       }
-      setAudioUrl(null);
+      playerInstance.current = null;
       setAnalysis(null);
       setScores(null);
       setIsAnalyzing(false);
@@ -150,8 +159,8 @@ export function SessionPlayer() {
         
         <div className="flex-1 flex flex-col min-h-0">
           <div ref={playerContainerRef} className="flex-1 bg-gray-100 rounded-md overflow-hidden"></div>
-          {audioUrl && (
-            <audio ref={audioRef} src={audioUrl} controls className="w-full mt-2" />
+          {sessionToPlay?.audioDataUrl && (
+            <audio ref={audioRef} src={sessionToPlay.audioDataUrl} controls className="w-full mt-2" />
           )}
         </div>
 
