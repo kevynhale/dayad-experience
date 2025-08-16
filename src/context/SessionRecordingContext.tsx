@@ -37,21 +37,26 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
   const stopFn = useRef<(() => void) | null>(null);
+  const isStoppingRef = useRef(false);
 
   useEffect(() => {
     if (isRecording) {
-      // Start recording after the state update has rendered the UI
-      stopFn.current = record({
-        emit(event) {
-          setEvents(prev => [...prev, event]);
-        },
-        recordCanvas: true,
-        ...(audioStreamRef.current && { mediaStream: audioStreamRef.current }),
-        ignoreClass: 'rr-ignore',
-      });
+      // Use a timeout to ensure the DOM has updated before starting to record.
+      // This helps rrweb correctly identify elements with the 'rr-ignore' class.
+      const timerId = setTimeout(() => {
+        if (!isRecording) return; // Check if still recording
+        stopFn.current = record({
+          emit(event) {
+            setEvents(prev => [...prev, event]);
+          },
+          recordCanvas: true,
+          ...(audioStreamRef.current && { mediaStream: audioStreamRef.current }),
+          ignoreClass: 'rr-ignore',
+        });
+      }, 50); // A small delay is safer than 0
 
-      // Return cleanup function to stop recording
       return () => {
+        clearTimeout(timerId);
         if (stopFn.current) {
           stopFn.current();
           stopFn.current = null;
@@ -68,7 +73,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setEvents([]);
     startTimeRef.current = Date.now();
     audioStreamRef.current = audioStream;
-    setIsRecording(true); // This will trigger the useEffect to start recording
+    setIsRecording(true);
   }, []);
 
   const startRecording = useCallback(() => {
@@ -76,20 +81,27 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   }, []);
 
   const stopRecording = useCallback(() => {
-    setIsRecording(false); // This will trigger the useEffect cleanup to stop recording
-    
-    setEvents(currentEvents => {
-      if (currentEvents.length > 0) {
-        const newSession: RecordedSession = {
-          id: `session-${Date.now()}`,
-          events: currentEvents,
-          startTime: startTimeRef.current,
-          endTime: Date.now(),
-        };
-        setRecordedSessions(prev => [newSession, ...prev]);
-      }
-      return [];
-    });
+    if (isStoppingRef.current) return;
+    isStoppingRef.current = true;
+
+    setIsRecording(false); // This will trigger the useEffect cleanup
+
+    // The setEvents call needs to be in a timeout to ensure it runs after the final events are emitted.
+    setTimeout(() => {
+      setEvents(currentEvents => {
+        if (currentEvents.length > 0) {
+          const newSession: RecordedSession = {
+            id: `session-${Date.now()}`,
+            events: currentEvents,
+            startTime: startTimeRef.current,
+            endTime: Date.now(),
+          };
+          setRecordedSessions(prev => [newSession, ...prev]);
+        }
+        return []; // Reset events
+      });
+      isStoppingRef.current = false;
+    }, 100); // A small delay to collect final events
   }, []);
 
   const playRecording = useCallback((eventsToPlay: eventWithTime[]) => {
