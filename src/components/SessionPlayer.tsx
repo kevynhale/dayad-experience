@@ -43,6 +43,7 @@ export function SessionPlayer() {
   const playerInstance = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLInputElement>(null);
 
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number> | null>(null);
@@ -92,13 +93,21 @@ export function SessionPlayer() {
     setCurrentTime(Number(e.target.value));
   };
 
-  const handleSeekEnd = (e: React.MouseEvent<HTMLInputElement>) => {
-    isSeekingRef.current = false;
-    const newTime = Number((e.target as HTMLInputElement).value);
-    playerInstance.current?.seekTo(newTime);
-    if (audioRef.current) {
-      audioRef.current.currentTime = newTime / 1000;
+  const handleSeekMouseUp = () => {
+    window.removeEventListener('mouseup', handleSeekMouseUp);
+    if (sliderRef.current) {
+      const newTime = Number(sliderRef.current.value);
+      playerInstance.current?.seekTo(newTime);
+      if (audioRef.current) {
+        audioRef.current.currentTime = newTime / 1000;
+      }
     }
+    isSeekingRef.current = false;
+  };
+
+  const handleSeekMouseDown = () => {
+    isSeekingRef.current = true;
+    window.addEventListener('mouseup', handleSeekMouseUp);
   };
 
   const handleFullscreen = () => {
@@ -141,6 +150,7 @@ export function SessionPlayer() {
         width: container.clientWidth,
         height: container.clientHeight,
         speed: speed,
+        speedOption: [1, 2, 4, 8],
       },
     });
     playerInstance.current = player;
@@ -256,18 +266,18 @@ export function SessionPlayer() {
             </Button>
             <span className="text-xs font-mono text-gray-600">{formatTime(currentTime)}</span>
             <input
+              ref={sliderRef}
               type="range"
               min="0"
               max={totalDuration || 0}
               value={currentTime}
               onChange={handleSeekChange}
-              onMouseDown={() => isSeekingRef.current = true}
-              onMouseUp={handleSeekEnd}
+              onMouseDown={handleSeekMouseDown}
               className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600 flex-1"
             />
             <span className="text-xs font-mono text-gray-600">{formatTime(totalDuration)}</span>
             <div className="flex items-center gap-1">
-              {[1, 2, 3].map(rate => (
+              {[1, 2, 4, 8].map(rate => (
                 <Button
                   key={rate}
                   variant={speed === rate ? 'secondary' : 'ghost'}
