@@ -85,7 +85,12 @@ export function InboxInspectorPanel() {
   const { campaigns, setCampaigns } = useCampaigns();
   const { resetFilters, setMyUnreadsFilter, setInbox, setTeam } = useInboxFilter();
 
-  const allConversations = React.useMemo(() => generateConversations(currentUser, data.inboxes), [currentUser, data.inboxes]);
+  const allConversations = React.useMemo(() => {
+    if (currentUser && data.inboxes && data.contacts) {
+      return generateConversations(currentUser, data.inboxes, data.contacts);
+    }
+    return [];
+  }, [currentUser, data.inboxes, data.contacts]);
 
   const myUnreadsCount = allConversations.filter(c =>
     c.unread && (!c.assignedUser || c.assignedUser.id === currentUser?.id)
