@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Info, ExternalLink } from 'lucide-react';
 import { SaveChangesFooter } from './SaveChangesFooter';
 import { useInboxState } from '@/pages/Inbox';
+import { useAccount } from '@/context/AccountContext';
 
 type Inbox = ReturnType<typeof useInboxState>['inboxes'][0];
 
@@ -39,6 +40,8 @@ const SettingsRow = ({ title, description, checked, onCheckedChange, disabled, i
 
 export function InboxSettingsTab({ inbox, setInboxes }: { inbox: Inbox; setInboxes: (fn: (prev: Inbox[]) => Inbox[]) => void }) {
   const [draftSettings, setDraftSettings] = useState(inbox.settings);
+  const { data } = useAccount();
+  const chatAssistants = data.chatAssistants || [];
 
   useEffect(() => {
     setDraftSettings(inbox.settings);
@@ -140,15 +143,24 @@ export function InboxSettingsTab({ inbox, setInboxes }: { inbox: Inbox; setInbox
               <div className="py-4">
                 <h3 className="font-medium text-black">Select a chat assistant</h3>
                 <div className="flex items-center gap-4 mt-2">
-                  <Select defaultValue="practice" disabled={!draftSettings.chatAssistant.enabled}>
+                  <Select
+                    value={draftSettings.chatAssistant.assistantId || "none"}
+                    onValueChange={(value) => handleChange('chatAssistant', 'assistantId', value === "none" ? null : value)}
+                    disabled={!draftSettings.chatAssistant.enabled}
+                  >
                     <SelectTrigger className="w-[280px]">
-                      <SelectValue />
+                      <SelectValue placeholder="Select an assistant" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="practice">Practice Chat Assistant</SelectItem>
+                      <SelectItem value="none">No assistant</SelectItem>
+                      {chatAssistants.map((assistant: any) => (
+                        <SelectItem key={assistant.id} value={assistant.id}>
+                          {assistant.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
-                  <Button variant="outline" disabled={!draftSettings.chatAssistant.enabled}>Edit chat flow</Button>
+                  <Button variant="outline" disabled={!draftSettings.chatAssistant.enabled || !draftSettings.chatAssistant.assistantId}>Edit chat flow</Button>
                 </div>
                 <a href="#" className="text-sm text-blue-600 mt-2 inline-block">Create a new chat assistant</a>
               </div>
