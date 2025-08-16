@@ -39,12 +39,19 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const stopFn = useRef<(() => void) | null>(null);
   const isStoppingRef = useRef(false);
 
-  useEffect(() => {
-    if (isRecording) {
-      // Use a timeout to ensure the DOM has updated before starting to record.
-      // This helps rrweb correctly identify elements with the 'rr-ignore' class.
-      const timerId = setTimeout(() => {
-        if (!isRecording) return; // Check if still recording
+  const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
+    if (stopFn.current) {
+      console.warn("Recording already in progress. Ignoring start request.");
+      return;
+    }
+
+    setEvents([]);
+    startTimeRef.current = Date.now();
+    audioStreamRef.current = audioStream;
+    setIsRecording(true);
+
+    setTimeout(() => {
+      if (!stopFn.current) { // Check if it hasn't been stopped in the meantime
         stopFn.current = record({
           emit(event) {
             setEvents(prev => [...prev, event]);
@@ -53,27 +60,8 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
           ...(audioStreamRef.current && { mediaStream: audioStreamRef.current }),
           ignoreClass: 'rr-ignore',
         });
-      }, 50); // A small delay is safer than 0
-
-      return () => {
-        clearTimeout(timerId);
-        if (stopFn.current) {
-          stopFn.current();
-          stopFn.current = null;
-        }
-        if (audioStreamRef.current) {
-          audioStreamRef.current.getTracks().forEach(track => track.stop());
-          audioStreamRef.current = null;
-        }
-      };
-    }
-  }, [isRecording]);
-
-  const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
-    setEvents([]);
-    startTimeRef.current = Date.now();
-    audioStreamRef.current = audioStream;
-    setIsRecording(true);
+      }
+    }, 50);
   }, []);
 
   const startRecording = useCallback(() => {
@@ -81,12 +69,21 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   }, []);
 
   const stopRecording = useCallback(() => {
-    if (isStoppingRef.current) return;
+    if (!stopFn.current || isStoppingRef.current) {
+      return;
+    }
     isStoppingRef.current = true;
 
-    setIsRecording(false); // This will trigger the useEffect cleanup
+    stopFn.current();
+    stopFn.current = null;
 
-    // The setEvents call needs to be in a timeout to ensure it runs after the final events are emitted.
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach(track => track.stop());
+      audioStreamRef.current = null;
+    }
+
+    setIsRecording(false);
+
     setTimeout(() => {
       setEvents(currentEvents => {
         if (currentEvents.length > 0) {
@@ -98,10 +95,23 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
           };
           setRecordedSessions(prev => [newSession, ...prev]);
         }
-        return []; // Reset events
+        return [];
       });
       isStoppingRef.current = false;
-    }, 100); // A small delay to collect final events
+    }, 100);
+  }, []);
+  
+  useEffect(() => {
+    return () => {
+      if (stopFn.current) {
+        stopFn.current();
+        stopFn.current = null;
+      }
+      if (audioStreamRef.current) {
+        audioStreamRef.current.getTracks().forEach(track => track.stop());
+        audioStreamRef.current = null;
+      }
+    };
   }, []);
 
   const playRecording = useCallback((eventsToPlay: eventWithTime[]) => {
