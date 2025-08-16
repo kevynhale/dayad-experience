@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
-import { useInboxState } from "@/pages/Inbox";
 import { formatPhoneNumber } from "@/lib/utils";
 import { useContainerWidth } from "@/hooks/use-container-width";
 import { Message } from "@/data/conversationModel";
@@ -209,7 +208,6 @@ export function ConversationContent({
 }) {
   const isMobile = useIsMobile();
   const { data } = useAccount();
-  const { inboxes, setInboxes } = useInboxState();
   const { currentUser } = useUser();
   const { ref: headerRef, width: headerWidth } = useContainerWidth<HTMLDivElement>();
   const { setConversations } = useConversations();
@@ -225,7 +223,8 @@ export function ConversationContent({
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [imageInModal, setImageInModal] = useState<{ url: string; fileName: string } | null>(null);
 
-  const inbox = inboxes.find(i => i.id === item.inboxId);
+  const inboxes = data.inboxes || [];
+  const inbox = inboxes.find((i: any) => i.id === item.inboxId);
   const queueName = inbox ? inbox.name : "Unknown Queue";
   const assignee = item.assignedUser ? data.users.find(u => u.id === item.assignedUser.id) : null;
   const channelNumber = inbox?.channels?.find((c: any) => c.type === 'phone')?.number || "+14387006367";
