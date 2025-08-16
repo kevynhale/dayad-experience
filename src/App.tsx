@@ -39,6 +39,8 @@ import ResourceDetail from './pages/ResourceDetail';
 import RoleDetail from './pages/RoleDetail';
 import { Providers } from "./components/Providers";
 import { RecordingControlModal } from "./components/RecordingControlModal";
+import CreatePrototypeWizard from "./pages/CreatePrototypeWizard";
+import Prototypes from "./pages/Prototypes";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -141,9 +143,15 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
   );
 }
 
-function useIsDialPlanEditor() {
+function useIsSpecialRoute() {
   const location = useLocation();
-  return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
+  const specialRoutes = [
+    /^\/phone-system\/dial-plans\/[^/]+\/edit$/,
+    /^\/softphone$/,
+    /^\/goto-workspace/,
+    /^\/app/
+  ];
+  return specialRoutes.some(regex => regex.test(location.pathname));
 }
 
 function App() {
@@ -157,25 +165,7 @@ function App() {
 }
 
 function AppInner() {
-  const isDialPlanEditor = useIsDialPlanEditor();
-  const location = useLocation();
-
-  if (location.pathname === "/softphone") {
-    return <Softphone />;
-  }
-
-  if (isDialPlanEditor) {
-    return (
-      <>
-        <Toaster />
-        <Sonner />
-        <Routes>
-          <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </>
-    );
-  }
+  const isSpecialRoute = useIsSpecialRoute();
 
   return (
     <>
@@ -187,8 +177,12 @@ function AppInner() {
       <RecordingCompleteToast />
       <Routes>
         <Route path="/app/*" element={<AppPage />} />
+        <Route path="/goto-workspace/create-prototype" element={<CreatePrototypeWizard />} />
+        <Route path="/goto-workspace/prototypes" element={<Prototypes />} />
         <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
-        <Route path="*" element={<AdminLayout />} />
+        <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+        <Route path="/softphone" element={<Softphone />} />
+        <Route path="/*" element={isSpecialRoute ? null : <AdminLayout />} />
       </Routes>
     </>
   );
