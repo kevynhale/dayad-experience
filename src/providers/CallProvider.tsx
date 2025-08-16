@@ -1,29 +1,14 @@
-import React, { createContext, useState, useEffect, useRef, useCallback } from "react";
-
-type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
-export type Contact = { name: string; number: string; avatar?: string };
-
-type CallContextType = {
-  callState: CallState;
-  contact: Contact | null;
-  timer: number;
-  receiveCall: (contact: Contact) => void;
-  startCall: (contact: Contact) => void;
-  answerCall: () => void;
-  endCall: () => void;
-};
-
-export const CallContext = createContext<CallContextType | undefined>(undefined);
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { CallContext, Contact } from "@/context/CallContext";
 
 const STORAGE_KEY = 'liveCallState';
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
-  const [callState, setCallState] = useState<CallState>('idle');
+  const [callState, setCallState] = useState<"idle" | "incoming" | "connecting" | "active">('idle');
   const [contact, setContact] = useState<Contact | null>(null);
   const [timer, setTimer] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Function to update state from storage data
   const updateStateFromStorage = ( any) => {
     if (data) {
       setCallState(data.callState || 'idle');
@@ -36,7 +21,6 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Effect to sync state TO localStorage
   useEffect(() => {
     try {
       const stateToStore = JSON.stringify({ callState, contact, timer });
@@ -46,7 +30,6 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
   }, [callState, contact, timer]);
 
-  // Effect to sync state FROM localStorage on changes from other tabs
   useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY && event.newValue) {
@@ -65,7 +48,6 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Effect to load initial state from localStorage on mount
   useEffect(() => {
     try {
       const savedState = localStorage.getItem(STORAGE_KEY);
@@ -92,7 +74,6 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }, 1000);
   }, [stopTimer]);
 
-  // Effect to manage the timer based on callState
   useEffect(() => {
     if (callState === 'active' && !intervalRef.current) {
       startTimer();

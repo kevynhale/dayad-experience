@@ -7,7 +7,7 @@ import { CampaignProvider } from "@/context/CampaignContext";
 import { EngageSettingsProvider } from "@/context/EngageSettingsContext";
 import { ConversationProvider } from "@/context/ConversationContext";
 import { InboxFilterProvider } from "@/context/InboxFilterContext";
-import { CallProvider } from "@/context/CallContext";
+import { CallProvider } from "@/providers/CallProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PrototypeProvider } from "@/context/PrototypeContext";
