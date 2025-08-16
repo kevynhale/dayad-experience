@@ -8,6 +8,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const [timer, setTimer] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { addCallToHistory } = useCallHistory();
+  const [isSoftphoneOpen, setIsSoftphoneOpen] = useState(false);
 
   const stopTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -50,6 +51,9 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     setTimer(0);
   }, [stopTimer, callState, contact, timer, addCallToHistory]);
 
+  const openSoftphone = useCallback(() => setIsSoftphoneOpen(true), []);
+  const closeSoftphone = useCallback(() => setIsSoftphoneOpen(false), []);
+
   const receiveCall = useCallback((contact: Contact) => {
     setContact(contact);
     setCallState('incoming');
@@ -58,19 +62,21 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const startCall = useCallback((contact: Contact) => {
     setContact(contact);
     setCallState('connecting');
+    openSoftphone();
     setTimeout(() => {
       setCallState('active');
     }, 2000);
-  }, []);
+  }, [openSoftphone]);
 
   const answerCall = useCallback(() => {
     if (callState === 'incoming') {
       setCallState('active');
+      openSoftphone();
     }
-  }, [callState]);
+  }, [callState, openSoftphone]);
 
   return (
-    <CallContext.Provider value={{ callState, contact, timer, receiveCall, startCall, answerCall, endCall }}>
+    <CallContext.Provider value={{ callState, contact, timer, receiveCall, startCall, answerCall, endCall, isSoftphoneOpen, openSoftphone, closeSoftphone }}>
       {children}
     </CallContext.Provider>
   );

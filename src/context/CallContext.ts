@@ -11,6 +11,9 @@ type CallContextType = {
   startCall: (contact: Contact) => void;
   answerCall: () => void;
   endCall: () => void;
+  isSoftphoneOpen: boolean;
+  openSoftphone: () => void;
+  closeSoftphone: () => void;
 };
 
 export const CallContext = createContext<CallContextType | undefined>(undefined);

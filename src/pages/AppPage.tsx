@@ -9,8 +9,9 @@ import Phone from "./app/Phone";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
-import React, { useState } from "react";
+import React from "react";
 import { SoftphoneOverlay } from "@/components/SoftphoneOverlay";
+import { useCall } from "@/hooks/useCall";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -79,12 +80,12 @@ function AppLayout({ onOpenSoftphone }: { onOpenSoftphone: () => void }) {
 }
 
 const AppPage = () => {
-  const [isSoftphoneOpen, setIsSoftphoneOpen] = useState(false);
+  const { isSoftphoneOpen, openSoftphone, closeSoftphone } = useCall();
 
   return (
     <>
       <Routes>
-        <Route path="/" element={<AppLayout onOpenSoftphone={() => setIsSoftphoneOpen(true)} />}>
+        <Route path="/" element={<AppLayout onOpenSoftphone={openSoftphone} />}>
           <Route index element={<Navigate to="phone" replace />} />
           <Route path="phone/*" element={<Phone />} />
           
@@ -109,7 +110,7 @@ const AppPage = () => {
           <Route path="*" element={<AppHome />} />
         </Route>
       </Routes>
-      <SoftphoneOverlay isOpen={isSoftphoneOpen} onClose={() => setIsSoftphoneOpen(false)} />
+      <SoftphoneOverlay isOpen={isSoftphoneOpen} onClose={closeSoftphone} />
     </>
   );
 };

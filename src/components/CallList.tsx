@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { IncomingCallIcon } from "./icons/calls/IncomingCallIcon";
 import { OutgoingCallIcon } from "./icons/calls/OutgoingCallIcon";
 import { MissedCallIcon } from "./icons/calls/MissedCallIcon";
 import { useCallHistory, Call } from "@/context/CallHistoryContext";
+import { useCall } from "@/hooks/useCall";
+import { Phone } from "lucide-react";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -48,6 +51,8 @@ type CallListProps = {
 
 export function CallList({ selectedId, onSelect }: CallListProps) {
   const { calls, updateCall } = useCallHistory();
+  const { startCall } = useCall();
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   // Handle selecting a call: mark as read if unread
   function handleSelect(call: Call) {
@@ -88,11 +93,14 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
               <ul className="flex flex-col gap-0">
                 {grouped[label].map((call) => {
                   const isSelected = selectedId === call.id;
+                  const isHovered = hoveredId === call.id;
                   return (
                     <li
                       key={call.id}
                       className={`flex items-center px-8 py-3 border-b border-gray-100 cursor-pointer transition ${isSelected ? "bg-[#eaf4ef]" : "bg-white hover:bg-gray-50"}`}
                       onClick={() => handleSelect(call)}
+                      onMouseEnter={() => setHoveredId(call.id)}
+                      onMouseLeave={() => setHoveredId(null)}
                       tabIndex={0}
                       style={{ minHeight: 72 }}
                     >
@@ -139,9 +147,30 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                           {call.from} <span className="mx-1">→</span> {call.to}
                         </div>
                       </div>
-                      {/* Time */}
+                      {/* Time and Call button */}
                       <div className="ml-4 text-sm text-gray-700 font-medium min-w-[64px] text-right">
-                        {call.time}
+                        {isHovered ? (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  className="p-2 rounded-full bg-gray-200 hover:bg-gray-300"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    startCall({ name: call.name, number: call.type === 'incoming' ? call.from : call.to });
+                                  }}
+                                >
+                                  <Phone className="w-4 h-4 text-black" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Call</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        ) : (
+                          call.time
+                        )}
                       </div>
                     </li>
                   );
