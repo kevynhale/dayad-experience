@@ -10,11 +10,8 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
 import React, { useState, useEffect } from "react";
-import { CampaignProvider, useCampaigns } from "@/context/CampaignContext";
-import { InboxFilterProvider } from "@/context/InboxFilterContext";
 import { useAccount } from "@/context/AccountContext";
-import { ConversationProvider } from "@/context/ConversationContext";
-import { CallProvider } from "@/context/CallContext";
+import { useCampaigns } from "@/context/CampaignContext";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -96,41 +93,33 @@ const AppInboxLayout = () => {
 };
 
 const AppPage = () => (
-  <CampaignProvider>
-    <InboxFilterProvider>
-      <ConversationProvider>
-        <CallProvider>
-          <Routes>
-            <Route path="/" element={<AppLayout />}>
-              <Route index element={<Navigate to="phone" replace />} />
-              <Route path="phone/*" element={<Phone />} />
-              
-              {/* Wrap inbox routes in the new layout */}
-              <Route path="inbox" element={<AppInboxLayout />}>
-                <Route index element={<Navigate to="all-inboxes" replace />} />
-                <Route path="all-inboxes" element={<AllInboxes />} />
-                <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
-                <Route path="campaigns/:id" element={<CampaignDetail />} />
-                <Route path="closed-conversations" element={<ClosedConversations />} />
-                <Route path="direct-chats" element={<DirectChats />} />
-                <Route path="team-chats" element={<TeamChats />} />
-                <Route path="*" element={<Navigate to="all-inboxes" replace />} />
-              </Route>
+  <Routes>
+    <Route path="/" element={<AppLayout />}>
+      <Route index element={<Navigate to="phone" replace />} />
+      <Route path="phone/*" element={<Phone />} />
+      
+      {/* Wrap inbox routes in the new layout */}
+      <Route path="inbox" element={<AppInboxLayout />}>
+        <Route index element={<Navigate to="all-inboxes" replace />} />
+        <Route path="all-inboxes" element={<AllInboxes />} />
+        <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
+        <Route path="campaigns/:id" element={<CampaignDetail />} />
+        <Route path="closed-conversations" element={<ClosedConversations />} />
+        <Route path="direct-chats" element={<DirectChats />} />
+        <Route path="team-chats" element={<TeamChats />} />
+        <Route path="*" element={<Navigate to="all-inboxes" replace />} />
+      </Route>
 
-              <Route path="meetings/*" element={<AppMeetings />} />
-              <Route path="engage/*" element={<AppEngage />} />
-              <Route path="contacts/*" element={<AppContacts />} />
-              <Route path="contact-center/*" element={<AppContactCenter />} />
-              <Route path="webinars/*" element={<AppWebinars />} />
-              <Route path="analytics/*" element={<AppAnalytics />} />
-              <Route path="settings/*" element={<AppSettings />} />
-              <Route path="*" element={<AppHome />} />
-            </Route>
-          </Routes>
-        </CallProvider>
-      </ConversationProvider>
-    </InboxFilterProvider>
-  </CampaignProvider>
+      <Route path="meetings/*" element={<AppMeetings />} />
+      <Route path="engage/*" element={<AppEngage />} />
+      <Route path="contacts/*" element={<AppContacts />} />
+      <Route path="contact-center/*" element={<AppContactCenter />} />
+      <Route path="webinars/*" element={<AppWebinars />} />
+      <Route path="analytics/*" element={<AppAnalytics />} />
+      <Route path="settings/*" element={<AppSettings />} />
+      <Route path="*" element={<AppHome />} />
+    </Route>
+  </Routes>
 );
 
 export default AppPage;

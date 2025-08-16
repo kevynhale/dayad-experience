@@ -1,7 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, useLocation, BrowserRouter } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -31,23 +29,20 @@ import { X, Monitor } from "lucide-react";
 import DialPlanEditor from "./pages/PhoneSystem/DialPlanEditor";
 import AppPage from "./pages/AppPage";
 import Softphone from "./pages/Softphone";
-import { AccountProvider } from "./context/AccountContext";
-import { UserProvider } from "./context/UserContext";
 import GoToWorkspace from "./pages/GoToWorkspace";
-import { SessionRecordingProvider, useSessionRecording } from "./context/SessionRecordingContext";
+import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { SessionPlayer } from "./components/SessionPlayer";
-import { RecordingConfirmationModal } from "./components/RecordingConfirmationModal";
 import { StopRecordingButton } from "./components/StopRecordingButton";
 import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
 import LicenseDetail from './pages/LicenseDetail';
 import ResourceDetail from './pages/ResourceDetail';
 import RoleDetail from './pages/RoleDetail';
-import { DataCustomizationProvider } from "./context/DataCustomizationContext";
+import { Providers } from "./components/Providers";
+import { RecordingControlModal } from "./components/RecordingControlModal";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
 const PANEL_WIDTH = 340;
-const NAVBAR_HEIGHT = 56; // px, matches TopBar h-14
 
 function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onTogglePanel: () => void }) {
   const [input, setInput] = React.useState("");
@@ -146,25 +141,17 @@ function GoPilotModal({ onClose, onTogglePanel }: { onClose: () => void; onToggl
   );
 }
 
-// Helper to detect if the current route is the dial plan editor
 function useIsDialPlanEditor() {
   const location = useLocation();
-  // Match /phone-system/dial-plans/:extension/edit exactly
   return /^\/phone-system\/dial-plans\/[^/]+\/edit$/.test(location.pathname);
 }
-
-const queryClient = new QueryClient();
 
 function App() {
   return (
     <BrowserRouter>
-      <AccountProvider>
-        <UserProvider>
-          <SessionRecordingProvider>
-            <AppInner />
-          </SessionRecordingProvider>
-        </UserProvider>
-      </AccountProvider>
+      <Providers>
+        <AppInner />
+      </Providers>
     </BrowserRouter>
   );
 }
@@ -172,54 +159,38 @@ function App() {
 function AppInner() {
   const isDialPlanEditor = useIsDialPlanEditor();
   const location = useLocation();
-  const { isConfirmationModalOpen, setIsConfirmationModalOpen, confirmAndStartRecording } = useSessionRecording();
 
-  // If /softphone, render ONLY the Softphone page (no nav, no top bar)
   if (location.pathname === "/softphone") {
-    return (
-      <Softphone />
-    );
+    return <Softphone />;
   }
 
-  // If /phone-system/dial-plans/:extension/edit, render only the editor (no navs)
   if (isDialPlanEditor) {
     return (
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </QueryClientProvider>
+      <>
+        <Toaster />
+        <Sonner />
+        <Routes>
+          <Route path="/phone-system/dial-plans/:extension/edit" element={<DialPlanEditor />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </>
     );
   }
 
-  // All other routes: normal layout
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <SessionPlayer />
-        <RecordingConfirmationModal
-          open={isConfirmationModalOpen}
-          onOpenChange={setIsConfirmationModalOpen}
-          onConfirm={confirmAndStartRecording}
-        />
-        <StopRecordingButton />
-        <RecordingCompleteToast />
-        <DataCustomizationProvider>
-          <Routes>
-            <Route path="/app/*" element={<AppPage />} />
-            <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
-            <Route path="*" element={<AdminLayout />} />
-          </Routes>
-        </DataCustomizationProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <>
+      <Toaster />
+      <Sonner />
+      <SessionPlayer />
+      <RecordingControlModal />
+      <StopRecordingButton />
+      <RecordingCompleteToast />
+      <Routes>
+        <Route path="/app/*" element={<AppPage />} />
+        <Route path="/goto-workspace/*" element={<GoToWorkspace />} />
+        <Route path="*" element={<AdminLayout />} />
+      </Routes>
+    </>
   );
 }
 
@@ -241,13 +212,10 @@ function AdminLayout() {
     location.pathname === "/addons";
   const [sideNavExpanded, setSideNavExpanded] = useState(true);
 
-  // RightPanel state
   const [rightPanel, setRightPanel] = useState<PanelMode>(null);
   const [tablePanelProps, setTablePanelProps] = useState<any>({});
-  // GoPilot modal state
   const [goPilotModalOpen, setGoPilotModalOpen] = useState(false);
 
-  // Open setup as right panel in setup mode
   const handleOpenSetupPanel = () => {
     setRightPanel("setup");
     setTablePanelProps({});
@@ -255,7 +223,6 @@ function AdminLayout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "setup" } }));
   };
 
-  // Toggle table panel in table mode
   const handleOpenTablePanel = (props: any) => {
     if (rightPanel === "table") {
       setRightPanel(null);
@@ -270,7 +237,6 @@ function AdminLayout() {
     }
   };
 
-  // Open GoPilot as panel
   const handleOpenGoPilotPanel = () => {
     setRightPanel("gopilot");
     setTablePanelProps({});
@@ -278,7 +244,6 @@ function AdminLayout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: "gopilot" } }));
   };
 
-  // Open GoPilot as modal
   const handleOpenGoPilotModal = () => {
     setRightPanel(null);
     setTablePanelProps({});
@@ -286,7 +251,6 @@ function AdminLayout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
-  // Open other panel modes
   const handleOpenPanel = (mode: Exclude<PanelMode, "table" | "gopilot" | null>) => {
     if (rightPanel === mode) {
       setRightPanel(null);
@@ -308,10 +272,8 @@ function AdminLayout() {
     window.dispatchEvent(new CustomEvent("dyad-right-panel-change", { detail: { panel: null } }));
   };
 
-  // Only render RightPanel when open and not in GoPilot modal mode
   const isPanelOpen = rightPanel !== null && !goPilotModalOpen;
 
-  // For GoPilot panel/modal toggle: pass a callback to the panel to open modal and close panel
   const goPilotPanelProps = {
     onRequestModal: handleOpenGoPilotModal,
   };
@@ -327,10 +289,10 @@ function AdminLayout() {
       <div className="flex flex-1 min-h-0 overflow-hidden" style={{ position: "relative" }}>
         <SideNav expanded={sideNavExpanded} setExpanded={setSideNavExpanded} />
         {showTertiary && <TertiaryMenu />}
-        {showInboxTertiary && null /* Inbox tertiary menu is rendered inside Inbox page */}
-        {showDigitalWorkforceTertiary && null /* Digital Workforce tertiary menu is rendered inside DigitalWorkforce page */}
-        {showJiveBillingTertiary && null /* Jive Billing tertiary menu is rendered inside JiveBilling page */}
-        {showSettingsTertiary && null /* Settings tertiary menu is rendered inside Settings page */}
+        {showInboxTertiary && null}
+        {showDigitalWorkforceTertiary && null}
+        {showJiveBillingTertiary && null}
+        {showSettingsTertiary && null}
         {showHomeTertiary && <HomeTertiaryMenu />}
         <div
           className="flex-1 min-h-0 min-w-0 bg-white dark:bg-[#23272c] h-full relative"
@@ -368,7 +330,6 @@ function AdminLayout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        {/* RightPanel is always rendered, but slides in/out with translate-x */}
         <div
           style={{
             position: "absolute",
@@ -396,7 +357,6 @@ function AdminLayout() {
             }
           />
         </div>
-        {/* GoPilot Modal rendered at root if open */}
         {goPilotModalOpen && (
           <GoPilotModal
             onClose={() => setGoPilotModalOpen(false)}

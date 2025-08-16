@@ -1,0 +1,40 @@
+import React from "react";
+import { AccountProvider } from "@/context/AccountContext";
+import { UserProvider } from "@/context/UserContext";
+import { SessionRecordingProvider } from "@/context/SessionRecordingContext";
+import { DataCustomizationProvider } from "@/context/DataCustomizationContext";
+import { CampaignProvider } from "@/context/CampaignContext";
+import { EngageSettingsProvider } from "@/context/EngageSettingsContext";
+import { ConversationProvider } from "@/context/ConversationContext";
+import { InboxFilterProvider } from "@/context/InboxFilterContext";
+import { CallProvider } from "@/context/CallContext";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+const queryClient = new QueryClient();
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AccountProvider>
+          <UserProvider>
+            <SessionRecordingProvider>
+              <DataCustomizationProvider>
+                <CampaignProvider>
+                  <EngageSettingsProvider>
+                    <ConversationProvider>
+                      <InboxFilterProvider>
+                        <CallProvider>{children}</CallProvider>
+                      </InboxFilterProvider>
+                    </ConversationProvider>
+                  </EngageSettingsProvider>
+                </CampaignProvider>
+              </DataCustomizationProvider>
+            </SessionRecordingProvider>
+          </UserProvider>
+        </AccountProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
