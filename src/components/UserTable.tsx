@@ -104,57 +104,57 @@ function getInitials(name: string) {
 // Status badge component matching screenshot
 function StatusBadge({ status }: { status: string }) {
   let style: React.CSSProperties = {};
-  const showIcon = status === 'Invite sent';
+  let icon: React.ReactNode = null;
+  const textColor = 'var(--goto-type-color-default)';
 
   switch (status) {
     case "Active":
       style = {
         backgroundColor: 'var(--goto-surface-color-success-secondary)',
-        color: 'var(--goto-type-color-success)',
+        color: textColor,
       };
       break;
     case "Inactive":
       style = {
         backgroundColor: 'var(--goto-surface-color-secondary)',
-        color: 'var(--goto-type-color-secondary)',
+        color: textColor,
       };
       break;
     case "Invite sent":
       style = {
         backgroundColor: 'var(--goto-surface-color-warning-secondary)',
-        color: 'var(--goto-type-color-warning)',
+        color: textColor,
       };
+      icon = <RefreshCw className="w-4 h-4 ml-1 inline" style={{ color: 'var(--goto-icon-color-brand-default)' }} />;
       break;
     case "No products":
       style = {
         backgroundColor: 'var(--goto-surface-color-danger-secondary)',
-        color: 'var(--goto-type-color-danger)',
+        color: textColor,
       };
       break;
     default:
       style = {
         backgroundColor: 'var(--goto-surface-color-secondary)',
-        color: 'var(--goto-type-color-secondary)',
+        color: textColor,
       };
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-        style={{
-          ...style,
-          minWidth: 0,
-          fontWeight: 500,
-          letterSpacing: 0,
-          lineHeight: "18px",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {status}
-      </span>
-      {showIcon && <RefreshCw className="w-4 h-4" style={{ color: 'var(--goto-icon-color-brand-default)' }} />}
-    </div>
+    <span
+      className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
+      style={{
+        ...style,
+        minWidth: 0,
+        fontWeight: 500,
+        letterSpacing: 0,
+        lineHeight: "18px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {status}
+      {icon}
+    </span>
   );
 }
 
