@@ -1,92 +1,11 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { ConversationLayout, ConversationListItem } from "@/components/ConversationLayout";
+import { ConversationLayout, ConversationListItem as ConversationListItemType } from "@/components/ConversationLayout";
 import { ConversationContent } from "@/components/ConversationContent";
-import { User, Mail, MailOpen, Smartphone, Facebook, MessageCircle } from "lucide-react";
+import { User } from "lucide-react";
 import { ConversationFilters } from "@/components/ConversationFilters";
-import { useUser } from "@/context/UserContext";
-import { useAccount } from "@/context/AccountContext";
 import { useInboxFilter } from "@/context/InboxFilterContext";
 import { useConversations } from "@/context/ConversationContext";
-
-// Use GoTo green for unread indicator
-const GOTO_GREEN = "#1b8756";
-
-// Helper to render channel icon
-function ChannelIcon({ channel }: { channel?: string }) {
-  const iconProps = { className: "w-4 h-4 text-gray-400" };
-  switch (channel) {
-    case "email":
-      return <Mail {...iconProps} />;
-    case "sms":
-      return <Smartphone {...iconProps} />;
-    case "webchat":
-      return <MessageCircle {...iconProps} />;
-    case "facebook":
-      return <Facebook {...iconProps} />;
-    case "whatsapp":
-      return (
-        <span className="inline-block" title="WhatsApp">
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" className="text-gray-400">
-            <circle cx="12" cy="12" r="10" stroke="#9ca3af" strokeWidth="2" fill="none"/>
-            <path d="M7.5 9.5c.5 2 2.5 4 4.5 4.5" stroke="#9ca3af" strokeWidth="1.5" fill="none"/>
-            <circle cx="16" cy="8" r="1" fill="#9ca3af"/>
-          </svg>
-        </span>
-      );
-    default:
-      return null;
-  }
-}
-
-// Helper to render assigned user avatar (16x16)
-function AssignedUserAvatar({ assignedUser }: { assignedUser?: { avatar: string; name: string } }) {
-  if (!assignedUser) return null;
-  return (
-    <span
-      className="ml-1 flex items-center"
-      title={assignedUser.name}
-      style={{
-        width: 16,
-        height: 16,
-        minWidth: 16,
-        minHeight: 16,
-        borderRadius: "50%",
-        overflow: "hidden",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#eee",
-      }}
-    >
-      {assignedUser.avatar ? (
-        <img
-          src={assignedUser.avatar}
-          alt={assignedUser.name}
-          style={{
-            width: 16,
-            height: 16,
-            objectFit: "cover",
-            borderRadius: "50%",
-            display: "block",
-          }}
-        />
-      ) : (
-        <User className="w-4 h-4 text-gray-400" />
-      )}
-    </span>
-  );
-}
-
-// Group conversations by group property
-const groupConversations = (list: ConversationListItem[]) => {
-  const groupMap: Record<string, ConversationListItem[]> = {};
-  list.forEach((item) => {
-    const group = item.group || "Other";
-    if (!groupMap[group]) groupMap[group] = [];
-    groupMap[group].push(item);
-  });
-  return groupMap;
-};
+import { ConversationListItem } from "@/components/ConversationListItem";
 
 const GROUPS = ["Today", "Yesterday", "This month", "Last month"];
 
@@ -95,9 +14,6 @@ export default function ClosedConversations() {
   const [showContactPanel, setShowContactPanel] = useState(false);
   const { status, setStatus, team, setTeam, inbox, setInbox } = useInboxFilter();
   const { conversations, setConversations } = useConversations();
-
-  // Track hovered conversation id
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const filteredConversations = useMemo(() => {
     return conversations
@@ -109,10 +25,14 @@ export default function ClosedConversations() {
       });
   }, [conversations, team, inbox]);
 
-  const groupMap = groupConversations(filteredConversations);
+  const groupMap = filteredConversations.reduce((acc, item) => {
+    const group = item.group || "Other";
+    if (!acc[group]) acc[group] = [];
+    acc[group].push(item);
+    return acc;
+  }, {} as Record<string, ConversationListItemType[]>);
 
-  // Use ConversationContent for the selected conversation
-  function renderConversation(item?: ConversationListItem) {
+  function renderConversation(item?: ConversationListItemType) {
     if (!item) return null;
     return <ConversationContent 
       item={item}
@@ -132,76 +52,11 @@ export default function ClosedConversations() {
     );
   }
 
-  // Custom list item renderer to add hover state, action icon, etc.
-  function renderListItem(item: ConversationListItem, isSelected: boolean, onClick: () => void) {
-    const isHovered = hoveredId === item.id;
-    const bgColor = isHovered
-      ? "#e9ecef"
-      : isSelected
-      ? "#eaf4ef"
-      : "#fff";
-
-    return (
-      <li
-        key={item.id}
-        className={`relative flex items-stretch gap-2 cursor-pointer transition rounded-md`}
-        style={{
-          background: bgColor,
-          borderLeft: "none",
-          boxShadow: isSelected
-            ? "none"
-            : "0 2px 8px 0 rgba(60,60,60,0.06)",
-          minHeight: 76,
-          marginBottom: 0,
-          padding: "0.7rem 1rem 0.7rem 0.7rem",
-          alignItems: "flex-start",
-          borderRadius: 8,
-        }}
-        tabIndex={0}
-        onClick={onClick}
-        onMouseEnter={() => setHoveredId(item.id)}
-        onMouseLeave={() => setHoveredId(null)}
-      >
-        <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
-          <User className="w-5 h-5" />
-        </span>
-        <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-sm text-black truncate">{item.name}</span>
-          </div>
-          <div
-            className="text-sm text-gray-600"
-            style={{
-              lineHeight: 1.35,
-              fontWeight: 400,
-              marginBottom: 0,
-              marginTop: 0,
-              minHeight: 38,
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-              wordBreak: "break-word",
-            }}
-          >
-            {item.contactName ? (
-              <span className="text-gray-900">{item.contactName}: </span>
-            ) : null}
-            {item.lastMessage}
-          </div>
-        </div>
-        <div className="flex flex-col items-end min-w-[60px] pt-0.5">
-          <span className="text-xs text-gray-500 flex items-center" style={{ minHeight: 24 }}>
-            {item.lastTime}
-          </span>
-          <div className="flex items-center gap-1 mt-auto">
-            <span className="flex items-center" style={{ height: 16 }}>
-              <ChannelIcon channel={item.channel} />
-            </span>
-            <AssignedUserAvatar assignedUser={item.assignedUser} />
-          </div>
-        </div>
-      </li>
+  function handleToggleUnread(id: string) {
+    setConversations(prev =>
+      prev.map(conv =>
+        conv.id === id ? { ...conv, unread: !conv.unread } : conv
+      )
     );
   }
 
@@ -230,7 +85,14 @@ export default function ClosedConversations() {
         </div>
       }
       showSearch={false}
-      renderListItem={renderListItem}
+      renderListItem={(item, isSelected, onClick) => (
+        <ConversationListItem
+          item={item}
+          isSelected={isSelected}
+          onClick={onClick}
+          onToggleUnread={handleToggleUnread}
+        />
+      )}
     />
   );
 }
