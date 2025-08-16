@@ -112,9 +112,9 @@ export default function Products() {
 
   const capabilities: Product[] = [];
   if (addons.phone) capabilities.push("Phone");
-  if (addons.customerEngagementStandard) capabilities.push("Customer Engagement Standard");
-  if (addons.customerEngagementPro) capabilities.push("Customer Engagement Pro");
-  if (addons.contactCenterComplete) capabilities.push("Contact Center Complete");
+  if (addons.customerEngagementTier === 'standard') capabilities.push("Customer Engagement Standard");
+  if (addons.customerEngagementTier === 'pro') capabilities.push("Customer Engagement Pro");
+  if (addons.customerEngagementTier === 'contactCenter') capabilities.push("Contact Center Complete");
   if (addons.meetings) capabilities.push("Meetings");
   if (addons.webinars) capabilities.push("GoTo Webinar");
   if (addons.attendantConsole) capabilities.push("Attendant Console");
