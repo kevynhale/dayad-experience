@@ -2,9 +2,12 @@ import React, { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { INITIAL_ROLES_WITH_COUNTS } from "@/data/initialModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Info, Lock, ChevronDown, RefreshCw } from "lucide-react";
+import { Info, Lock, ChevronDown, RefreshCw, X, ArrowLeft } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAccount } from "@/context/AccountContext";
+import { GoToGLogoIcon } from "@/components/icons/GoToGLogoIcon";
+
+const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
 const PERMISSIONS = [
   {
@@ -148,13 +151,14 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function RoleDetail() {
-  const { roleName } = useParams<{ roleName: string }>();
+  const { roleName: encodedRoleName } = useParams<{ roleName: string }>();
+  const roleName = decodeURIComponent(encodedRoleName || '');
   const navigate = useNavigate();
   const { data } = useAccount();
 
   // Find role by name (case-insensitive)
   const role = INITIAL_ROLES_WITH_COUNTS.find(
-    (r) => r.name.toLowerCase() === decodeURIComponent(roleName || "").toLowerCase()
+    (r) => r.name.toLowerCase() === roleName.toLowerCase()
   );
 
   // Use current account's users and filter by role
@@ -204,250 +208,52 @@ export default function RoleDetail() {
   }
 
   return (
-    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white">
-      {/* Breadcrumb */}
-      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <Link to="/people" className="hover:underline text-gray-500">People</Link>
-        <span>/</span>
-        <Link to="/people/roles" className="hover:underline text-blue-600">Roles</Link>
-        <span>/</span>
-        <span className="text-black">{role.name}</span>
-      </div>
-      {/* Header */}
-      <div className="flex items-center justify-between px-8 pt-2 pb-2">
-        <div>
+    <div className="fixed inset-0 z-[200] bg-black/75 flex items-center justify-center">
+      <div className="bg-white w-full h-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+        <header className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold text-black">{role.name}</h1>
-            {role.system && (
-              <span className="ml-2 px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-200">
-                System role
-              </span>
-            )}
+            <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <GoToGLogoIcon className="w-8 h-8" />
+            <div>
+              <h1 className="text-2xl font-bold">{roleName || 'Details'}</h1>
+              <p className="text-sm text-gray-500">Role Details</p>
+            </div>
           </div>
-          <div className="text-lg text-gray-500 mt-1">{usersWithRole.length} users</div>
-        </div>
-        <div>
-          <button
-            className="bg-black text-white rounded px-4 py-2 text-base font-semibold flex items-center gap-2"
-            type="button"
-          >
-            Add user
-            <ChevronDown className="w-4 h-4 ml-1" />
+          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+            <X className="w-6 h-6" />
           </button>
+        </header>
+
+        <div className="flex flex-1 min-h-0">
+          {/* Sidebar */}
+          <aside className="w-64 border-r border-gray-200 flex-shrink-0 overflow-y-auto">
+            <div className="p-4">
+              <h2 className="text-lg font-semibold mb-2">Roles</h2>
+              <nav className="flex flex-col gap-1">
+                {ALL_ROLES.map(item => (
+                  <Link
+                    key={item}
+                    to={`/role-detail/${encodeURIComponent(item)}`}
+                    className={`px-3 py-2 rounded-md text-sm font-medium ${
+                      roleName === item ? 'bg-gray-100 text-black' : 'text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {item}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          {/* Main Content */}
+          <main className="flex-1 overflow-y-auto p-8">
+            <div className="flex items-center justify-center h-full text-gray-500">
+              <p>Details for {roleName} will be displayed here.</p>
+            </div>
+          </main>
         </div>
-      </div>
-      {/* Tabs */}
-      <div className="px-8">
-        <Tabs defaultValue="overview" className="w-full">
-          <div className="flex items-end">
-            <TabsList
-              className="flex items-end bg-transparent px-0 mb-0 border-0 rounded-none"
-              style={{
-                boxShadow: "none",
-                borderRadius: 0,
-                paddingLeft: 0,
-                justifyContent: "flex-start",
-                gap: 0,
-                minHeight: 0,
-              }}
-            >
-              <TabsTrigger
-                value="overview"
-                className="text-base font-medium px-0 py-3 mr-8 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-                style={{
-                  background: "transparent",
-                  boxShadow: "none",
-                  borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
-                  zIndex: 10,
-                }}
-              >
-                Overview
-              </TabsTrigger>
-              <TabsTrigger
-                value="users"
-                className="text-base font-medium px-0 py-3 border-b-2 data-[state=active]:border-[#316be8] data-[state=active]:text-black data-[state=inactive]:border-transparent data-[state=inactive]:text-gray-500"
-                style={{
-                  background: "transparent",
-                  boxShadow: "none",
-                  borderRadius: 0,
-                  minWidth: 0,
-                  transition: "color 0.15s",
-                  zIndex: 10,
-                }}
-              >
-                Users
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          {/* Divider line under the tab row */}
-          <div
-            style={{
-              width: "100%",
-              height: 1,
-              background: "#e5e7eb",
-              marginTop: 0,
-              marginBottom: 0,
-            }}
-          />
-          <TabsContent value="overview" className="pt-8">
-            <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
-              {/* Details card */}
-              <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-w-[260px] max-w-[340px]">
-                <div className="font-semibold text-lg mb-4">Details</div>
-                <div className="mb-2">
-                  <div className="text-xs text-gray-500 font-medium mb-0.5">Name</div>
-                  <div className="text-base text-black">{role.name}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-gray-500 font-medium mb-0.5">Description</div>
-                  <div className="text-base text-black">{role.description}</div>
-                </div>
-              </div>
-              {/* Permissions card */}
-              <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col min-h-[160px]">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-semibold text-lg">Permissions</span>
-                  {role.system && (
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <Lock className="w-4 h-4 mr-1" />
-                      System roles cannot be modified
-                    </span>
-                  )}
-                </div>
-                <div>
-                  {renderPermissions(PERMISSIONS)}
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-          <TabsContent value="users" className="pt-2">
-            <div className="flex flex-col h-[calc(100vh-220px)] min-h-[320px] bg-white rounded-lg" style={{
-              borderBottom: "1px solid #e5e7eb",
-              borderTop: "none",
-              borderLeft: "none",
-              borderRight: "none",
-              boxShadow: "none",
-            }}>
-              {/* Search and table header */}
-              <div className="flex items-center px-6 py-3 border-b border-gray-200">
-                <input
-                  className="w-72 border border-gray-200 rounded px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-200 bg-gray-50"
-                  placeholder="Search..."
-                  value={search}
-                  onChange={e => {
-                    setSearch(e.target.value);
-                    setPage(1);
-                  }}
-                  aria-label="Search users"
-                />
-                <div className="flex-1" />
-              </div>
-              {/* Table body (scrollable) */}
-              <div className="flex-1 min-h-0 overflow-y-auto">
-                <table className="w-full text-base">
-                  <thead className="sticky top-0 z-10 bg-white">
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left font-medium px-6 py-3 cursor-pointer select-none" onClick={() => setSortAsc((v) => !v)}>
-                        <span className="inline-flex items-center gap-1">
-                          {sortAsc ? (
-                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                          ) : (
-                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                          )}
-                          Name
-                        </span>
-                      </th>
-                      <th className="text-left font-medium px-6 py-3">Email</th>
-                      <th className="text-left font-medium px-6 py-3">
-                        <span className="inline-flex items-center gap-1">
-                          Status
-                          <Info className="w-4 h-4 text-gray-400" />
-                        </span>
-                      </th>
-                      <th className="text-left font-medium px-6 py-3">Role</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paged.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="text-center py-8 text-gray-400">
-                          No users found.
-                        </td>
-                      </tr>
-                    )}
-                    {paged.map((user) => (
-                      <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50 transition">
-                        <td className="px-6 py-3 flex items-center gap-3">
-                          <Avatar className="w-8 h-8">
-                            {user.avatar ? (
-                              <AvatarImage src={user.avatar} alt={user.name} />
-                            ) : (
-                              <AvatarFallback>
-                                {getInitials(user.name)}
-                              </AvatarFallback>
-                            )}
-                          </Avatar>
-                          <span className="font-medium text-black">{user.name}</span>
-                        </td>
-                        <td className="px-6 py-3">{user.email}</td>
-                        <td className="px-6 py-3">
-                          <StatusBadge status={user.status} />
-                        </td>
-                        <td className="px-6 py-3">{user.role}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {/* Sticky Pagination */}
-              <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 flex items-center justify-between mt-2 flex-wrap gap-2 px-6 py-3" style={{ minHeight: 56 }}>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600">Rows per page</span>
-                  <select
-                    className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
-                    value={rowsPerPage}
-                    onChange={e => {
-                      setRowsPerPage(Number(e.target.value));
-                      setPage(1);
-                    }}
-                  >
-                    {[10, 25, 50, 100].map(n => (
-                      <option key={n} value={n}>{n}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="text-sm text-gray-600">
-                  {total === 0
-                    ? "0"
-                    : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    aria-label="Previous page"
-                    type="button"
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </button>
-                  <span className="text-sm text-black">{`Page ${page} / ${pageCount}`}</span>
-                  <button
-                    className="rounded-full text-black px-2 py-1 hover:bg-gray-100 disabled:opacity-50"
-                    disabled={page === pageCount || pageCount === 0}
-                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                    aria-label="Next page"
-                    type="button"
-                  >
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
       </div>
     </div>
   );

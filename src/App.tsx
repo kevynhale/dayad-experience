@@ -40,6 +40,8 @@ import { RecordingConfirmationModal } from "./components/RecordingConfirmationMo
 import { StopRecordingButton } from "./components/StopRecordingButton";
 import { RecordingCompleteToast } from "./components/RecordingCompleteToast";
 import LicenseDetail from './pages/LicenseDetail';
+import ResourceDetail from './pages/ResourceDetail';
+import RoleDetail from './pages/RoleDetail';
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -212,6 +214,8 @@ function AppInner() {
           <Route path="/app/*" element={<AppPage />} />
           <Route path="/goto-workspace" element={<GoToWorkspace />} />
           <Route path="/license-detail/:licenseName" element={<LicenseDetail />} />
+          <Route path="/resource-detail/:resourceName" element={<ResourceDetail />} />
+          <Route path="/role-detail/:roleName" element={<RoleDetail />} />
           <Route path="*" element={<AdminLayout />} />
         </Routes>
       </TooltipProvider>

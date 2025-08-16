@@ -284,7 +284,7 @@ export function DataCustomizationStep() {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold mb-2">User Configuration</h2>
+        <h2 className="text-xl font-semibold mb-2">User and Resource Configuration</h2>
         <p className="text-gray-600 mb-6">
           Define the resources and roles to be configured for the generated users.
         </p>
@@ -307,6 +307,9 @@ export function DataCustomizationStep() {
                         onCheckedChange={() => handleResourceToggle(resource)}
                       />
                       {resource}
+                      <Link to={`/resource-detail/${encodeURIComponent(resource)}`} className="ml-auto text-gray-400 hover:text-gray-600">
+                        <Info className="w-4 h-4" />
+                      </Link>
                     </Label>
                   ))}
                 </div>
@@ -341,6 +344,9 @@ export function DataCustomizationStep() {
                           disabled={disabled}
                         />
                         {role}
+                        <Link to={`/role-detail/${encodeURIComponent(role)}`} className="ml-auto text-gray-400 hover:text-gray-600">
+                          <Info className="w-4 h-4" />
+                        </Link>
                       </Label>
                     );
 
