@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Message } from "@/data/conversationModel";
 import {
   Tooltip,
