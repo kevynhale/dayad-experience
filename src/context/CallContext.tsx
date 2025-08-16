@@ -65,17 +65,6 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
   }, [callState, startTimer]);
 
-  // Simulate an incoming call for demonstration
-  useEffect(() => {
-    const simulationTimeout = setTimeout(() => {
-      if (callState === 'idle') {
-        receiveCall({ name: 'Kevyn Hale', number: '(801) 900-4621' });
-      }
-    }, 3000); // 3 seconds after app loads
-
-    return () => clearTimeout(simulationTimeout);
-  }, [callState]); // Rerun if call ends to simulate another one later
-
   useEffect(() => {
     return () => stopTimer();
   }, [stopTimer]);

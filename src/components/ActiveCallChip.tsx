@@ -36,7 +36,7 @@ export function ActiveCallChip() {
           <>
             <Phone className="w-4 h-4 mr-2" />
             <span className="font-semibold">{contact?.name}</span>
-            <span className="ml-auto text-sm opacity-80">Connecting...</span>
+            <span className="ml-auto text-sm">Connecting...</span>
           </>
         );
       case 'active':
