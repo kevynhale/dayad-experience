@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
-import AppInbox from "./app/Inbox";
 import AppMeetings from "./app/Meetings";
 import AppEngage from "./app/Engage";
 import AppContacts from "./app/Contacts";
@@ -115,7 +114,7 @@ const AppPage = () => (
                 <Route path="closed-conversations" element={<ClosedConversations />} />
                 <Route path="direct-chats" element={<DirectChats />} />
                 <Route path="team-chats" element={<TeamChats />} />
-                <Route path="*" element={<AppInbox />} />
+                <Route path="*" element={<Navigate to="all-inboxes" replace />} />
               </Route>
 
               <Route path="meetings/*" element={<AppMeetings />} />
