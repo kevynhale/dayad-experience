@@ -1,99 +1,246 @@
-import React, { useState } from "react";
-import { Phone } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Phone, Mic, PhoneOff, ArrowLeft, Settings2, Video, Plus, Pause, GripHorizontal, User, X, Check, ChevronDown } from "lucide-react";
+import { useCall } from "@/context/CallContext";
+import { useAccount } from "@/context/AccountContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+
+// Helper to get initials
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+// Helper to format timer
+function formatTime(seconds: number) {
+  const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const secs = (seconds % 60).toString().padStart(2, '0');
+  return `${mins}:${secs}`;
+}
 
 const DIALPAD = [
-  [
-    { main: "1", sub: "" },
-    { main: "2", sub: "ABC" },
-    { main: "3", sub: "DEF" },
-  ],
-  [
-    { main: "4", sub: "GHI" },
-    { main: "5", sub: "JKL" },
-    { main: "6", sub: "MNO" },
-  ],
-  [
-    { main: "7", sub: "PQRS" },
-    { main: "8", sub: "TUV" },
-    { main: "9", sub: "WXYZ" },
-  ],
-  [
-    { main: "*", sub: "" },
-    { main: "0", sub: "+" },
-    { main: "#", sub: "" },
-  ],
+  [{ main: "1", sub: "" }, { main: "2", sub: "ABC" }, { main: "3", sub: "DEF" }],
+  [{ main: "4", sub: "GHI" }, { main: "5", sub: "JKL" }, { main: "6", sub: "MNO" }],
+  [{ main: "7", sub: "PQRS" }, { main: "8", sub: "TUV" }, { main: "9", sub: "WXYZ" }],
+  [{ main: "*", sub: "" }, { main: "0", sub: "+" }, { main: "#", sub: "" }],
 ];
 
-const CALLING_FROM = "+1 438-700-6367";
+const CALLING_FROM_NUMBERS = [
+  { number: "(385) 273-1098", label: "Jive Test" },
+  { number: "(385) 243-1437", label: "" },
+];
 
-export default function Softphone() {
+// --- Sub-components for different views ---
+
+const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string }) => void }) => {
   const [input, setInput] = useState("");
+  const [selectedContact, setSelectedContact] = useState<{ name: string, number: string } | null>(null);
+  const { data } = useAccount();
+  const [callingFrom, setCallingFrom] = useState(CALLING_FROM_NUMBERS[0].number);
 
-  function handleDial(num: string) {
-    setInput((prev) => prev + num);
-  }
+  const searchResults = data.users.filter(u => 
+    u.name.toLowerCase().includes(input.toLowerCase()) || 
+    u.extension.includes(input)
+  ).slice(0, 6);
+
+  const handleDial = () => {
+    if (selectedContact) {
+      onDial(selectedContact);
+    } else if (input) {
+      onDial({ name: input, number: input });
+    }
+  };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-[#fafbfc]"
-      style={{ minWidth: 0, minHeight: 0 }}
-    >
-      <div
-        className="w-full max-w-xs mx-auto bg-white rounded-2xl shadow border border-gray-200 p-6"
-        style={{ minWidth: 320, maxWidth: 340 }}
-      >
-        <h2 className="text-xl font-bold mb-4">Dial</h2>
-        <input
-          className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-          placeholder="Enter a name or number"
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          style={{ fontSize: 16 }}
-        />
-        <div className="mb-4 text-sm text-gray-700 font-medium flex items-center gap-2">
-          <span>Calling from</span>
-          <button
-            className="font-semibold text-black px-1 py-0.5 rounded hover:bg-gray-100 flex items-center"
-            style={{ fontSize: 15 }}
-            type="button"
-            tabIndex={0}
-          >
-            {CALLING_FROM}
-            <svg width="16" height="16" fill="none" className="ml-1" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="#222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
+    <div className="flex flex-col h-full p-6">
+      <h2 className="text-xl font-bold mb-4">Dial</h2>
+      
+      {selectedContact ? (
+        <div className="flex items-center p-2 border rounded-lg mb-4">
+          <Avatar className="w-8 h-8 mr-2"><AvatarFallback className="bg-green-700 text-white">{getInitials(selectedContact.name)}</AvatarFallback></Avatar>
+          <div className="flex-1">
+            <div className="font-semibold">{selectedContact.name}</div>
+            <div className="text-sm text-gray-500">Other: {selectedContact.number}</div>
+          </div>
+          <button onClick={() => setSelectedContact(null)}><X className="w-4 h-4" /></button>
         </div>
-        <div className="flex flex-col items-center mb-4">
-          {DIALPAD.map((row, i) => (
-            <div key={i} className="flex w-full justify-between mb-1">
-              {row.map((btn, j) => (
-                <button
-                  key={btn.main}
-                  className="flex flex-col items-center justify-center w-16 h-12 rounded text-black font-bold text-xl hover:bg-gray-100 transition"
-                  style={{ minWidth: 0, minHeight: 0, fontWeight: 700 }}
-                  onClick={() => handleDial(btn.main)}
-                  type="button"
-                  tabIndex={0}
-                >
-                  <span>{btn.main}</span>
-                  {btn.sub && (
-                    <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>
-                  )}
+      ) : (
+        <div className="relative">
+          <input
+            className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-green-200"
+            placeholder="Enter a name or number"
+            value={input}
+            onChange={e => setInput(e.target.value)}
+          />
+          {input && searchResults.length > 0 && (
+            <div className="absolute top-full -mt-3 w-full bg-white border rounded-b-lg shadow-lg z-10">
+              <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
+              {searchResults.map(user => (
+                <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
+                  setSelectedContact({ name: user.name, number: user.extension });
+                  setInput("");
+                }}>
+                  <Avatar className="w-8 h-8"><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
+                  <div>
+                    <div className="font-medium">{user.name}</div>
+                    <div className="text-sm text-gray-500">{user.extension}</div>
+                  </div>
                 </button>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      <div className="mb-4 text-sm text-gray-700 font-medium flex items-center gap-2">
+        <span>Calling from</span>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className="font-semibold text-black px-2 py-1 rounded hover:bg-gray-100 flex items-center">
+              {callingFrom}
+              <ChevronDown className="w-4 h-4 ml-1" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-64 p-0">
+            <div className="p-2 text-sm text-gray-500">Phone number for outgoing calls</div>
+            {CALLING_FROM_NUMBERS.map(item => (
+              <button key={item.number} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => setCallingFrom(item.number)}>
+                <div className="w-5">{callingFrom === item.number && <Check className="w-4 h-4 text-green-600" />}</div>
+                <div>
+                  <div>{item.number}</div>
+                  {item.label && <div className="text-xs text-gray-500">{item.label}</div>}
+                </div>
+              </button>
+            ))}
+            <div className="border-t my-1" />
+            <button className="w-full text-left p-3 hover:bg-gray-100">Hide caller ID</button>
+            <button className="w-full text-left p-3 hover:bg-gray-100">Local dialing</button>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <div className="flex flex-col items-center mb-4">
+        {DIALPAD.map((row, i) => (
+          <div key={i} className="flex w-full justify-between mb-1">
+            {row.map((btn) => (
+              <button key={btn.main} className="flex flex-col items-center justify-center w-20 h-14 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => setInput(prev => prev + btn.main)}>
+                <span>{btn.main}</span>
+                {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col items-center mt-auto">
+        <button className="w-16 h-16 rounded-full bg-green-600 flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" onClick={handleDial} disabled={!input && !selectedContact}>
+          <Phone className="w-8 h-8" />
+        </button>
+        <span className="text-base text-gray-500 font-medium mt-1">Call</span>
+      </div>
+    </div>
+  );
+};
+
+const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => void }) => {
+  const { callState, contact, timer } = useCall();
+
+  const callControls = [
+    { label: "Mute", icon: Mic },
+    { label: "Transfer", icon: Phone },
+    { label: "Dialpad", icon: GripHorizontal },
+    { label: "Add", icon: Plus },
+    { label: "Hold", icon: Pause },
+    { label: "Park", icon: Phone },
+  ];
+
+  return (
+    <div className="flex flex-col h-full p-6 items-center">
+      <div className="w-full flex justify-start">
+        <button onClick={onBack}><ArrowLeft className="w-5 h-5" /></button>
+      </div>
+      <div className="flex-1 flex flex-col items-center justify-center">
+        <Avatar className="w-24 h-24 mb-4">
+          <AvatarFallback className="text-4xl bg-gray-200">{contact ? getInitials(contact.name) : '?'}</AvatarFallback>
+        </Avatar>
+        <h2 className="text-2xl font-bold">{contact?.name}</h2>
+        <p className="text-gray-500 mb-4">{contact?.number}</p>
+        <div className="px-4 py-1 bg-gray-100 rounded-full text-sm font-mono">
+          {callState === 'active' ? formatTime(timer) : '...'}
+        </div>
+        <div className="grid grid-cols-3 gap-x-8 gap-y-6 mt-8">
+          {callControls.map(control => (
+            <div key={control.label} className="flex flex-col items-center">
+              <button className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                <control.icon className="w-6 h-6" />
+              </button>
+              <span className="mt-1 text-sm">{control.label}</span>
+            </div>
           ))}
         </div>
-        <div className="flex flex-col items-center mt-2">
-          <button
-            className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center mb-1"
-            style={{ cursor: "not-allowed" }}
-            disabled
-            type="button"
-            tabIndex={-1}
-          >
-            <Phone className="w-6 h-6 text-gray-400" />
-          </button>
-          <span className="text-base text-gray-500 font-medium">Call</span>
+      </div>
+      <div className="flex flex-col items-center">
+        <button className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center text-white" onClick={onHangup}>
+          <PhoneOff className="w-8 h-8" />
+        </button>
+        <span className="text-base text-gray-500 font-medium mt-1">Hang up</span>
+      </div>
+    </div>
+  );
+};
+
+export default function Softphone() {
+  const { callState, contact, timer, startCall, endCall } = useCall();
+  const [view, setView] = useState<'dial' | 'call'>('dial');
+
+  useEffect(() => {
+    if (callState === 'connecting' || callState === 'active') {
+      setView('call');
+    } else {
+      setView('dial');
+    }
+  }, [callState]);
+
+  const handleDial = (contactToCall: { name: string, number: string }) => {
+    startCall(contactToCall);
+  };
+
+  const handleHangup = () => {
+    endCall();
+  };
+
+  const renderActiveCallBar = () => {
+    if (callState !== 'active' && callState !== 'connecting') return null;
+    return (
+      <button className="w-full bg-green-600 text-white px-4 py-2 flex items-center justify-between" onClick={() => setView('call')}>
+        <div className="flex items-center gap-2">
+          <Phone className="w-4 h-4" />
+          <span className="font-semibold">{contact?.name}</span>
+        </div>
+        <span className="font-mono text-sm">{callState === 'active' ? formatTime(timer) : 'Connecting'}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#fafbfc]">
+      <div className="w-full max-w-xs mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden" style={{ height: '640px' }}>
+        <div className="flex items-center justify-between p-2 border-b">
+          <div className="flex items-center gap-2">
+            <button className="p-1"><Video className="w-5 h-5" /></button>
+            <button className="p-1"><User className="w-5 h-5" /></button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="p-1"><Settings2 className="w-5 h-5" /></button>
+          </div>
+        </div>
+        {renderActiveCallBar()}
+        <div className="flex-1">
+          {view === 'dial' ? <DialView onDial={handleDial} /> : <CallView onHangup={handleHangup} onBack={() => setView('dial')} />}
         </div>
       </div>
     </div>
