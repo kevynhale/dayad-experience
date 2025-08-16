@@ -1,6 +1,7 @@
 import { Faker, en, es, pt_BR, fr, de } from "@faker-js/faker";
 import i18n from "@/i18n";
 import { CustomizationConfig, initialCustomizationConfig } from "@/context/DataCustomizationContext";
+import { Product } from "@/components/ProductLabel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -77,10 +78,42 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     role: faker.helpers.arrayElement(rolesData.map(r => r.name)),
     userGroups: [],
     products: [],
-    capabilities: [],
-    extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
+    capabilities: [] as Product[],
+    extension: "",
     avatar: faker.image.avatar(),
   }));
+
+  // Assign capabilities based on config
+  const { addons } = config;
+  const availableCapabilities: Product[] = [];
+  if (addons.phone) availableCapabilities.push("Phone");
+  if (addons.customerEngagementTier === 'standard') availableCapabilities.push("Customer Engagement Standard");
+  if (addons.customerEngagementTier === 'pro') availableCapabilities.push("Customer Engagement Pro");
+  if (addons.customerEngagementTier === 'contactCenter') availableCapabilities.push("Contact Center Complete");
+  if (addons.meetings) availableCapabilities.push("Meetings");
+  if (addons.webinars) availableCapabilities.push("GoTo Webinar");
+  if (addons.attendantConsole) availableCapabilities.push("Attendant Console");
+
+  users.forEach(user => {
+    if (user.id === CURRENT_USER_ID) {
+      user.capabilities = [...availableCapabilities];
+    } else {
+      const userCapabilities: Product[] = [];
+      if (addons.phone && faker.datatype.boolean()) {
+        userCapabilities.push("Phone");
+        availableCapabilities.forEach(cap => {
+          if (cap !== "Phone" && faker.datatype.boolean(0.5)) {
+            userCapabilities.push(cap);
+          }
+        });
+      }
+      user.capabilities = userCapabilities;
+    }
+
+    if (user.capabilities.includes("Phone")) {
+      user.extension = faker.number.int({ min: 1000, max: 9999 }).toString();
+    }
+  });
 
   const userGroups = groupNames.map((name, i) => ({
     id: i + 1,
@@ -90,32 +123,23 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     managers: [],
   }));
 
-  const extensions = Array.from({ length: faker.number.int({ min: 20, max: 40 }) }).map((_, i) => ({
+  const extensions = users
+    .filter(u => u.extension)
+    .map(u => ({
+      extension: u.extension,
+      name: u.name,
+      type: "Direct extension",
+      omitFromDirectory: faker.datatype.boolean(),
+    }));
+
+  const dialPlans = Array.from({ length: faker.number.int({ min: 10, max: 20 }) }).map(() => ({
     extension: faker.number.int({ min: 1000, max: 9999 }).toString(),
     name: faker.company.name(),
-    type: faker.helpers.arrayElement(["Direct extension", "Dial plan", "Ring group"]),
+    type: "Dial plan",
     omitFromDirectory: faker.datatype.boolean(),
+    assignedPhoneNumbers: [],
+    callVolume: faker.number.int({ min: 0, max: 100 }),
   }));
-
-  const currentUserExtension = users.find(u => u.id === CURRENT_USER_ID)?.extension;
-  if (currentUserExtension) {
-      if (!extensions.some(ext => ext.extension === currentUserExtension && ext.type === "Direct extension")) {
-          extensions.push({
-              extension: currentUserExtension,
-              name: users.find(u => u.id === CURRENT_USER_ID)?.name || 'Current User',
-              type: "Direct extension",
-              omitFromDirectory: false,
-          });
-      }
-  }
-
-  const dialPlans = extensions
-    .filter((ext) => ext.type === "Dial plan")
-    .map((ext) => ({
-      ...ext,
-      assignedPhoneNumbers: [],
-      callVolume: faker.number.int({ min: 0, max: 100 }),
-    }));
 
   const roles = rolesData;
 
@@ -164,6 +188,8 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   const phoneNumbersPool = [...phoneNumbers].sort(() => Math.random() - 0.5);
   let phoneIdx = 0;
 
+  const usersWithCE = users.filter(u => u.capabilities.some(c => c.includes('Customer Engagement') || c.includes('Contact Center')));
+
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
     let name = "";
     do {
@@ -171,8 +197,8 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     } while (usedNames.has(name));
     usedNames.add(name);
 
-    const teamSize = faker.number.int({ min: inboxConfig.userRange?.min || 2, max: Math.min(inboxConfig.userRange?.max || 8, users.length) });
-    const teamUsers = faker.helpers.shuffle(users).slice(0, teamSize);
+    const teamSize = faker.number.int({ min: inboxConfig.userRange?.min || 2, max: Math.min(inboxConfig.userRange?.max || 8, usersWithCE.length) });
+    const teamUsers = faker.helpers.shuffle(usersWithCE).slice(0, teamSize);
     const team = teamUsers.map((user) => ({
       ...user,
       initials: getInitials(user.name),

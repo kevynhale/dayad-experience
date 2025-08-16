@@ -134,127 +134,129 @@ export default function Products() {
   const phoneUsers = phoneCapability ? data.users.length : 0;
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      {showBanner && (
-        <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-6 relative" role="status" aria-live="polite">
-          <Info className="w-5 h-5 text-black flex-shrink-0" />
-          <div className="text-sm text-gray-900 flex-1">
-            <a href="#" className="underline font-medium text-black">Resolve</a> is managed from another account.
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowBanner(false)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-200 focus:outline-none"
-            aria-label="Close"
-          >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="black" strokeWidth="2" strokeLinecap="round" /></svg>
-          </button>
-        </div>
-      )}
-
-      <h1 className="text-3xl font-bold mb-8">Your products</h1>
-
-      <div className="mb-10">
-        <h2 className="text-xl font-semibold mb-6">GoTo Connect Summary</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
-          {SUMMARY.map((item) => (
-            <div key={item.label} className="flex flex-col items-start">
-              <span className="text-3xl font-bold text-black">{item.value}</span>
-              <span className="text-base text-gray-700 font-medium">{item.label}</span>
-              {item.sub && (
-                <span className="text-xs text-gray-500 font-normal mt-1" style={{ fontWeight: 400 }}>
-                  {(item.sub as string[]).map((s, idx) => (
-                    <div key={idx}>{s}</div>
-                  ))}
-                </span>
-              )}
+    <div className="h-full overflow-y-auto p-8">
+      <div className="max-w-6xl mx-auto">
+        {showBanner && (
+          <div className="flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-6 relative" role="status" aria-live="polite">
+            <Info className="w-5 h-5 text-black flex-shrink-0" />
+            <div className="text-sm text-gray-900 flex-1">
+              <a href="#" className="underline font-medium text-black">Resolve</a> is managed from another account.
             </div>
-          ))}
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setShowBanner(false)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-200 focus:outline-none"
+              aria-label="Close"
+            >
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="black" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          </div>
+        )}
 
-      <div className="mb-10">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Name</th>
-              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Licenses</th>
-              <th className="text-left font-semibold text-xs py-4 px-6 bg-white text-gray-500">Capabilities</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="py-4 px-6 align-top min-w-[220px]">
-                <div className="flex flex-col">
-                  <span className="text-base text-black">{draftConfig.licenseName}</span>
-                  <span className="text-gray-500 text-sm">Unified phone and meeting software.</span>
-                </div>
-              </td>
-              <td className="py-4 px-6 align-top min-w-[180px]">
-                <LicenseBar used={phoneUsers} total={data.users.length} />
-              </td>
-              <td className="py-4 px-6 align-top min-w-[180px]">
-                <div className="flex items-center gap-2">
-                  {capabilities.map(c => {
-                    const details = productDetails[c];
-                    const Icon = details.icon;
-                    return (
-                      <span key={c} className="inline-flex items-center justify-center rounded w-6 h-6" style={{ backgroundColor: details.color }}>
-                        <Icon className="w-4 h-4 text-white" />
-                      </span>
-                    );
-                  })}
-                  <button onClick={() => setExpanded(!expanded)} className="ml-2">
-                    {expanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
-                  </button>
-                </div>
-              </td>
-            </tr>
-            {expanded && (
-              <tr>
-                <td colSpan={3} className="px-6 pb-4">
-                  <div className="pl-10">
-                    {capabilities.map(c => (
-                      <div key={c} className="flex items-center justify-between py-2">
-                        <ProductLabel product={c} inUseCount={c === 'Phone' ? phoneUsers : 0} />
-                      </div>
+        <h1 className="text-3xl font-bold mb-8">Your products</h1>
+
+        <div className="mb-10">
+          <h2 className="text-xl font-semibold mb-6">GoTo Connect Summary</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
+            {SUMMARY.map((item) => (
+              <div key={item.label} className="flex flex-col items-start">
+                <span className="text-3xl font-bold text-black">{item.value}</span>
+                <span className="text-base text-gray-700 font-medium">{item.label}</span>
+                {item.sub && (
+                  <span className="text-xs text-gray-500 font-normal mt-1" style={{ fontWeight: 400 }}>
+                    {(item.sub as string[]).map((s, idx) => (
+                      <div key={idx}>{s}</div>
                     ))}
-                    {addonList.length > 0 && (
-                      <>
-                        <div className="text-sm font-semibold my-2">Add-ons</div>
-                        <div className="flex flex-wrap gap-4">
-                          {addonList.map(addon => (
-                            <div key={addon} className="bg-gray-50 p-3 rounded-md">
-                              <ProductLabel product={addon} />
-                            </div>
-                          ))}
-                        </div>
-                      </>
-                    )}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mb-10">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Name</th>
+                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Licenses</th>
+                <th className="text-left font-semibold py-4 px-6 bg-white text-gray-500" style={{ fontSize: '12px' }}>Capabilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="py-4 px-6 align-top min-w-[220px]">
+                  <div className="flex flex-col">
+                    <span className="text-base text-black">{draftConfig.licenseName}</span>
+                    <span className="text-gray-500 text-sm">Unified phone and meeting software.</span>
+                  </div>
+                </td>
+                <td className="py-4 px-6 align-top min-w-[180px]">
+                  <LicenseBar used={phoneUsers} total={data.users.length} />
+                </td>
+                <td className="py-4 px-6 align-top min-w-[180px]">
+                  <div className="flex items-center gap-2">
+                    {capabilities.map(c => {
+                      const details = productDetails[c];
+                      const Icon = details.icon;
+                      return (
+                        <span key={c} className="inline-flex items-center justify-center rounded w-6 h-6" style={{ backgroundColor: details.color }}>
+                          <Icon className="w-4 h-4 text-white" />
+                        </span>
+                      );
+                    })}
+                    <button onClick={() => setExpanded(!expanded)} className="ml-2">
+                      {expanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
+                    </button>
                   </div>
                 </td>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              {expanded && (
+                <tr>
+                  <td colSpan={3} className="px-6 pb-4">
+                    <div className="pl-10">
+                      {capabilities.map(c => (
+                        <div key={c} className="flex items-center justify-between py-2">
+                          <ProductLabel product={c} inUseCount={c === 'Phone' ? phoneUsers : 0} />
+                        </div>
+                      ))}
+                      {addonList.length > 0 && (
+                        <>
+                          <div className="text-sm font-semibold my-2">Add-ons</div>
+                          <div className="flex flex-wrap gap-4">
+                            {addonList.map(addon => (
+                              <div key={addon} className="bg-gray-50 p-3 rounded-md">
+                                <ProductLabel product={addon} />
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      <div className="bg-gray-50 border border-gray-200 rounded-lg px-8 py-8 flex flex-col items-center text-center">
-        <div className="text-2xl font-bold mb-2">
-          Boost your products with add-ons!{" "}
-          <Badge className="ml-2 bg-yellow-300 text-black font-bold px-2 py-1 rounded text-xs align-middle" variant="secondary">
-            Updated
-          </Badge>
+        <div className="bg-gray-50 border border-gray-200 rounded-lg px-8 py-8 flex flex-col items-center text-center">
+          <div className="text-2xl font-bold mb-2">
+            Boost your products with add-ons!{" "}
+            <Badge className="ml-2 bg-yellow-300 text-black font-bold px-2 py-1 rounded text-xs align-middle" variant="secondary">
+              Updated
+            </Badge>
+          </div>
+          <div className="text-base text-gray-800 mb-6">
+            Explore powerful features <span className="font-semibold">included in your current plan</span> or browse new add-ons.
+          </div>
+          <Button
+            className="bg-black text-white hover:bg-gray-900 rounded px-6 py-2 text-base font-semibold"
+            onClick={() => navigate("/addons")}
+          >
+            Add-ons
+          </Button>
         </div>
-        <div className="text-base text-gray-800 mb-6">
-          Explore powerful features <span className="font-semibold">included in your current plan</span> or browse new add-ons.
-        </div>
-        <Button
-          className="bg-black text-white hover:bg-gray-900 rounded px-6 py-2 text-base font-semibold"
-          onClick={() => navigate("/addons")}
-        >
-          Add-ons
-        </Button>
       </div>
     </div>
   );
