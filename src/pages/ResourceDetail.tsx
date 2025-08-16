@@ -13,16 +13,39 @@ export default function ResourceDetail() {
   const { resourceName: encodedResourceName } = useParams<{ resourceName: string }>();
   const resourceName = decodeURIComponent(encodedResourceName || '');
   const navigate = useNavigate();
-  const { resourceConfig, setResourceConfig } = useDataCustomization();
+  const { draftConfig, setDraftConfig } = useDataCustomization();
 
-  const config = resourceConfig[resourceName];
+  const config = draftConfig.resourceConfig[resourceName];
+
+  const handleRangeChange = (rangeKey: 'userRange' | 'channelRange', bound: 'min' | 'max', value: string) => {
+    const num = parseInt(value, 10);
+    if (!isNaN(num) && num >= 0) {
+      setDraftConfig(prev => {
+        const resourceConf = prev.resourceConfig[resourceName] || {};
+        const range = resourceConf[rangeKey] || { min: 0, max: 0 };
+        return {
+          ...prev,
+          resourceConfig: {
+            ...prev.resourceConfig,
+            [resourceName]: {
+              ...resourceConf,
+              [rangeKey]: { ...range, [bound]: num }
+            }
+          }
+        };
+      });
+    }
+  };
 
   const handleInboxRangeChange = (key: 'min' | 'max', value: string) => {
     const num = parseInt(value, 10);
     if (!isNaN(num) && num >= 0) {
-      setResourceConfig(prev => ({
+      setDraftConfig(prev => ({
         ...prev,
-        [resourceName]: { ...prev[resourceName], [key]: num }
+        resourceConfig: {
+          ...prev.resourceConfig,
+          [resourceName]: { ...prev.resourceConfig[resourceName], [key]: num }
+        }
       }));
     }
   };
@@ -42,26 +65,68 @@ export default function ResourceDetail() {
               Enable resource for account
             </Label>
             {resourceName === 'Inbox' && (
-              <div className="pl-6 mt-2 space-y-2 text-sm">
-                <Label className="text-xs text-gray-500">Number of inboxes to create</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    className="w-20 h-8"
-                    placeholder="Min"
-                    value={config.min || ''}
-                    onChange={(e) => handleInboxRangeChange('min', e.target.value)}
-                  />
-                  <span>-</span>
-                  <Input
-                    type="number"
-                    className="w-20 h-8"
-                    placeholder="Max"
-                    value={config.max || ''}
-                    onChange={(e) => handleInboxRangeChange('max', e.target.value)}
-                  />
+              <>
+                <div className="pl-6 mt-2 space-y-2 text-sm">
+                  <Label className="text-xs text-gray-500">Number of inboxes to create</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Min"
+                      value={config.min || ''}
+                      onChange={(e) => handleInboxRangeChange('min', e.target.value)}
+                    />
+                    <span>-</span>
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Max"
+                      value={config.max || ''}
+                      onChange={(e) => handleInboxRangeChange('max', e.target.value)}
+                    />
+                  </div>
                 </div>
-              </div>
+                <div className="pl-6 mt-2 space-y-2 text-sm">
+                  <Label className="text-xs text-gray-500">Users assigned per inbox</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Min"
+                      value={config.userRange?.min || ''}
+                      onChange={(e) => handleRangeChange('userRange', 'min', e.target.value)}
+                    />
+                    <span>-</span>
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Max"
+                      value={config.userRange?.max || ''}
+                      onChange={(e) => handleRangeChange('userRange', 'max', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="pl-6 mt-2 space-y-2 text-sm">
+                  <Label className="text-xs text-gray-500">Channels assigned per inbox</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Min"
+                      value={config.channelRange?.min || ''}
+                      onChange={(e) => handleRangeChange('channelRange', 'min', e.target.value)}
+                    />
+                    <span>-</span>
+                    <Input
+                      type="number"
+                      className="w-20 h-8"
+                      placeholder="Max"
+                      value={config.channelRange?.max || ''}
+                      onChange={(e) => handleRangeChange('channelRange', 'max', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </section>
@@ -71,7 +136,13 @@ export default function ResourceDetail() {
             <Label className="flex items-center gap-2">
               <Checkbox
                 checked={config.userConfig}
-                onCheckedChange={(checked) => setResourceConfig(prev => ({ ...prev, [resourceName]: { ...prev[resourceName], userConfig: Boolean(checked) } }))}
+                onCheckedChange={(checked) => setDraftConfig(prev => ({
+                  ...prev,
+                  resourceConfig: {
+                    ...prev.resourceConfig,
+                    [resourceName]: { ...prev.resourceConfig[resourceName], userConfig: Boolean(checked) }
+                  }
+                }))}
               />
               Configure for selected user
             </Label>

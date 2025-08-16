@@ -1,34 +1,76 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
+export const ALL_RESOURCES = ['Inbox', 'Shared Voicemail Box', 'Ring Group', 'Call Queue', 'Meetings'];
+export const ALL_ROLES = ['Super Admin', 'Admin', 'CC Admin', 'Agent', 'Supervisor', 'Employee', 'Manager'];
 
-const initialResourceConfig = ALL_RESOURCES.reduce((acc, resource) => {
-  const config: { enabled: boolean; userConfig: boolean; min?: number; max?: number } = {
+export type ResourceSettings = {
+  enabled: boolean;
+  userConfig: boolean;
+  min?: number;
+  max?: number;
+  userRange?: { min: number; max: number };
+  channelRange?: { min: number; max: number };
+};
+
+export type ResourceConfig = Record<string, ResourceSettings>;
+
+export type CustomizationConfig = {
+  license: 'GTC Standard' | 'CCaaS';
+  customerEngagementEnabled: boolean;
+  customerEngagement: 'Standard' | 'CX' | 'Automotive';
+  addons: {
+    advancedAnalytics: boolean;
+    aiReceptionist: boolean;
+    integrationsBundle: boolean;
+    webinars: boolean;
+    meetings: boolean;
+  };
+  resourceConfig: ResourceConfig;
+  selectedRoles: string[];
+};
+
+export const initialResourceConfig: ResourceConfig = ALL_RESOURCES.reduce((acc, resource) => {
+  const config: ResourceSettings = {
     enabled: true,
     userConfig: true,
   };
   if (resource === 'Inbox') {
     config.min = 3;
     config.max = 7;
+    config.userRange = { min: 2, max: 8 };
+    config.channelRange = { min: 0, max: 2 };
   }
   acc[resource] = config;
   return acc;
-}, {} as Record<string, { enabled: boolean; userConfig: boolean; min?: number; max?: number }>);
+}, {} as ResourceConfig);
 
-type ResourceConfig = typeof initialResourceConfig;
+export const initialCustomizationConfig: CustomizationConfig = {
+  license: 'CCaaS',
+  customerEngagementEnabled: true,
+  customerEngagement: 'CX',
+  addons: {
+    advancedAnalytics: true,
+    aiReceptionist: true,
+    integrationsBundle: true,
+    webinars: true,
+    meetings: true,
+  },
+  resourceConfig: initialResourceConfig,
+  selectedRoles: ALL_ROLES,
+};
 
 type DataCustomizationContextType = {
-  resourceConfig: ResourceConfig;
-  setResourceConfig: React.Dispatch<React.SetStateAction<ResourceConfig>>;
+  draftConfig: CustomizationConfig;
+  setDraftConfig: React.Dispatch<React.SetStateAction<CustomizationConfig>>;
 };
 
 const DataCustomizationContext = createContext<DataCustomizationContextType | undefined>(undefined);
 
 export function DataCustomizationProvider({ children }: { children: ReactNode }) {
-  const [resourceConfig, setResourceConfig] = useState<ResourceConfig>(initialResourceConfig);
+  const [draftConfig, setDraftConfig] = useState<CustomizationConfig>(initialCustomizationConfig);
 
   return (
-    <DataCustomizationContext.Provider value={{ resourceConfig, setResourceConfig }}>
+    <DataCustomizationContext.Provider value={{ draftConfig, setDraftConfig }}>
       {children}
     </DataCustomizationContext.Provider>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,9 @@ import { AiSetupStep } from '@/components/workspace/AiSetupStep';
 import { DataCustomizationStep } from '@/components/workspace/DataCustomizationStep';
 import { DataEnginesStep } from '@/components/workspace/DataEnginesStep';
 import { PrototypeReplayStep } from '@/components/workspace/PrototypeReplayStep';
+import { useDataCustomization, initialCustomizationConfig } from '@/context/DataCustomizationContext';
+import { useAccount } from '@/context/AccountContext';
+import { showSuccess } from '@/utils/toast';
 
 const STEPS = [
   { id: 'ai', title: 'AI Setup' },
@@ -27,16 +30,26 @@ export default function GoToWorkspace() {
   const [currentStep, setCurrentStep] = useState(0);
   const [engineSettingsDirty, setEngineSettingsDirty] = useState(false);
   const dataEnginesStepRef = useRef<{ handleSave: () => void }>(null);
+  const { draftConfig, setDraftConfig } = useDataCustomization();
+  const { resetAccountDataWithConfig } = useAccount();
+
+  const [initialConfig, setInitialConfig] = useState(draftConfig);
+
+  const isDirty = useMemo(() => {
+    return JSON.stringify(draftConfig) !== JSON.stringify(initialConfig) || engineSettingsDirty;
+  }, [draftConfig, initialConfig, engineSettingsDirty]);
 
   const handleSave = () => {
     if (STEPS[currentStep].id === 'engines' && dataEnginesStepRef.current) {
       dataEnginesStepRef.current.handleSave();
     }
+    resetAccountDataWithConfig(draftConfig);
+    setInitialConfig(draftConfig);
+    showSuccess("Settings saved and data regenerated!");
   };
 
   const handleDiscard = () => {
-    // This would ideally reset the state in the child component.
-    // For now, we can just reset the dirty flag.
+    setDraftConfig(initialConfig);
     setEngineSettingsDirty(false);
   };
 
@@ -88,7 +101,7 @@ export default function GoToWorkspace() {
           {renderStepContent()}
         </main>
 
-        {STEPS[currentStep].id === 'engines' && engineSettingsDirty && (
+        {isDirty && (
           <footer className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0 h-[89px]">
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={handleDiscard}>Discard</Button>
