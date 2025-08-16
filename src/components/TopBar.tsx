@@ -1,29 +1,20 @@
 import { GoToLogo } from "@/components/GoToLogo";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   ChevronDown,
+  ChevronUp,
+  Search,
+  X,
+  Database,
+  Circle,
+  Download as DownloadIcon,
   Rocket,
   ShoppingCart,
   Bell,
   HelpCircle,
-  Grid,
-  UserCircle2,
-  PlusSquare,
-  LogOut,
-  ExternalLink,
   ChevronRight,
-  Moon,
-  User as UserIcon,
-  Check,
-  Sun,
-  Laptop2,
-  Search,
-  Circle,
-  Download as DownloadIcon,
+  ExternalLink,
 } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { Link, useNavigate } from "react-router-dom";
@@ -31,52 +22,7 @@ import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { useSessionRecording } from "@/context/SessionRecordingContext";
 import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
-
-const pbxOptions = [
-  "Search PBXs",
-  "PBX 1",
-  "PBX 2",
-  "PBX 3",
-];
-
-const THEME_OPTIONS = [
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "Auto (syncs with OS settings)", value: "auto" },
-];
-
-function setHtmlTheme(theme: "light" | "dark" | "auto") {
-  const root = document.documentElement;
-  if (theme === "dark") {
-    root.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  } else if (theme === "light") {
-    root.classList.remove("dark");
-    localStorage.setItem("theme", "light");
-  } else {
-    // auto: follow OS
-    localStorage.setItem("theme", "auto");
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }
-}
-
-function getInitialTheme(): "light" | "dark" | "auto" {
-  if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark" || stored === "light" || stored === "auto") return stored;
-  return "light";
-}
-
-type TopBarProps = {
-  setupOpen: boolean;
-  setSetupOpen: (open: boolean) => void;
-  onOpenPanel: (mode: "setup" | "cart" | "notifications" | "help") => void;
-  onOpenGoPilotPanel: () => void;
-};
+import { Button } from "./ui/button";
 
 function ProfileDropdown({
   open,
@@ -93,7 +39,6 @@ function ProfileDropdown({
 }) {
   const navigate = useNavigate();
   const { isRecording, startRecording, stopRecording, recordedSessions } = useSessionRecording();
-  // Position dropdown under avatar
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
 
   React.useLayoutEffect(() => {
@@ -139,7 +84,6 @@ function ProfileDropdown({
       tabIndex={-1}
       role="menu"
     >
-      {/* User info */}
       <div className="flex flex-col items-center pt-4 pb-1 px-4">
         <div className="relative">
           <img
@@ -147,7 +91,6 @@ function ProfileDropdown({
             alt={user.name}
             className="w-11 h-11 rounded-full object-cover border border-gray-200"
           />
-          {/* Online dot */}
           <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-white rounded-full flex items-center justify-center">
             <span className="w-1.5 h-1.5 bg-green-500 rounded-full border-2 border-white" />
           </span>
@@ -155,7 +98,6 @@ function ProfileDropdown({
         <div className="mt-1 text-base font-semibold text-black">{user.name}</div>
         <div className="text-xs text-gray-600 mb-1">Available</div>
       </div>
-      {/* Set status */}
       <button
         className="flex items-center justify-between w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
         style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
@@ -166,7 +108,6 @@ function ProfileDropdown({
         <ChevronRight className="w-4 h-4 text-gray-400" />
       </button>
       <div className="border-t border-gray-200" />
-      {/* Account section */}
       <div className="px-4 pt-2 pb-1">
         <div className="text-[10px] font-semibold text-gray-500 mb-1">Account</div>
         <button
@@ -180,7 +121,6 @@ function ProfileDropdown({
         </button>
       </div>
       <div className="border-t border-gray-200" />
-      {/* Menu items */}
       <div className="flex flex-col px-0 py-0">
         <button
           className="flex items-center w-full px-5 py-3 text-base text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23272c] transition group"
@@ -267,7 +207,6 @@ function ProfileDropdown({
         </button>
       </div>
       <div className="border-t border-gray-200" />
-      {/* Sign out */}
       <button
         className="flex items-center w-full px-4 py-2 text-sm text-black hover:bg-gray-100 transition-colors"
         style={{ background: "none", border: "none", outline: "none", cursor: "pointer" }}
@@ -277,7 +216,6 @@ function ProfileDropdown({
         <span className="flex-1 text-left">Sign out</span>
       </button>
       <div className="border-t border-gray-200" />
-      {/* Version info */}
       <div className="px-4 py-2 text-[10px] text-gray-500 font-semibold">
         GoTo 0.679.3
         <div className="font-normal text-gray-400">Agent state sync enabled</div>
@@ -286,7 +224,12 @@ function ProfileDropdown({
   );
 }
 
-export function AppTopBar() {
+export function TopBar({
+  setupOpen,
+  setSetupOpen,
+  onOpenPanel,
+  onOpenGoPilotPanel,
+}: TopBarProps) {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const { currentUser } = useUser();
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
@@ -298,7 +241,6 @@ export function AppTopBar() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (accountBtnRef.current && !accountBtnRef.current.contains(event.target as Node)) {
@@ -326,7 +268,7 @@ export function AppTopBar() {
   const btnBg = hover || accountDropdownOpen ? "bg-gray-100" : "bg-white";
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 flex items-center h-[46px] px-4" style={{ minHeight: 46, height: 46 }}>
+    <header className="w-full bg-white border-b border-gray-200 flex items-center h-14 px-4" style={{ minHeight: 56, height: 56 }}>
       <GoToLogo width="64" />
       <div className="mx-4 h-8 border-l border-gray-300" />
       <div className="relative">
@@ -400,30 +342,37 @@ export function AppTopBar() {
         </div>
       </div>
       <div className="flex items-center gap-4 ml-2">
-        <div className="flex justify-end items-center" style={{ width: 180, height: 32 }}>
-          <ActiveCallChip />
+        <Button
+          variant="ghost"
+          className="flex items-center gap-2 text-black font-medium"
+          onClick={() => onOpenPanel("setup")}
+        >
+          <Rocket className="w-5 h-5" />
+          Setup
+        </Button>
+        <div className="flex items-center gap-1">
+          <button className="p-1 rounded hover:bg-gray-100" aria-label="Cart" onClick={() => onOpenPanel("cart")}>
+            <ShoppingCart className="w-5 h-5 text-black" />
+          </button>
+          <button className="p-1 rounded hover:bg-gray-100 relative" aria-label="Notifications" onClick={() => onOpenPanel("notifications")}>
+            <Bell className="w-5 h-5 text-black" />
+            <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
+          </button>
+          <button className="p-1 rounded hover:bg-gray-100" aria-label="Help" onClick={() => onOpenPanel("help")}>
+            <HelpCircle className="w-5 h-5 text-black" />
+          </button>
         </div>
-        <button className="p-1 rounded hover:bg-gray-100" aria-label="Calendar">
-          <Calendar className="w-4 h-4 text-black" />
-        </button>
-        <button className="p-1 rounded hover:bg-gray-100" aria-label="Help">
-          <HelpCircle className="w-4 h-4 text-black" />
-        </button>
-        <button className="p-1 rounded hover:bg-gray-100 relative" aria-label="Notifications">
-          <MapPin className="w-4 h-4 text-black" />
-          <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-        </button>
         <div className="relative" ref={avatarRef}>
           <img
             src={user.avatar}
             alt={user.name}
-            className="w-7 h-7 rounded-full object-cover border border-gray-200 cursor-pointer"
+            className="w-8 h-8 rounded-full object-cover border border-gray-200 cursor-pointer"
             onClick={() => setProfileDropdownOpen((v) => !v)}
             aria-label="Open profile menu"
             tabIndex={0}
             style={{ outline: "none" }}
           />
-          <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border-2 border-white rounded-full" />
+          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full" />
           <ProfileDropdown
             open={profileDropdownOpen}
             anchorRef={avatarRef}
