@@ -272,7 +272,9 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     inboxes.forEach(inbox => {
       if (faker.datatype.boolean(0.4)) {
         const randomAssistant = faker.helpers.arrayElement(chatAssistants);
-        inbox.settings.chatAssistant.assistantId = randomAssistant.id;
+        if (inbox.settings && inbox.settings.chatAssistant) {
+          inbox.settings.chatAssistant.assistantId = randomAssistant.id;
+        }
       }
     });
   }
