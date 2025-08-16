@@ -7,6 +7,8 @@ import { AI_PERSONA_PROMPT, APP_CONTEXT_PROMPT } from '@/lib/aiPrompts';
 import { DETAILED_APP_CONTEXT } from '@/lib/aiDataModels';
 import { getAiChatCompletion, AiApiSettings } from '@/lib/aiApi';
 import { showError } from '@/utils/toast';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 type Message = {
   sender: 'user' | 'ai';
@@ -173,7 +175,9 @@ export function AiRefinementPanel({ field, initialValue, onClose, onApply }: AiR
               </Avatar>
             )}
             <div className={`p-3 rounded-lg max-w-xs md:max-w-sm ${msg.sender === 'user' ? 'bg-gray-100' : 'bg-purple-50'}`}>
-              <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
+              <div className="prose prose-sm max-w-none">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+              </div>
             </div>
           </div>
         ))}
