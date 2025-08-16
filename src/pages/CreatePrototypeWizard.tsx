@@ -172,8 +172,11 @@ function AiChat({ onGenerate, onSkip }: { onGenerate: (messages: Message[]) => v
           </Button>
         </div>
         <div className="flex justify-between items-center">
-          <Button variant="ghost" onClick={onSkip}>Skip to Form</Button>
-          <Button onClick={() => onGenerate(messages)} disabled={messages.length <= 1}>Generate Proposal from Chat</Button>
+          <Button variant="ghost" onClick={onSkip}>Skip</Button>
+          <Button onClick={() => onGenerate(messages)} disabled={messages.length <= 1}>
+            Generate Form
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
         </div>
       </div>
     </div>
