@@ -238,11 +238,29 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
       }
   }
 
+  const customFields = generateCustomFields(faker);
+
   const generateContacts = (count: number, type: 'Shared' | 'Company'): Contact[] => {
     return Array.from({ length: count }).map((_, i) => {
         const firstName = faker.person.firstName();
         const lastName = faker.person.lastName();
         const name = `${firstName} ${lastName}`;
+        
+        const contactCustomFields: Record<string, string> = {};
+        if (customFields.length > 0) {
+            const numFieldsToAssign = faker.number.int({ min: 0, max: customFields.length });
+            faker.helpers.shuffle(customFields).slice(0, numFieldsToAssign).forEach(field => {
+                let value = '';
+                switch (field.type) {
+                    case 'Text': value = faker.lorem.words(3); break;
+                    case 'Date': value = faker.date.past().toLocaleDateString(); break;
+                    case 'Yes/No': value = faker.helpers.arrayElement(['Yes', 'No']); break;
+                    case 'Link': value = faker.internet.url(); break;
+                }
+                contactCustomFields[field.id] = value;
+            });
+        }
+
         return {
             id: faker.string.uuid(),
             name,
@@ -250,6 +268,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
             phone: faker.phone.number().split('x')[0].trim(),
             email: faker.internet.email({ firstName, lastName }).toLowerCase(),
             avatar: faker.image.avatar(),
+            customFields: contactCustomFields,
         };
     });
   }
@@ -260,7 +279,6 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
   ];
 
   const contactGroups = generateContactGroups(faker, users, contacts);
-  const customFields = generateCustomFields(faker);
 
   return {
     industry: selectedIndustry,

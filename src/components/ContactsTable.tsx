@@ -16,7 +16,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export function ContactsTable({ contacts }: { contacts: Contact[] }) {
+export function ContactsTable({ contacts, onRowClick }: { contacts: Contact[], onRowClick: (contact: Contact) => void }) {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const [page, setPage] = useState(1);
@@ -71,8 +71,8 @@ export function ContactsTable({ contacts }: { contacts: Contact[] }) {
           </TableHeader>
           <TableBody>
             {pagedContacts.map(contact => (
-              <TableRow key={contact.id}>
-                <TableCell><input type="checkbox" className="w-4 h-4" /></TableCell>
+              <TableRow key={contact.id} onClick={() => onRowClick(contact)} className="cursor-pointer">
+                <TableCell><input type="checkbox" className="w-4 h-4" onClick={(e) => e.stopPropagation()} /></TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar className="w-8 h-8">

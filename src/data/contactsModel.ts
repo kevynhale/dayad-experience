@@ -5,4 +5,5 @@ export type Contact = {
   phone: string;
   email: string;
   avatar: string;
+  customFields?: Record<string, string>;
 };
