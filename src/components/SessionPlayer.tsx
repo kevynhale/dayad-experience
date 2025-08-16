@@ -78,9 +78,8 @@ export function SessionPlayer() {
         },
       });
 
-      if (sessionToPlay.audioBlob) {
-        const url = URL.createObjectURL(sessionToPlay.audioBlob);
-        setAudioUrl(url);
+      if (sessionToPlay.audioDataUrl) {
+        setAudioUrl(sessionToPlay.audioDataUrl);
       }
 
       const player = playerInstance.current;
@@ -125,10 +124,7 @@ export function SessionPlayer() {
         playerInstance.current.pause();
         playerInstance.current = null;
       }
-      if (audioUrl) {
-        URL.revokeObjectURL(audioUrl);
-        setAudioUrl(null);
-      }
+      setAudioUrl(null);
       setAnalysis(null);
       setScores(null);
       setIsAnalyzing(false);

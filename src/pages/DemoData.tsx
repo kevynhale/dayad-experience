@@ -53,11 +53,11 @@ const ENGINES = [
   },
 ];
 
-function SessionListItem({ session, onPlay, onDownload, onDownloadAudio }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; onDownloadAudio: () => void; }) {
+function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; }) {
   const duration = (session.endTime - session.startTime) / 1000;
   const formattedDuration = new Date(duration * 1000).toISOString().slice(14, 19);
   const formattedStartTime = new Date(session.startTime).toLocaleString();
-  const hasAudio = !!session.audioBlob;
+  const hasAudio = !!session.audioDataUrl;
 
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
@@ -79,13 +79,9 @@ function SessionListItem({ session, onPlay, onDownload, onDownloadAudio }: { ses
           <Play className="w-4 h-4 mr-2" />
           Replay
         </Button>
-        <Button variant="outline" size="sm" onClick={onDownloadAudio} disabled={!hasAudio}>
-          <Mic className="w-4 h-4 mr-2" />
-          Audio
-        </Button>
         <Button variant="outline" size="sm" onClick={onDownload}>
           <DownloadIcon className="w-4 h-4 mr-2" />
-          JSON
+          Download
         </Button>
       </div>
     </div>
@@ -101,7 +97,7 @@ export default function DemoData() {
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
-  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings, downloadAudio } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
@@ -188,8 +184,8 @@ export default function DemoData() {
   };
 
   const handleDownload = (session: RecordedSession) => {
-    if (!session || !session.events) return;
-    const json = JSON.stringify(session.events);
+    if (!session) return;
+    const json = JSON.stringify(session);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -210,8 +206,8 @@ export default function DemoData() {
       try {
         const content = e.target?.result;
         if (typeof content === 'string') {
-          const events = JSON.parse(content);
-          playRecording({ id: `uploaded-${Date.now()}`, events, startTime: 0, endTime: 0 });
+          const session = JSON.parse(content);
+          playRecording(session);
           showSuccess('Session playback started.');
         }
       } catch (error) {
@@ -279,7 +275,6 @@ export default function DemoData() {
                       session={session} 
                       onPlay={() => playRecording(session)}
                       onDownload={() => handleDownload(session)}
-                      onDownloadAudio={() => downloadAudio(session)}
                     />
                   ))}
                 </div>

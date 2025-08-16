@@ -7,7 +7,7 @@ export type RecordedSession = {
   events: eventWithTime[];
   startTime: number;
   endTime: number;
-  audioBlob?: Blob | null;
+  audioDataUrl?: string | null;
 };
 
 type SessionRecordingContextType = {
@@ -23,7 +23,6 @@ type SessionRecordingContextType = {
   isConfirmationModalOpen: boolean;
   setIsConfirmationModalOpen: (open: boolean) => void;
   confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
-  downloadAudio: (session: RecordedSession) => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -89,20 +88,33 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
     const handleStop = (audioBlob: Blob | null) => {
       setIsRecording(false);
-      setEvents(currentEvents => {
-        if (currentEvents.length > 0) {
-          const newSession: RecordedSession = {
-            id: `session-${Date.now()}`,
-            events: currentEvents,
-            startTime: startTimeRef.current,
-            endTime: Date.now(),
-            audioBlob: audioBlob,
-          };
-          setRecordedSessions(prev => [newSession, ...prev]);
-        }
-        return [];
-      });
-      isStoppingRef.current = false;
+
+      const saveSession = (audioDataUrl: string | null) => {
+        setEvents(currentEvents => {
+          if (currentEvents.length > 0) {
+            const newSession: RecordedSession = {
+              id: `session-${Date.now()}`,
+              events: currentEvents,
+              startTime: startTimeRef.current,
+              endTime: Date.now(),
+              audioDataUrl: audioDataUrl,
+            };
+            setRecordedSessions(prev => [newSession, ...prev]);
+          }
+          return [];
+        });
+        isStoppingRef.current = false;
+      };
+
+      if (audioBlob) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          saveSession(e.target?.result as string);
+        };
+        reader.readAsDataURL(audioBlob);
+      } else {
+        saveSession(null);
+      }
     };
 
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
@@ -141,21 +153,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setRecordedSessions([]);
   }, []);
 
-  const downloadAudio = useCallback((session: RecordedSession) => {
-    if (session.audioBlob) {
-      const url = URL.createObjectURL(session.audioBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `session-audio-${session.id}.webm`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } else {
-      alert("No audio found in this recording.");
-    }
-  }, []);
-
   return (
     <SessionRecordingContext.Provider value={{ 
         isRecording, 
@@ -165,13 +162,12 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         playRecording, 
         isPlaying, 
         sessionToPlay,
-        eventsToPlay: sessionToPlay?.events || [], // for compatibility
         closePlayer, 
         clearRecordings,
         isConfirmationModalOpen,
         setIsConfirmationModalOpen,
         confirmAndStartRecording,
-        downloadAudio,
+        downloadAudio: () => {}, // No-op, download is handled elsewhere
     }}>
       {children}
     </SessionRecordingContext.Provider>
