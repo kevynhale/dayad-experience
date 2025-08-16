@@ -53,6 +53,25 @@ export default function ChatAssistants() {
     }
   };
 
+  const handleAssignToInbox = (assistantId: string, inboxId: number, assign: boolean) => {
+    const updatedInboxes = data.inboxes.map(inbox => {
+      if (inbox.id === inboxId) {
+        return {
+          ...inbox,
+          settings: {
+            ...inbox.settings,
+            chatAssistant: {
+              ...inbox.settings.chatAssistant,
+              assistantId: assign ? assistantId : null,
+            },
+          },
+        };
+      }
+      return inbox;
+    });
+    updateAccountData({ inboxes: updatedInboxes });
+  };
+
   const inboxesUsingAssistant = assistantToDelete ? data.inboxes.filter(inbox => inbox.settings.chatAssistant.assistantId === assistantToDelete.id) : [];
 
   return (
@@ -76,6 +95,7 @@ export default function ChatAssistants() {
           chatAssistants={chatAssistants}
           onDelete={handleDelete}
           onDuplicate={handleDuplicate}
+          onAssignToInbox={handleAssignToInbox}
         />
       </div>
       <AlertDialog open={!!assistantToDelete} onOpenChange={() => setAssistantToDelete(null)}>

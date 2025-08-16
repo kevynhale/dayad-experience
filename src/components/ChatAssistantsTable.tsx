@@ -2,35 +2,25 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, MoreVertical, Trash2, Copy } from 'lucide-react';
+import { Search, MoreVertical, Trash2, Copy, Link as LinkIcon, ChevronDown } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { useAccount } from '@/context/AccountContext';
 import { ChatAssistant } from '@/data/chatAssistantsModel';
+import { Checkbox } from '@/components/ui/checkbox';
 
 type ChatAssistantsTableProps = {
   chatAssistants: ChatAssistant[];
   onDelete: (assistantId: string) => void;
   onDuplicate: (assistantId: string) => void;
+  onAssignToInbox: (assistantId: string, inboxId: number, assign: boolean) => void;
 };
 
-export function ChatAssistantsTable({ chatAssistants, onDelete, onDuplicate }: ChatAssistantsTableProps) {
+export function ChatAssistantsTable({ chatAssistants, onDelete, onDuplicate, onAssignToInbox }: ChatAssistantsTableProps) {
   const { data } = useAccount();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-
-  const inboxesByAssistant = useMemo(() => {
-    const map = new Map<string, string[]>();
-    data.inboxes.forEach(inbox => {
-      if (inbox.settings.chatAssistant.assistantId) {
-        if (!map.has(inbox.settings.chatAssistant.assistantId)) {
-          map.set(inbox.settings.chatAssistant.assistantId, []);
-        }
-        map.get(inbox.settings.chatAssistant.assistantId)!.push(inbox.name);
-      }
-    });
-    return map;
-  }, [data.inboxes]);
+  const [openPopoverId, setOpenPopoverId] = useState<string | null>(null);
 
   const filteredAssistants = chatAssistants.filter(a =>
     a.name.toLowerCase().includes(search.toLowerCase())
@@ -62,14 +52,47 @@ export function ChatAssistantsTable({ chatAssistants, onDelete, onDuplicate }: C
           </TableHeader>
           <TableBody>
             {pagedAssistants.map(assistant => {
-              const assignedInboxes = inboxesByAssistant.get(assistant.id) || [];
+              const assignedInboxes = data.inboxes.filter(inbox => inbox.settings.chatAssistant.assistantId === assistant.id);
+              const assignedCount = assignedInboxes.length;
+              const dropdownLabel = assignedCount > 0 ? `Assigned to ${assignedCount} inbox${assignedCount > 1 ? 'es' : ''}` : 'Assign to inbox...';
+
               return (
                 <TableRow key={assistant.id}>
                   <TableCell className="font-medium text-black">{assistant.name}</TableCell>
                   <TableCell>
-                    <select className="border rounded-md px-3 py-2 w-64">
-                      <option>{assignedInboxes.length > 0 ? `Assigned to ${assignedInboxes.length} inbox${assignedInboxes.length > 1 ? 'es' : ''}` : 'Assign to inbox...'}</option>
-                    </select>
+                    <Popover open={openPopoverId === assistant.id} onOpenChange={(isOpen) => setOpenPopoverId(isOpen ? assistant.id : null)}>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" className="w-64 justify-between">
+                          {dropdownLabel}
+                          <ChevronDown className="w-4 h-4" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-80 p-2" align="start">
+                        <div className="max-h-60 overflow-y-auto">
+                          {data.inboxes.map(inbox => {
+                            const isAssignedToCurrent = inbox.settings.chatAssistant.assistantId === assistant.id;
+                            const isAssignedToOther = inbox.settings.chatAssistant.assistantId !== null && !isAssignedToCurrent;
+                            
+                            return (
+                              <div key={inbox.id} className="flex items-center p-2 rounded hover:bg-gray-100">
+                                <Checkbox
+                                  id={`inbox-${assistant.id}-${inbox.id}`}
+                                  checked={isAssignedToCurrent}
+                                  disabled={isAssignedToOther}
+                                  onCheckedChange={(checked) => {
+                                    onAssignToInbox(assistant.id, inbox.id, !!checked);
+                                  }}
+                                />
+                                <label htmlFor={`inbox-${assistant.id}-${inbox.id}`} className={`ml-2 flex-1 text-sm ${isAssignedToOther ? 'text-gray-400' : ''}`}>
+                                  {inbox.name}
+                                </label>
+                                {isAssignedToOther && <LinkIcon className="w-4 h-4 text-gray-400" />}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </TableCell>
                   <TableCell>
                     <Popover>
