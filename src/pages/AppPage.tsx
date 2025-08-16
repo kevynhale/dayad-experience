@@ -9,9 +9,7 @@ import Phone from "./app/Phone";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
-import React, { useState, useEffect } from "react";
-import { useAccount } from "@/context/AccountContext";
-import { useCampaigns } from "@/context/CampaignContext";
+import React from "react";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -79,27 +77,13 @@ function AppLayout() {
   );
 }
 
-// New layout for app inbox to provide context
-const AppInboxLayout = () => {
-  const { data } = useAccount();
-  const [inboxes, setInboxes] = useState(data.inboxes || []);
-  const { campaigns, setCampaigns } = useCampaigns();
-
-  useEffect(() => {
-    setInboxes(data.inboxes || []);
-  }, [data.inboxes]);
-
-  return <Outlet context={{ inboxes, setInboxes, campaigns, setCampaigns }} />;
-};
-
 const AppPage = () => (
   <Routes>
     <Route path="/" element={<AppLayout />}>
       <Route index element={<Navigate to="phone" replace />} />
       <Route path="phone/*" element={<Phone />} />
       
-      {/* Wrap inbox routes in the new layout */}
-      <Route path="inbox" element={<AppInboxLayout />}>
+      <Route path="inbox">
         <Route index element={<Navigate to="all-inboxes" replace />} />
         <Route path="all-inboxes" element={<AllInboxes />} />
         <Route path="campaigns/*" element={<CampaignsPageRoutes />} />
