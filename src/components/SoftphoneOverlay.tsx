@@ -4,7 +4,6 @@ import { useCall } from "@/hooks/useCall";
 import { useAccount } from "@/context/AccountContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { DialIcon } from "./icons/DialIcon";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -72,7 +71,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
       ) : (
         <div className="relative">
           <input
-            className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-green-200"
             placeholder="Enter a name or number"
             value={input}
             onChange={e => setInput(e.target.value)}
@@ -139,7 +138,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
 
       <div className="flex flex-col items-center mt-auto">
         <button className="w-16 h-16 rounded-full bg-green-600 flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" onClick={handleDial} disabled={!input && !selectedContact}>
-          <DialIcon className="w-8 h-8" />
+          <Phone className="w-8 h-8" />
         </button>
         <span className="text-base text-gray-500 font-medium mt-1">Call</span>
       </div>
