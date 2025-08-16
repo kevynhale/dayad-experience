@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -8,6 +8,20 @@ import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/context/AccountContext";
 import { useInboxState } from "../Inbox";
 import { InboxSettingsTab } from "@/components/InboxSettingsTab";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useUser } from "@/context/UserContext";
+import { useInboxFilter } from "@/context/InboxFilterContext";
 
 function getInitials(name: string) {
   return name
@@ -93,8 +107,15 @@ export default function InboxDetail() {
   const { data } = useAccount();
   const realUsers = data.users;
   const { inboxes, setInboxes } = useInboxState();
+  const { currentUser } = useUser();
+  const { setInbox } = useInboxFilter();
+  const navigate = useNavigate();
 
   const inbox = inboxes.find((i) => i.id === inboxId);
+
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(inbox?.name || "");
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // For prev/next navigation
   const sorted = [...inboxes].sort((a, b) => a.id - b.id);
@@ -186,6 +207,29 @@ export default function InboxDetail() {
       })
     );
   }
+
+  const handleNameSave = () => {
+    if (inbox && draftName.trim() && draftName !== inbox.name) {
+      setInboxes(prev => 
+        prev.map(i => i.id === inboxId ? { ...i, name: draftName.trim() } : i)
+      );
+    }
+    setIsEditingName(false);
+  };
+
+  const handleDeleteConfirm = () => {
+    setInboxes(prev => prev.filter(i => i.id !== inboxId));
+    navigate('/inbox/inboxes');
+  };
+
+  const isUserMember = inbox?.team.some(member => member.id === currentUser?.id);
+
+  const handleGoToInbox = () => {
+    if (isUserMember && inbox) {
+      setInbox([inbox.id.toString()]);
+      navigate('/app/inbox/all-inboxes');
+    }
+  };
 
   // --- Channels tab content ---
   function renderChannelContent() {
@@ -311,7 +355,7 @@ export default function InboxDetail() {
               className="p-1 rounded"
               disabled={!prev}
               aria-label="Previous inbox"
-              onClick={() => prev && window.location.assign(`/inbox/inboxes/${prev.id}`)}
+              onClick={() => prev && navigate(`/inbox/inboxes/${prev.id}`)}
               style={{
                 color: prev ? "#2563eb" : "#9ca3af",
                 opacity: prev ? 1 : 0.5,
@@ -325,7 +369,7 @@ export default function InboxDetail() {
               className="p-1 rounded"
               disabled={!next}
               aria-label="Next inbox"
-              onClick={() => next && window.location.assign(`/inbox/inboxes/${next.id}`)}
+              onClick={() => next && navigate(`/inbox/inboxes/${next.id}`)}
               style={{
                 color: next ? "#2563eb" : "#9ca3af",
                 opacity: next ? 1 : 0.5,
@@ -338,27 +382,53 @@ export default function InboxDetail() {
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <h1 className="text-4xl font-bold text-black flex items-center">
-            {inbox.name}
-            <button className="ml-2 p-1 rounded hover:bg-gray-100" aria-label="Edit name">
-              <Pencil className="w-5 h-5 text-gray-500" />
-            </button>
-          </h1>
+          {isEditingName ? (
+            <div className="flex items-center gap-2">
+              <Input
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onBlur={handleNameSave}
+                onKeyDown={(e) => e.key === 'Enter' && handleNameSave()}
+                className="text-4xl font-bold h-14"
+                autoFocus
+              />
+              <Button size="sm" onClick={handleNameSave}>Save</Button>
+              <Button size="sm" variant="ghost" onClick={() => { setIsEditingName(false); setDraftName(inbox.name); }}>Cancel</Button>
+            </div>
+          ) : (
+            <h1 className="text-4xl font-bold text-black flex items-center">
+              {inbox.name}
+              <button className="ml-2 p-1 rounded hover:bg-gray-100" aria-label="Edit name" onClick={() => setIsEditingName(true)}>
+                <Pencil className="w-5 h-5 text-gray-500" />
+              </button>
+            </h1>
+          )}
           <div className="flex-1" />
           <Button
             variant="outline"
             className="border border-gray-300 text-black font-medium px-4 py-2 text-base rounded flex items-center gap-2"
+            onClick={handleGoToInbox}
+            disabled={!isUserMember}
+            title={!isUserMember ? "You are not a member of this inbox" : "Go to inbox"}
           >
             Go to inbox
             <ExternalLink className="w-4 h-4 ml-1" />
           </Button>
-          <Button
-            variant="ghost"
-            className="ml-2 px-2 py-2 text-black"
-            style={{ minWidth: 40, minHeight: 40 }}
-          >
-            <MoreVertical className="w-6 h-6" />
-          </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                className="ml-2 px-2 py-2 text-black"
+                style={{ minWidth: 40, minHeight: 40 }}
+              >
+                <MoreVertical className="w-6 h-6" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-48 p-1">
+              <Button variant="ghost" className="w-full justify-start" onClick={() => setIsEditingName(true)}>Edit name</Button>
+              <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-600 hover:bg-red-50" onClick={() => setIsDeleteModalOpen(true)}>Delete inbox</Button>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
       
@@ -666,6 +736,20 @@ export default function InboxDetail() {
           </div>
         </TabsContent>
       </Tabs>
+      <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this inbox?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the "{inbox.name}" inbox and all of its data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
