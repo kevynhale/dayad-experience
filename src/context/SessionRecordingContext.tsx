@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { record } from 'rrweb';
 import { eventWithTime } from '@rrweb/types';
+import rrwebAudioPlugin from '@rrweb/plugin-audio';
 
 export type RecordedSession = {
   id: string;
@@ -22,6 +23,7 @@ type SessionRecordingContextType = {
   isConfirmationModalOpen: boolean;
   setIsConfirmationModalOpen: (open: boolean) => void;
   confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
+  downloadAudio: (events: eventWithTime[]) => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -51,13 +53,13 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setIsRecording(true);
 
     setTimeout(() => {
-      if (!stopFn.current) { // Check if it hasn't been stopped in the meantime
+      if (!stopFn.current) {
         stopFn.current = record({
           emit(event) {
             setEvents(prev => [...prev, event]);
           },
           recordCanvas: true,
-          ...(audioStreamRef.current && { mediaStream: audioStreamRef.current }),
+          plugins: audioStream ? [rrwebAudioPlugin()] : [],
           ignoreClass: 'rr-ignore',
         });
       }
@@ -128,6 +130,36 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     setRecordedSessions([]);
   }, []);
 
+  const downloadAudio = useCallback((events: eventWithTime[]) => {
+    const audioChunks: BlobPart[] = [];
+    let audioMimeType = 'audio/webm'; // Default
+
+    for (const event of events) {
+      if (event.type === 50 /* rrweb plugin event */ && event.data.plugin === 'rrweb/audio') {
+        const audioData = event.data.payload as any;
+        if (audioData.type === 'chunk') {
+          audioChunks.push(new Blob([new Uint8Array(audioData.data)]));
+        } else if (audioData.type === 'meta') {
+          audioMimeType = audioData.mimeType;
+        }
+      }
+    }
+
+    if (audioChunks.length > 0) {
+      const audioBlob = new Blob(audioChunks, { type: audioMimeType });
+      const url = URL.createObjectURL(audioBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `session-audio-${Date.now()}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } else {
+      alert("No audio found in this recording.");
+    }
+  }, []);
+
   return (
     <SessionRecordingContext.Provider value={{ 
         isRecording, 
@@ -142,6 +174,7 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         isConfirmationModalOpen,
         setIsConfirmationModalOpen,
         confirmAndStartRecording,
+        downloadAudio,
     }}>
       {children}
     </SessionRecordingContext.Provider>

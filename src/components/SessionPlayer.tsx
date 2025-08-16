@@ -7,6 +7,7 @@ import { X, Loader2, AlertTriangle } from 'lucide-react';
 import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rrwebAudioReplayPlugin from '@rrweb/plugin-audio/replay';
 
 const AI_SETTINGS_KEY = 'aiApiSettings';
 
@@ -72,6 +73,7 @@ export function SessionPlayer() {
           autoPlay: true,
           width: container.clientWidth,
           height: container.clientHeight,
+          plugins: [rrwebAudioReplayPlugin()],
         },
       });
 

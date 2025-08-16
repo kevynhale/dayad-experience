@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2 } from 'lucide-react';
+import { X, Search, Check, ChevronsUpDown, Play, Download as DownloadIcon, Trash2, Mic } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -53,10 +53,11 @@ const ENGINES = [
   },
 ];
 
-function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; }) {
+function SessionListItem({ session, onPlay, onDownload, onDownloadAudio }: { session: RecordedSession; onPlay: () => void; onDownload: () => void; onDownloadAudio: () => void; }) {
   const duration = (session.endTime - session.startTime) / 1000;
   const formattedDuration = new Date(duration * 1000).toISOString().slice(14, 19);
   const formattedStartTime = new Date(session.startTime).toLocaleString();
+  const hasAudio = session.events.some(e => e.type === 50 && e.data.plugin === 'rrweb/audio');
 
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
@@ -65,7 +66,10 @@ function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSes
           <Play className="w-8 h-8 text-gray-400" />
         </div>
         <div>
-          <p className="font-semibold">Session Recording</p>
+          <p className="font-semibold flex items-center gap-2">
+            Session Recording
+            {hasAudio && <Mic className="w-4 h-4 text-blue-600" title="Contains audio" />}
+          </p>
           <p className="text-sm text-gray-500">Started: {formattedStartTime}</p>
           <p className="text-sm text-gray-500">Duration: {formattedDuration}</p>
         </div>
@@ -75,9 +79,13 @@ function SessionListItem({ session, onPlay, onDownload }: { session: RecordedSes
           <Play className="w-4 h-4 mr-2" />
           Replay
         </Button>
+        <Button variant="outline" size="sm" onClick={onDownloadAudio} disabled={!hasAudio}>
+          <Mic className="w-4 h-4 mr-2" />
+          Audio
+        </Button>
         <Button variant="outline" size="sm" onClick={onDownload}>
           <DownloadIcon className="w-4 h-4 mr-2" />
-          Download
+          JSON
         </Button>
       </div>
     </div>
@@ -93,7 +101,7 @@ export default function DemoData() {
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
-  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings } = useSessionRecording();
+  const { isRecording, startRecording, stopRecording, playRecording, recordedSessions, clearRecordings, downloadAudio } = useSessionRecording();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
@@ -271,6 +279,7 @@ export default function DemoData() {
                       session={session} 
                       onPlay={() => playRecording(session.events)}
                       onDownload={() => handleDownload(session)}
+                      onDownloadAudio={() => downloadAudio(session.events)}
                     />
                   ))}
                 </div>
