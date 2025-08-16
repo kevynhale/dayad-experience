@@ -329,6 +329,16 @@ export function UserTable(props: UserTableProps) {
     </div>
   );
 
+  const headerStyle: React.CSSProperties = {
+    color: 'rgba(70, 91, 107, 1)',
+    fontSize: '0.875rem',
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif",
+    fontWeight: 500,
+    lineHeight: 'unset',
+    textTransform: 'unset',
+    WebkitAppRegion: 'no-drag',
+  };
+
   return (
     <div className="flex flex-row h-full w-full items-stretch relative min-w-0">
       <div className="relative flex-1 min-w-0 h-full">
@@ -367,7 +377,7 @@ export function UserTable(props: UserTableProps) {
                       if (!visible[colKey]) return null;
                       if (colKey === "name") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] bg-white dark:bg-[#23272c]`} style={headerStyle}>
                             <div className="flex items-center gap-2">
                               <SquareCheckbox
                                 checked={allSelected}
@@ -390,39 +400,39 @@ export function UserTable(props: UserTableProps) {
                                   <ArrowDown className="w-4 h-4 text-gray-500 dark:text-gray-300" />
                                 )}
                               </button>
-                              <span className="font-bold">Name</span>
+                              <span>Name</span>
                             </div>
                           </th>
                         );
                       }
                       if (colKey === "email") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] font-bold bg-white dark:bg-[#23272c]`}>Email</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[180px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Email</th>
                         );
                       }
                       if (colKey === "status") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>Status</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Status</th>
                         );
                       }
                       if (colKey === "role") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>Role</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Role</th>
                         );
                       }
                       if (colKey === "userGroups") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>User groups</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>User groups</th>
                         );
                       }
                       if (colKey === "capabilities") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] font-bold bg-white dark:bg-[#23272c]`}>Capabilities</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[200px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Capabilities</th>
                         );
                       }
                       if (colKey === "extension") {
                         return (
-                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] font-bold bg-white dark:bg-[#23272c]`}>Extension</th>
+                          <th key={colKey} className={`${cellPad} ${rowPad} text-left min-w-[120px] bg-white dark:bg-[#23272c]`} style={headerStyle}>Extension</th>
                         );
                       }
                       return null;
