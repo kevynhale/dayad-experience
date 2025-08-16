@@ -9,7 +9,7 @@ import Phone from "./app/Phone";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AppSideNav } from "@/components/AppSideNav";
 import { AppInspectorPanel } from "@/components/AppInspectorPanel";
-import React, { useState } from "react";
+import React from "react";
 
 // New imports for inbox subpages
 import AllInboxes from "./app/inbox/AllInboxes";
@@ -19,7 +19,6 @@ import CampaignDetail from "./app/inbox/CampaignDetail";
 import DirectChats from "./app/inbox/DirectChats";
 import TeamChats from "./app/inbox/TeamChats";
 import AppSettings from "./app/Settings";
-import { SoftphoneOverlay } from "@/components/SoftphoneOverlay";
 
 const TOPBAR_HEIGHT = 46;
 
@@ -46,7 +45,6 @@ const getAppTabFromPath = (pathname: string) => {
 function AppLayout() {
   const location = useLocation();
   const tab = getAppTabFromPath(location.pathname);
-  const [isSoftphoneOpen, setIsSoftphoneOpen] = useState(false);
 
   const showInspector = tab !== "settings";
 
@@ -66,7 +64,7 @@ function AppLayout() {
               height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
             }}
           >
-            <AppInspectorPanel tab={tab} onDial={() => setIsSoftphoneOpen(true)} />
+            <AppInspectorPanel tab={tab} />
           </div>
         )}
         <div className="flex-1 min-h-0 flex">
@@ -75,7 +73,6 @@ function AppLayout() {
           </div>
         </div>
       </div>
-      <SoftphoneOverlay isOpen={isSoftphoneOpen} onClose={() => setIsSoftphoneOpen(false)} />
     </div>
   );
 }
