@@ -19,11 +19,11 @@ export function InfoBanner({ children, className = "", onClose }: InfoBannerProp
 
   return (
     <div
-      className={`flex items-center gap-3 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 mb-4 relative ${className}`}
+      className={`flex items-center gap-3 w-full bg-gray-50 rounded-lg px-3 py-2 mb-4 relative min-h-[2.5rem] ring-1 ring-inset ring-gray-200 ${className}`}
       role="status"
       aria-live="polite"
     >
-      <Info className="w-5 h-5 text-black flex-shrink-0" />
+      <Info className="w-6 h-6 text-black flex-shrink-0" />
       <div className="text-sm text-gray-900 flex-1">{children}</div>
       {onClose && (
         <button
