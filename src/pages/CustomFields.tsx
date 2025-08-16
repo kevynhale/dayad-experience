@@ -86,6 +86,8 @@ export default function CustomFields() {
   const [customFields, setCustomFields] = useState<CustomField[]>(data.customFields || []);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   React.useEffect(() => {
     setCustomFields(data.customFields || []);
@@ -95,6 +97,10 @@ export default function CustomFields() {
     customFields.filter(field =>
       field.name.toLowerCase().includes(search.toLowerCase())
     ), [customFields, search]);
+
+  const total = filteredFields.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const pagedFields = filteredFields.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   const handleAddField = (field: Omit<CustomField, 'id' | 'dateCreated'>) => {
     const newField: CustomField = {
@@ -140,7 +146,7 @@ export default function CustomFields() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredFields.map(field => (
+            {pagedFields.map(field => (
               <TableRow key={field.id}>
                 <TableCell className="font-medium text-black">{field.name}</TableCell>
                 <TableCell className="text-black">{field.type}</TableCell>
@@ -154,6 +160,26 @@ export default function CustomFields() {
             ))}
           </TableBody>
         </Table>
+      </div>
+      <div className="flex items-center justify-between mt-4 text-sm">
+        <div>
+          Rows per page:
+          <select
+            value={rowsPerPage}
+            onChange={(e) => setRowsPerPage(Number(e.target.value))}
+            className="ml-2 border rounded-md px-2 py-1"
+          >
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+          </select>
+        </div>
+        <div>{`${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}</div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button>
+          <span>Page {page} of {pageCount}</span>
+          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button>
+        </div>
       </div>
       <AddCustomFieldModal
         isOpen={isModalOpen}

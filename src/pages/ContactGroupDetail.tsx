@@ -154,6 +154,8 @@ export default function ContactGroupDetail() {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const contactsInGroup = useMemo(() => {
     if (!group) return [];
@@ -164,6 +166,10 @@ export default function ContactGroupDetail() {
     contactsInGroup.filter(c =>
       c.name.toLowerCase().includes(search.toLowerCase())
     ), [contactsInGroup, search]);
+
+  const total = filteredContacts.length;
+  const pageCount = Math.ceil(total / rowsPerPage);
+  const pagedContacts = filteredContacts.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
   const handleSaveContact = (updatedContact: Contact) => {
     const updatedContacts = data.contacts.map(c => c.id === updatedContact.id ? updatedContact : c);
@@ -229,7 +235,7 @@ export default function ContactGroupDetail() {
           <Table>
             <TableHeader className="sticky top-0 bg-white"><TableRow><TableHead className="w-[50px]"><input type="checkbox" className="w-4 h-4" /></TableHead><TableHead>Name</TableHead><TableHead>Phone number</TableHead><TableHead>Email address</TableHead><TableHead>Type</TableHead></TableRow></TableHeader>
             <TableBody>
-              {filteredContacts.map(contact => (
+              {pagedContacts.map(contact => (
                 <TableRow key={contact.id} onClick={() => setSelectedContact(contact)} className="cursor-pointer">
                   <TableCell><input type="checkbox" className="w-4 h-4" onClick={(e) => e.stopPropagation()} /></TableCell>
                   <TableCell><div className="flex items-center gap-3"><Avatar className="w-8 h-8"><AvatarImage src={contact.avatar} /><AvatarFallback>{getInitials(contact.name)}</AvatarFallback></Avatar><span className="font-medium text-black">{contact.name}</span></div></TableCell>
@@ -240,6 +246,26 @@ export default function ContactGroupDetail() {
               ))}
             </TableBody>
           </Table>
+        </div>
+        <div className="flex items-center justify-between mt-4 text-sm">
+          <div>
+            Rows per page:
+            <select
+              value={rowsPerPage}
+              onChange={(e) => setRowsPerPage(Number(e.target.value))}
+              className="ml-2 border rounded-md px-2 py-1"
+            >
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <div>{`${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}</div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button>
+            <span>Page {page} of {pageCount}</span>
+            <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button>
+          </div>
         </div>
       </div>
       {selectedContact && (
