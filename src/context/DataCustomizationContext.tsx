@@ -18,8 +18,7 @@ export type CustomizationConfig = {
   licenseName: string;
   addons: {
     phone: boolean;
-    customerEngagementStandard: boolean;
-    customerEngagementPro: boolean;
+    customerEngagementTier: 'none' | 'standard' | 'pro' | 'contactCenter';
     advancedAnalytics: boolean;
     aiReceptionist: boolean;
     integrationsEnabled: boolean;
@@ -27,7 +26,6 @@ export type CustomizationConfig = {
     webinars: boolean;
     meetings: boolean;
     attendantConsole: boolean;
-    contactCenterComplete: boolean;
   };
   resourceConfig: ResourceConfig;
   selectedRoles: string[];
@@ -52,8 +50,7 @@ export const initialCustomizationConfig: CustomizationConfig = {
   licenseName: 'GoTo Connect Standard',
   addons: {
     phone: true,
-    customerEngagementStandard: true,
-    customerEngagementPro: true,
+    customerEngagementTier: 'pro',
     advancedAnalytics: true,
     aiReceptionist: true,
     integrationsEnabled: true,
@@ -61,7 +58,6 @@ export const initialCustomizationConfig: CustomizationConfig = {
     webinars: true,
     meetings: true,
     attendantConsole: true,
-    contactCenterComplete: true,
   },
   resourceConfig: initialResourceConfig,
   selectedRoles: ALL_ROLES,

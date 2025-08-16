@@ -59,8 +59,18 @@ export function DataCustomizationStep() {
       ...prev,
       addons: {
         ...prev.addons,
-        [addon]: !prev.addons[addon],
+        [addon]: !prev.addons[addon as keyof typeof prev.addons],
       },
+    }));
+  };
+
+  const handleEngagementTierChange = (value: string) => {
+    setDraftConfig(prev => ({
+        ...prev,
+        addons: {
+            ...prev.addons,
+            customerEngagementTier: value as any,
+        },
     }));
   };
 
@@ -260,27 +270,33 @@ export function DataCustomizationStep() {
                   <Info className="w-4 h-4" />
                 </Link>
               </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="customer-engagement-standard" checked={draftConfig.addons.customerEngagementStandard} onCheckedChange={() => handleAddonChange('customerEngagementStandard')} />
-                <Label htmlFor="customer-engagement-standard" className="flex items-center">Customer Engagement Standard</Label>
-                <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
-                  <Info className="w-4 h-4" />
-                </Link>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="customer-engagement-pro" checked={draftConfig.addons.customerEngagementPro} onCheckedChange={() => handleAddonChange('customerEngagementPro')} />
-                <Label htmlFor="customer-engagement-pro" className="flex items-center">Customer Engagement Pro I CX</Label>
-                <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Pro" className="ml-2 text-gray-400 hover:text-gray-600">
-                  <Info className="w-4 h-4" />
-                </Link>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="contact-center-complete" checked={draftConfig.addons.contactCenterComplete} onCheckedChange={() => handleAddonChange('contactCenterComplete')} />
-                <Label htmlFor="contact-center-complete" className="flex items-center">Contact Center Complete</Label>
-                <Link to="/goto-workspace/license-detail/Contact%20Center%20Complete" className="ml-2 text-gray-400 hover:text-gray-600">
-                  <Info className="w-4 h-4" />
-                </Link>
-              </div>
+              <RadioGroup value={draftConfig.addons.customerEngagementTier} onValueChange={handleEngagementTierChange} className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="none" id="ce-none" />
+                  <Label htmlFor="ce-none">No Customer Engagement</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="standard" id="ce-standard" />
+                  <Label htmlFor="ce-standard" className="flex items-center">Customer Engagement Standard</Label>
+                  <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Standard" className="ml-2 text-gray-400 hover:text-gray-600">
+                    <Info className="w-4 h-4" />
+                  </Link>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="pro" id="ce-pro" />
+                  <Label htmlFor="ce-pro" className="flex items-center">Customer Engagement Pro I CX</Label>
+                  <Link to="/goto-workspace/license-detail/Customer%20Engagement%20Pro" className="ml-2 text-gray-400 hover:text-gray-600">
+                    <Info className="w-4 h-4" />
+                  </Link>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="contactCenter" id="ce-cc" />
+                  <Label htmlFor="ce-cc" className="flex items-center">Contact Center Complete</Label>
+                  <Link to="/goto-workspace/license-detail/Contact%20Center%20Complete" className="ml-2 text-gray-400 hover:text-gray-600">
+                    <Info className="w-4 h-4" />
+                  </Link>
+                </div>
+              </RadioGroup>
               <div className="flex items-center space-x-2">
                 <Checkbox id="meetings" checked={draftConfig.addons.meetings} onCheckedChange={() => handleAddonChange('meetings')} />
                 <Label htmlFor="meetings" className="flex items-center">Meetings</Label>
@@ -292,6 +308,13 @@ export function DataCustomizationStep() {
                 <Checkbox id="webinars" checked={draftConfig.addons.webinars} onCheckedChange={() => handleAddonChange('webinars')} />
                 <Label htmlFor="webinars" className="flex items-center">Webinars</Label>
                 <Link to="/goto-workspace/license-detail/Webinars" className="ml-2 text-gray-400 hover:text-gray-600">
+                  <Info className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
+                <Label htmlFor="attendant-console" className="flex items-center">Attendant Console</Label>
+                <Link to="/goto-workspace/license-detail/Attendant%20Console" className="ml-2 text-gray-400 hover:text-gray-600">
                   <Info className="w-4 h-4" />
                 </Link>
               </div>
@@ -339,13 +362,6 @@ export function DataCustomizationStep() {
                     </div>
                   </RadioGroup>
                 )}
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="attendant-console" checked={draftConfig.addons.attendantConsole} onCheckedChange={() => handleAddonChange('attendantConsole')} />
-                <Label htmlFor="attendant-console" className="flex items-center">Attendant Console</Label>
-                <Link to="/goto-workspace/license-detail/Attendant%20Console" className="ml-2 text-gray-400 hover:text-gray-600">
-                  <Info className="w-4 h-4" />
-                </Link>
               </div>
             </div>
           </div>
@@ -408,8 +424,8 @@ export function DataCustomizationStep() {
                   {ALL_ROLES.map(role => {
                     const isCCRole = ['CC Admin', 'Agent', 'Supervisor'].includes(role);
                     const isCERole = ['Employee', 'Manager'].includes(role);
-                    const ccDisabled = isCCRole && !draftConfig.addons.contactCenterComplete;
-                    const ceDisabled = isCERole && !(draftConfig.addons.customerEngagementStandard || draftConfig.addons.customerEngagementPro);
+                    const ccDisabled = isCCRole && draftConfig.addons.customerEngagementTier !== 'contactCenter';
+                    const ceDisabled = isCERole && draftConfig.addons.customerEngagementTier === 'none';
                     const disabled = ccDisabled || ceDisabled;
                     
                     const tooltipContent = ccDisabled ? "Requires Contact Center Complete" : ceDisabled ? "Requires Customer Engagement" : null;
