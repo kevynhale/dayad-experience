@@ -7,7 +7,6 @@ import { X, Loader2, AlertTriangle } from 'lucide-react';
 import { AiApiSettings, analyzeSession } from '@/lib/aiApi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import rrwebAudioReplayPlugin from '@rrweb/plugin-audio/replay';
 
 const AI_SETTINGS_KEY = 'aiApiSettings';
 
@@ -32,9 +31,12 @@ function ScoreCard({ title, value, description }: { title: string; value: number
 }
 
 export function SessionPlayer() {
-  const { isPlaying, eventsToPlay, closePlayer } = useSessionRecording();
+  const { isPlaying, sessionToPlay, closePlayer } = useSessionRecording();
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number> | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -56,7 +58,7 @@ export function SessionPlayer() {
   }, []);
 
   useEffect(() => {
-    if (isPlaying && eventsToPlay.length > 0 && playerContainerRef.current) {
+    if (isPlaying && sessionToPlay && playerContainerRef.current) {
       const container = playerContainerRef.current;
 
       if (playerInstance.current) {
@@ -69,13 +71,27 @@ export function SessionPlayer() {
       playerInstance.current = new rrwebPlayer({
         target: container,
         props: {
-          events: eventsToPlay,
+          events: sessionToPlay.events,
           autoPlay: true,
           width: container.clientWidth,
           height: container.clientHeight,
-          plugins: [rrwebAudioReplayPlugin()],
         },
       });
+
+      if (sessionToPlay.audioBlob) {
+        const url = URL.createObjectURL(sessionToPlay.audioBlob);
+        setAudioUrl(url);
+      }
+
+      const player = playerInstance.current;
+      const audio = audioRef.current;
+
+      if (audio) {
+        const onPlay = () => audio.play();
+        const onPause = () => audio.pause();
+        player.on('play', onPlay);
+        player.on('pause', onPause);
+      }
 
       const runAnalysis = async () => {
         try {
@@ -84,7 +100,7 @@ export function SessionPlayer() {
             const settings: AiApiSettings = JSON.parse(savedSettings);
             setIsAnalyzing(true);
             setAiError(null);
-            const analysisResult = await analyzeSession(settings, eventsToPlay);
+            const analysisResult = await analyzeSession(settings, sessionToPlay.events);
             if (analysisResult.success && analysisResult.data) {
               setScores(analysisResult.data.scores || null);
               setAnalysis(analysisResult.data.analysis || "No analysis text provided.");
@@ -109,12 +125,16 @@ export function SessionPlayer() {
         playerInstance.current.pause();
         playerInstance.current = null;
       }
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+        setAudioUrl(null);
+      }
       setAnalysis(null);
       setScores(null);
       setIsAnalyzing(false);
       setAiError(null);
     };
-  }, [isPlaying, eventsToPlay, aiAvailable]);
+  }, [isPlaying, sessionToPlay, aiAvailable]);
 
   if (!isPlaying) {
     return null;
@@ -134,6 +154,9 @@ export function SessionPlayer() {
         
         <div className="flex-1 flex flex-col min-h-0">
           <div ref={playerContainerRef} className="flex-1 bg-gray-100 rounded-md overflow-hidden"></div>
+          {audioUrl && (
+            <audio ref={audioRef} src={audioUrl} controls className="w-full mt-2" />
+          )}
         </div>
 
         {aiAvailable && (

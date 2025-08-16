@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { record } from 'rrweb';
 import { eventWithTime } from '@rrweb/types';
-import rrwebAudioPlugin from '@rrweb/plugin-audio';
 
 export type RecordedSession = {
   id: string;
   events: eventWithTime[];
   startTime: number;
   endTime: number;
+  audioBlob?: Blob | null;
 };
 
 type SessionRecordingContextType = {
@@ -15,15 +15,15 @@ type SessionRecordingContextType = {
   startRecording: () => void;
   stopRecording: () => void;
   recordedSessions: RecordedSession[];
-  playRecording: (events: eventWithTime[]) => void;
+  playRecording: (session: RecordedSession) => void;
   isPlaying: boolean;
-  eventsToPlay: eventWithTime[];
+  sessionToPlay: RecordedSession | null;
   closePlayer: () => void;
   clearRecordings: () => void;
   isConfirmationModalOpen: boolean;
   setIsConfirmationModalOpen: (open: boolean) => void;
   confirmAndStartRecording: (audioStream?: MediaStream | null) => void;
-  downloadAudio: (events: eventWithTime[]) => void;
+  downloadAudio: (session: RecordedSession) => void;
 };
 
 const SessionRecordingContext = createContext<SessionRecordingContextType | undefined>(undefined);
@@ -34,11 +34,12 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   const startTimeRef = useRef<number>(0);
   const [recordedSessions, setRecordedSessions] = useState<RecordedSession[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [eventsToPlay, setEventsToPlay] = useState<eventWithTime[]>([]);
-  const audioStreamRef = useRef<MediaStream | null>(null);
+  const [sessionToPlay, setSessionToPlay] = useState<RecordedSession | null>(null);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
   const stopFn = useRef<(() => void) | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const isStoppingRef = useRef(false);
 
   const confirmAndStartRecording = useCallback((audioStream: MediaStream | null = null) => {
@@ -49,8 +50,16 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
 
     setEvents([]);
     startTimeRef.current = Date.now();
-    audioStreamRef.current = audioStream;
     setIsRecording(true);
+
+    if (audioStream) {
+      audioChunksRef.current = [];
+      mediaRecorderRef.current = new MediaRecorder(audioStream);
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        audioChunksRef.current.push(event.data);
+      };
+      mediaRecorderRef.current.start();
+    }
 
     setTimeout(() => {
       if (!stopFn.current) {
@@ -59,7 +68,6 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
             setEvents(prev => [...prev, event]);
           },
           recordCanvas: true,
-          plugins: audioStream ? [rrwebAudioPlugin()] : [],
           ignoreClass: 'rr-ignore',
         });
       }
@@ -79,14 +87,8 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
     stopFn.current();
     stopFn.current = null;
 
-    if (audioStreamRef.current) {
-      audioStreamRef.current.getTracks().forEach(track => track.stop());
-      audioStreamRef.current = null;
-    }
-
-    setIsRecording(false);
-
-    setTimeout(() => {
+    const handleStop = (audioBlob: Blob | null) => {
+      setIsRecording(false);
       setEvents(currentEvents => {
         if (currentEvents.length > 0) {
           const newSession: RecordedSession = {
@@ -94,63 +96,57 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
             events: currentEvents,
             startTime: startTimeRef.current,
             endTime: Date.now(),
+            audioBlob: audioBlob,
           };
           setRecordedSessions(prev => [newSession, ...prev]);
         }
         return [];
       });
       isStoppingRef.current = false;
-    }, 100);
+    };
+
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        handleStop(audioBlob);
+        mediaRecorderRef.current = null;
+        audioChunksRef.current = [];
+      };
+      mediaRecorderRef.current.stop();
+    } else {
+      handleStop(null);
+    }
   }, []);
   
   useEffect(() => {
     return () => {
-      if (stopFn.current) {
-        stopFn.current();
-        stopFn.current = null;
-      }
-      if (audioStreamRef.current) {
-        audioStreamRef.current.getTracks().forEach(track => track.stop());
-        audioStreamRef.current = null;
+      if (stopFn.current) stopFn.current();
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
       }
     };
   }, []);
 
-  const playRecording = useCallback((eventsToPlay: eventWithTime[]) => {
-    setEventsToPlay(eventsToPlay);
+  const playRecording = useCallback((session: RecordedSession) => {
+    setSessionToPlay(session);
     setIsPlaying(true);
   }, []);
 
   const closePlayer = useCallback(() => {
     setIsPlaying(false);
-    setEventsToPlay([]);
+    setSessionToPlay(null);
   }, []);
 
   const clearRecordings = useCallback(() => {
     setRecordedSessions([]);
   }, []);
 
-  const downloadAudio = useCallback((events: eventWithTime[]) => {
-    const audioChunks: BlobPart[] = [];
-    let audioMimeType = 'audio/webm'; // Default
-
-    for (const event of events) {
-      if (event.type === 50 /* rrweb plugin event */ && event.data.plugin === 'rrweb/audio') {
-        const audioData = event.data.payload as any;
-        if (audioData.type === 'chunk') {
-          audioChunks.push(new Blob([new Uint8Array(audioData.data)]));
-        } else if (audioData.type === 'meta') {
-          audioMimeType = audioData.mimeType;
-        }
-      }
-    }
-
-    if (audioChunks.length > 0) {
-      const audioBlob = new Blob(audioChunks, { type: audioMimeType });
-      const url = URL.createObjectURL(audioBlob);
+  const downloadAudio = useCallback((session: RecordedSession) => {
+    if (session.audioBlob) {
+      const url = URL.createObjectURL(session.audioBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `session-audio-${Date.now()}.webm`;
+      a.download = `session-audio-${session.id}.webm`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -168,7 +164,8 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
         recordedSessions, 
         playRecording, 
         isPlaying, 
-        eventsToPlay, 
+        sessionToPlay,
+        eventsToPlay: sessionToPlay?.events || [], // for compatibility
         closePlayer, 
         clearRecordings,
         isConfirmationModalOpen,

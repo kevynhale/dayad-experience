@@ -57,7 +57,7 @@ function SessionListItem({ session, onPlay, onDownload, onDownloadAudio }: { ses
   const duration = (session.endTime - session.startTime) / 1000;
   const formattedDuration = new Date(duration * 1000).toISOString().slice(14, 19);
   const formattedStartTime = new Date(session.startTime).toLocaleString();
-  const hasAudio = session.events.some(e => e.type === 50 && e.data.plugin === 'rrweb/audio');
+  const hasAudio = !!session.audioBlob;
 
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
@@ -211,7 +211,7 @@ export default function DemoData() {
         const content = e.target?.result;
         if (typeof content === 'string') {
           const events = JSON.parse(content);
-          playRecording(events);
+          playRecording({ id: `uploaded-${Date.now()}`, events, startTime: 0, endTime: 0 });
           showSuccess('Session playback started.');
         }
       } catch (error) {
@@ -277,9 +277,9 @@ export default function DemoData() {
                     <SessionListItem 
                       key={session.id} 
                       session={session} 
-                      onPlay={() => playRecording(session.events)}
+                      onPlay={() => playRecording(session)}
                       onDownload={() => handleDownload(session)}
-                      onDownloadAudio={() => downloadAudio(session.events)}
+                      onDownloadAudio={() => downloadAudio(session)}
                     />
                   ))}
                 </div>
