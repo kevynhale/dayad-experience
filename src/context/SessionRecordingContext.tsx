@@ -138,6 +138,12 @@ export function SessionRecordingProvider({ children }: { children: React.ReactNo
   }, []);
 
   const playRecording = useCallback((session: RecordedSession) => {
+    setRecordedSessions(prev => {
+      if (prev.find(s => s.id === session.id)) {
+        return prev;
+      }
+      return [session, ...prev];
+    });
     setSessionToPlay(session);
     setIsPlaying(true);
   }, []);
