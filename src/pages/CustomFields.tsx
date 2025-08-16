@@ -82,7 +82,7 @@ function AddCustomFieldModal({ isOpen, onClose, onSave }: { isOpen: boolean; onC
 }
 
 export default function CustomFields() {
-  const { data, resetAccountData } = useAccount();
+  const { data, updateAccountData } = useAccount();
   const [customFields, setCustomFields] = useState<CustomField[]>(data.customFields || []);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,10 +104,7 @@ export default function CustomFields() {
     };
     const updatedFields = [...customFields, newField];
     setCustomFields(updatedFields);
-    // This is a temporary solution for the demo.
-    // In a real app, you would update the context/backend.
-    data.customFields = updatedFields;
-    resetAccountData();
+    updateAccountData({ customFields: updatedFields });
   };
 
   return (

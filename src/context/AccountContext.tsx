@@ -44,6 +44,7 @@ type AccountContextType = {
    DemoData;
   resetAccountData: () => void;
   resetAccountDataWithConfig: (config: CustomizationConfig) => void;
+  updateAccountData: (updatedData: Partial<DemoData>) => void;
   switchRegion: (region: string, lang: string, fakerLocale: string) => void;
   switchIndustry: (industry: string) => void;
   currentRegion: string;
@@ -106,6 +107,20 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     return dataMap[currentAccountName] || generateDemoData(currentAccountName, currentRegion.fakerLocale, industry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentAccountName, dataMap, key, currentRegion, accounts]);
+
+  const updateAccountData = useCallback((updatedData: Partial<DemoData>) => {
+    setDataMap(prev => {
+      const currentData = prev[currentAccountName] || {};
+      return {
+        ...prev,
+        [currentAccountName]: {
+          ...currentData,
+          ...updatedData,
+        } as DemoData,
+      };
+    });
+    setKey(k => k + 1);
+  }, [currentAccountName]);
 
   const resetAccountDataWithConfig = useCallback((config: CustomizationConfig) => {
     const account = accounts.find(acc => acc.name === currentAccountName);
@@ -178,6 +193,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
         data,
         resetAccountData,
         resetAccountDataWithConfig,
+        updateAccountData,
         switchRegion,
         switchIndustry,
         currentRegion: currentRegion.value,

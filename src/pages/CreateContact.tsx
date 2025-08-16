@@ -11,7 +11,7 @@ import { CustomField } from '@/data/customFieldsModel';
 
 export default function CreateContact() {
   const navigate = useNavigate();
-  const { data, resetAccountData } = useAccount();
+  const { data, updateAccountData } = useAccount();
   const [showMore, setShowMore] = useState(false);
   
   const [firstName, setFirstName] = useState('');
@@ -35,8 +35,8 @@ export default function CreateContact() {
       customFields: customFieldValues,
     };
 
-    data.contacts.unshift(newContact as any);
-    resetAccountData();
+    const updatedContacts = [newContact, ...data.contacts];
+    updateAccountData({ contacts: updatedContacts as any });
     
     navigate('/people/contacts');
   };
@@ -80,6 +80,9 @@ export default function CreateContact() {
         />;
     }
   };
+
+  const customFields = data.customFields || [];
+  const visibleCustomFields = showMore ? customFields : customFields.slice(0, 6);
 
   return (
     <div className="flex flex-col h-full">
@@ -125,20 +128,18 @@ export default function CreateContact() {
                 <Label htmlFor="website">Website URL</Label>
                 <Input id="website" />
               </div>
+              {visibleCustomFields.map(field => (
+                 <div key={field.id} className="space-y-1">
+                   <Label htmlFor={field.id}>{field.name}</Label>
+                   {renderCustomField(field)}
+                 </div>
+               ))}
             </div>
-            <button onClick={() => setShowMore(!showMore)} className="flex items-center gap-1 text-sm text-blue-600 mt-4">
-              <ChevronDown className={`w-4 h-4 transition-transform ${showMore ? 'rotate-180' : ''}`} />
-              {showMore ? 'Show less' : 'Show more'}
-            </button>
-            {showMore && (
-              <div className="grid grid-cols-2 gap-6 mt-4">
-                 {data.customFields.map(field => (
-                   <div key={field.id} className="space-y-1">
-                     <Label htmlFor={field.id}>{field.name}</Label>
-                     {renderCustomField(field)}
-                   </div>
-                 ))}
-              </div>
+            {customFields.length > 6 && (
+              <button onClick={() => setShowMore(!showMore)} className="flex items-center gap-1 text-sm text-blue-600 mt-4">
+                <ChevronDown className={`w-4 h-4 transition-transform ${showMore ? 'rotate-180' : ''}`} />
+                {showMore ? 'Show less' : 'Show more'}
+              </button>
             )}
           </section>
 
