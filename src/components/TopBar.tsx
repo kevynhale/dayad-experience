@@ -287,7 +287,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-6 h-6 ${isSetupSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-8 h-8 ${isSetupSelected ? "bg-blue-50" : ""}`}
               aria-label="Rocket"
               onClick={() => handlePanelIconClick("setup")}
             >
@@ -296,7 +296,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-6 h-6 ${isCartSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-8 h-8 ${isCartSelected ? "bg-blue-50" : ""}`}
               aria-label="Cart"
               onClick={() => handlePanelIconClick("cart")}
             >
@@ -305,7 +305,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-6 h-6 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-8 h-8 ${isNotificationsSelected ? "bg-blue-50" : ""}`}
               aria-label="Notifications"
               onClick={() => handlePanelIconClick("notifications")}
             >
@@ -314,7 +314,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             <Button
               variant="ghost"
               size="icon"
-              className={`p-0 w-6 h-6 ${isHelpSelected ? "bg-blue-50" : ""}`}
+              className={`p-0 w-8 h-8 ${isHelpSelected ? "bg-blue-50" : ""}`}
               aria-label="Help"
               onClick={() => handlePanelIconClick("help")}
             >
@@ -326,7 +326,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="p-0 w-6 h-6"
+                  className="p-0 w-8 h-8"
                   aria-label="Apps"
                   tabIndex={0}
                 >
