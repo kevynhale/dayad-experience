@@ -197,7 +197,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
   const usersWithCE = users.filter(u => u.capabilities.some(c => c.includes('Customer Engagement') || c.includes('Contact Center')));
 
-  const chatAssistants = generateChatAssistants(faker);
+  const chatAssistants = generateChatAssistants(faker, selectedIndustry);
 
   const inboxes = Array.from({ length: inboxCount }).map((_, i) => {
     let name = "";
@@ -246,7 +246,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
         },
         chatAssistant: {
           enabled: faker.datatype.boolean(),
-          assistantId: faker.datatype.boolean(0.3) ? faker.helpers.arrayElement(chatAssistants).id : null,
+          assistantId: faker.datatype.boolean(0.3) && chatAssistants.length > 0 ? faker.helpers.arrayElement(chatAssistants).id : null,
         },
         satisfactionSurvey: {
           enabled: faker.datatype.boolean(),
