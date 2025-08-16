@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Phone, Mic, PhoneOff, ArrowLeft, Settings2, Video, Plus, Pause, GripHorizontal, User, X, Check, ChevronDown } from "lucide-react";
+import { Phone, Mic, PhoneOff, ArrowLeft, Settings2, Video, Plus, Pause, GripHorizontal, User, X, Check, ChevronDown, SlidersHorizontal, PanelLeft, Bell, Volume2 } from "lucide-react";
 import { useCall } from "@/hooks/useCall";
 import { useAccount } from "@/context/AccountContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,15 +30,61 @@ const DIALPAD = [
 ];
 
 const CALLING_FROM_NUMBERS = [
-  { number: "(385) 273-1098", label: "Jive Test" },
+  { number: "+1 438-700-6367", label: "Jive Test" },
   { number: "(385) 243-1437", label: "" },
 ];
 
-// --- Sub-components for different views ---
+const GOTO_GREEN = "#1b8756";
 
-const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string }) => void }) => {
+const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
+  <div className="p-6">
+    <h2 className="text-xl font-bold mb-4">Audio</h2>
+    <div className="space-y-4">
+      <div>
+        <label className="text-sm font-medium text-gray-700">Microphone</label>
+        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+          <option>Default - MacBook Pro Microphone</option>
+        </select>
+      </div>
+      <div>
+        <label className="text-sm font-medium text-gray-700">Speaker</label>
+        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+          <option>Default - MacBook Pro Speakers</option>
+        </select>
+      </div>
+      <div>
+        <label className="text-sm font-medium text-gray-700">Ringer</label>
+        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+          <option>Default - MacBook Pro Speakers</option>
+        </select>
+      </div>
+    </div>
+    <button onClick={onBack} className="mt-6 text-sm font-medium">Back</button>
+  </div>
+);
+
+const Header = ({ onAudioSettings, onWindowOptions }: { onAudioSettings: () => void; onWindowOptions: () => void }) => (
+  <div className="flex items-center justify-end p-1 bg-gray-100 border-b h-8">
+    <Popover>
+      <PopoverTrigger asChild>
+        <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
+      </PopoverTrigger>
+      <PopoverContent className="w-48 p-1">
+        <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
+        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
+        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
+        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Sidecar</button>
+        <div className="border-t my-1" />
+        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Dock window in app</button>
+      </PopoverContent>
+    </Popover>
+    <button className="p-1 hover:bg-gray-200 rounded" onClick={onAudioSettings}><SlidersHorizontal className="w-4 h-4" /></button>
+  </div>
+);
+
+const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string, avatar?: string }) => void }) => {
   const [input, setInput] = useState("");
-  const [selectedContact, setSelectedContact] = useState<{ name: string, number: string } | null>(null);
+  const [selectedContact, setSelectedContact] = useState<{ name: string, number: string, avatar?: string } | null>(null);
   const { data } = useAccount();
   const [callingFrom, setCallingFrom] = useState(CALLING_FROM_NUMBERS[0].number);
 
@@ -61,7 +107,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
       
       {selectedContact ? (
         <div className="flex items-center p-2 border rounded-lg mb-4">
-          <Avatar className="w-8 h-8 mr-2"><AvatarFallback className="bg-green-700 text-white">{getInitials(selectedContact.name)}</AvatarFallback></Avatar>
+          <Avatar className="w-8 h-8 mr-2"><AvatarImage src={selectedContact.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(selectedContact.name)}</AvatarFallback></Avatar>
           <div className="flex-1">
             <div className="font-semibold">{selectedContact.name}</div>
             <div className="text-sm text-gray-500">Other: {selectedContact.number}</div>
@@ -81,10 +127,10 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
               <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
               {searchResults.map(user => (
                 <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
-                  setSelectedContact({ name: user.name, number: user.extension });
+                  setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar });
                   setInput("");
                 }}>
-                  <Avatar className="w-8 h-8"><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
+                  <Avatar className="w-8 h-8"><AvatarImage src={user.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
                   <div>
                     <div className="font-medium">{user.name}</div>
                     <div className="text-sm text-gray-500">{user.extension}</div>
@@ -137,7 +183,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
       </div>
 
       <div className="flex flex-col items-center mt-auto">
-        <button className="w-16 h-16 rounded-full bg-green-600 flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" onClick={handleDial} disabled={!input && !selectedContact}>
+        <button className="w-16 h-16 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
           <Phone className="w-8 h-8" />
         </button>
         <span className="text-base text-gray-500 font-medium mt-1">Call</span>
@@ -165,6 +211,7 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
       </div>
       <div className="flex-1 flex flex-col items-center justify-center">
         <Avatar className="w-24 h-24 mb-4">
+          <AvatarImage src={contact?.avatar} />
           <AvatarFallback className="text-4xl bg-gray-200">{contact ? getInitials(contact.name) : '?'}</AvatarFallback>
         </Avatar>
         <h2 className="text-2xl font-bold">{contact?.name}</h2>
@@ -195,7 +242,7 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
 
 export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { callState, contact, timer, startCall, endCall } = useCall();
-  const [view, setView] = useState<'dial' | 'call'>('dial');
+  const [view, setView] = useState<'dial' | 'call' | 'audioSettings'>('dial');
   const [position, setPosition] = useState({ x: window.innerWidth - 400, y: 100 });
   const dragStartPos = useRef({ x: 0, y: 0 });
   const dragStartOffset = useRef({ x: 0, y: 0 });
@@ -209,7 +256,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
     }
   }, [callState]);
 
-  const handleDial = (contactToCall: { name: string, number: string }) => {
+  const handleDial = (contactToCall: { name: string, number: string, avatar?: string }) => {
     startCall(contactToCall);
   };
 
@@ -243,6 +290,19 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   if (!isOpen) return null;
 
+  const renderContent = () => {
+    switch (view) {
+      case 'dial':
+        return <DialView onDial={handleDial} />;
+      case 'call':
+        return <CallView onHangup={handleHangup} onBack={() => setView('dial')} />;
+      case 'audioSettings':
+        return <AudioSettingsView onBack={() => setView('dial')} />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div
       className="fixed z-[100] w-full max-w-xs bg-white rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden"
@@ -253,19 +313,17 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
       }}
     >
       <div
-        className="flex items-center justify-between p-2 bg-gray-100 border-b cursor-move"
+        className="flex items-center justify-between p-1 bg-gray-100 border-b cursor-move h-8"
         onMouseDown={handleMouseDown}
       >
-        <div className="flex items-center gap-1">
-          <button onClick={onClose} className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"></button>
-          <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
-          <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-        </div>
-        <div className="text-xs text-gray-500">GoTo Softphone</div>
         <div className="w-12"></div>
+        <div className="text-xs text-gray-500"></div>
+        <div className="flex items-center">
+          <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} />
+        </div>
       </div>
       <div className="flex-1">
-        {view === 'dial' ? <DialView onDial={handleDial} /> : <CallView onHangup={handleHangup} onBack={() => setView('dial')} />}
+        {renderContent()}
       </div>
     </div>
   );

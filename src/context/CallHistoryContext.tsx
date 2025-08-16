@@ -13,6 +13,7 @@ export type Call = {
   unread: boolean;
   duration: string | null;
   date: Date;
+  avatar?: string;
 };
 
 type CallHistoryContextType = {
@@ -31,11 +32,11 @@ export function CallHistoryProvider({ children }: { children: ReactNode }) {
     if (data.contacts && data.users) {
       const { contacts, users } = data;
       const potentialCallers = [
-        ...contacts.map(c => ({ name: c.name, number: c.phone })),
-        ...users.slice(0, 10).map(u => ({ name: u.name, number: u.extension })),
+        ...contacts.map(c => ({ name: c.name, number: c.phone, avatar: c.avatar })),
+        ...users.slice(0, 10).map(u => ({ name: u.name, number: u.extension, avatar: u.avatar })),
         ...Array.from({ length: 5 }).map(() => {
           const num = faker.phone.number();
-          return { name: num, number: num };
+          return { name: num, number: num, avatar: '' };
         })
       ];
 
@@ -72,6 +73,7 @@ export function CallHistoryProvider({ children }: { children: ReactNode }) {
           unread,
           duration,
           date,
+          avatar: caller.avatar,
         });
       }
       generatedCalls.sort((a, b) => b.date.getTime() - a.date.getTime());

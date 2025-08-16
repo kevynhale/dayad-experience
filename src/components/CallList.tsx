@@ -6,6 +6,7 @@ import { useCallHistory, Call } from "@/context/CallHistoryContext";
 import { useCall } from "@/hooks/useCall";
 import { Phone } from "lucide-react";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -105,19 +106,19 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                       style={{ minHeight: 72 }}
                     >
                       {/* Avatar */}
-                      <span
-                        className="flex items-center justify-center rounded-full font-bold text-white mr-4"
-                        style={{
-                          width: 40,
-                          height: 40,
-                          background: "#357a4b",
-                          fontSize: 18,
-                          fontFamily: "sans-serif",
-                          userSelect: "none",
-                        }}
-                      >
-                        {getInitials(call.name)}
-                      </span>
+                      <Avatar className="w-10 h-10 mr-4">
+                        <AvatarImage src={call.avatar} alt={call.name} />
+                        <AvatarFallback 
+                          className="font-bold text-white"
+                          style={{
+                            background: "#357a4b",
+                            fontSize: 18,
+                            fontFamily: "sans-serif",
+                          }}
+                        >
+                          {getInitials(call.name)}
+                        </AvatarFallback>
+                      </Avatar>
                       {/* Main info */}
                       <div className="flex-1 min-w-0">
                         <div className="font-semibold text-base text-black">{call.name}</div>
@@ -157,7 +158,7 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                                   className="p-2 rounded-full bg-gray-200 hover:bg-gray-300"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    startCall({ name: call.name, number: call.type === 'incoming' ? call.from : call.to });
+                                    startCall({ name: call.name, number: call.type === 'incoming' ? call.from : call.to, avatar: call.avatar });
                                   }}
                                 >
                                   <Phone className="w-4 h-4 text-black" />
