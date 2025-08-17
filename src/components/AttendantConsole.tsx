@@ -62,7 +62,7 @@ const DirectoryPanel = () => {
     const sortedContacts = [...(data.contacts || [])].sort((a, b) => a.name.localeCompare(b.name));
 
     return (
-        <div className="w-1/3 border-r p-4 flex flex-col h-full">
+        <div className="w-1/3 border-r p-4 flex flex-col h-full" style={{ minWidth: '320px' }}>
             <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
                 <button className="p-1 hover:bg-gray-100 rounded"><Maximize className="w-4 h-4" /></button>
