@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, forwardRef, useImperativeH
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Check, ChevronsUpDown, Info } from 'lucide-react';
+import { Check, ChevronsUpDown, Info, Upload, Download } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Link } from 'react-router-dom';
 import { showSuccess, showError } from '@/utils/toast';
-import { useDataCustomization, ALL_ROLES, ALL_RESOURCES, CustomizationConfig } from '@/context/DataCustomizationContext';
+import { useDataCustomization, ALL_ROLES, ALL_RESOURCES, CustomizationConfig, initialCustomizationConfig } from '@/context/DataCustomizationContext';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DataEnginesStep } from './DataEnginesStep';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -39,6 +39,23 @@ function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
 
+const isObject = (item: any) => (item && typeof item === 'object' && !Array.isArray(item));
+
+function deepMerge<T extends object>(target: T, source: Partial<T>): T {
+  const output = { ...target };
+  if (isObject(target) && isObject(source)) {
+    Object.keys(source).forEach(key => {
+      const sourceKey = key as keyof T;
+      if (isObject(source[sourceKey]) && key in target && isObject(target[sourceKey])) {
+        output[sourceKey] = deepMerge(target[sourceKey] as object, source[sourceKey] as object) as T[keyof T];
+      } else {
+        Object.assign(output, { [key]: source[sourceKey] });
+      }
+    });
+  }
+  return output;
+}
+
 export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handleDiscard: () => void }, { onDirtyChange: (isDirty: boolean) => void }>(({ onDirtyChange }, ref) => {
   const { data, switchRegion, switchIndustry, currentRegion, resetAccountDataWithConfig } = useAccount();
   const { currentUser, switchUser } = useUser();
@@ -53,6 +70,9 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
   const [savedConfigs, setSavedConfigs] = useState<SavedConfig[]>([]);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [newConfigName, setNewConfigName] = useState('');
+  const [loadedConfigName, setLoadedConfigName] = useState<string | null>(null);
+  const [saveMode, setSaveMode] = useState<'new' | 'update'>('new');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [engineStates, setEngineStates] = useState(() => {
     try {
@@ -77,6 +97,15 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
       if (saved) setSavedConfigs(JSON.parse(saved));
     } catch (error) { console.error(error); }
   }, []);
+
+  const isDirtyFromLoaded = useMemo(() => {
+    if (!loadedConfigName) return false;
+    const loadedConfig = savedConfigs.find(c => c.name === loadedConfigName);
+    if (!loadedConfig) return false;
+    const isConfigDirty = JSON.stringify(draftConfig) !== JSON.stringify(loadedConfig.config);
+    const areEnginesDirty = JSON.stringify(engineStates) !== JSON.stringify(loadedConfig.engineStates);
+    return isConfigDirty || areEnginesDirty;
+  }, [draftConfig, engineStates, loadedConfigName, savedConfigs]);
 
   useEffect(() => {
     const isConfigDirty = JSON.stringify(draftConfig) !== JSON.stringify(initialState.config);
@@ -152,27 +181,83 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
   };
 
   const handleSaveConfig = () => {
-    if (!newConfigName.trim()) return;
+    const nameToSave = saveMode === 'update' && loadedConfigName ? loadedConfigName : newConfigName.trim();
+    if (!nameToSave) return;
+
     const newConfig: SavedConfig = {
-      name: newConfigName.trim(),
+      name: nameToSave,
       config: draftConfig,
       engineStates: engineStates,
     };
-    const updatedConfigs = [...savedConfigs, newConfig];
+
+    let updatedConfigs;
+    if (saveMode === 'update' && loadedConfigName) {
+      updatedConfigs = savedConfigs.map(c => c.name === loadedConfigName ? newConfig : c);
+    } else {
+      if (savedConfigs.some(c => c.name === nameToSave)) {
+        showError("A configuration with this name already exists.");
+        return;
+      }
+      updatedConfigs = [...savedConfigs, newConfig];
+    }
+    
     setSavedConfigs(updatedConfigs);
     localStorage.setItem(SAVED_CONFIGS_KEY, JSON.stringify(updatedConfigs));
     setIsSaveModalOpen(false);
     setNewConfigName('');
-    showSuccess(`Configuration "${newConfig.name}" saved!`);
+    setLoadedConfigName(nameToSave);
+    showSuccess(`Configuration "${nameToSave}" saved!`);
   };
 
   const handleLoadConfig = (configName: string) => {
     const savedConfig = savedConfigs.find(c => c.name === configName);
     if (savedConfig) {
-      setDraftConfig(savedConfig.config);
+      const mergedConfig = deepMerge(initialCustomizationConfig, savedConfig.config);
+      setDraftConfig(mergedConfig);
       setEngineStates(savedConfig.engineStates);
+      setLoadedConfigName(savedConfig.name);
+      setInitialState({ config: mergedConfig, engines: savedConfig.engineStates });
       showSuccess(`Configuration "${savedConfig.name}" loaded.`);
     }
+  };
+
+  const handleDownloadConfig = () => {
+    const configToSave: Omit<SavedConfig, 'name'> = {
+      config: draftConfig,
+      engineStates: engineStates,
+    };
+    const json = JSON.stringify(configToSave, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${loadedConfigName || 'custom-config'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleUploadConfig = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result;
+        if (typeof content === 'string') {
+          const uploadedData = JSON.parse(content);
+          if (uploadedData.config && uploadedData.engineStates) {
+            handleLoadConfig(uploadedData);
+            showSuccess(`Configuration "${file.name}" uploaded and applied.`);
+          } else {
+            showError("Invalid configuration file format.");
+          }
+        }
+      } catch (error) {
+        showError("Failed to read or parse the configuration file.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = ''; // Reset file input
   };
 
   const selectedResourcesCount = Object.values(draftConfig.resourceConfig).filter(r => r.enabled).length;
@@ -186,19 +271,22 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
         </p>
         <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
           <div>
-            <h3 className="font-medium">Load Configuration</h3>
-            <p className="text-sm text-gray-500">Select a saved configuration to apply it.</p>
+            <h3 className="font-medium">Load & Save Configuration</h3>
+            <p className="text-sm text-gray-500">Select a saved configuration or manage your files.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Select onValueChange={handleLoadConfig}>
+            <Select onValueChange={handleLoadConfig} value={loadedConfigName || ''}>
               <SelectTrigger className="w-[220px]">
                 <SelectValue placeholder="Select a configuration" />
               </SelectTrigger>
               <SelectContent className="z-[210]">
-                {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
+                {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}{loadedConfigName === c.name && isDirtyFromLoaded ? '*' : ''}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Button onClick={() => setIsSaveModalOpen(true)}>Save Current</Button>
+            <Button variant="outline" onClick={() => fileInputRef.current?.click()}><Upload className="w-4 h-4 mr-2" /> Upload</Button>
+            <input type="file" ref={fileInputRef} onChange={handleUploadConfig} accept=".json" className="hidden" />
+            <Button variant="outline" onClick={handleDownloadConfig}><Download className="w-4 h-4 mr-2" /> Download</Button>
+            <Button onClick={() => { setSaveMode(loadedConfigName && isDirtyFromLoaded ? 'update' : 'new'); setIsSaveModalOpen(true); }}>Save Current</Button>
           </div>
         </div>
       </section>
@@ -528,9 +616,25 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
           <DialogHeader>
             <DialogTitle>Save Configuration</DialogTitle>
           </DialogHeader>
-          <div className="py-4">
-            <Label htmlFor="config-name">Configuration Name</Label>
-            <Input id="config-name" value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} />
+          <div className="py-4 space-y-4">
+            {loadedConfigName && isDirtyFromLoaded && (
+              <RadioGroup value={saveMode} onValueChange={(v) => setSaveMode(v as 'new' | 'update')}>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="update" id="update" />
+                  <Label htmlFor="update">Update "{loadedConfigName}"</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="new" id="new" />
+                  <Label htmlFor="new">Save as new configuration</Label>
+                </div>
+              </RadioGroup>
+            )}
+            {(saveMode === 'new' || !loadedConfigName || !isDirtyFromLoaded) && (
+              <div>
+                <Label htmlFor="config-name">Configuration Name</Label>
+                <Input id="config-name" value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} />
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsSaveModalOpen(false)}>Cancel</Button>
