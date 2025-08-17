@@ -6,4 +6,5 @@ export type Contact = {
   email: string;
   avatar: string;
   customFields?: Record<string, string>;
+  favorite?: boolean;
 };

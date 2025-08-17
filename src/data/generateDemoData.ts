@@ -307,6 +307,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
             email: faker.internet.email({ firstName, lastName }).toLowerCase(),
             avatar: faker.image.avatar(),
             customFields: contactCustomFields,
+            favorite: faker.datatype.boolean(0.2),
         };
     });
   }
@@ -318,6 +319,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     phone: user.extension,
     email: user.email,
     avatar: user.avatar,
+    favorite: faker.datatype.boolean(0.1),
   }));
 
   const contacts = [

@@ -32,7 +32,7 @@ const filterButtonBaseStyle: React.CSSProperties = {
     fontWeight: 400,
 };
 
-const ContactActions = ({ contact }: { contact: any }) => {
+const ContactActions = ({ contact, onToggleFavorite }: { contact: any, onToggleFavorite: (contactId: string) => void; }) => {
     const { startCall } = useCall();
 
     return (
@@ -56,8 +56,8 @@ const ContactActions = ({ contact }: { contact: any }) => {
                     <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
                         <UserIcon className="w-4 h-4" /> View contact information
                     </button>
-                    <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
-                        <Star className="w-4 h-4" /> Add to favorites
+                    <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm" onClick={() => onToggleFavorite(contact.id)}>
+                        <Star className={`w-4 h-4 ${contact.favorite ? 'text-yellow-500 fill-current' : ''}`} /> {contact.favorite ? 'Remove from favorites' : 'Add to favorites'}
                     </button>
                 </PopoverContent>
             </Popover>
@@ -66,27 +66,26 @@ const ContactActions = ({ contact }: { contact: any }) => {
 };
 
 const DirectoryPanel = () => {
-    const [activeFilters, setActiveFilters] = useState<string[]>(['Contacts', 'Parking spots', 'Favorites']);
-    const { data } = useAccount();
+    const [activeFilter, setActiveFilter] = useState<string>('Contacts');
+    const { data, updateAccountData } = useAccount();
     const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
-    const [tempFilters, setTempFilters] = useState({
-        contactType: ['Shared'],
-        groups: ['Dial plans', 'Favorites']
-    });
 
-    const handleApplyFilters = (newFilters: { contactType: string[], groups: string[] }) => {
-        const newActiveFilters = ['Contacts', 'Parking spots']; // Base filters
-        if (newFilters.contactType.includes('Company')) newActiveFilters.push('Company');
-        if (newFilters.contactType.includes('Shared')) newActiveFilters.push('Shared');
-        if (newFilters.contactType.includes('Private')) newActiveFilters.push('Private');
-        if (newFilters.groups.includes('Favorites')) newActiveFilters.push('Favorites');
-        if (newFilters.groups.includes('Queues')) newActiveFilters.push('Queues');
-        if (newFilters.groups.includes('Ring groups')) newActiveFilters.push('Ring groups');
-        if (newFilters.groups.includes('Dial plans')) newActiveFilters.push('Dial plans');
-        setActiveFilters(newActiveFilters);
+    const handleToggleFavorite = (contactId: string) => {
+        const updatedContacts = data.contacts.map((c: any) => 
+            c.id === contactId ? { ...c, favorite: !c.favorite } : c
+        );
+        updateAccountData({ contacts: updatedContacts });
     };
 
-    const sortedContacts = [...(data.contacts || [])].sort((a, b) => a.name.localeCompare(b.name));
+    const sortedContacts = [...(data.contacts || [])]
+        .filter(contact => {
+            if (activeFilter === 'Favorites') return contact.favorite;
+            if (activeFilter === 'Contacts') return true;
+            return false;
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    const FILTERS = ['Contacts', 'Parking spots', 'Favorites'];
 
     return (
         <div className="border-r p-4 flex flex-col h-full" style={{ width: '420px', flexShrink: 0 }}>
@@ -94,40 +93,17 @@ const DirectoryPanel = () => {
                 <h2 className="text-lg font-bold">Directory</h2>
                 <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
-            <div className="flex items-center mb-4 flex-wrap pb-2">
-                {activeFilters.map(filter => (
-                    <button key={filter} className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold bg-[${GOTO_GREEN}] text-white`} style={filterButtonBaseStyle}>{filter}</button>
+            <div className="flex items-center mb-4 flex-wrap">
+                {FILTERS.map(filter => (
+                    <button 
+                        key={filter} 
+                        className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${activeFilter === filter ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} 
+                        style={filterButtonBaseStyle}
+                        onClick={() => setActiveFilter(filter)}
+                    >
+                        {filter}
+                    </button>
                 ))}
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <button className="p-1 hover:bg-gray-100 rounded ml-auto"><Pencil className="w-4 h-4" /></button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-80 p-4 z-[110]">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <h4 className="font-semibold mb-2">Contact type</h4>
-                                <div className="space-y-2">
-                                    <div className="flex items-center"><Checkbox id="company" checked={tempFilters.contactType.includes('Company')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, contactType: checked ? [...f.contactType, 'Company'] : f.contactType.filter(t => t !== 'Company') }))} /><Label htmlFor="company" className="ml-2">Company</Label></div>
-                                    <div className="flex items-center"><Checkbox id="shared" checked={tempFilters.contactType.includes('Shared')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, contactType: checked ? [...f.contactType, 'Shared'] : f.contactType.filter(t => t !== 'Shared') }))} /><Label htmlFor="shared" className="ml-2">Shared</Label></div>
-                                    <div className="flex items-center"><Checkbox id="private" checked={tempFilters.contactType.includes('Private')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, contactType: checked ? [...f.contactType, 'Private'] : f.contactType.filter(t => t !== 'Private') }))} /><Label htmlFor="private" className="ml-2">Private</Label></div>
-                                </div>
-                            </div>
-                            <div>
-                                <h4 className="font-semibold mb-2">Groups</h4>
-                                <div className="space-y-2">
-                                    <div className="flex items-center"><Checkbox id="favorites" checked={tempFilters.groups.includes('Favorites')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, groups: checked ? [...f.groups, 'Favorites'] : f.groups.filter(t => t !== 'Favorites') }))} /><Label htmlFor="favorites" className="ml-2">Favorites</Label></div>
-                                    <div className="flex items-center"><Checkbox id="queues" checked={tempFilters.groups.includes('Queues')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, groups: checked ? [...f.groups, 'Queues'] : f.groups.filter(t => t !== 'Queues') }))} /><Label htmlFor="queues" className="ml-2">Queues</Label></div>
-                                    <div className="flex items-center"><Checkbox id="ring-groups" checked={tempFilters.groups.includes('Ring groups')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, groups: checked ? [...f.groups, 'Ring groups'] : f.groups.filter(t => t !== 'Ring groups') }))} /><Label htmlFor="ring-groups" className="ml-2">Ring groups</Label></div>
-                                    <div className="flex items-center"><Checkbox id="dial-plans" checked={tempFilters.groups.includes('Dial plans')} onCheckedChange={(checked) => setTempFilters(f => ({ ...f, groups: checked ? [...f.groups, 'Dial plans'] : f.groups.filter(t => t !== 'Dial plans') }))} /><Label htmlFor="dial-plans" className="ml-2">Dial plans</Label></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex justify-end gap-2 mt-4">
-                            <Button variant="ghost">Cancel</Button>
-                            <Button onClick={() => handleApplyFilters(tempFilters)}>Apply</Button>
-                        </div>
-                    </PopoverContent>
-                </Popover>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -151,7 +127,7 @@ const DirectoryPanel = () => {
                                 <div className="text-xs text-gray-500">{contact.phone}</div>
                             </div>
                         </div>
-                        {hoveredContactId === contact.id && <ContactActions contact={contact} />}
+                        {hoveredContactId === contact.id && <ContactActions contact={contact} onToggleFavorite={handleToggleFavorite} />}
                     </div>
                 ))}
             </div>
