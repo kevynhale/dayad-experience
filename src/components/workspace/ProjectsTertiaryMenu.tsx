@@ -9,11 +9,11 @@ export function ProjectsTertiaryMenu() {
   ];
 
   return (
-    <aside className="bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col w-64 min-w-[220px] h-full min-h-0">
+    <aside className="bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col w-64 min-w-[220px] h-full min-h-0 flex-shrink-0" style={{ position: 'relative', overflow: 'visible' }}>
       <div className="px-6 mb-6 pt-6">
         <h2 className="text-2xl font-bold text-black dark:text-white">Projects</h2>
       </div>
-      <nav className="flex flex-col gap-1">
+      <nav className="flex flex-col gap-1 flex-shrink-0">
         {menuItems.map(item => (
           <NavLink
             key={item.label}
@@ -25,6 +25,8 @@ export function ProjectsTertiaryMenu() {
           </NavLink>
         ))}
       </nav>
+      {/* Spacer to push content to top, never scroll */}
+      <div className="flex-1" />
     </aside>
   );
 }
