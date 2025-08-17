@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
+import { card, heading2, bodyText } from '@/styles/astroBloomClasses';
 
 export type ColumnDef<T> = {
   accessorKey: keyof T | 'actions';
@@ -203,7 +204,7 @@ export function SharedTable<T extends { id: string }>({
       {/* Select actions bar */}
       {selected.length > 0 && selectActions.length > 0 && selectActionsBar}
       {/* Table */}
-      <div className="flex-1 overflow-y-auto border border-gray-200 rounded-lg">
+      <div className={`flex-1 overflow-y-auto border border-gray-200 rounded-lg ${card}`}>
         <Table>
           <TableHeader className="sticky top-0 bg-white z-10">
             <TableRow>
