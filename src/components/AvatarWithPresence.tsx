@@ -11,17 +11,18 @@ interface AvatarWithPresenceProps extends AvatarProps {
   fallback: React.ReactNode;
   presence?: Presence;
   alt?: string;
+  fallbackClassName?: string;
 }
 
 export const AvatarWithPresence = React.forwardRef<
   HTMLDivElement,
   AvatarWithPresenceProps
->(({ src, fallback, presence, alt, className, ...props }, ref) => {
+>(({ src, fallback, presence, alt, className, fallbackClassName, ...props }, ref) => {
   return (
     <div ref={ref} className={cn("relative inline-block flex-shrink-0", className)} {...props}>
       <Avatar className="w-full h-full">
         <AvatarImage src={src} alt={alt} />
-        <AvatarFallback>{fallback}</AvatarFallback>
+        <AvatarFallback className={cn(fallbackClassName)}>{fallback}</AvatarFallback>
       </Avatar>
       {presence && (
         <div className="absolute bottom-0 right-0 z-10">

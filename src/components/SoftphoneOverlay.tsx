@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { formatTime } from "@/lib/utils";
+import { AvatarWithPresence } from "./AvatarWithPresence";
+import { Presence } from "@/data/initialModel";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -128,9 +130,9 @@ const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole, isConso
   </div>
 );
 
-const DialView = ({ onDial, onSwitchToCallView, callState, contact, timer }: { onDial: (contact: { name: string, number: string, avatar?: string }) => void; onSwitchToCallView: () => void; callState: 'idle' | 'incoming' | 'connecting' | 'active'; contact: { name: string, number: string, avatar?: string } | null; timer: number; }) => {
+const DialView = ({ onDial, onSwitchToCallView, callState, contact, timer }: { onDial: (contact: { name: string, number: string, avatar?: string, presence?: Presence }) => void; onSwitchToCallView: () => void; callState: 'idle' | 'incoming' | 'connecting' | 'active'; contact: { name: string, number: string, avatar?: string } | null; timer: number; }) => {
   const [input, setInput] = useState("");
-  const [selectedContact, setSelectedContact] = useState<{ name: string, number: string, avatar?: string } | null>(null);
+  const [selectedContact, setSelectedContact] = useState<{ name: string, number: string, avatar?: string, presence?: Presence } | null>(null);
   const { data } = useAccount();
   const [callingFrom, setCallingFrom] = useState(CALLING_FROM_NUMBERS[0].number);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -208,11 +210,17 @@ const DialView = ({ onDial, onSwitchToCallView, callState, contact, timer }: { o
                 <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
                 {searchResults.map(user => (
                   <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
-                    setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar });
+                    setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar, presence: user.presence });
                     setInput("");
                     setIsSearchOpen(false);
                   }}>
-                    <Avatar className="w-8 h-8"><AvatarImage src={user.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
+                    <AvatarWithPresence
+                      src={user.avatar}
+                      fallback={getInitials(user.name)}
+                      presence={user.presence}
+                      className="w-8 h-8"
+                      fallbackClassName="bg-green-700 text-white"
+                    />
                     <div>
                       <div className="font-medium">{user.name}</div>
                       <div className="text-sm text-gray-500">{user.extension}</div>
@@ -384,7 +392,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
     }
   }, [callState]);
 
-  const handleDial = (contactToCall: { name: string, number: string, avatar?: string }) => {
+  const handleDial = (contactToCall: { name: string, number: string, avatar?: string, presence?: Presence }) => {
     startCall(contactToCall);
   };
 
