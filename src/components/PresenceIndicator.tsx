@@ -1,44 +1,32 @@
 import React from 'react';
 import { Presence } from '@/data/initialModel';
-import { Clock, MinusCircle, Check } from 'lucide-react';
+import { MinusCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type PresenceIndicatorProps = {
   presence?: Presence;
-  size?: number;
+  className?: string;
 };
 
-export function PresenceIndicator({ presence, size = 8 }: PresenceIndicatorProps) {
+export function PresenceIndicator({ presence, className }: PresenceIndicatorProps) {
   if (!presence) {
     return null;
   }
 
-  const baseStyle: React.CSSProperties = {
-    width: size,
-    height: size,
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: '1.5px solid white',
-    boxSizing: 'content-box',
+  const baseClasses = "w-2.5 h-2.5 rounded-full flex items-center justify-center border-2 border-white";
+
+  const presenceClasses: Record<Presence, string> = {
+    'Available': 'bg-green-500',
+    'Busy': 'bg-red-500',
+    'Do not disturb': 'bg-red-500',
+    'Appear offline': 'bg-gray-400 border-gray-100',
   };
 
-  const iconSize = Math.floor(size * 0.8);
-
-  switch (presence) {
-    case 'Available':
-      return <div style={{ ...baseStyle, backgroundColor: '#1b8756' }} />;
-    case 'Busy':
-      return <div style={{ ...baseStyle, backgroundColor: '#d33a61' }} />;
-    case 'Do not disturb':
-      return (
-        <div style={{ ...baseStyle, backgroundColor: '#d33a61' }}>
-          <MinusCircle style={{ width: iconSize, height: iconSize, color: 'white' }} />
-        </div>
-      );
-    case 'Appear offline':
-      return <div style={{ ...baseStyle, backgroundColor: '#9ca3af', border: '1.5px solid #e5e7eb' }} />;
-    default:
-      return null;
-  }
+  return (
+    <div className={cn(baseClasses, presenceClasses[presence], className)}>
+      {presence === 'Do not disturb' && (
+        <MinusCircle className="w-1.5 h-1.5 text-white" />
+      )}
+    </div>
+  );
 }
