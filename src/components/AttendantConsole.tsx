@@ -24,9 +24,11 @@ const PARKING_SPOTS = [
 const GOTO_GREEN = "#1b8756";
 
 const ContactActions = ({ contact }: { contact: any }) => {
+    const { startCall } = useCall();
+
     return (
         <div className="flex items-center gap-2">
-            <Button size="icon" className="w-8 h-8 rounded-full" style={{ backgroundColor: GOTO_GREEN }}>
+            <Button size="icon" className="w-8 h-8 rounded-full" style={{ backgroundColor: GOTO_GREEN }} onClick={() => startCall({ name: contact.name, number: contact.phone, avatar: contact.avatar })}>
                 <Phone className="w-4 h-4 text-white" />
             </Button>
             <Popover>
