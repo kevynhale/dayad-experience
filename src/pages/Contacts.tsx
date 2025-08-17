@@ -12,10 +12,6 @@ export default function Contacts() {
   const { data, updateAccountData } = useAccount();
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 
-  useEffect(() => {
-    console.log('All Users:', data.users);
-  }, [data.users]);
-
   const handleRowClick = (contact: Contact) => {
     setSelectedContact(contact);
   };
