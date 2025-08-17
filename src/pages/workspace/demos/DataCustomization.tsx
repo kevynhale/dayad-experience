@@ -1,15 +1,15 @@
 import React from 'react';
-// ...other imports...
 import { SaveChangesFooter } from '@/components/workspace/SaveChangesFooter';
 import { NavigationGuard } from '@/components/workspace/NavigationGuard';
-// ...rest of the file...
+import { container, card, heading1, sectionSpacing } from '@/styles/astroBloomClasses';
 
-// Example main component (replace with your actual component code)
 function DataCustomization() {
   return (
-    <div>
-      {/* Your DataCustomization page content */}
-      Data Customization Page
+    <div className={container}>
+      <div className={card}>
+        <h1 className={heading1}>Data Customization Page</h1>
+        <p className="mt-4">Customize your demo data and see changes reflected across the workspace.</p>
+      </div>
     </div>
   );
 }
