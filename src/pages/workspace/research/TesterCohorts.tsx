@@ -127,7 +127,7 @@ const columns: ColumnDef<typeof COHORTS[0]>[] = [
   },
 ];
 
-// Testers table filters (no "save as cohort" button)
+// Testers table filters (all columns, no "save as cohort" button)
 const testersFilterableColumns = [
   { key: "name", label: "Name", type: "string" },
   { key: "email", label: "Email", type: "string" },
@@ -204,14 +204,15 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
       <DialogContent
         className="max-w-5xl w-full p-0 overflow-hidden"
         style={{
-          maxHeight: 'calc(100vh - 150px)',
-          maxWidth: 'calc(100vw - 150px + 200px)',
+          maxHeight: 'calc(100vh - 100px)',
+          minHeight: 'calc(100vh - 100px)',
+          minWidth: 'calc(100vw - 200px)',
+          maxWidth: 'calc(100vw - 200px)',
           height: 'auto',
           width: 'auto',
-          minWidth: 0,
         }}
       >
-        <div className="flex flex-col h-full" style={{ maxHeight: 'calc(100vh - 150px)' }}>
+        <div className="flex flex-col h-full" style={{ maxHeight: 'calc(100vh - 100px)', minHeight: 'calc(100vh - 100px)' }}>
           {/* Header with name field and type toggle (sticky) */}
           <div
             className="flex items-center justify-between px-8 pt-6 pb-4 border-b"
@@ -251,13 +252,14 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
             </div>
           </div>
           {/* Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6" style={{ maxHeight: 'calc(100vh - 270px)' }}>
+          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6" style={{ maxHeight: 'calc(100vh - 220px)' }}>
             {cohortType === 'Dynamic' ? (
               <div>
                 <TableFiltersBar
                   filters={filters}
                   setFilters={setFilters}
                   filterableColumns={testersFilterableColumns}
+                  hideSaveCohort
                 />
                 <div className="mt-8 text-gray-500 text-sm">
                   <span>Contacts matching these filters will be included in this cohort.</span>
@@ -277,6 +279,12 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
                     />
                   </div>
                 </div>
+                <TableFiltersBar
+                  filters={filters}
+                  setFilters={setFilters}
+                  filterableColumns={testersFilterableColumns}
+                  hideSaveCohort
+                />
                 <div className="border rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
                     <thead>
