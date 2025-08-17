@@ -5,8 +5,18 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/comp
 import { formatPhoneNumber } from "@/lib/utils";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const GOTO_GREEN = "#1b8756";
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 function ChannelIcon({ channel }: { channel?: string }) {
   const iconProps = { className: "w-4 h-4 text-gray-400" };
@@ -105,6 +115,7 @@ export const ConversationListItem = React.memo(({ item, isSelected, onClick, onT
   const timeDisplay = isToday ? item.lastTime : item.date.toLocaleDateString([], { month: 'short', day: 'numeric' });
   const inboxName = data.inboxes.find((i: any) => i.id === item.inboxId)?.name || "Unknown Inbox";
   const channelNumber = data.inboxes.find((i: any) => i.id === item.inboxId)?.channels[0]?.number || item.number;
+  const contact = data.contacts.find(c => c.id === item.contactId);
 
   return (
     <li
@@ -140,9 +151,12 @@ export const ConversationListItem = React.memo(({ item, isSelected, onClick, onT
           }}
         />
       )}
-      <span className="flex items-center justify-center rounded-full bg-gray-200 w-8 h-8 text-gray-500 font-bold text-base flex-shrink-0 mt-1">
-        <Users className="w-5 h-5" />
-      </span>
+      <Avatar className="w-8 h-8 flex-shrink-0 mt-1">
+        <AvatarImage src={contact?.avatar} />
+        <AvatarFallback className="bg-gray-200 text-gray-500 font-bold text-base">
+          {contact ? getInitials(contact.name) : <Users className="w-5 h-5" />}
+        </AvatarFallback>
+      </Avatar>
       <div className="flex-1 min-w-0 flex flex-col justify-center">
         <div className="flex items-center gap-2 mb-0.5">
           <span className={`${item.lastMessageFrom === 'contact' ? 'font-bold' : 'font-medium'} text-sm text-black truncate`}>{item.name}</span>

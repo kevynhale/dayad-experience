@@ -8,17 +8,14 @@ import { Presence } from "@/data/initialModel"
 import { PresenceIndicator } from "@/components/PresenceIndicator"
 
 const Avatar = React.forwardRef<
-  // This is a bit of a hack to make the presence prop work with the Avatar component
-  // The root element is now a div, but we still want to pass the ref to the AvatarPrimitive.Root
-  // This is not ideal, but it works for now.
-  any,
+  React.ElementRef<typeof AvatarPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> & { presence?: Presence }
 >(({ className, presence, ...props }, ref) => (
-  <div className={cn("relative inline-block", className)}>
+  <div className={cn("relative inline-flex shrink-0", className)}>
     <AvatarPrimitive.Root
       ref={ref}
       className={cn(
-        "relative flex h-full w-full shrink-0 overflow-hidden rounded-full"
+        "relative flex h-full w-full shrink-0 items-center justify-center overflow-hidden rounded-full"
       )}
       {...props}
     />
