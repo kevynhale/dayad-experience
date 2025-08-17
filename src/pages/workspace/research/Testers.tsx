@@ -88,19 +88,6 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
   },
 ];
 
-function dateFilterComponent({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      <Input
-        type="date"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className="w-36"
-      />
-    </div>
-  );
-}
-
 export default function Testers() {
   const [filters, setFilters] = useState<Record<string, any>>({});
 
