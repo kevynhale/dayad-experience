@@ -18,16 +18,15 @@ export const AvatarWithPresence = React.forwardRef<
   AvatarWithPresenceProps
 >(({ src, fallback, presence, alt, className, ...props }, ref) => {
   return (
-    <div className="relative inline-flex" ref={ref} {...props}>
-      <Avatar className={className}>
+    <div ref={ref} className={cn("relative inline-flex flex-shrink-0", className)} {...props}>
+      <Avatar>
         <AvatarImage src={src} alt={alt} />
         <AvatarFallback>{fallback}</AvatarFallback>
       </Avatar>
       {presence && (
-        <PresenceIndicator
-          presence={presence}
-          className="absolute bottom-0 right-0"
-        />
+        <div className="absolute bottom-0 right-0 z-10">
+          <PresenceIndicator presence={presence} />
+        </div>
       )}
     </div>
   );

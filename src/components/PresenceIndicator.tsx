@@ -4,29 +4,37 @@ import { MinusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type PresenceIndicatorProps = {
-  presence?: Presence;
+  presence: Presence;
   className?: string;
 };
 
 export function PresenceIndicator({ presence, className }: PresenceIndicatorProps) {
-  if (!presence) {
-    return null;
-  }
+  const baseClasses = "w-3.5 h-3.5 rounded-full flex items-center justify-center border-2 border-white dark:border-gray-900";
 
-  const baseClasses = "w-2.5 h-2.5 rounded-full flex items-center justify-center border-2 border-white";
-
-  const presenceClasses: Record<Presence, string> = {
-    'Available': 'bg-green-500',
-    'Busy': 'bg-red-500',
-    'Do not disturb': 'bg-red-500',
-    'Appear offline': 'bg-gray-400 border-gray-100',
+  const presenceConfig = {
+    'Available': {
+      className: 'bg-green-500',
+      icon: null,
+    },
+    'Busy': {
+      className: 'bg-red-500',
+      icon: null,
+    },
+    'Do not disturb': {
+      className: 'bg-red-500',
+      icon: <MinusCircle className="w-2.5 h-2.5 text-white" />,
+    },
+    'Appear offline': {
+      className: 'bg-gray-400',
+      icon: null,
+    },
   };
 
+  const config = presenceConfig[presence];
+
   return (
-    <div className={cn(baseClasses, presenceClasses[presence], className)}>
-      {presence === 'Do not disturb' && (
-        <MinusCircle className="w-1.5 h-1.5 text-white" />
-      )}
+    <div className={cn(baseClasses, config.className, className)}>
+      {config.icon}
     </div>
   );
 }
