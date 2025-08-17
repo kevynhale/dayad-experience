@@ -7,7 +7,7 @@ type PresenceIndicatorProps = {
   size?: number;
 };
 
-export function PresenceIndicator({ presence, size = 12 }: PresenceIndicatorProps) {
+export function PresenceIndicator({ presence, size = 8 }: PresenceIndicatorProps) {
   if (!presence) {
     return null;
   }
@@ -19,11 +19,11 @@ export function PresenceIndicator({ presence, size = 12 }: PresenceIndicatorProp
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    border: '2px solid white',
+    border: '1.5px solid white',
     boxSizing: 'content-box',
   };
 
-  const iconSize = Math.floor(size * 0.7);
+  const iconSize = Math.floor(size * 0.8);
 
   switch (presence) {
     case 'Available':
@@ -37,7 +37,7 @@ export function PresenceIndicator({ presence, size = 12 }: PresenceIndicatorProp
         </div>
       );
     case 'Appear offline':
-      return <div style={{ ...baseStyle, backgroundColor: '#9ca3af', border: '2px solid #e5e7eb' }} />;
+      return <div style={{ ...baseStyle, backgroundColor: '#9ca3af', border: '1.5px solid #e5e7eb' }} />;
     default:
       return null;
   }

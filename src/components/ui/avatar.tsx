@@ -4,21 +4,24 @@ import * as React from "react"
 import * as AvatarPrimitive from "@radix-ui/react-avatar"
 
 import { cn } from "@/lib/utils"
-import { Presence } from "@/data/initialModel"
 import { PresenceIndicator } from "@/components/PresenceIndicator"
+import { Presence } from "@/data/initialModel"
 
 const Avatar = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> & { presence?: Presence }
->(({ className, presence, ...props }, ref) => (
-  <div className={cn("relative inline-flex shrink-0", className)}>
+>(({ className, presence, children, ...props }, ref) => (
+  <div className="relative inline-block">
     <AvatarPrimitive.Root
       ref={ref}
       className={cn(
-        "relative flex h-full w-full shrink-0 items-center justify-center overflow-hidden rounded-full"
+        "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
+        className
       )}
       {...props}
-    />
+    >
+      {children}
+    </AvatarPrimitive.Root>
     {presence && (
       <div className="absolute bottom-0 right-0">
         <PresenceIndicator presence={presence} />
@@ -26,7 +29,7 @@ const Avatar = React.forwardRef<
     )}
   </div>
 ))
-Avatar.displayName = "Avatar"
+Avatar.displayName = AvatarPrimitive.Root.displayName
 
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
