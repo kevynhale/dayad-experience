@@ -145,20 +145,18 @@ export default function UserDetail() {
           )}
         </div>
       </div>
-      {/* Floating sticky save footer */}
+      {/* Save footer: sticky at bottom of main content column, full width, animated */}
       <div
-        className={`sticky bottom-8 flex justify-center pointer-events-none z-50`}
-        style={{ width: "100%" }}
+        className={`sticky bottom-0 bg-white border-t border-gray-200 flex justify-end items-center transition-all duration-300
+          ${dirty ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'}`}
+        style={{
+          borderRadius: 0,
+          boxShadow: 'none',
+          margin: 0,
+          width: '100%',
+        }}
       >
-        <div
-          className={`
-            transition-all duration-300
-            ${dirty ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'}
-            bg-white border border-gray-200 shadow-2xl rounded-xl
-            flex items-center gap-2 px-8 py-4
-            max-w-xl w-full
-          `}
-        >
+        <div className="flex justify-end items-center gap-2 px-8 py-4 w-full">
           <Button variant="outline" className="mr-2" onClick={handleDiscard} disabled={!dirty}>
             Discard
           </Button>
