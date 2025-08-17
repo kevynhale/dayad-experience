@@ -19,13 +19,10 @@ export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
     { label: 'Admin', icon: UserCog, to: '/goto-workspace/admin' },
   ];
 
-  // On mount, set default to collapsed and read from localStorage
+  // On mount, read from localStorage (do not force to collapsed)
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === null) {
-      setExpanded(false);
-      localStorage.setItem(STORAGE_KEY, "false");
-    } else {
+    if (stored !== null) {
       setExpanded(stored === "true");
     }
     // eslint-disable-next-line

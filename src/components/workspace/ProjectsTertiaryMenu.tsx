@@ -4,8 +4,8 @@ import { Bot, LayoutGrid } from 'lucide-react';
 
 export function ProjectsTertiaryMenu() {
   const menuItems = [
-    { label: 'Prototype & Replay', icon: Bot, to: '/goto-workspace/projects/prototype-replay' },
     { label: 'Initiatives', icon: LayoutGrid, to: '/goto-workspace/projects/initiatives' },
+    { label: 'Prototypes', icon: Bot, to: '/goto-workspace/projects/prototype-replay' },
   ];
 
   return (

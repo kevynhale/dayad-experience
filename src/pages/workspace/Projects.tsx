@@ -17,7 +17,7 @@ export default function Projects() {
   return (
     <Routes>
       <Route element={<ProjectsLayout />}>
-        <Route index element={<Navigate to="prototype-replay" replace />} />
+        <Route index element={<Navigate to="initiatives" replace />} />
         <Route path="prototype-replay" element={<PrototypeReplay />} />
         <Route path="initiatives" element={<Initiatives />} />
       </Route>

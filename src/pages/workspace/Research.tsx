@@ -13,23 +13,11 @@ const ResearchLayout = () => (
   </div>
 );
 
-// Default landing page for /goto-workspace/research
-function ResearchHome() {
-  return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold mb-2">Research</h1>
-      <p className="text-gray-600 mt-2">
-        Welcome to the Research section. Use the menu to view usability tests or testers.
-      </p>
-    </div>
-  );
-}
-
 export default function Research() {
   return (
     <Routes>
       <Route element={<ResearchLayout />}>
-        <Route index element={<ResearchHome />} />
+        <Route index element={<Navigate to="usability-tests" replace />} />
         <Route path="usability-tests" element={<UsabilityTests />} />
         <Route path="testers" element={<Testers />} />
       </Route>
