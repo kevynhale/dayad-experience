@@ -130,6 +130,7 @@ function DateFilter({ value, onChange, type, onTypeChange }: { value: string, on
   );
 }
 
+// --- Kanban DnD helpers ---
 function findCardColumn<T>(cardId: string, grouped: Record<string, T[]>): string | null {
   for (const col in grouped) {
     if (grouped[col].find((c: any) => c.id === cardId)) return col;
@@ -445,7 +446,7 @@ export function SharedTable<T extends { id: string }>({
                 <TableRow>
                   <TableHead><Checkbox checked={allSelected} onCheckedChange={handleSelectAll} /></TableHead>
                   {columns.map(col => visibleColumns[String(col.accessorKey)] && (
-                    <TableHead key={String(col.accessorKey)} onClick={() => handleSort(col.accessorKey)} className="cursor-pointer">
+                    <TableHead key={String(col.accessorKey)} onClick={() => col.accessorKey !== 'actions' && setSortConfig(prev => ({ key: col.accessorKey, direction: prev.key === col.accessorKey && prev.direction === 'asc' ? 'desc' : 'asc' }))} className="cursor-pointer">
                       {col.header}
                       {sortConfig.key === col.accessorKey && (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')}
                     </TableHead>
