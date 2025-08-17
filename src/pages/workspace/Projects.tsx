@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ProjectsTertiaryMenu } from '@/components/workspace/ProjectsTertiaryMenu';
 import PrototypeReplay from './projects/PrototypeReplay';
+import Initiatives from './projects/Initiatives';
 
 const ProjectsLayout = () => (
   <div className="flex h-full min-h-0">
@@ -18,6 +19,7 @@ export default function Projects() {
       <Route element={<ProjectsLayout />}>
         <Route index element={<Navigate to="prototype-replay" replace />} />
         <Route path="prototype-replay" element={<PrototypeReplay />} />
+        <Route path="initiatives" element={<Initiatives />} />
       </Route>
     </Routes>
   );

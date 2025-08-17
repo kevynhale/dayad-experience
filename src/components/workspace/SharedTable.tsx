@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter, X, Calendar } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter, X, Calendar, LayoutDashboard } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,7 +23,7 @@ export type ColumnDef<T> = {
   cell?: (row: T) => React.ReactNode;
   enableSorting?: boolean;
   enableHiding?: boolean;
-  type?: 'string' | 'number' | 'enum' | 'date';
+  type?: 'string' | 'number' | 'enum' | 'date' | 'status';
   options?: string[];
 };
 
@@ -41,6 +41,12 @@ type SharedTableProps<T> = {
   selectActions?: SharedTableAction<T>[];
   rowActions?: SharedTableAction<T>[];
   renderCard?: (row: T) => React.ReactNode;
+  renderKanbanCard?: (row: T) => React.ReactNode;
+  kanbanConfig?: {
+    groupBy: keyof T;
+    sortBy: keyof T;
+    groupOrder?: string[];
+  };
   filterableColumns?: { key: keyof T; label: string; type?: string; options?: string[] }[];
   loading?: boolean;
   total?: number;
@@ -128,6 +134,8 @@ export function SharedTable<T extends { id: string }>({
   selectActions = [],
   rowActions = [],
   renderCard,
+  renderKanbanCard,
+  kanbanConfig,
   filterableColumns = [],
   loading = false,
   total,
@@ -140,7 +148,7 @@ export function SharedTable<T extends { id: string }>({
   onFilterChange,
   onSelectionChange,
 }: SharedTableProps<T>) {
-  const [view, setView] = useState<'list' | 'card'>(renderCard ? 'card' : 'list');
+  const [view, setView] = useState<'list' | 'card' | 'kanban'>(renderCard ? 'card' : 'list');
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
     key: columns[0].accessorKey,
     direction: 'asc',
@@ -418,6 +426,22 @@ export function SharedTable<T extends { id: string }>({
               </TooltipContent>
             </Tooltip>
           )}
+          {renderKanbanCard && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8"
+                  aria-label="Switch to Kanban view"
+                  onClick={() => setView('kanban')}
+                >
+                  <LayoutDashboard className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Kanban view</TooltipContent>
+            </Tooltip>
+          )}
           {filterable && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -595,6 +619,37 @@ export function SharedTable<T extends { id: string }>({
     );
   }
 
+  // --- Kanban rendering ---
+  function renderKanban() {
+    if (!kanbanConfig || !renderKanbanCard) return null;
+
+    const groupedData = sortedData.reduce((acc, row) => {
+      const groupKey = String(row[kanbanConfig.groupBy]);
+      if (!acc[groupKey]) acc[groupKey] = [];
+      acc[groupKey].push(row);
+      return acc;
+    }, {} as Record<string, T[]>);
+
+    const groupOrder = kanbanConfig.groupOrder || Object.keys(groupedData);
+
+    return (
+      <div className="flex gap-4 overflow-x-auto pb-4">
+        {groupOrder.map(groupKey => (
+          <div key={groupKey} className="w-72 flex-shrink-0 bg-gray-100 rounded-lg">
+            <h3 className="font-semibold p-3 border-b">{groupKey} ({groupedData[groupKey]?.length || 0})</h3>
+            <div className="p-2 space-y-2 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 250px)' }}>
+              {(groupedData[groupKey] || []).map(row => (
+                <div key={row.id} onClick={() => onRowClick && onRowClick(row)}>
+                  {renderKanbanCard(row)}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   // --- Column settings popover ---
   function renderColumnSettings() {
     return (
@@ -748,12 +803,12 @@ export function SharedTable<T extends { id: string }>({
       </div>
       <div className="pb-4" /> {/* Add padding below search/filter row */}
       <div className="flex-1 overflow-y-auto">
-        {view === 'card' && renderCard ? renderCards() : renderTable()}
+        {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
       </div>
       <div className="mt-2 flex items-center justify-end">
         {renderColumnSettings()}
       </div>
-      {renderPagination()}
+      {view !== 'kanban' && renderPagination()}
     </div>
   );
 }

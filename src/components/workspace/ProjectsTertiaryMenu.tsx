@@ -1,10 +1,11 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Bot } from 'lucide-react';
+import { Bot, LayoutGrid } from 'lucide-react';
 
 export function ProjectsTertiaryMenu() {
   const menuItems = [
     { label: 'Prototype & Replay', icon: Bot, to: '/goto-workspace/projects/prototype-replay' },
+    { label: 'Initiatives', icon: LayoutGrid, to: '/goto-workspace/projects/initiatives' },
   ];
 
   return (
