@@ -416,7 +416,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   return (
     <div
-      className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex overflow-hidden transition-all duration-300"
+      className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex transition-all duration-300"
       style={{
         height: '740px',
         top: position.y,
