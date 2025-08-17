@@ -4,6 +4,7 @@ import { WORKSPACE_USERS, WorkspaceUserRole } from '@/data/workspaceUsersModel';
 import { Button } from '@/components/ui/button';
 import { NavigationGuard } from '@/components/workspace/NavigationGuard';
 import { Mail } from 'lucide-react';
+import { SaveChangesFooter } from '@/components/workspace/SaveChangesFooter';
 
 function getInitials(firstName: string, lastName: string) {
   const first = firstName?.[0] || "";
@@ -106,7 +107,7 @@ export default function UserDetail() {
         </div>
       </div>
       {/* Main content: two cards side by side */}
-      <div className="flex flex-row gap-8 px-8 pb-8">
+      <div className="flex flex-row gap-8 px-8 pb-24">
         {/* Role card */}
         <div className="bg-gray-50 rounded-lg p-6 w-full max-w-xs flex flex-col">
           <div className="text-sm font-medium mb-2">Role</div>
@@ -145,26 +146,13 @@ export default function UserDetail() {
           )}
         </div>
       </div>
-      {/* Save footer: sticky at bottom of main content column, full width, animated */}
-      <div
-        className={`sticky bottom-0 bg-white border-t border-gray-200 flex justify-end items-center transition-all duration-300
-          ${dirty ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'}`}
-        style={{
-          borderRadius: 0,
-          boxShadow: 'none',
-          margin: 0,
-          width: '100%',
-        }}
-      >
-        <div className="flex justify-end items-center gap-2 px-8 py-4 w-full">
-          <Button variant="outline" className="mr-2" onClick={handleDiscard} disabled={!dirty}>
-            Discard
-          </Button>
-          <Button onClick={handleSave} disabled={!dirty}>
-            Save
-          </Button>
-        </div>
-      </div>
+      {/* Save footer */}
+      {dirty && (
+        <SaveChangesFooter
+          onSave={handleSave}
+          onDiscard={handleDiscard}
+        />
+      )}
       {/* Navigation guard for unsaved changes */}
       <NavigationGuard
         when={dirty}
