@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { WORKSPACE_USERS, WorkspaceUserRole } from '@/data/workspaceUsersModel';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { SIDENAV_WIDTH, TERTIARYNAV_WIDTH } from '@/components/ui/footerOffsets';
+import { NavigationGuard } from '@/components/workspace/NavigationGuard';
 
 function getInitials(firstName: string, lastName: string) {
   const first = firstName?.[0] || "";
@@ -11,6 +12,25 @@ function getInitials(firstName: string, lastName: string) {
 }
 
 const ROLES: WorkspaceUserRole[] = ['Product', 'UX & Research', 'Training', 'Support', 'Sales', 'Admin'];
+
+type WorkspaceUserDetailLayoutProps = {
+  children: React.ReactNode;
+  userName: string;
+};
+
+function WorkspaceUserDetailLayout({ children, userName }: WorkspaceUserDetailLayoutProps) {
+  return (
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Breadcrumb */}
+      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+        <span className="hover:underline cursor-pointer" onClick={() => window.history.back()}>Users</span>
+        <span>&gt;</span>
+        <span className="text-black">{userName}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export default function UserDetail() {
   const { userId } = useParams<{ userId: string }>();
@@ -66,31 +86,11 @@ export default function UserDetail() {
     setDirty(false);
   };
 
+  // Footer width calculation
+  const leftOffset = SIDENAV_WIDTH + TERTIARYNAV_WIDTH;
+
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Breadcrumb */}
-      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <button onClick={() => navigate('/goto-workspace/admin/users')} className="hover:underline flex items-center gap-1">
-          <ArrowLeft className="w-4 h-4" />
-          Users
-        </button>
-        <span>&gt;</span>
-        <span className="text-black">{user.firstName} {user.lastName}</span>
-      </div>
-      {/* Header */}
-      <div className="flex items-center gap-6 px-8 pt-2 pb-8">
-        {user.avatar ? (
-          <img src={user.avatar} alt={user.firstName} className="w-20 h-20 rounded-full object-cover" />
-        ) : (
-          <span className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold text-gray-600">
-            {getInitials(user.firstName, user.lastName)}
-          </span>
-        )}
-        <div>
-          <h1 className="text-3xl font-bold">{user.firstName} {user.lastName}</h1>
-          <div className="text-base text-gray-600">{user.email}</div>
-        </div>
-      </div>
+    <WorkspaceUserDetailLayout userName={`${user.firstName} ${user.lastName}`}>
       {/* Main content: two cards side by side */}
       <div className="flex flex-row gap-8 px-8">
         {/* Role card */}
@@ -131,8 +131,20 @@ export default function UserDetail() {
           )}
         </div>
       </div>
-      {/* Sticky footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-end items-center px-8 py-4 z-10">
+      {/* Sticky save footer with animation */}
+      <div
+        className={`fixed bottom-0 z-50 bg-white border-t border-gray-200 flex justify-end items-center px-8 py-4 transition-all duration-300
+          ${dirty ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-full pointer-events-none'}`}
+        style={{
+          left: leftOffset,
+          right: 0,
+          width: "auto",
+          borderRadius: 0,
+          boxShadow: 'none',
+          margin: 0,
+          padding: 0,
+        }}
+      >
         <Button variant="outline" className="mr-2" onClick={handleDiscard} disabled={!dirty}>
           Discard
         </Button>
@@ -140,6 +152,12 @@ export default function UserDetail() {
           Save
         </Button>
       </div>
-    </div>
+      {/* Navigation guard for unsaved changes */}
+      <NavigationGuard
+        when={dirty}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+      />
+    </WorkspaceUserDetailLayout>
   );
 }
