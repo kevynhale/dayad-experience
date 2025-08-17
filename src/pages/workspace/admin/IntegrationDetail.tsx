@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { WORKSPACE_INTEGRATIONS, INTEGRATION_CONFIGS, IntegrationConfigField } from "@/data/workspaceIntegrationsModel";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export default function IntegrationDetail() {
@@ -20,6 +20,7 @@ export default function IntegrationDetail() {
   const [config, setConfig] = useState<Record<string, any>>({});
   const [savedConfig, setSavedConfig] = useState<Record<string, any>>({});
   const [mock, setMock] = useState(true);
+  const [saving, setSaving] = useState(false);
   const isDirty = useMemo(() => JSON.stringify(config) !== JSON.stringify(savedConfig), [config, savedConfig]);
 
   if (!integration) {
@@ -34,8 +35,12 @@ export default function IntegrationDetail() {
   }
 
   // Save/discard handlers
-  const handleSave = () => {
+  const handleSave = async () => {
+    setSaving(true);
+    // Simulate async save
+    await new Promise(res => setTimeout(res, 1200));
     setSavedConfig(config);
+    setSaving(false);
   };
   const handleDiscard = () => {
     setConfig(savedConfig);
@@ -49,9 +54,9 @@ export default function IntegrationDetail() {
     return (
       <form
         className="flex flex-wrap gap-x-8 gap-y-6"
-        onSubmit={e => {
+        onSubmit={async e => {
           e.preventDefault();
-          handleSave();
+          await handleSave();
         }}
       >
         {configFields.map(field => (
@@ -67,6 +72,7 @@ export default function IntegrationDetail() {
               onChange={e => setConfig(prev => ({ ...prev, [field.name]: e.target.value }))}
               placeholder={field.help}
               required={field.required}
+              disabled={saving}
             />
             {field.help && (
               <div className="text-xs text-gray-500 mt-1">{field.help}</div>
@@ -74,8 +80,15 @@ export default function IntegrationDetail() {
           </div>
         ))}
         <div className="w-full mt-2">
-          <Button type="submit" className="bg-black text-white hover:bg-gray-900">
-            Connect
+          <Button type="submit" className="bg-black text-white hover:bg-gray-900" disabled={saving}>
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Connecting...
+              </>
+            ) : (
+              "Connect"
+            )}
           </Button>
         </div>
       </form>
