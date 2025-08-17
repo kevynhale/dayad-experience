@@ -41,21 +41,21 @@ export default function IntegrationDetail() {
     setConfig(savedConfig);
   };
 
-  // Responsive two-column form layout
+  // Responsive two-column flex form layout
   function renderConfigForm() {
     if (!configFields || configFields.length === 0) {
       return <div className="text-gray-500">No configuration required for this integration.</div>;
     }
     return (
       <form
-        className="space-y-6"
+        className="flex flex-wrap gap-x-8 gap-y-6"
         onSubmit={e => {
           e.preventDefault();
           handleSave();
         }}
       >
         {configFields.map(field => (
-          <div key={field.name}>
+          <div key={field.name} className="w-full md:w-1/2">
             <label className="block text-sm font-medium mb-1" htmlFor={field.name}>
               {field.label}
               {field.required && <span className="text-red-500 ml-1">*</span>}
@@ -73,9 +73,11 @@ export default function IntegrationDetail() {
             )}
           </div>
         ))}
-        <Button type="submit" className="bg-black text-white hover:bg-gray-900">
-          Connect
-        </Button>
+        <div className="w-full mt-2">
+          <Button type="submit" className="bg-black text-white hover:bg-gray-900">
+            Connect
+          </Button>
+        </div>
       </form>
     );
   }
@@ -103,7 +105,7 @@ export default function IntegrationDetail() {
       <div className="flex-1 flex flex-col px-8 pb-32">
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full">
           <h2 className="text-xl font-semibold mb-4">Configuration</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+          <div>
             {renderConfigForm()}
           </div>
         </div>
