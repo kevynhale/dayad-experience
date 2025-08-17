@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { RightPanel } from "@/components/RightPanel";
 import { showSuccess } from "@/utils/toast";
-import { SharedTable } from "@/components/workspace/SharedTable";
 
 type User = {
   id: number;
@@ -166,101 +165,6 @@ export function UserTable(props: UserTableProps) {
   // Table columns
   const orderedColumns = columnOrder;
 
-  // Build unique values for role and status for filterableColumns
-  const uniqueRoles = Array.from(new Set(users.map(u => u.role))).filter(Boolean);
-  const uniqueStatuses = Array.from(new Set(users.map(u => u.status))).filter(Boolean);
-
-  // SharedTable columns definition
-  const sharedTableColumns = [
-    {
-      accessorKey: "name",
-      header: "Name",
-      cell: (row: User) => (
-        <div className="flex items-center gap-2">
-          <AvatarWithPresence
-            src={row.avatar}
-            fallback={getInitials(row.name)}
-            presence={row.presence}
-            className="w-8 h-8"
-          />
-          <span className="font-medium text-black">{row.name}</span>
-        </div>
-      ),
-      enableSorting: true,
-      type: "string",
-    },
-    {
-      accessorKey: "email",
-      header: "Email",
-      enableSorting: true,
-      type: "string",
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: (row: User) => <StatusBadge status={row.status} />,
-      enableSorting: true,
-      type: "enum",
-      options: uniqueStatuses,
-    },
-    {
-      accessorKey: "role",
-      header: "Role",
-      enableSorting: true,
-      type: "enum",
-      options: uniqueRoles,
-    },
-    {
-      accessorKey: "userGroups",
-      header: "User groups",
-      cell: (row: User) => (
-        <div className="flex items-center gap-1 flex-wrap">
-          {(row.userGroups || []).map((groupName) => (
-            <span
-              key={groupName}
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--goto-surface-color-secondary)',
-                color: 'var(--goto-type-color-secondary)',
-                fontWeight: 500,
-              }}
-            >
-              {groupName}
-            </span>
-          ))}
-        </div>
-      ),
-      enableSorting: false,
-      type: "string",
-    },
-    {
-      accessorKey: "capabilities",
-      header: "Capabilities",
-      cell: (row: User) => (
-        <div className="flex items-center gap-2">
-          {(row.capabilities || []).map(capability => {
-            const details = productDetails[capability as Product];
-            if (!details) return null;
-            const Icon = details.icon;
-            return (
-              <span key={capability} className="inline-flex items-center justify-center rounded w-6 h-6" style={{ backgroundColor: details.color }}>
-                <Icon className="w-4 h-4 text-white" />
-              </span>
-            );
-          })}
-        </div>
-      ),
-      enableSorting: false,
-      type: "string",
-    },
-    {
-      accessorKey: "extension",
-      header: "Extension",
-      enableSorting: true,
-      type: "string",
-    },
-  ];
-
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative px-6 pt-8 pb-6">
       <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
@@ -271,15 +175,258 @@ export function UserTable(props: UserTableProps) {
           )}
         </div>
       </div>
-      <SharedTable
-        data={users}
-        columns={sharedTableColumns}
-        onRowClick={props.onRowClick}
-        filterableColumns={[
-          { key: "role", label: "Role" },
-          { key: "status", label: "Status" },
-        ]}
-      />
+      {/* Top bar: search and modify table */}
+      <div className="flex items-center mb-4 relative">
+        <div className="relative w-80">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <div className="flex-1" />
+        {props.sideNavExpanded && (
+          <button
+            type="button"
+            className="p-2 rounded hover:bg-gray-100 transition"
+            aria-label="Modify table"
+            onClick={() => setPanelOpen(true)}
+          >
+            <SlidersHorizontal className="w-5 h-5 text-blue-700" />
+          </button>
+        )}
+      </div>
+      {/* Table */}
+      <div className="w-full overflow-hidden bg-white max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
+        <table className="w-full text-sm" style={{ minWidth: 900 }}>
+          <thead>
+            <tr className="border-b border-gray-200">
+              {orderedColumns.map((colKey) => {
+                if (!visible[colKey]) return null;
+                if (colKey === "name") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[180px] font-bold bg-white">
+                      <div className="flex items-center gap-2">
+                        <SquareCheckbox
+                          checked={allSelected}
+                          indeterminate={someSelected}
+                          onCheckedChange={handleSelectAllCheckbox}
+                          aria-label="Select all"
+                          className="w-4 h-4"
+                          iconClassName="w-3 h-3"
+                        />
+                        <span className="font-bold">Name</span>
+                      </div>
+                    </th>
+                  );
+                }
+                if (colKey === "email") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[180px] font-bold bg-white">Email</th>
+                  );
+                }
+                if (colKey === "status") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Status</th>
+                  );
+                }
+                if (colKey === "role") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Role</th>
+                  );
+                }
+                if (colKey === "userGroups") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">User groups</th>
+                  );
+                }
+                if (colKey === "capabilities") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Capabilities</th>
+                  );
+                }
+                if (colKey === "extension") {
+                  return (
+                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Extension</th>
+                  );
+                }
+                return null;
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {paged.length === 0 && (
+              <tr>
+                <td colSpan={orderedColumns.length} className="text-center py-8 text-gray-400">
+                  No users found.
+                </td>
+              </tr>
+            )}
+            {paged.map((user) => (
+              <tr
+                key={user.id}
+                className="border-b border-gray-100 hover:bg-gray-50 transition cursor-pointer"
+                tabIndex={0}
+                style={{ userSelect: "none" }}
+                onClick={() => props.onRowClick && props.onRowClick(user)}
+              >
+                {orderedColumns.map((colKey) => {
+                  if (!visible[colKey]) return null;
+                  if (colKey === "name") {
+                    return (
+                      <td key={colKey} className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <SquareCheckbox
+                            checked={selected.includes(user.id)}
+                            onCheckedChange={() => toggleSelect(user.id)}
+                            aria-label={`Select ${user.name}`}
+                            className="w-4 h-4"
+                            iconClassName="w-3 h-3"
+                            onClick={e => e.stopPropagation()}
+                          />
+                          <AvatarWithPresence
+                            src={user.avatar}
+                            fallback={getInitials(user.name)}
+                            presence={user.presence}
+                            className="w-8 h-8"
+                          />
+                          <span className="font-medium text-black">{user.name}</span>
+                        </div>
+                      </td>
+                    );
+                  }
+                  if (colKey === "email") {
+                    return <td key={colKey} className="py-3 px-4 text-black">{user.email}</td>;
+                  }
+                  if (colKey === "status") {
+                    return <td key={colKey} className="py-3 px-4"><StatusBadge status={user.status} /></td>;
+                  }
+                  if (colKey === "role") {
+                    return <td key={colKey} className="py-3 px-4 text-black">{user.role}</td>;
+                  }
+                  if (colKey === "userGroups") {
+                    return (
+                      <td key={colKey} className="py-3 px-4">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {(user.userGroups || []).map((groupName) => (
+                            <span
+                              key={groupName}
+                              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
+                              style={{
+                                backgroundColor: 'var(--goto-surface-color-secondary)',
+                                color: 'var(--goto-type-color-secondary)',
+                                fontWeight: 500,
+                              }}
+                            >
+                              {groupName}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                    );
+                  }
+                  if (colKey === "capabilities") {
+                    return (
+                      <td key={colKey} className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          {(user.capabilities || []).map(capability => {
+                            const details = productDetails[capability as Product];
+                            if (!details) return null;
+                            const Icon = details.icon;
+                            return (
+                              <span key={capability} className="inline-flex items-center justify-center rounded w-6 h-6" style={{ backgroundColor: details.color }}>
+                                <Icon className="w-4 h-4 text-white" />
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </td>
+                    );
+                  }
+                  if (colKey === "extension") {
+                    return <td key={colKey} className="py-3 px-4 text-black">{user.extension}</td>;
+                  }
+                  return null;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* Pagination */}
+      <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-20 flex items-center justify-between mt-2 flex-wrap gap-2 px-0 py-3" style={{ minHeight: 56 }}>
+        <div className="flex items-center gap-2 pl-2">
+          <span className="text-sm text-gray-600">Rows per page</span>
+          <select
+            className="border border-gray-300 rounded px-2 py-1 text-sm bg-white text-gray-900"
+            value={rowsPerPage}
+            onChange={e => {
+              setRowsPerPage(Number(e.target.value));
+              setPage(1);
+            }}
+          >
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">
+          {total === 0
+            ? "0"
+            : `${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}
+        </div>
+        <div className="flex items-center gap-1 pr-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-black"
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M15 19l-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+          <span className="text-sm text-black">{`Page ${pageCount === 0 ? 0 : page}/${pageCount || 1}`}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-black"
+            disabled={page === pageCount || pageCount === 0}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </Button>
+        </div>
+      </div>
+      {/* RightPanel for column settings */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          height: "100%",
+          width: PANEL_WIDTH,
+          pointerEvents: panelOpen ? "auto" : "none",
+          zIndex: 30,
+          transition: "transform 0.3s cubic-bezier(.4,1,.4,1)",
+          transform: panelOpen ? "translateX(0)" : `translateX(${PANEL_WIDTH}px)`,
+          display: "flex",
+        }}
+      >
+        <RightPanel
+          type={panelOpen ? "table" : null}
+          open={panelOpen}
+          onClose={() => setPanelOpen(false)}
+          tablePanelProps={tablePanelProps}
+        />
+      </div>
     </div>
   );
 }
