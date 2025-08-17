@@ -5,7 +5,7 @@ import "./globals.css";
 import "./i18n"; // Import the i18n configuration
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LoadingProvider } from "./context/LoadingContext";
-import { GlobalLoadingSpinner } from "./components/GlobalLoadingSpinner";
+// Removed: import { GlobalLoadingSpinner } from "./components/GlobalLoadingSpinner";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -13,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
       <LoadingProvider>
         <div className="h-screen">
           <App />
-          <GlobalLoadingSpinner />
+          {/* Removed: <GlobalLoadingSpinner /> */}
         </div>
       </LoadingProvider>
     </ErrorBoundary>
