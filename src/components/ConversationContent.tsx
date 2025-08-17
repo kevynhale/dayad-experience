@@ -26,7 +26,7 @@ import {
   X,
   UserPlus,
 } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useAccount } from "@/context/AccountContext";
 import { formatPhoneNumber } from "@/lib/utils";
 import { useContainerWidth } from "@/hooks/use-container-width";
