@@ -10,6 +10,7 @@ export type Integration = {
   description: string;
   logo: React.ReactNode;
   status: IntegrationStatus;
+  category: string;
 };
 
 export type WorkspaceApi = {
@@ -26,6 +27,7 @@ const USERS_API_INTEGRATION: Integration = {
   description: 'Programmatically manage users, roles, and groups within your workspace.',
   logo: <Users className="w-6 h-6 text-blue-600" />,
   status: 'Active',
+  category: 'API',
 };
 
 const SLACK_INTEGRATION: Integration = {
@@ -34,6 +36,7 @@ const SLACK_INTEGRATION: Integration = {
   description: 'Receive notifications and manage tasks directly from your Slack channels.',
   logo: <img src="https://a.slack-edge.com/80588/marketing/img/meta/slack_hash_256.png" alt="Slack Logo" className="w-8 h-8" />,
   status: 'Not Configured',
+  category: 'Collaboration',
 };
 
 const SALESFORCE_INTEGRATION: Integration = {
@@ -42,12 +45,64 @@ const SALESFORCE_INTEGRATION: Integration = {
   description: 'Sync contacts, leads, and activities between your workspace and Salesforce.',
   logo: <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Salesforce.com_logo.svg/2560px-Salesforce.com_logo.svg.png" alt="Salesforce Logo" className="w-8 h-8" />,
   status: 'Inactive',
+  category: 'CRM',
+};
+
+// New integrations
+const JIRA_INTEGRATION: Integration = {
+  id: 'jira',
+  name: 'Jira',
+  description: 'Track issues and manage agile projects with Jira integration.',
+  logo: <img src="https://cdn.worldvectorlogo.com/logos/jira-1.svg" alt="Jira Logo" className="w-8 h-8" />,
+  status: 'Not Configured',
+  category: 'Project Management',
+};
+
+const ASANA_INTEGRATION: Integration = {
+  id: 'asana',
+  name: 'Asana',
+  description: 'Manage tasks and projects seamlessly with Asana integration.',
+  logo: <img src="https://cdn.worldvectorlogo.com/logos/asana-1.svg" alt="Asana Logo" className="w-8 h-8" />,
+  status: 'Not Configured',
+  category: 'Project Management',
+};
+
+const GITHUB_INTEGRATION: Integration = {
+  id: 'github',
+  name: 'GitHub',
+  description: 'Connect your repositories and automate workflows with GitHub integration.',
+  logo: <img src="https://cdn.worldvectorlogo.com/logos/github-icon-1.svg" alt="GitHub Logo" className="w-8 h-8" />,
+  status: 'Inactive',
+  category: 'Development',
+};
+
+const CONFLUENCE_INTEGRATION: Integration = {
+  id: 'confluence',
+  name: 'Confluence',
+  description: 'Collaborate on documentation and knowledge bases with Confluence integration.',
+  logo: <img src="https://cdn.worldvectorlogo.com/logos/confluence-1.svg" alt="Confluence Logo" className="w-8 h-8" />,
+  status: 'Not Configured',
+  category: 'Documentation',
+};
+
+const GOTOMEETING_INTEGRATION: Integration = {
+  id: 'gotomeeting',
+  name: 'GoToMeeting',
+  description: 'Schedule and join meetings directly from your workspace with GoToMeeting integration.',
+  logo: <img src="https://upload.wikimedia.org/wikipedia/commons/2/2d/GoToMeeting_Logo.png" alt="GoToMeeting Logo" className="w-8 h-8" />,
+  status: 'Active',
+  category: 'Meetings',
 };
 
 export const WORKSPACE_INTEGRATIONS: Integration[] = [
   USERS_API_INTEGRATION,
   SLACK_INTEGRATION,
   SALESFORCE_INTEGRATION,
+  JIRA_INTEGRATION,
+  ASANA_INTEGRATION,
+  GITHUB_INTEGRATION,
+  CONFLUENCE_INTEGRATION,
+  GOTOMEETING_INTEGRATION,
 ];
 
 export const WORKSPACE_APIS: WorkspaceApi[] = [
