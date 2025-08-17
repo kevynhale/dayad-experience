@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { formatTime } from '@/lib/utils';
 import { PresenceIndicator } from './PresenceIndicator';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import { useContainerWidth } from '@/hooks/use-container-width';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -30,7 +32,7 @@ const ContactActions = ({ contact, onToggleFavorite }: { contact: any, onToggleF
 
     return (
         <div className="flex items-center gap-2">
-            <Button size="icon" className="w-8 h-8 rounded-full" style={{ backgroundColor: GOTO_GREEN }} onClick={() => startCall({ name: contact.name, number: contact.phone, avatar: contact.avatar })}>
+            <Button size="icon" className="w-8 h-8 rounded-full" style={{ backgroundColor: GOTO_GREEN }} onClick={() => startCall({ name: contact.name, number: contact.phone, avatar: contact.avatar, presence: contact.presence })}>
                 <Phone className="w-4 h-4 text-white" />
             </Button>
             <Popover>
@@ -58,7 +60,8 @@ const ContactActions = ({ contact, onToggleFavorite }: { contact: any, onToggleF
     );
 };
 
-const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, setIsExpanded: (expanded: boolean) => void }) => {
+const DirectoryPanel = () => {
+    const { ref, width } = useContainerWidth<HTMLDivElement>();
     const [activeFilter, setActiveFilter] = useState<string>('Contacts');
     const { data, updateAccountData } = useAccount();
     const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
@@ -83,16 +86,15 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
         })
         .sort((a, b) => a.name.localeCompare(b.name));
 
+    const gridColsClass = width > 840 ? 'grid-cols-4' : width > 630 ? 'grid-cols-3' : width > 420 ? 'grid-cols-2' : 'grid-cols-1';
+
     return (
         <div
-            className="border-r p-4 flex flex-col h-full transition-all duration-300"
-            style={{ width: isExpanded ? '100%' : '420px', flexShrink: 0 }}
+            ref={ref}
+            className="p-4 flex flex-col h-full"
         >
             <div className="flex items-center mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
-                <button className="p-1 hover:bg-gray-100 rounded ml-2" onClick={() => setIsExpanded(!isExpanded)}>
-                    {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-                </button>
                 <div className="flex-1" />
             </div>
             <div className="flex items-center mb-4 flex-wrap pb-2">
@@ -136,7 +138,7 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" placeholder="Search contacts" className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" value={search} onChange={e => setSearch(e.target.value)} />
             </div>
-            <div className={`flex-1 overflow-y-auto grid gap-2 ${isExpanded ? 'grid-cols-4' : 'grid-cols-1'}`}>
+            <div className={`flex-1 overflow-y-auto grid gap-2 ${gridColsClass}`}>
                 {sortedContacts.map(contact => (
                     <div
                         key={contact.id}
@@ -248,15 +250,18 @@ const AttendantConsoleHeader = () => {
 };
 
 export function AttendantConsole() {
-    const [isExpanded, setIsExpanded] = useState(false);
-
     return (
         <div className="flex flex-col h-full bg-white" style={{ maxHeight: 'calc(740px - 32px)' }}>
             <AttendantConsoleHeader />
-            <div className="flex flex-1 overflow-hidden">
-                <DirectoryPanel isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
-                {!isExpanded && <CurrentCallsPanel />}
-            </div>
+            <ResizablePanelGroup direction="horizontal" className="flex-1">
+                <ResizablePanel defaultSize={35} minSize={25}>
+                    <DirectoryPanel />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize={65} minSize={30}>
+                    <CurrentCallsPanel />
+                </ResizablePanel>
+            </ResizablePanelGroup>
         </div>
     );
 }
