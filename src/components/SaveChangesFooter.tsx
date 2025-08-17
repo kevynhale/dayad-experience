@@ -11,17 +11,13 @@ type SaveChangesFooterProps = {
  * spans only the main content column (third column),
  * and is flush (no shadow, no border-radius).
  * 
- * Adjust the left offset and width as needed for your layout.
- * Here, we assume:
+ * Adjust the left offset as needed for your layout.
  * - SideNav: 64px
  * - TertiaryNav: 220px
  * - Main content: rest of the width
  */
 export function SaveChangesFooter({ onSave, onDiscard }: SaveChangesFooterProps) {
-  // Adjust these values to match your actual layout
-  const sideNavWidth = 64;
-  const tertiaryNavWidth = 220;
-  const leftOffset = sideNavWidth + tertiaryNavWidth;
+  const leftOffset = 64 + 220; // SideNav + TertiaryNav
 
   return (
     <div
@@ -29,7 +25,7 @@ export function SaveChangesFooter({ onSave, onDiscard }: SaveChangesFooterProps)
       style={{
         left: leftOffset,
         right: 0,
-        width: `calc(100vw - ${leftOffset}px)`,
+        width: "auto",
         borderRadius: 0,
         boxShadow: 'none',
         margin: 0,

@@ -107,7 +107,6 @@ export default function DataCustomization() {
   const { resetAccountDataWithConfig, switchRegion, switchIndustry, currentRegion, accounts, currentAccount, setCurrentAccount } = useAccount();
   const { currentUser } = useUser();
 
-  const [isDirty, setIsDirty] = useState(false);
   const [engineStates, setEngineStates] = useState<EngineStates>(() => {
     try {
       const saved = localStorage.getItem('demoEngineStates');
@@ -125,24 +124,25 @@ export default function DataCustomization() {
   });
   const [initialEngineStates, setInitialEngineStates] = useState(engineStates);
 
-  useEffect(() => {
+  // Calculate isDirty BEFORE rendering anything
+  const isDirty = React.useMemo(() => {
     const configIsDirty = JSON.stringify(draftConfig) !== JSON.stringify(initialCustomizationConfig);
     const enginesAreDirty = JSON.stringify(engineStates) !== JSON.stringify(initialEngineStates);
-    setIsDirty(configIsDirty || enginesAreDirty);
+    return configIsDirty || enginesAreDirty;
   }, [draftConfig, engineStates, initialCustomizationConfig, initialEngineStates]);
 
   const handleSave = () => {
     resetAccountDataWithConfig(draftConfig);
     localStorage.setItem('demoEngineStates', JSON.stringify(engineStates));
     setInitialEngineStates(engineStates);
-    setIsDirty(false);
+    // No need to set isDirty here, as it will recalc on next render
     showSuccess("Settings saved and data regenerated!");
   };
 
   const handleDiscard = () => {
     setDraftConfig(initialCustomizationConfig);
     setEngineStates(initialEngineStates);
-    setIsDirty(false);
+    // No need to set isDirty here, as it will recalc on next render
   };
 
   const handleEngineStateChange = (key: string, value: { enabled: boolean; interval: number }) => {
@@ -160,7 +160,7 @@ export default function DataCustomization() {
     setDraftConfig(prev => {
       const newRoles = prev.selectedRoles.includes(role)
         ? prev.selectedRoles.filter(r => r !== role)
-        : [...prev.selectedRoles, role];
+        : [...prev, role];
       return { ...prev, selectedRoles: newRoles };
     });
   };
@@ -185,6 +185,7 @@ export default function DataCustomization() {
 
   return (
     <div className="flex flex-col h-full">
+      {/* NavigationGuard is always rendered, and isDirty is calculated before rendering */}
       <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
       <div className="flex-1 overflow-y-auto">
         <div className="p-8 max-w-5xl mx-auto">
