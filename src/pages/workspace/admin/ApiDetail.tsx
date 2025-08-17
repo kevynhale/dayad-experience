@@ -240,8 +240,8 @@ export default function ApiDetail() {
     );
   }
 
-  // Only show OpenAPI spec for users API
-  const showOpenApi = api.id === "api-users";
+  // Show OpenAPI spec for users and integrations API
+  const showOpenApi = api.id === "api-users" || api.id === "api-integrations";
 
   return (
     <div className="relative flex flex-col h-full bg-white">
