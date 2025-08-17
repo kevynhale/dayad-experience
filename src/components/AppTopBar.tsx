@@ -17,7 +17,8 @@ import { GlobalSearchResults } from "./GlobalSearchResults";
 import { ActiveCallChip } from "./ActiveCallChip";
 import { CalendarIcon } from "./icons/CalendarIcon";
 import { HelpIcon } from "./icons/HelpIcon";
-import { ProfileDropdown } from "./ProfileDropdown";
+import { AppProfileDropdown } from "./AppProfileDropdown";
+import { AvatarWithPresence } from "./AvatarWithPresence";
 
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -54,7 +55,7 @@ export function AppTopBar() {
     name: "User",
     email: "user@example.com",
     avatar: "",
-    online: false,
+    presence: "Available",
   };
 
   const btnBg = hover || accountDropdownOpen ? "bg-gray-100" : "bg-white";
@@ -149,20 +150,16 @@ export function AppTopBar() {
         </button>
         <Popover open={profileDropdownOpen} onOpenChange={setProfileDropdownOpen}>
           <PopoverTrigger asChild>
-            <div ref={avatarRef} className="relative">
-              <img
+            <div ref={avatarRef} className="relative cursor-pointer" onClick={() => setProfileDropdownOpen((v) => !v)}>
+              <AvatarWithPresence
                 src={user.avatar}
-                alt={user.name}
-                className="w-7 h-7 rounded-full object-cover border border-gray-200 cursor-pointer"
-                onClick={() => setProfileDropdownOpen((v) => !v)}
-                aria-label="Open profile menu"
-                tabIndex={0}
-                style={{ outline: "none" }}
+                fallback={getInitials(user.name)}
+                presence={user.presence}
+                className="w-7 h-7"
               />
-              <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border-2 border-white rounded-full" />
             </div>
           </PopoverTrigger>
-          <ProfileDropdown user={user} onClose={() => setProfileDropdownOpen(false)} />
+          <AppProfileDropdown user={user} onClose={() => setProfileDropdownOpen(false)} />
         </Popover>
       </div>
     </header>

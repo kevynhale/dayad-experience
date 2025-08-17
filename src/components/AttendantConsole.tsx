@@ -254,11 +254,11 @@ export function AttendantConsole() {
         <div className="flex flex-col h-full bg-white" style={{ maxHeight: 'calc(740px - 32px)' }}>
             <AttendantConsoleHeader />
             <ResizablePanelGroup direction="horizontal" className="flex-1">
-                <ResizablePanel defaultSize={35} minSize={25}>
+                <ResizablePanel defaultSize={43} minSize={25}>
                     <DirectoryPanel />
                 </ResizablePanel>
                 <ResizableHandle withHandle />
-                <ResizablePanel defaultSize={65} minSize={30}>
+                <ResizablePanel defaultSize={57} minSize={30}>
                     <CurrentCallsPanel />
                 </ResizablePanel>
             </ResizablePanelGroup>
