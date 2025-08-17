@@ -297,12 +297,263 @@ export function SharedTable<T extends { id: string }>({
     </div>
   );
 
+  // --- Table rendering ---
+  function renderTable() {
+    return (
+      <div className="w-full overflow-x-auto border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Checkbox
+                  checked={allSelected}
+                  indeterminate={someSelected}
+                  onCheckedChange={handleSelectAll}
+                  aria-label="Select all"
+                />
+              </TableHead>
+              {columns.map(col =>
+                visibleColumns[String(col.accessorKey)] ? (
+                  <TableHead
+                    key={String(col.accessorKey)}
+                    className="cursor-pointer select-none"
+                    onClick={() => col.accessorKey !== 'actions' && handleSort(col.accessorKey)}
+                  >
+                    <div className="flex items-center gap-1">
+                      {col.header}
+                      {sortConfig.key === col.accessorKey && (
+                        sortConfig.direction === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />
+                      )}
+                    </div>
+                  </TableHead>
+                ) : null
+              )}
+              {rowActions.length > 0 && <TableHead>Actions</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pagedData.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={columns.length + 2} className="text-center py-8 text-gray-400">
+                  No data found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              pagedData.map(row => (
+                <TableRow
+                  key={row.id}
+                  className="hover:bg-gray-50 cursor-pointer"
+                  onClick={() => onRowClick && onRowClick(row)}
+                  onMouseEnter={() => setHoveredRowId(row.id)}
+                  onMouseLeave={() => setHoveredRowId(null)}
+                >
+                  <TableCell>
+                    <Checkbox
+                      checked={selected.includes(row.id)}
+                      onCheckedChange={() => toggleSelect(row.id)}
+                      aria-label={`Select row`}
+                      onClick={e => e.stopPropagation()}
+                    />
+                  </TableCell>
+                  {columns.map(col =>
+                    visibleColumns[String(col.accessorKey)] ? (
+                      <TableCell key={String(col.accessorKey)}>
+                        {col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}
+                      </TableCell>
+                    ) : null
+                  )}
+                  {rowActions.length > 0 && (
+                    <TableCell>
+                      <Popover open={rowMenuOpen === row.id} onOpenChange={open => setRowMenuOpen(open ? row.id : null)}>
+                        <PopoverTrigger asChild>
+                          <Button variant="ghost" size="icon" className="w-8 h-8">
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-40 p-1">
+                          {rowActions.map(action => (
+                            <Button
+                              key={action.label}
+                              variant="ghost"
+                              className="w-full justify-start"
+                              onClick={e => {
+                                e.stopPropagation();
+                                action.onClick(row);
+                                setRowMenuOpen(null);
+                              }}
+                            >
+                              {action.icon}
+                              {action.label}
+                            </Button>
+                          ))}
+                        </PopoverContent>
+                      </Popover>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
+
+  // --- Card rendering ---
+  function renderCards() {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {pagedData.length === 0 ? (
+          <div className="col-span-full text-center text-gray-400 py-8">No data found.</div>
+        ) : (
+          pagedData.map(row => (
+            <div
+              key={row.id}
+              className="border rounded-lg p-4 bg-white hover:shadow cursor-pointer"
+              onClick={() => onRowClick && onRowClick(row)}
+            >
+              {renderCard ? renderCard(row) : <pre>{JSON.stringify(row, null, 2)}</pre>}
+            </div>
+          ))
+        )}
+      </div>
+    );
+  }
+
+  // --- Column settings popover ---
+  function renderColumnSettings() {
+    return (
+      <Popover open={columnFilterOpen} onOpenChange={setColumnFilterOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="w-8 h-8">
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-64 p-2">
+          <div className="font-semibold mb-2">Column visibility</div>
+          {columns.map(col => (
+            <div key={String(col.accessorKey)} className="flex items-center gap-2 mb-1">
+              <Checkbox
+                checked={visibleColumns[String(col.accessorKey)]}
+                onCheckedChange={() => handleToggleColumn(String(col.accessorKey))}
+                id={`col-${String(col.accessorKey)}`}
+              />
+              <label htmlFor={`col-${String(col.accessorKey)}`}>{col.header}</label>
+            </div>
+          ))}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  // --- Filter panel ---
+  function renderFilterPanel() {
+    if (!filterable) return null;
+    return (
+      <div className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className="flex items-center gap-4 p-4 border-b">
+          {filterableColumns.map(col => {
+            const options = getUniqueValues(data, col.key);
+            return (
+              <div key={String(col.key)} className="flex flex-col">
+                <label className="text-xs font-semibold mb-1">{col.label}</label>
+                <Select
+                  value={filters[String(col.key)]?.[0] || ''}
+                  onValueChange={value => {
+                    setFilters(prev => ({
+                      ...prev,
+                      [String(col.key)]: value ? [value] : [],
+                    }));
+                  }}
+                >
+                  <SelectTrigger className="w-32">
+                    <SelectValue placeholder="All" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All</SelectItem>
+                    {options.map(opt => (
+                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // --- View switcher ---
+  function renderViewSwitcher() {
+    if (!renderCard) return null;
+    return (
+      <div className="flex items-center gap-2 mb-4">
+        <Button
+          variant={view === 'list' ? 'secondary' : 'ghost'}
+          size="icon"
+          onClick={() => setView('list')}
+        >
+          <List className="w-5 h-5" />
+        </Button>
+        <Button
+          variant={view === 'card' ? 'secondary' : 'ghost'}
+          size="icon"
+          onClick={() => setView('card')}
+        >
+          <LayoutGrid className="w-5 h-5" />
+        </Button>
+      </div>
+    );
+  }
+
+  // --- Pagination ---
+  function renderPagination() {
+    return (
+      <div className="flex items-center justify-between mt-4 text-sm">
+        <div>
+          Rows per page:
+          <select
+            value={rowsPerPage}
+            onChange={e => {
+              setRowsPerPage(Number(e.target.value));
+              setPage(1);
+            }}
+            className="ml-2 border rounded-md px-2 py-1"
+          >
+            {[10, 25, 50, 100].map(n => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div>{`${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}</div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button>
+          <span>Page {page} of {pageCount}</span>
+          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-full">
       {/* Top bar: selection or default */}
       {selected.length > 0 ? selectionBar : defaultBar}
       {/* Slide-down filter panel */}
-      {/* ... rest of the component remains unchanged ... */}
+      {renderFilterPanel()}
+      {/* View switcher */}
+      {renderViewSwitcher()}
+      {/* Table or cards */}
+      <div className="flex-1 overflow-y-auto">
+        {view === 'card' && renderCard ? renderCards() : renderTable()}
+      </div>
+      {/* Column settings popover */}
+      <div className="mt-2 flex items-center justify-end">
+        {renderColumnSettings()}
+      </div>
+      {/* Pagination */}
+      {renderPagination()}
     </div>
   );
 }
