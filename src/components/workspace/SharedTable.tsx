@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, Download, Trash2, User, UserCog } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -122,10 +122,41 @@ export function SharedTable<T extends { id: string }>({
   // Selected rows
   const selectedRows = data.filter(row => selected.includes(row.id));
 
+  // --- Select Actions Bar ---
+  const selectActionsBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 gap-2">
+      {selectActions.map(action => (
+        (!action.showIf || action.showIf(selectedRows)) && (
+          <Button
+            key={action.label}
+            size="sm"
+            variant="outline"
+            className="flex items-center gap-1"
+            onClick={() => action.onClick(selectedRows)}
+          >
+            {action.icon}
+            {action.label}
+          </Button>
+        )
+      ))}
+      <span className="text-sm text-gray-700 font-medium ml-2">
+        {selected.length} selected
+      </span>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ml-2"
+        onClick={() => setSelected([])}
+      >
+        Clear
+      </Button>
+    </div>
+  );
+
   // Render
   return (
     <div className="flex flex-col h-full">
-      {/* Top bar: search, column filter, selection info */}
+      {/* Top bar: search, column filter */}
       <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <div className="relative">
@@ -145,7 +176,7 @@ export function SharedTable<T extends { id: string }>({
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-56 p-2">
-              <div className="font-semibold mb-2">Show columns</div>
+              <div className="font-semibold mb-2">Show/hide columns</div>
               {columns.map(col => (
                 <button
                   key={String(col.accessorKey)}
@@ -168,28 +199,9 @@ export function SharedTable<T extends { id: string }>({
             </PopoverContent>
           </Popover>
         </div>
-        {selected.length > 0 && (
-          <div className="flex items-center gap-2">
-            {selectActions.map(action => (
-              (!action.showIf || action.showIf(selectedRows)) && (
-                <Button
-                  key={action.label}
-                  size="sm"
-                  variant="outline"
-                  className="flex items-center gap-1"
-                  onClick={() => action.onClick(selectedRows)}
-                >
-                  {action.icon}
-                  {action.label}
-                </Button>
-              )
-            ))}
-            <span className="text-sm text-gray-700 font-medium ml-2">
-              {selected.length} selected
-            </span>
-          </div>
-        )}
       </div>
+      {/* Select actions bar */}
+      {selected.length > 0 && selectActions.length > 0 && selectActionsBar}
       {/* Table */}
       <div className="flex-1 overflow-y-auto border border-gray-200 rounded-lg">
         <Table>
@@ -249,13 +261,14 @@ export function SharedTable<T extends { id: string }>({
                     </TableCell>
                   )
                 )}
-                {/* Row actions: 3-dot menu, only on hover */}
+                {/* Row actions: 3-dot menu, always visible on row hover */}
                 <TableCell className="w-[40px] text-right">
                   <div className="relative">
                     <Button
                       variant="ghost"
                       size="icon"
                       className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`}
+                      style={{ opacity: hoveredRowId === row.id ? 1 : undefined }}
                       onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }}
                       tabIndex={-1}
                     >
