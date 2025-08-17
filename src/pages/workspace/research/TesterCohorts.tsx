@@ -41,12 +41,16 @@ const COHORTS = [
 ];
 
 // Mock testers data (matches testers table)
+const LANGUAGES = ['en', 'es', 'fr', 'pt'];
+const COUNTRIES = ['US', 'CA', 'BR', 'FR'];
 const MOCK_TESTERS = Array.from({ length: 30 }).map((_, i) => ({
   id: `ct${i + 1}`,
   name: `Contact ${i + 1}`,
   email: `contact${i + 1}@example.com`,
   phone: `+1 555-000-${String(i + 1).padStart(4, '0')}`,
   status: i % 3 === 0 ? 'invited' : i % 3 === 1 ? 'clicked' : 'completed',
+  language: LANGUAGES[i % LANGUAGES.length],
+  country: COUNTRIES[i % COUNTRIES.length],
   lastTestCompleted: new Date(Date.now() - 86400000 * (i + 1)),
 }));
 
@@ -82,6 +86,16 @@ const testerColumns: ColumnDef<typeof MOCK_TESTERS[0]>[] = [
         {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
       </Badge>
     ),
+  },
+  {
+    accessorKey: 'language',
+    header: 'Language',
+    cell: row => row.language,
+  },
+  {
+    accessorKey: 'country',
+    header: 'Country',
+    cell: row => row.country,
   },
   {
     accessorKey: 'lastTestCompleted',
@@ -133,6 +147,8 @@ const testersFilterableColumns = [
   { key: "email", label: "Email", type: "string" },
   { key: "phone", label: "Phone", type: "string" },
   { key: "status", label: "Status", type: "enum", options: ['invited', 'clicked', 'completed'] },
+  { key: "language", label: "Language", type: "enum", options: LANGUAGES },
+  { key: "country", label: "Country", type: "enum", options: COUNTRIES },
   { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
 ];
 
@@ -320,13 +336,13 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
             )}
           </div>
           {/* Footer */}
-          <DialogFooter className="px-8 py-4 border-t flex justify-between items-center gap-2">
+          <DialogFooter className="px-8 py-4 border-t flex justify-between items-center gap-4">
             <div className="text-sm text-gray-500">
               {cohortType === 'Dynamic'
                 ? `Matched testers: ${filteredTesters.length}`
                 : `Matched testers: ${filteredTesters.length}`}
             </div>
-            <div>
+            <div className="flex gap-3">
               <Button variant="outline" onClick={onClose}>Cancel</Button>
               <Button disabled={!name.trim()} onClick={onClose}>Save</Button>
             </div>
