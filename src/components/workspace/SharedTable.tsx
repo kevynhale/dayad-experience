@@ -5,8 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid, Filter, X, Check } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-// Helper: get unique values for a column
 function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
@@ -23,7 +23,7 @@ export type ColumnDef<T> = {
   enableSorting?: boolean;
   enableHiding?: boolean;
   type?: 'string' | 'number' | 'enum';
-  options?: string[]; // for enum columns
+  options?: string[];
 };
 
 type SharedTableAction<T> = {
@@ -52,7 +52,6 @@ export function SharedTable<T extends { id: string }>({
   renderCard,
   filterableColumns = [],
 }: SharedTableProps<T>) {
-  // State
   const [view, setView] = useState<'list' | 'card'>(renderCard ? 'card' : 'list');
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
     key: columns[0].accessorKey,
@@ -69,7 +68,7 @@ export function SharedTable<T extends { id: string }>({
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
   const [rowMenuOpen, setRowMenuOpen] = useState<string | null>(null);
 
-  // Filter slideout state
+  // Slide-down filter panel state
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   // For each filterable column, store selected values (array of strings)
   const [filters, setFilters] = useState<Record<string, string[]>>({});
@@ -77,7 +76,6 @@ export function SharedTable<T extends { id: string }>({
   // Filtering
   const filteredData = useMemo(() => {
     let filtered = data;
-    // Apply search
     if (search.trim()) {
       filtered = filtered.filter(row =>
         columns.some(col => {
@@ -89,7 +87,6 @@ export function SharedTable<T extends { id: string }>({
         })
       );
     }
-    // Apply filterable column filters
     if (filterableColumns && filterableColumns.length > 0 && Object.keys(filters).length > 0) {
       filtered = filtered.filter(row => {
         return filterableColumns.every(col => {
@@ -160,6 +157,7 @@ export function SharedTable<T extends { id: string }>({
 
   // --- Top bar layout ---
   const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
+  const isFilterActive = Object.values(filters).some(arr => arr && arr.length > 0);
 
   return (
     <div className="flex flex-col h-full">
@@ -177,7 +175,6 @@ export function SharedTable<T extends { id: string }>({
           </div>
           {selected.length > 0 && selectActions.length > 0 && (
             <>
-              {/* Bulk actions */}
               <div className="flex items-center gap-2 ml-4">
                 {selectActions.map(action => (
                   (!action.showIf || action.showIf(selectedRows)) && (
@@ -194,9 +191,7 @@ export function SharedTable<T extends { id: string }>({
                   )
                 ))}
               </div>
-              {/* Divider */}
               <div className="h-6 w-px bg-gray-200 mx-3" />
-              {/* Selected count */}
               <span className="text-base text-gray-700 font-medium">{selected.length} selected</span>
               <Button
                 variant="ghost"
@@ -208,7 +203,6 @@ export function SharedTable<T extends { id: string }>({
               </Button>
             </>
           )}
-          {/* If not in selection mode, show selected count to right of search */}
           {selected.length > 0 && selectActions.length === 0 && (
             <span className="ml-4 text-base text-gray-700 font-medium">{selected.length} selected</span>
           )}
@@ -217,16 +211,15 @@ export function SharedTable<T extends { id: string }>({
           {/* Filters icon (show if filterableColumns is provided, regardless of data) */}
           {filterable && (
             <Button
-              variant={filterPanelOpen ? "secondary" : "ghost"}
+              variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
               size="icon"
-              className="w-8 h-8"
+              className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
               aria-label="Filters"
               onClick={() => setFilterPanelOpen(v => !v)}
             >
               <Filter className="w-5 h-5" />
             </Button>
           )}
-          {/* Rows/Cards toggle icon (only if renderCard is provided) */}
           {renderCard && (
             <Button
               variant="ghost"
@@ -238,7 +231,6 @@ export function SharedTable<T extends { id: string }>({
               {view === 'list' ? <LayoutGrid className="w-5 h-5" /> : <List className="w-5 h-5" />}
             </Button>
           )}
-          {/* Columns config icon (sliders), icon only, floats right */}
           <Popover open={columnFilterOpen} onOpenChange={setColumnFilterOpen}>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="icon" className="w-8 h-8" aria-label="Columns">
@@ -270,84 +262,48 @@ export function SharedTable<T extends { id: string }>({
           </Popover>
         </div>
       </div>
-      {/* Filter slideout */}
+      {/* Slide-down filter panel */}
       {filterable && (
-        <div>
-          <div
-            className={`fixed top-0 right-0 h-full z-[120] bg-white border-l border-gray-200 shadow-2xl transition-transform duration-300`}
-            style={{
-              width: 320,
-              minWidth: 320,
-              maxWidth: 320,
-              transform: filterPanelOpen ? 'translateX(0)' : `translateX(320px)`,
-              pointerEvents: filterPanelOpen ? 'auto' : 'none',
-            }}
-            aria-hidden={!filterPanelOpen}
-          >
-            <div className="flex items-center justify-between px-6 pt-6 pb-2 border-b border-gray-200">
-              <h2 className="text-xl font-semibold">Filter</h2>
-              <button
-                className="p-1 rounded hover:bg-gray-100"
-                aria-label="Close"
-                onClick={() => setFilterPanelOpen(false)}
-                type="button"
-              >
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
-            </div>
-            <div className="px-6 py-4 flex flex-col gap-6">
-              {filterableColumns.map(col => {
-                // Get all unique values for this column
-                const values = getUniqueValues(data, col.key);
-                const selectedValues = filters[String(col.key)] || [];
-                return (
-                  <div key={String(col.key)}>
-                    <div className="font-medium mb-2">{col.label}</div>
-                    <div className="flex flex-col gap-1">
-                      {values.length === 0 ? (
-                        <div className="text-gray-400 text-sm">No values</div>
-                      ) : (
-                        values.map(val => (
-                          <label key={val} className="flex items-center gap-2 cursor-pointer">
-                            <Checkbox
-                              checked={selectedValues.includes(val)}
-                              onCheckedChange={checked => {
-                                setFilters(prev => {
-                                  const prevVals = prev[String(col.key)] || [];
-                                  if (checked) {
-                                    return { ...prev, [String(col.key)]: [...prevVals, val] };
-                                  } else {
-                                    return { ...prev, [String(col.key)]: prevVals.filter(v => v !== val) };
-                                  }
-                                });
-                              }}
-                            />
-                            <span className="text-base">{val}</span>
-                          </label>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-200">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setFilters({});
-                  setFilterPanelOpen(false);
-                }}
-              >
-                Clear
-              </Button>
-              <Button
-                onClick={() => setFilterPanelOpen(false)}
-                className="bg-black text-white hover:bg-gray-900"
-              >
-                Apply
-              </Button>
-            </div>
+        <div
+          className={`overflow-hidden transition-all duration-300`}
+          style={{
+            maxHeight: filterPanelOpen ? 120 : 0,
+            opacity: filterPanelOpen ? 1 : 0,
+            marginBottom: filterPanelOpen ? 16 : 0,
+          }}
+        >
+          <div className="flex gap-6 px-1 py-3 bg-gray-50 border-b border-gray-200 rounded-b">
+            {filterableColumns.map(col => {
+              const values = getUniqueValues(data, col.key);
+              const selectedValues = filters[String(col.key)] || [];
+              return (
+                <div key={String(col.key)} className="flex flex-col min-w-[180px]">
+                  <label className="text-xs font-semibold mb-1 text-gray-700">{col.label}</label>
+                  <Select
+                    multiple
+                    value={selectedValues}
+                    onValueChange={(vals: string[]) => {
+                      setFilters(prev => ({ ...prev, [String(col.key)]: vals }));
+                      setPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="w-full min-w-[160px]">
+                      <SelectValue placeholder={`All ${col.label.toLowerCase()}`} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {values.map(val => (
+                        <SelectItem key={val} value={val}>
+                          <span className="flex items-center">
+                            {selectedValues.includes(val) && <Check className="w-4 h-4 mr-1 text-blue-700" />}
+                            {val}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
