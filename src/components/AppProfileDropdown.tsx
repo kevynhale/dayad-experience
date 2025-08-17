@@ -18,6 +18,7 @@ import { PresenceIndicator } from "./PresenceIndicator";
 import { Presence, UserType } from "@/data/initialModel";
 import { ServiceTicketModal } from "./ServiceTicketModal";
 import { useUser } from "@/context/UserContext";
+import { GoToGLogoIcon } from "./icons/GoToGLogoIcon";
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -75,6 +76,12 @@ export function AppProfileDropdown({ user, onClose }: AppProfileDropdownProps) {
           
           {/* Menu items */}
           <div className="flex flex-col py-1">
+            <DropdownMenuItem onSelect={() => handleNavigate('/goto-workspace')} className="flex items-center justify-between">
+              <div className="flex items-center">
+                <GoToGLogoIcon className="w-5 h-5 mr-2" />
+                <span>GoTo Workspace</span>
+              </div>
+            </DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="flex items-center w-full px-4 py-2 text-sm text-gray-900 hover:bg-gray-100 transition cursor-pointer">
                 <span className="flex-1 text-left">Set status</span>
