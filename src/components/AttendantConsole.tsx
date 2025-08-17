@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Search, Users, MoreVertical, Maximize, Pencil, ChevronDown } from 'lucide-react';
+import { Search, Users, MoreVertical, Maximize, Pencil, ChevronDown, Phone, MessageSquare, User as UserIcon, Star } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCall } from '@/hooks/useCall';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
 import { Button } from '@/components/ui/button';
 import { GridIcon } from './icons/GridIcon';
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -22,40 +23,79 @@ const PARKING_SPOTS = [
 
 const GOTO_GREEN = "#1b8756";
 
+const ContactActions = ({ contact }: { contact: any }) => {
+    return (
+        <div className="flex items-center gap-2">
+            <Button size="icon" className="w-8 h-8 rounded-full" style={{ backgroundColor: GOTO_GREEN }}>
+                <Phone className="w-4 h-4 text-white" />
+            </Button>
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300">
+                        <MoreVertical className="w-4 h-4" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-60 p-2">
+                    <div className="font-semibold px-2 py-1">{contact.name}</div>
+                    <div className="border-t my-1" />
+                    <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
+                        <MessageSquare className="w-4 h-4" /> Send a message
+                    </button>
+                    <div className="border-t my-1" />
+                    <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
+                        <UserIcon className="w-4 h-4" /> View contact information
+                    </button>
+                    <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
+                        <Star className="w-4 h-4" /> Add to favorites
+                    </button>
+                </PopoverContent>
+            </Popover>
+        </div>
+    );
+};
+
 const DirectoryPanel = () => {
-    const [directoryTab, setDirectoryTab] = useState('parking');
+    const [directoryTab, setDirectoryTab] = useState('contacts');
     const { data } = useAccount();
-    const contacts = data.contacts || [];
+    const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
+
+    const sortedContacts = [...(data.contacts || [])].sort((a, b) => a.name.localeCompare(b.name));
 
     return (
-        <div className="w-1/3 border-r p-4 flex flex-col">
+        <div className="w-1/3 border-r p-4 flex flex-col h-full">
             <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
-                <div className="flex items-center gap-1">
-                    <button className="p-1 hover:bg-gray-100 rounded"><Maximize className="w-4 h-4" /></button>
-                    <button className="p-1 hover:bg-gray-100 rounded"><Pencil className="w-4 h-4" /></button>
-                </div>
+                <button className="p-1 hover:bg-gray-100 rounded"><Maximize className="w-4 h-4" /></button>
             </div>
-            <div className="flex items-center border-b mb-2 flex-wrap">
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${directoryTab === 'contacts' ? 'bg-gray-100 font-semibold' : 'text-gray-500'}`} onClick={() => setDirectoryTab('contacts')}>Contacts</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${directoryTab === 'favorites' ? 'bg-gray-100 font-semibold' : 'text-gray-500'}`} onClick={() => setDirectoryTab('favorites')}>Favorites</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${directoryTab === 'parking' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setDirectoryTab('parking')}>Parking spots</button>
+            <div className="flex items-center border-b mb-2 flex-wrap pb-2">
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${directoryTab === 'contacts' ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} onClick={() => setDirectoryTab('contacts')}>Contacts</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${directoryTab === 'favorites' ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} onClick={() => setDirectoryTab('favorites')}>Favorites</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${directoryTab === 'parking' ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} onClick={() => setDirectoryTab('parking')}>Parking spots</button>
+                <button className="p-1 hover:bg-gray-100 rounded ml-auto"><Pencil className="w-4 h-4" /></button>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" placeholder={directoryTab === 'parking' ? "Search parking spots" : "Search contacts"} className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" />
             </div>
             <div className="flex-1 overflow-y-auto">
-                {directoryTab === 'contacts' && contacts.map(contact => (
-                    <div key={contact.id} className="flex items-center p-2 rounded hover:bg-gray-100">
-                        <Avatar className="w-8 h-8 mr-2">
-                            <AvatarImage src={contact.avatar} />
-                            <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <div className="font-medium">{contact.name}</div>
-                            <div className="text-xs text-gray-500">{contact.phone}</div>
+                {directoryTab === 'contacts' && sortedContacts.map(contact => (
+                    <div 
+                        key={contact.id} 
+                        className="flex items-center justify-between p-2 rounded hover:bg-gray-100"
+                        onMouseEnter={() => setHoveredContactId(contact.id)}
+                        onMouseLeave={() => setHoveredContactId(null)}
+                    >
+                        <div className="flex items-center">
+                            <Avatar className="w-8 h-8 mr-2">
+                                <AvatarImage src={contact.avatar} />
+                                <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <div className="font-medium">{contact.name}</div>
+                                <div className="text-xs text-gray-500">{contact.phone}</div>
+                            </div>
                         </div>
+                        {hoveredContactId === contact.id && <ContactActions contact={contact} />}
                     </div>
                 ))}
                 {directoryTab === 'favorites' && (
@@ -90,9 +130,9 @@ const CurrentCallsPanel = () => {
             <h2 className="text-lg font-bold mb-2">Current Calls</h2>
             <div className="flex items-center border-b mb-2">
                 <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')}>All ({parkedCall ? 1 : 0})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'parked' ? 'bg-gray-100 font-semibold' : 'text-gray-500'}`} onClick={() => setCallsTab('parked')}>Parked ({parkedCall ? 1 : 0})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'ringing' ? 'bg-gray-100 font-semibold' : 'text-gray-500'}`} onClick={() => setCallsTab('ringing')}>Ringing (0)</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? 'bg-gray-100 font-semibold' : 'text-gray-500'}`} onClick={() => setCallsTab('onhold')}>On hold (0)</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')}>Parked ({parkedCall ? 1 : 0})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')}>Ringing (0)</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')}>On hold (0)</button>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
