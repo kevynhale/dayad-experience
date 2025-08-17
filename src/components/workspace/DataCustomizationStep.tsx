@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, forwardRef, useImperativeH
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Check, ChevronsUpDown, Info, Upload, Download } from 'lucide-react';
+import { Check, ChevronsUpDown, Info, Upload, Download, AlertTriangle } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
@@ -113,12 +113,22 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
     onDirtyChange(isConfigDirty || areEnginesDirty);
   }, [draftConfig, engineStates, initialState, onDirtyChange]);
 
+  const updateSavedConfig = (name: string, config: CustomizationConfig, engines: typeof engineStates) => {
+    const newConfig: SavedConfig = { name, config, engineStates: engines };
+    const updatedConfigs = savedConfigs.map(c => c.name === name ? newConfig : c);
+    setSavedConfigs(updatedConfigs);
+    localStorage.setItem(SAVED_CONFIGS_KEY, JSON.stringify(updatedConfigs));
+  };
+
   useImperativeHandle(ref, () => ({
     handleSave() {
       resetAccountDataWithConfig(draftConfig);
       localStorage.setItem(ENGINE_STATES_KEY, JSON.stringify(engineStates));
       window.dispatchEvent(new StorageEvent('storage', { key: ENGINE_STATES_KEY, newValue: JSON.stringify(engineStates) }));
       setInitialState({ config: draftConfig, engines: engineStates });
+      if (loadedConfigName) {
+        updateSavedConfig(loadedConfigName, draftConfig, engineStates);
+      }
     },
     handleDiscard() {
       setDraftConfig(initialState.config);
@@ -289,6 +299,14 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
             <Button onClick={() => { setSaveMode(loadedConfigName && isDirtyFromLoaded ? 'update' : 'new'); setIsSaveModalOpen(true); }}>Save Current</Button>
           </div>
         </div>
+        {loadedConfigName && isDirtyFromLoaded && (
+          <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex items-center gap-3 text-sm">
+            <AlertTriangle className="w-5 h-5 text-yellow-600" />
+            <p className="text-yellow-800">
+              You have unsaved changes to the <span className="font-semibold">"{loadedConfigName}"</span> configuration.
+            </p>
+          </div>
+        )}
       </section>
 
       <section>
