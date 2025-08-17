@@ -40,6 +40,7 @@ import { Providers } from "./components/Providers";
 import { RecordingControlModal } from "./components/RecordingControlModal";
 import CreatePrototypeWizard from "./pages/CreatePrototypeWizard";
 import Prototypes from "./pages/Prototypes";
+import { DebugState } from "./components/DebugState";
 
 type PanelMode = "table" | "setup" | "cart" | "notifications" | "help" | "gopilot" | null;
 
@@ -173,6 +174,7 @@ function AppInner() {
       <RecordingControlModal />
       <StopRecordingButton />
       <RecordingCompleteToast />
+      <DebugState />
       <Routes>
         <Route path="/app/*" element={<AppPage />} />
         <Route path="/goto-workspace/create-prototype" element={<CreatePrototypeWizard />} />
