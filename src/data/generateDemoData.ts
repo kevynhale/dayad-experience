@@ -6,6 +6,7 @@ import { Contact } from "@/data/contactsModel";
 import { generateContactGroups, ContactGroup } from "@/data/contactGroupsModel";
 import { generateCustomFields, CustomField } from "@/data/customFieldsModel";
 import { generateChatAssistants, ChatAssistant } from "@/data/chatAssistantsModel";
+import { Presence } from "./initialModel";
 
 export const INDUSTRIES = ['Tech', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Automotive', 'Dentistry'];
 
@@ -54,6 +55,8 @@ function getInitials(name: string) {
       .toUpperCase();
 }
 
+const presences: Presence[] = ["Available", "Busy", "Do not disturb", "Appear offline"];
+
 export function generateDemoData(accountName: string, fakerLocale: string = 'en', industry?: string, config: CustomizationConfig = initialCustomizationConfig): DemoData {
   const faker = new Faker({
     locale: [localeMap[fakerLocale as keyof typeof localeMap] || en],
@@ -88,6 +91,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
     capabilities: [] as Product[],
     extension: "",
     avatar: faker.image.avatar(),
+    presence: undefined as Presence | undefined,
   }));
 
   // Assign capabilities based on config
@@ -119,6 +123,7 @@ export function generateDemoData(accountName: string, fakerLocale: string = 'en'
 
     if (user.capabilities.includes("Phone")) {
       user.extension = faker.number.int({ min: 1000, max: 9999 }).toString();
+      user.presence = faker.helpers.arrayElement(presences);
     }
   });
 
