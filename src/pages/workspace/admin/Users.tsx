@@ -1,49 +1,71 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Trash2, User, UserCog } from 'lucide-react';
+import { Plus, Download, Trash2, User, UserCog, RefreshCw } from 'lucide-react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
-import { WORKSPACE_USERS, WorkspaceUser, generateWorkspaceUsers } from '@/data/workspaceUsersModel';
 import { CreateUserModal } from '@/components/workspace/CreateUserModal';
-import { faker } from '@faker-js/faker';
 import { Badge } from '@/components/ui/badge';
+import { getWorkspaceUsers, editWorkspaceUser, bulkEditWorkspaceUsers, deleteWorkspaceUsers, resetMockWorkspaceUsers, GetUsersParams, WorkspaceUser } from '@/lib/workspaceApi';
 
 export default function Users() {
-  const [users, setUsers] = useState<WorkspaceUser[]>(WORKSPACE_USERS);
+  const [users, setUsers] = useState<WorkspaceUser[]>([]);
+  const [total, setTotal] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [tableParams, setTableParams] = useState<GetUsersParams>({
+    page: 1,
+    pageSize: 25,
+    sortBy: "firstName",
+    sortDir: "asc",
+    search: "",
+    filter: {},
+  });
+  const [selected, setSelected] = useState<WorkspaceUser[]>([]);
   const navigate = useNavigate();
 
+  // Fetch users from API
+  const fetchUsers = useCallback(async (params: GetUsersParams) => {
+    setLoading(true);
+    try {
+      const { users, total } = await getWorkspaceUsers(params);
+      setUsers(users);
+      setTotal(total);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers(tableParams);
+  }, [fetchUsers, tableParams]);
+
+  // Create user (mock only, for demo)
   const handleCreateUser = (newUser: Omit<WorkspaceUser, 'id' | 'status' | 'avatar'>) => {
-    const user: WorkspaceUser = {
-      ...newUser,
-      id: faker.string.uuid(),
-      status: 'active',
-      avatar: faker.image.avatar(),
-    };
-    setUsers(prev => [user, ...prev]);
+    // For demo, just reset mock data and refetch
+    resetMockWorkspaceUsers();
+    fetchUsers(tableParams);
+    setIsModalOpen(false);
   };
 
   // Bulk actions
-  function handleDelete(usersToDelete: WorkspaceUser[]) {
-    setUsers((prev) => prev.filter((u) => !usersToDelete.some(sel => sel.id === u.id)));
+  async function handleDelete(usersToDelete: WorkspaceUser[]) {
+    setLoading(true);
+    await deleteWorkspaceUsers(usersToDelete.map(u => u.id));
+    fetchUsers(tableParams);
   }
-  function handleChangeStatus(usersToChange: WorkspaceUser[]) {
+  async function handleChangeStatus(usersToChange: WorkspaceUser[]) {
     const newStatus = prompt("Enter new status (active, deactivated):", usersToChange[0]?.status || "active");
     if (!newStatus) return;
-    setUsers((prev) =>
-      prev.map((u) =>
-        usersToChange.some(sel => sel.id === u.id) ? { ...u, status: newStatus } : u
-      )
-    );
+    setLoading(true);
+    await bulkEditWorkspaceUsers(usersToChange.map(u => u.id), { status: newStatus });
+    fetchUsers(tableParams);
   }
-  function handleChangeRole(usersToChange: WorkspaceUser[]) {
+  async function handleChangeRole(usersToChange: WorkspaceUser[]) {
     const newRole = prompt("Enter new role:", usersToChange[0]?.role || "Support");
     if (!newRole) return;
-    setUsers((prev) =>
-      prev.map((u) =>
-        usersToChange.some(sel => sel.id === u.id) ? { ...u, role: newRole } : u
-      )
-    );
+    setLoading(true);
+    await bulkEditWorkspaceUsers(usersToChange.map(u => u.id), { role: newRole });
+    fetchUsers(tableParams);
   }
   function handleExport(usersToExport: WorkspaceUser[]) {
     if (usersToExport.length === 0) return;
@@ -109,7 +131,17 @@ export default function Users() {
       icon: <Download className="w-4 h-4" />,
       onClick: (rows: WorkspaceUser[]) => handleExport(rows),
     },
+    {
+      label: "Reset Mock Data",
+      icon: <RefreshCw className="w-4 h-4" />,
+      onClick: () => { resetMockWorkspaceUsers(); fetchUsers(tableParams); },
+    },
   ];
+
+  // Table event handlers
+  function handleTableChange(params: Partial<GetUsersParams>) {
+    setTableParams(prev => ({ ...prev, ...params }));
+  }
 
   return (
     <div className="p-8 flex flex-col h-full">
@@ -130,6 +162,16 @@ export default function Users() {
             { key: "role", label: "Role" },
             { key: "status", label: "Status" },
           ]}
+          loading={loading}
+          total={total}
+          page={tableParams.page}
+          pageSize={tableParams.pageSize}
+          onPageChange={page => handleTableChange({ page })}
+          onPageSizeChange={pageSize => handleTableChange({ pageSize })}
+          onSortChange={(sortBy, sortDir) => handleTableChange({ sortBy, sortDir })}
+          onSearch={search => handleTableChange({ search })}
+          onFilterChange={filter => handleTableChange({ filter })}
+          onSelectionChange={setSelected}
         />
       </div>
       <CreateUserModal
