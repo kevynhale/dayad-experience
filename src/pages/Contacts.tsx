@@ -13,7 +13,10 @@ export default function Contacts() {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 
   useEffect(() => {
-    console.log('All Users:', data.users);
+    // Expose users to the window object for debugging
+    if (typeof window !== 'undefined') {
+      (window as any).users = data.users;
+    }
   }, [data.users]);
 
   const handleRowClick = (contact: Contact) => {
