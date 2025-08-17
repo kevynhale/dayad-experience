@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Users, MoreVertical, Maximize, Pencil, ChevronDown, Phone, MessageSquare, User as UserIcon, Star } from 'lucide-react';
+import { Search, Users, MoreVertical, Maximize, Pencil, ChevronDown, Phone, MessageSquare, User as UserIcon, Star, Minimize2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCall } from '@/hooks/useCall';
 import { useAccount } from '@/context/AccountContext';
@@ -14,15 +14,6 @@ import { formatTime } from '@/lib/utils';
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
-
-const PARKING_SPOTS = [
-    { name: "Spot 1", number: "(801) 900-4621" },
-    { name: "Spot 2", number: "" },
-    { name: "Spot 3", number: "" },
-    { name: "Spot 4", number: "" },
-    { name: "Spot 5", number: "" },
-    { name: "Spot 6", number: "" },
-];
 
 const GOTO_GREEN = "#1b8756";
 
@@ -65,13 +56,29 @@ const ContactActions = ({ contact, onToggleFavorite }: { contact: any, onToggleF
     );
 };
 
-const DirectoryPanel = () => {
+const ContactCard = ({ contact }: { contact: any }) => (
+    <div className="p-3 rounded-lg bg-gray-100 flex items-center text-left">
+        <Avatar className="w-8 h-8 mr-3 flex-shrink-0">
+            <AvatarImage src={contact.avatar} />
+            <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+            <div className="font-medium truncate w-full text-sm">{contact.name}</div>
+            <div className="text-xs text-gray-500 truncate w-full">{contact.phone || contact.extension}</div>
+        </div>
+    </div>
+);
+
+const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, setIsExpanded: (expanded: boolean) => void }) => {
     const [activeFilter, setActiveFilter] = useState<string>('Contacts');
     const { data, updateAccountData } = useAccount();
     const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
 
+    const ALL_FILTERS = ['Contacts', 'Favorites', 'Queues', 'Dial plans', 'Shared', 'Parking spots'];
+    const [visibleFilters, setVisibleFilters] = useState(ALL_FILTERS);
+
     const handleToggleFavorite = (contactId: string) => {
-        const updatedContacts = data.contacts.map((c: any) => 
+        const updatedContacts = data.contacts.map((c: any) =>
             c.id === contactId ? { ...c, favorite: !c.favorite } : c
         );
         updateAccountData({ contacts: updatedContacts });
@@ -81,56 +88,66 @@ const DirectoryPanel = () => {
         .filter(contact => {
             if (activeFilter === 'Favorites') return contact.favorite;
             if (activeFilter === 'Contacts') return true;
-            return false;
+            return false; // Other filters not implemented yet
         })
         .sort((a, b) => a.name.localeCompare(b.name));
 
-    const FILTERS = ['Contacts', 'Parking spots', 'Favorites'];
-
     return (
-        <div className="border-r p-4 flex flex-col h-full" style={{ width: '420px', flexShrink: 0 }}>
+        <div
+            className="border-r p-4 flex flex-col h-full transition-all duration-300"
+            style={{ width: isExpanded ? '100%' : '420px', flexShrink: 0 }}
+        >
             <div className="flex items-center mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
                 <div className="flex-1" />
-                <button className="p-1 hover:bg-gray-100 rounded"><Pencil className="w-4 h-4" /></button>
-                <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
+                <button className="p-1 hover:bg-gray-100 rounded ml-2" onClick={() => setIsExpanded(!isExpanded)}>
+                    {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+                </button>
             </div>
             <div className="flex items-center mb-4 flex-wrap pb-2">
-                {FILTERS.map(filter => (
-                    <button 
-                        key={filter} 
-                        className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${activeFilter === filter ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} 
+                {visibleFilters.map(filter => (
+                    <button
+                        key={filter}
+                        className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${activeFilter === filter ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`}
                         style={filterButtonBaseStyle}
                         onClick={() => setActiveFilter(filter)}
                     >
                         {filter}
                     </button>
                 ))}
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <button className="p-1 hover:bg-gray-100 rounded mb-2"><Pencil className="w-4 h-4" /></button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-60 p-2">
+                        <div className="font-semibold text-sm mb-2 px-2">Show filters</div>
+                        {ALL_FILTERS.map(filter => (
+                            <div key={filter} className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded">
+                                <Checkbox
+                                    id={`filter-${filter}`}
+                                    checked={visibleFilters.includes(filter)}
+                                    onCheckedChange={(checked) => {
+                                        if (checked) {
+                                            setVisibleFilters(prev => [...prev, filter]);
+                                        } else {
+                                            setVisibleFilters(prev => prev.filter(f => f !== filter));
+                                        }
+                                    }}
+                                    className="data-[state=checked]:bg-[#1b8756] data-[state=checked]:border-[#1b8756]"
+                                />
+                                <Label htmlFor={`filter-${filter}`}>{filter}</Label>
+                            </div>
+                        ))}
+                    </PopoverContent>
+                </Popover>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" placeholder="Search contacts" className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" />
             </div>
-            <div className="flex-1 overflow-y-auto">
+            <div className={`flex-1 overflow-y-auto grid gap-2 ${isExpanded ? 'grid-cols-4' : 'grid-cols-1'}`}>
                 {sortedContacts.map(contact => (
-                    <div 
-                        key={contact.id} 
-                        className="flex items-center justify-between p-2 rounded-lg bg-gray-50 hover:bg-gray-100 mb-1"
-                        onMouseEnter={() => setHoveredContactId(contact.id)}
-                        onMouseLeave={() => setHoveredContactId(null)}
-                    >
-                        <div className="flex items-center">
-                            <Avatar className="w-8 h-8 mr-2">
-                                <AvatarImage src={contact.avatar} />
-                                <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <div className="font-medium">{contact.name}</div>
-                                <div className="text-xs text-gray-500">{contact.phone}</div>
-                            </div>
-                        </div>
-                        {hoveredContactId === contact.id && <ContactActions contact={contact} onToggleFavorite={handleToggleFavorite} />}
-                    </div>
+                    <ContactCard key={contact.id} contact={contact} />
                 ))}
             </div>
         </div>
@@ -221,12 +238,14 @@ const AttendantConsoleHeader = () => {
 };
 
 export function AttendantConsole() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
     return (
         <div className="flex flex-col h-full bg-white">
             <AttendantConsoleHeader />
             <div className="flex flex-1 overflow-hidden">
-                <DirectoryPanel />
-                <CurrentCallsPanel />
+                <DirectoryPanel isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
+                {!isExpanded && <CurrentCallsPanel />}
             </div>
         </div>
     );
