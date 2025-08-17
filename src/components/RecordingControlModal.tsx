@@ -3,9 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Mic, Volume2, CheckCircle, Square, Play, Download as DownloadIcon, X } from 'lucide-react';
+import { Mic, Volume2, CheckCircle, X } from 'lucide-react';
 import { useSessionRecording } from '@/context/SessionRecordingContext';
-import { downloadSession } from '@/lib/sessionUtils';
 
 function formatTime(seconds: number) {
   const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -19,10 +18,6 @@ export function RecordingControlModal() {
     cancelRecording,
     startCountdown,
     startActualRecording,
-    stopRecording,
-    lastRecordedSession,
-    playRecording,
-    closeRecordingUI,
     timer,
   } = useSessionRecording();
 
@@ -211,42 +206,17 @@ export function RecordingControlModal() {
         );
       case 'countdown':
         return <div className="flex items-center justify-center h-48 text-8xl font-bold">{countdown}</div>;
-      // Do NOT render the modal during 'recording'
-      // case 'recording':
-      //   return ...;
-      case 'complete':
-        return (
-          <>
-            <DialogHeader>
-              <DialogTitle>Recording Complete</DialogTitle>
-              <button onClick={closeRecordingUI} className="absolute top-4 right-4 p-1 rounded-full hover:bg-gray-100">
-                <X className="w-4 h-4" />
-              </button>
-            </DialogHeader>
-            <div className="py-4">
-              <p>Your session has been saved and is ready for review.</p>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => playRecording(lastRecordedSession!)}>
-                <Play className="w-4 h-4 mr-2" />
-                Replay
-              </Button>
-              <Button onClick={() => downloadSession(lastRecordedSession!)}>
-                <DownloadIcon className="w-4 h-4 mr-2" />
-                Download
-              </Button>
-            </DialogFooter>
-          </>
-        );
+      // Do NOT render the modal during 'recording' or 'complete'
       default:
         return null;
     }
   };
 
-  // Only show the modal for setup, countdown, and complete states
+  // Only show the modal for setup and countdown states
   if (
     recordingState === 'idle' ||
-    recordingState === 'recording'
+    recordingState === 'recording' ||
+    recordingState === 'complete'
   ) {
     return null;
   }
