@@ -108,8 +108,17 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
   // Modal content
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl w-full p-0 overflow-hidden">
-        <div className="flex flex-col h-full">
+      <DialogContent
+        className="max-w-3xl w-full p-0 overflow-hidden"
+        style={{
+          maxHeight: 'calc(100vh - 150px)',
+          maxWidth: 'calc(100vw - 150px)',
+          height: 'auto',
+          width: 'auto',
+          minWidth: 0,
+        }}
+      >
+        <div className="flex flex-col h-full" style={{ maxHeight: 'calc(100vh - 150px)' }}>
           {/* Header with name field and type toggle */}
           <div className="flex items-center justify-between px-8 pt-6 pb-4 border-b">
             <div className="flex items-center gap-4">
@@ -141,7 +150,7 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
             </div>
           </div>
           {/* Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
+          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6" style={{ maxHeight: 'calc(100vh - 270px)' }}>
             {cohortType === 'Dynamic' ? (
               <div>
                 <TableFiltersBar
