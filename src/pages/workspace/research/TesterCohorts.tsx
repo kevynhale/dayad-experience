@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Dialog, DialogContent, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { TableFiltersBar } from '@/components/workspace/TableFiltersBar';
+import { Checkbox } from '@/components/ui/checkbox';
 
-// Mock data for cohorts
+// Mock data for cohorts and contacts
 const PROTOTYPES = [
   { id: 'p1', title: 'Onboarding Flow' },
   { id: 'p2', title: 'Billing Redesign' },
@@ -35,6 +39,13 @@ const COHORTS = [
     prototypes: [],
   },
 ];
+
+const MOCK_CONTACTS = Array.from({ length: 30 }).map((_, i) => ({
+  id: `ct${i + 1}`,
+  name: `Contact ${i + 1}`,
+  email: `contact${i + 1}@example.com`,
+  phone: `+1 555-000-${String(i + 1).padStart(4, '0')}`,
+}));
 
 const columns: ColumnDef<typeof COHORTS[0]>[] = [
   {
@@ -72,8 +83,125 @@ const columns: ColumnDef<typeof COHORTS[0]>[] = [
   },
 ];
 
+// --- Modal for creating a group ---
+function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [step, setStep] = useState<'select' | 'form'>('form');
+  const [cohortType, setCohortType] = useState<'Static' | 'Dynamic'>('Static');
+  const [name, setName] = useState('');
+  const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
+  const [filters, setFilters] = useState<any[]>([]);
+
+  // For static: table with selection
+  const handleToggleContact = (id: string) => {
+    setSelectedContacts(prev =>
+      prev.includes(id) ? prev.filter(cid => cid !== id) : [...prev, id]
+    );
+  };
+
+  // For dynamic: filters bar
+  const filterableColumns = [
+    { key: "name", label: "Name", type: "string" },
+    { key: "email", label: "Email", type: "string" },
+    { key: "phone", label: "Phone", type: "string" },
+  ];
+
+  // Modal content
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-3xl w-full p-0 overflow-hidden">
+        <div className="flex flex-col h-full">
+          {/* Header with name field and type toggle */}
+          <div className="flex items-center justify-between px-8 pt-6 pb-4 border-b">
+            <div className="flex items-center gap-4">
+              <Button
+                variant={cohortType === 'Static' ? 'secondary' : 'outline'}
+                onClick={() => setCohortType('Static')}
+                size="sm"
+              >
+                Static
+              </Button>
+              <Button
+                variant={cohortType === 'Dynamic' ? 'secondary' : 'outline'}
+                onClick={() => setCohortType('Dynamic')}
+                size="sm"
+              >
+                Dynamic
+              </Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="Cohort name"
+                className="w-64"
+              />
+              <button className="ml-2 p-1 rounded hover:bg-gray-100" aria-label="Close" onClick={onClose}>
+                <X className="w-6 h-6 text-gray-500" />
+              </button>
+            </div>
+          </div>
+          {/* Body */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
+            {cohortType === 'Dynamic' ? (
+              <div>
+                <TableFiltersBar
+                  filters={filters}
+                  setFilters={setFilters}
+                  filterableColumns={filterableColumns}
+                />
+                <div className="mt-8 text-gray-500 text-sm">
+                  <span>Contacts matching these filters will be included in this cohort.</span>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-4 text-gray-700 font-medium">Select contacts to include in this cohort:</div>
+                <div className="border rounded-lg overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-gray-50">
+                        <th className="p-2 text-left"></th>
+                        <th className="p-2 text-left">Name</th>
+                        <th className="p-2 text-left">Email</th>
+                        <th className="p-2 text-left">Phone</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {MOCK_CONTACTS.map(contact => (
+                        <tr key={contact.id} className="border-b last:border-b-0">
+                          <td className="p-2">
+                            <Checkbox
+                              checked={selectedContacts.includes(contact.id)}
+                              onCheckedChange={() => handleToggleContact(contact.id)}
+                              aria-label={`Select ${contact.name}`}
+                            />
+                          </td>
+                          <td className="p-2">{contact.name}</td>
+                          <td className="p-2">{contact.email}</td>
+                          <td className="p-2">{contact.phone}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-2 text-xs text-gray-500">{selectedContacts.length} selected</div>
+              </div>
+            )}
+          </div>
+          {/* Footer */}
+          <DialogFooter className="px-8 py-4 border-t flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+            <Button disabled={!name.trim()} onClick={onClose}>Save</Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function TesterCohorts() {
   const [cohortType, setCohortType] = useState<'Static' | 'Dynamic'>('Static');
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Filter cohorts by type
   const filteredCohorts = COHORTS.filter(c => c.type === cohortType);
@@ -81,8 +209,8 @@ export default function TesterCohorts() {
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold mb-0">Tester Cohorts</h1>
-        <Button>
+        <h1 className="text-3xl font-bold mb-0">Cohorts</h1>
+        <Button onClick={() => setModalOpen(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Create group
         </Button>
@@ -109,6 +237,7 @@ export default function TesterCohorts() {
           columns={columns}
         />
       </div>
+      <CreateGroupModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 }
