@@ -63,7 +63,7 @@ export default function DataCustomization() {
         <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold">Data Customization</h1>
-          <Button onClick={handleSave}>Generate New Demo Data</Button>
+          <Button className="goto-workspace-primary" onClick={handleSave}>Generate New Demo Data</Button>
         </div>
         <div className="space-y-12">
           <LicenseCustomization config={draftConfig} onChange={handleConfigChange} />
