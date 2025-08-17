@@ -37,9 +37,9 @@ const CALLING_FROM_NUMBERS = [
 const GOTO_GREEN = "#1b8756";
 
 const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
-  <div className="p-6">
+  <div className="p-6 flex flex-col h-full">
     <h2 className="text-xl font-bold mb-4">Audio</h2>
-    <div className="space-y-4">
+    <div className="space-y-4 flex-1">
       <div>
         <label className="text-sm font-medium text-gray-700">Microphone</label>
         <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
@@ -64,12 +64,12 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
 );
 
 const Header = ({ onAudioSettings, onWindowOptions }: { onAudioSettings: () => void; onWindowOptions: () => void }) => (
-  <div className="flex items-center justify-end p-1 bg-white h-8">
+  <div className="flex items-center justify-end p-1 bg-white h-8 border-b border-gray-200">
     <Popover>
       <PopoverTrigger asChild>
         <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
       </PopoverTrigger>
-      <PopoverContent className="w-48 p-1">
+      <PopoverContent className="w-48 p-1 z-[101]">
         <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
         <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
         <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
@@ -151,7 +151,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
               <ChevronDown className="w-4 h-4 ml-1" />
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-0">
+          <PopoverContent className="w-64 p-0 z-[101]">
             <div className="p-2 text-sm text-gray-500">Phone number for outgoing calls</div>
             {CALLING_FROM_NUMBERS.map(item => (
               <button key={item.number} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => setCallingFrom(item.number)}>
@@ -183,8 +183,8 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
       </div>
 
       <div className="flex flex-col items-center mt-auto">
-        <button className="w-16 h-16 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
-          <Phone className="w-8 h-8" />
+        <button className="w-12 h-12 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: (!input && !selectedContact) ? '#e0e0e0' : GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
+          <Phone className="w-6 h-6" />
         </button>
         <span className="text-base text-gray-500 font-medium mt-1">Call</span>
       </div>
@@ -231,8 +231,8 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
         </div>
       </div>
       <div className="flex flex-col items-center">
-        <button className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center text-white" onClick={onHangup}>
-          <PhoneOff className="w-8 h-8" />
+        <button className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center text-white" onClick={onHangup}>
+          <PhoneOff className="w-6 h-6" />
         </button>
         <span className="text-base text-gray-500 font-medium mt-1">Hang up</span>
       </div>
@@ -319,7 +319,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
         <div className="w-12"></div>
         <div className="text-xs text-gray-500"></div>
         <div className="flex items-center">
-          {/* Placeholder for future icons */}
+          <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded"><X className="w-4 h-4" /></button>
         </div>
       </div>
       <div className="bg-white flex-1">
