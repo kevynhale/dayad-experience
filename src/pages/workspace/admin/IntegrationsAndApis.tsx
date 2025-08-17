@@ -10,8 +10,9 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
   const badgeVariant = status === 'Active' ? 'default' : status === 'Inactive' ? 'secondary' : 'outline';
   const badgeClass = status === 'Active' ? 'bg-green-100 text-green-800' : status === 'Inactive' ? 'bg-gray-100 text-gray-800' : 'border-yellow-500 text-yellow-600';
 
+  // Removed the outermost container (no border/rounded-lg wrapper)
   return (
-    <div className="border rounded-lg p-4 flex flex-col h-full">
+    <>
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">{item.logo}</div>
         <div className="flex-1">
@@ -23,7 +24,7 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
       <div className="mt-4 flex justify-end">
         <Button variant="outline" size="sm">Configure</Button>
       </div>
-    </div>
+    </>
   );
 };
 
