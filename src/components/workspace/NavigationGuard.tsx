@@ -19,31 +19,21 @@ type NavigationGuardProps = {
 export function NavigationGuard({ when, onSave, onDiscard }: NavigationGuardProps) {
   const [showPrompt, setShowPrompt] = useState(false);
   const [nextLocation, setNextLocation] = useState<any>(null);
-  const navigate = useNavigate();
   // @ts-ignore
   const { navigator } = useContext(NavigationContext);
-  const shouldBlockRef = useRef(when);
 
   useEffect(() => {
-    shouldBlockRef.current = when;
-  }, [when]);
-
-  useEffect(() => {
-    if (!navigator || !navigator.block) return;
+    if (!when) return;
+    if (!navigator.block) return;
 
     const unblock = navigator.block((tx: any) => {
-      if (shouldBlockRef.current) {
-        setNextLocation(tx);
-        setShowPrompt(true);
-        return false; // Block navigation
-      }
-      return true; // Allow navigation
+      setNextLocation(tx);
+      setShowPrompt(true);
+      return false; // Block navigation
     });
 
-    return () => {
-      unblock();
-    };
-  }, [navigator]);
+    return unblock;
+  }, [navigator, when]);
 
   // Browser tab close/refresh
   useEffect(() => {

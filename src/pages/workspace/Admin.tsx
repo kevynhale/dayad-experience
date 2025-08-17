@@ -18,7 +18,7 @@ export default function Admin() {
   return (
     <Routes>
       <Route element={<AdminLayout />}>
-        <Route index element={<Navigate to="apis" replace />} />
+        <Route index element={<Navigate to="users" replace />} />
         <Route path="apis" element={<Apis />} />
         <Route path="users" element={<Users />} />
         <Route path="users/:userId" element={<UserDetail />} />
