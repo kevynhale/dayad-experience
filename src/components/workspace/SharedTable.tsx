@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid, Filter } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -156,12 +156,17 @@ export function SharedTable<T extends { id: string }>({
     </div>
   );
 
-  // Render
+  // --- Top bar layout ---
+  // - Search input left
+  // - Right: [Filter icon] [Rows/Cards toggle icon] [Columns config icon]
+  //   - Only show rows/cards toggle if renderCard is provided
+  //   - Only show one of rows/cards icon at a time, clicking toggles view
+
   return (
     <div className="flex flex-col h-full">
-      {/* Top bar: search, column filter */}
+      {/* Top bar: search left, controls right */}
       <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <Input
@@ -171,11 +176,29 @@ export function SharedTable<T extends { id: string }>({
               onChange={e => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
+        </div>
+        <div className="flex items-center gap-1 ml-auto">
+          {/* Filters icon (no popover, just icon) */}
+          <Button variant="ghost" size="icon" className="w-8 h-8" aria-label="Filters">
+            <Filter className="w-5 h-5" />
+          </Button>
+          {/* Rows/Cards toggle icon (only if renderCard is provided) */}
+          {renderCard && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-8 h-8"
+              aria-label={view === 'list' ? 'Show cards' : 'Show rows'}
+              onClick={() => setView(view === 'list' ? 'card' : 'list')}
+            >
+              {view === 'list' ? <LayoutGrid className="w-5 h-5" /> : <List className="w-5 h-5" />}
+            </Button>
+          )}
+          {/* Columns config icon (sliders), icon only, floats right */}
           <Popover open={columnFilterOpen} onOpenChange={setColumnFilterOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4" />
-                Columns
+              <Button variant="ghost" size="icon" className="w-8 h-8" aria-label="Columns">
+                <SlidersHorizontal className="w-5 h-5" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-56 p-2">
@@ -202,12 +225,6 @@ export function SharedTable<T extends { id: string }>({
             </PopoverContent>
           </Popover>
         </div>
-        {renderCard && (
-          <div className="flex items-center gap-1 bg-gray-100 rounded-md p-1">
-            <Button variant={view === 'list' ? 'secondary' : 'ghost'} size="sm" className="h-7 px-2" onClick={() => setView('list')}><List className="w-4 h-4" /></Button>
-            <Button variant={view === 'card' ? 'secondary' : 'ghost'} size="sm" className="h-7 px-2" onClick={() => setView('card')}><LayoutGrid className="w-4 h-4" /></Button>
-          </div>
-        )}
       </div>
       {/* Select actions bar */}
       {selected.length > 0 && selectActions.length > 0 && selectActionsBar}
