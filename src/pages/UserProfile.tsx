@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAccount } from "@/context/AccountContext";
-import { INITIAL_USER_GROUPS } from "@/components/UserGroupsTable";
+import { INITIAL_USER_GROUPS } from "@/data/initialModel";
 
 const STATUS_STYLES: Record<string, { bg: string }> = {
   "Active": { bg: "#eaf4ef" },

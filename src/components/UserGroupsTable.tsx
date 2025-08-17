@@ -22,8 +22,6 @@ const PAGE_SIZE_OPTIONS = [25, 50, 100];
 const DEFAULT_VISIBLE = { name: true, members: true, managers: true };
 const DEFAULT_ORDER = ["name", "members", "managers"] as const;
 
-export { INITIAL_USER_GROUPS };
-
 export function UserGroupsTable() {
   const [groups, setGroups] = useState<UserGroup[]>(INITIAL_USER_GROUPS);
   const [selected, setSelected] = useState<number[]>([]);
