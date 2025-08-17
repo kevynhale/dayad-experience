@@ -190,7 +190,7 @@ export function SharedTable<T extends { id: string }>({
   );
 
   // --- Filter Slideout ---
-  const filterable = filterableColumns.length > 0;
+  const filterable = Array.isArray(filterableColumns) && filterableColumns.length > 0;
   const filterPanelWidth = 320;
 
   function renderFilterPanel() {
@@ -291,7 +291,7 @@ export function SharedTable<T extends { id: string }>({
           </div>
         </div>
         <div className="flex items-center gap-1 ml-auto">
-          {/* Filters icon (only if filterable columns exist) */}
+          {/* Filters icon (show if filterableColumns is provided, regardless of data) */}
           {filterable && (
             <Button
               variant={filterPanelOpen ? "secondary" : "ghost"}
