@@ -3,6 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   ChevronDown,
   ChevronUp,
   MapPin,
@@ -46,9 +50,6 @@ export function AppTopBar() {
     function handleClickOutside(event: MouseEvent) {
       if (accountBtnRef.current && !accountBtnRef.current.contains(event.target as Node)) {
         setAccountDropdownOpen(false);
-      }
-      if (avatarRef.current && !avatarRef.current.contains(event.target as Node)) {
-        setProfileDropdownOpen(false);
       }
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsSearchFocused(false);
@@ -157,8 +158,8 @@ export function AppTopBar() {
           <MapPin className="w-4 h-4 text-black" />
           <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
-        <Popover open={profileDropdownOpen} onOpenChange={setProfileDropdownOpen}>
-          <PopoverTrigger asChild>
+        <DropdownMenu open={profileDropdownOpen} onOpenChange={setProfileDropdownOpen}>
+          <DropdownMenuTrigger asChild>
             <div ref={avatarRef} className="relative cursor-pointer" onClick={() => setProfileDropdownOpen((v) => !v)}>
               <AvatarWithPresence
                 src={user.avatar}
@@ -167,9 +168,9 @@ export function AppTopBar() {
                 className="w-7 h-7"
               />
             </div>
-          </PopoverTrigger>
+          </DropdownMenuTrigger>
           <AppProfileDropdown user={user} onClose={() => setProfileDropdownOpen(false)} />
-        </Popover>
+        </DropdownMenu>
       </div>
     </header>
   );
