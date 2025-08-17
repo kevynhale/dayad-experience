@@ -56,19 +56,6 @@ const ContactActions = ({ contact, onToggleFavorite }: { contact: any, onToggleF
     );
 };
 
-const ContactCard = ({ contact }: { contact: any }) => (
-    <div className="p-3 rounded-lg bg-gray-100 flex items-center text-left">
-        <Avatar className="w-8 h-8 mr-3 flex-shrink-0">
-            <AvatarImage src={contact.avatar} />
-            <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-            <div className="font-medium truncate w-full text-sm">{contact.name}</div>
-            <div className="text-xs text-gray-500 truncate w-full">{contact.phone || contact.extension}</div>
-        </div>
-    </div>
-);
-
 const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, setIsExpanded: (expanded: boolean) => void }) => {
     const [activeFilter, setActiveFilter] = useState<string>('Contacts');
     const { data, updateAccountData } = useAccount();
@@ -99,10 +86,10 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
         >
             <div className="flex items-center mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
-                <div className="flex-1" />
                 <button className="p-1 hover:bg-gray-100 rounded ml-2" onClick={() => setIsExpanded(!isExpanded)}>
                     {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
                 </button>
+                <div className="flex-1" />
             </div>
             <div className="flex items-center mb-4 flex-wrap pb-2">
                 {visibleFilters.map(filter => (
@@ -119,7 +106,7 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
                     <PopoverTrigger asChild>
                         <button className="p-1 hover:bg-gray-100 rounded mb-2"><Pencil className="w-4 h-4" /></button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-60 p-2">
+                    <PopoverContent className="w-60 p-2 z-[110]">
                         <div className="font-semibold text-sm mb-2 px-2">Show filters</div>
                         {ALL_FILTERS.map(filter => (
                             <div key={filter} className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded">
@@ -147,7 +134,24 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
             </div>
             <div className={`flex-1 overflow-y-auto grid gap-2 ${isExpanded ? 'grid-cols-4' : 'grid-cols-1'}`}>
                 {sortedContacts.map(contact => (
-                    <ContactCard key={contact.id} contact={contact} />
+                    <div
+                        key={contact.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-gray-50 hover:bg-gray-100"
+                        onMouseEnter={() => setHoveredContactId(contact.id)}
+                        onMouseLeave={() => setHoveredContactId(null)}
+                    >
+                        <div className="flex items-center min-w-0">
+                            <Avatar className="w-8 h-8 mr-2">
+                                <AvatarImage src={contact.avatar} />
+                                <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <div className="font-medium truncate text-sm">{contact.name}</div>
+                                <div className="text-xs text-gray-500 truncate">{contact.phone || contact.extension}</div>
+                            </div>
+                        </div>
+                        {hoveredContactId === contact.id && <ContactActions contact={contact} onToggleFavorite={handleToggleFavorite} />}
+                    </div>
                 ))}
             </div>
         </div>
