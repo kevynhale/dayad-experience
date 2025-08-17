@@ -19,8 +19,8 @@ export function SaveChangesFooter({ onSave, onDiscard, showTertiary = true }: Sa
     <div
       className="fixed bottom-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700"
       style={{
-        left: leftOffset,
-        right: 0,
+        left: `calc(${leftOffset}px + 2rem)`,
+        right: '2rem',
         width: "auto",
         borderRadius: 0,
         boxShadow: 'none',
