@@ -21,6 +21,7 @@ export const SquareCheckbox = React.forwardRef<
         : "",
       className,
     ].join(" ")}
+    indeterminate={indeterminate ? true : undefined}
     {...props}
   >
     {indeterminate && (
