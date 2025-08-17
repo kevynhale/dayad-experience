@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { PhoneStandardLayout } from "@/components/PhoneStandardLayout";
-import { CallList, Call } from "@/components/CallList";
+import { CallList } from "@/components/CallList";
 import { CallDetailsPanel } from "@/components/CallDetailsPanel";
 import { VoicemailList, Voicemail } from "@/components/VoicemailList";
 import { VoicemailDetailsPanel } from "@/components/VoicemailDetailsPanel";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { Call, useCallHistory } from "@/context/CallHistoryContext";
 
 function CallsPage() {
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);

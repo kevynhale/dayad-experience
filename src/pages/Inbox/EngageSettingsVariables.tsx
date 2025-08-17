@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search } from "lucide-react";
-import { useEngageSettings } from "@/hooks/useEngageSettings";
+import { useEngageSettings } from "@/context/EngageSettingsContext";
 import { EngageSettingsType } from "@/context/EngageSettingsContext";
 import { SaveChangesFooter } from "@/components/SaveChangesFooter";
 import { useAccount } from "@/context/AccountContext";
