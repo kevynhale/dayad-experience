@@ -330,7 +330,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
                 aria-label="Open profile menu"
                 type="button"
               >
-                <Avatar className="w-8 h-8">
+                <Avatar className="w-8 h-8" presence={user.presence}>
                   <AvatarImage src={user.avatar} alt={user.name} />
                   <AvatarFallback>
                     <UserCircle2 className="w-6 h-6 text-gray-400" />
