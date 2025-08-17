@@ -194,7 +194,7 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
               <SelectTrigger className="w-[220px]">
                 <SelectValue placeholder="Select a configuration" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[210]">
                 {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -524,7 +524,7 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
       </section>
 
       <Dialog open={isSaveModalOpen} onOpenChange={setIsSaveModalOpen}>
-        <DialogContent>
+        <DialogContent className="z-[210]">
           <DialogHeader>
             <DialogTitle>Save Configuration</DialogTitle>
           </DialogHeader>
