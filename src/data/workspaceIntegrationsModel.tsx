@@ -1,5 +1,37 @@
 import React from 'react';
-import { Users, MessageSquare, Video, Bot, Settings, User, Slack, Book, Code2, Brain } from 'lucide-react';
+import { Users, MessageSquare, Bot, Settings, User, Slack, Code2, Brain } from 'lucide-react';
+
+// SVGs for logos
+const AsanaLogo = (
+  <svg viewBox="0 0 32 32" width={32} height={32} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="16" cy="24.5" r="5.5" fill="#FC636B"/>
+    <circle cx="6.5" cy="13.5" r="5.5" fill="#FCA85D"/>
+    <circle cx="25.5" cy="13.5" r="5.5" fill="#FFD24A"/>
+  </svg>
+);
+
+const JiraLogo = (
+  <svg viewBox="0 0 32 32" width={32} height={32} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="32" height="32" rx="8" fill="#2684FF"/>
+    <path d="M16 6.5L25.5 16L16 25.5L6.5 16L16 6.5Z" fill="white"/>
+    <path d="M16 11.5L20.5 16L16 20.5L11.5 16L16 11.5Z" fill="#2684FF"/>
+  </svg>
+);
+
+const ConfluenceLogo = (
+  <svg viewBox="0 0 32 32" width={32} height={32} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="32" height="32" rx="8" fill="#172B4D"/>
+    <path d="M10 22C10 22 13.5 18.5 16 16C18.5 13.5 22 10 22 10" stroke="#2684FF" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M10 10C10 10 13.5 13.5 16 16C18.5 18.5 22 22 22 22" stroke="#2684FF" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
+const GoToMeetingLogo = (
+  <svg viewBox="0 0 32 32" width={32} height={32} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="16" cy="16" r="16" fill="#F68D2E"/>
+    <path d="M16 8v16M8 16h16" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
 
 export type Integration = {
   id: string;
@@ -44,7 +76,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
   {
     id: "integration-goto-meeting",
     name: "GoTo Meeting",
-    logo: <Video className="w-8 h-8 text-[#f68d2e]" />,
+    logo: GoToMeetingLogo,
     status: "Active",
     description: "Schedule and join GoTo Meetings directly from your workspace.",
     configurationSchema: [
@@ -55,7 +87,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
   {
     id: "integration-asana",
     name: "Asana",
-    logo: <Book className="w-8 h-8 text-[#273347]" />,
+    logo: AsanaLogo,
     status: "Inactive",
     description: "Sync tasks and projects with Asana.",
     configurationSchema: [
@@ -66,7 +98,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
   {
     id: "integration-jira",
     name: "Jira",
-    logo: <Code2 className="w-8 h-8 text-[#0052cc]" />,
+    logo: JiraLogo,
     status: "Active",
     description: "Integrate with Jira for issue tracking and project management.",
     configurationSchema: [
@@ -78,7 +110,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
   {
     id: "integration-confluence",
     name: "Confluence",
-    logo: <Book className="w-8 h-8 text-[#172b4d]" />,
+    logo: ConfluenceLogo,
     status: "Inactive",
     description: "Connect to Confluence for documentation and knowledge sharing.",
     configurationSchema: [
@@ -127,7 +159,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
 export const WORKSPACE_APIS: WorkspaceApi[] = [
   {
     id: "api-users",
-    name: "Users API",
+    name: "Users",
     logo: <User className="w-8 h-8 text-[#2563eb]" />,
     status: "Active",
     description: "Programmatic access to user data and management.",
@@ -136,24 +168,24 @@ export const WORKSPACE_APIS: WorkspaceApi[] = [
     ],
   },
   {
-    id: "api-custom-webhook",
-    name: "Custom Webhook API",
-    logo: <MessageSquare className="w-8 h-8 text-purple-500" />,
+    id: "api-configs",
+    name: "API Configs",
+    logo: <Settings className="w-8 h-8 text-orange-500" />,
     status: "Active",
-    description: "Send and receive data via webhooks.",
+    description: "Manage and retrieve API configuration settings.",
     configurationSchema: [
-      { key: "endpoint", label: "Endpoint URL", type: "string", required: true, helpText: "The URL to send webhooks to." },
-      { key: "secret", label: "Secret", type: "string", helpText: "Optional secret for signing requests." },
+      { key: "accessToken", label: "Access Token", type: "string", required: true, helpText: "API access token." },
     ],
   },
   {
-    id: "api-reporting",
-    name: "Reporting API",
-    logo: <Settings className="w-8 h-8 text-orange-500" />,
-    status: "Inactive",
-    description: "Access reporting data programmatically.",
+    id: "api-authentication",
+    name: "Authentication",
+    logo: <Code2 className="w-8 h-8 text-purple-500" />,
+    status: "Active",
+    description: "Authentication and authorization for your workspace APIs.",
     configurationSchema: [
-      { key: "accessToken", label: "Access Token", type: "string", required: true, helpText: "API access token." },
+      { key: "clientId", label: "Client ID", type: "string", required: true, helpText: "OAuth client ID." },
+      { key: "clientSecret", label: "Client Secret", type: "string", required: true, helpText: "OAuth client secret." },
     ],
   },
 ];
