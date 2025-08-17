@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { CallContext, Contact } from "@/context/CallContext";
-import { useCallHistory } from "@/hooks/useCallHistory";
+import { useCallHistory } from "@/context/CallHistoryContext";
 import { ParkedCall } from "@/providers/CallProvider";
 
 export type ParkedCall = {

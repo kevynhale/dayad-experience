@@ -38,7 +38,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CloseConversationModal } from "./CloseConversationModal";
 import { faker } from "@faker-js/faker";
-import { useConversations } from "@/hooks/useConversations";
+import { useConversations } from "@/context/ConversationContext";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Contact } from "@/data/contactsModel";
