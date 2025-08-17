@@ -5,7 +5,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Plus } from 'lucide-react';
+import { Plus, Mail, Bot } from 'lucide-react';
 
 // --- Demo/mock data ---
 const PROTOTYPES = [
@@ -111,6 +111,25 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
 export default function Testers() {
   const [inviteOpen, setInviteOpen] = useState(false);
 
+  // Bulk actions for testers
+  const selectActions = [
+    {
+      label: "Send Email",
+      icon: <Mail className="w-4 h-4" />,
+      onClick: (rows: typeof TESTERS) => {
+        const emails = rows.map(r => r.email).join(", ");
+        alert(`Send email to: ${emails}`);
+      },
+    },
+    {
+      label: "Add to Prototype",
+      icon: <Bot className="w-4 h-4" />,
+      onClick: (rows: typeof TESTERS) => {
+        alert(`Add ${rows.length} tester(s) to a prototype`);
+      },
+    },
+  ];
+
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
@@ -154,6 +173,7 @@ export default function Testers() {
           { key: "status", label: "Status", type: "status", options: ['invited', 'clicked', 'completed'] },
           { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
         ]}
+        selectActions={selectActions}
       />
     </div>
   );

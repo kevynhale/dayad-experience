@@ -203,6 +203,31 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const chipRemoveBtnClasses =
     "ml-1 p-0.5 rounded-full hover:bg-gray-200 transition-colors";
 
+  // --- String filter operator toggle ---
+  function renderOperatorToggle() {
+    if (!selectedColumn || selectedColumn.type !== 'string') return null;
+    return (
+      <div className="flex gap-2 mb-2">
+        <Button
+          variant={selectedOperator === 'is' ? 'secondary' : 'outline'}
+          size="sm"
+          className="rounded px-3 py-1"
+          onClick={() => setSelectedOperator('is')}
+        >
+          is
+        </Button>
+        <Button
+          variant={selectedOperator === 'is_not' ? 'secondary' : 'outline'}
+          size="sm"
+          className="rounded px-3 py-1"
+          onClick={() => setSelectedOperator('is_not')}
+        >
+          is not
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center flex-wrap gap-2" style={{ marginLeft: 0 }}>
       {filters.map(f => (
@@ -239,67 +264,75 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
           </button>
         </div>
       ))}
-      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-8 h-8 border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
-            style={{
-              fontWeight: 500,
-              fontSize: 18,
-              minWidth: 32,
-              minHeight: 32,
-              borderRadius: 8,
-              marginRight: 4,
-              marginBottom: 4,
-              boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
-              alignSelf: "flex-start",
-            }}
-            aria-label="Add filter"
-            type="button"
-          >
-            <Plus className="w-4 h-4" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-80 p-0" align="start" style={{ marginLeft: 0 }}>
-          {!selectedColumn ? (
-            <div className="p-1">
-              {availableColumns.length === 0 ? (
-                <div className="px-3 py-2 text-gray-400">No more filters available</div>
-              ) : (
-                availableColumns.map(col => (
-                  <button
-                    key={col.key}
-                    className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded"
-                    onClick={() => setSelectedColumnKey(col.key)}
-                  >
-                    {col.label}
-                  </button>
-                ))
-              )}
-            </div>
-          ) : (
-            <div className="p-4 space-y-3">
-              <div className="font-medium">{selectedColumn.label}</div>
-              <div>
-                <select
-                  className="w-full border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900 mb-2"
-                  value={selectedOperator || ''}
-                  onChange={e => setSelectedOperator(e.target.value)}
-                >
-                  <option value="" disabled>Select an operator</option>
-                  {availableOperators.map(op => (
-                    <option key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</option>
-                  ))}
-                </select>
+      {availableColumns.length > 0 && (
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-8 h-8 border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+              style={{
+                fontWeight: 500,
+                fontSize: 18,
+                minWidth: 32,
+                minHeight: 32,
+                borderRadius: 8,
+                marginRight: 4,
+                marginBottom: 4,
+                boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+                alignSelf: "flex-start",
+              }}
+              aria-label="Add filter"
+              type="button"
+            >
+              <Plus className="w-4 h-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-0" align="start" style={{ marginLeft: 0 }}>
+            {!selectedColumn ? (
+              <div className="p-1">
+                {availableColumns.length === 0 ? (
+                  <div className="px-3 py-2 text-gray-400">No more filters available</div>
+                ) : (
+                  availableColumns.map(col => (
+                    <button
+                      key={col.key}
+                      className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded"
+                      onClick={() => setSelectedColumnKey(col.key)}
+                    >
+                      {col.label}
+                    </button>
+                  ))
+                )}
               </div>
-              {renderValueInput()}
-              <Button onClick={handleAddFilter} className="w-full mt-2" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
-            </div>
-          )}
-        </PopoverContent>
-      </Popover>
+            ) : (
+              <div className="p-4 space-y-3">
+                <div className="font-medium">{selectedColumn.label}</div>
+                {selectedColumn.type === 'string' ? (
+                  <>
+                    {renderOperatorToggle()}
+                  </>
+                ) : (
+                  <div>
+                    <select
+                      className="w-full border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900 mb-2"
+                      value={selectedOperator || ''}
+                      onChange={e => setSelectedOperator(e.target.value)}
+                    >
+                      <option value="" disabled>Select an operator</option>
+                      {availableOperators.map(op => (
+                        <option key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {renderValueInput()}
+                <Button onClick={handleAddFilter} className="w-full mt-2" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
+              </div>
+            )}
+          </PopoverContent>
+        </Popover>
+      )}
     </div>
   );
 }
