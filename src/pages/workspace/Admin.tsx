@@ -1,7 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AdminTertiaryMenu } from '@/components/workspace/AdminTertiaryMenu';
-import Apis from './admin/Apis';
+import IntegrationsAndApis from './admin/IntegrationsAndApis';
 import Users from './admin/Users';
 import UserDetail from './admin/UserDetail';
 
@@ -19,7 +19,7 @@ export default function Admin() {
     <Routes>
       <Route element={<AdminLayout />}>
         <Route index element={<Navigate to="users" replace />} />
-        <Route path="apis" element={<Apis />} />
+        <Route path="apis" element={<IntegrationsAndApis />} />
         <Route path="users" element={<Users />} />
         <Route path="users/:userId" element={<UserDetail />} />
       </Route>

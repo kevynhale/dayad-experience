@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -22,11 +22,12 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-  data: T[];
+   T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
   rowActions?: SharedTableAction<T>[];
+  renderCard?: (row: T) => React.ReactNode;
 };
 
 export function SharedTable<T extends { id: string }>({
@@ -35,8 +36,10 @@ export function SharedTable<T extends { id: string }>({
   onRowClick,
   selectActions = [],
   rowActions = [],
+  renderCard,
 }: SharedTableProps<T>) {
   // State
+  const [view, setView] = useState<'list' | 'card'>(renderCard ? 'card' : 'list');
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
     key: columns[0].accessorKey,
     direction: 'asc',
@@ -199,122 +202,54 @@ export function SharedTable<T extends { id: string }>({
             </PopoverContent>
           </Popover>
         </div>
+        {renderCard && (
+          <div className="flex items-center gap-1 bg-gray-100 rounded-md p-1">
+            <Button variant={view === 'list' ? 'secondary' : 'ghost'} size="sm" className="h-7 px-2" onClick={() => setView('list')}><List className="w-4 h-4" /></Button>
+            <Button variant={view === 'card' ? 'secondary' : 'ghost'} size="sm" className="h-7 px-2" onClick={() => setView('card')}><LayoutGrid className="w-4 h-4" /></Button>
+          </div>
+        )}
       </div>
       {/* Select actions bar */}
       {selected.length > 0 && selectActions.length > 0 && selectActionsBar}
-      {/* Table */}
-      <div className="flex-1 overflow-y-auto border border-gray-200 rounded-lg">
-        <Table>
-          <TableHeader className="sticky top-0 bg-white z-10">
-            <TableRow>
-              {/* Selection column */}
-              <TableHead className="w-[50px]">
-                <Checkbox
-                  checked={allSelected}
-                  indeterminate={someSelected}
-                  onCheckedChange={handleSelectAll}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              {columns.map(col =>
-                visibleColumns[String(col.accessorKey)] && (
-                  <TableHead key={String(col.accessorKey)}>
-                    <button
-                      className="flex items-center gap-2 p-0 bg-transparent border-0 font-semibold"
-                      onClick={() => col.enableSorting !== false && handleSort(col.accessorKey)}
-                      disabled={col.enableSorting === false}
-                    >
-                      {col.header}
-                      {col.enableSorting !== false && sortConfig?.key === col.accessorKey && (
-                        sortConfig.direction === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />
-                      )}
-                    </button>
-                  </TableHead>
-                )
-              )}
-              {/* 3-dot menu header cell for alignment */}
-              <TableHead className="w-[40px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pagedData.map(row => (
-              <TableRow
-                key={row.id}
-                onClick={() => onRowClick?.(row)}
-                className={onRowClick ? 'cursor-pointer group' : 'group'}
-                onMouseEnter={() => setHoveredRowId(row.id)}
-                onMouseLeave={() => setHoveredRowId(null)}
-              >
-                {/* Selection checkbox */}
-                <TableCell>
-                  <Checkbox
-                    checked={selected.includes(row.id)}
-                    onCheckedChange={() => toggleSelect(row.id)}
-                    aria-label={`Select row`}
-                    onClick={e => e.stopPropagation()}
-                  />
-                </TableCell>
-                {columns.map(col =>
-                  visibleColumns[String(col.accessorKey)] && (
-                    <TableCell key={String(col.accessorKey)}>
-                      {col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}
-                    </TableCell>
-                  )
-                )}
-                {/* Row actions: 3-dot menu, always visible on row hover */}
-                <TableCell className="w-[40px] text-right">
-                  <div className="relative">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`}
-                      style={{ opacity: hoveredRowId === row.id ? 1 : undefined }}
-                      onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }}
-                      tabIndex={-1}
-                    >
-                      <MoreVertical className="w-5 h-5" />
-                    </Button>
-                    {rowMenuOpen === row.id && (
-                      <div className="absolute right-0 top-8 z-50 bg-white border border-gray-200 rounded shadow-lg min-w-[160px]">
-                        {rowActions.map(action => (
-                          (!action.showIf || action.showIf(row)) && (
-                            <button
-                              key={action.label}
-                              className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
-                              onClick={e => { e.stopPropagation(); action.onClick(row); setRowMenuOpen(null); }}
-                            >
-                              {action.icon}
-                              {action.label}
-                            </button>
-                          )
-                        ))}
+      {/* Table or Card View */}
+      <div className="flex-1 overflow-y-auto">
+        {view === 'list' ? (
+          <div className="border border-gray-200 rounded-lg">
+            <Table>
+              <TableHeader className="sticky top-0 bg-white z-10">
+                <TableRow>
+                  <TableHead className="w-[50px]"><Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={handleSelectAll} aria-label="Select all" /></TableHead>
+                  {columns.map(col => visibleColumns[String(col.accessorKey)] && (<TableHead key={String(col.accessorKey)}><button className="flex items-center gap-2 p-0 bg-transparent border-0 font-semibold" onClick={() => col.enableSorting !== false && handleSort(col.accessorKey)} disabled={col.enableSorting === false}>{col.header}{col.enableSorting !== false && sortConfig?.key === col.accessorKey && (sortConfig.direction === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />)}</button></TableHead>))}
+                  <TableHead className="w-[40px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pagedData.map(row => (
+                  <TableRow key={row.id} onClick={() => onRowClick?.(row)} className={onRowClick ? 'cursor-pointer group' : 'group'} onMouseEnter={() => setHoveredRowId(row.id)} onMouseLeave={() => setHoveredRowId(null)}>
+                    <TableCell><Checkbox checked={selected.includes(row.id)} onCheckedChange={() => toggleSelect(row.id)} aria-label={`Select row`} onClick={e => e.stopPropagation()} /></TableCell>
+                    {columns.map(col => visibleColumns[String(col.accessorKey)] && (<TableCell key={String(col.accessorKey)}>{col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}</TableCell>))}
+                    <TableCell className="w-[40px] text-right">
+                      <div className="relative">
+                        <Button variant="ghost" size="icon" className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`} style={{ opacity: hoveredRowId === row.id ? 1 : undefined }} onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }} tabIndex={-1}><MoreVertical className="w-5 h-5" /></Button>
+                        {rowMenuOpen === row.id && (<div className="absolute right-0 top-8 z-50 bg-white border border-gray-200 rounded shadow-lg min-w-[160px]">{rowActions.map(action => ((!action.showIf || action.showIf(row)) && (<button key={action.label} className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-gray-100" onClick={e => { e.stopPropagation(); action.onClick(row); setRowMenuOpen(null); }}>{action.icon}{action.label}</button>)))}</div>)}
                       </div>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pagedData.map(row => renderCard && <div key={row.id}>{renderCard(row)}</div>)}
+          </div>
+        )}
       </div>
       {/* Pagination */}
       <div className="flex items-center justify-between mt-4 text-sm">
-        <div>
-          Rows per page:
-          <select
-            value={rowsPerPage}
-            onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); }}
-            className="ml-2 border rounded-md px-2 py-1"
-          >
-            {[10, 25, 50].map(size => <option key={size} value={size}>{size}</option>)}
-          </select>
-        </div>
+        <div>Rows per page: <select value={rowsPerPage} onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); }} className="ml-2 border rounded-md px-2 py-1"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></div>
         <div>{`${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}</div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button>
-          <span>Page {page} of {pageCount}</span>
-          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button>
-        </div>
+        <div className="flex items-center gap-2"><Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button><span>Page {page} of {pageCount}</span><Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button></div>
       </div>
     </div>
   );
