@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { TableFiltersBar } from './TableFiltersBar';
 
-function getUniqueValues<T>( T[], key: keyof T): string[] {
+function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
