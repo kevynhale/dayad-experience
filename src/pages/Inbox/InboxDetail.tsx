@@ -6,7 +6,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Plus, X, ChevronLeft, ChevronRight, Pencil, ExternalLink, MoreVertical, Phone, ArrowUp, ArrowDown, ExternalLink as ExtLink, Users } from "lucide-react";
 import { StyledSwitch } from "@/components/ui/StyledSwitch";
 import { useAccount } from "@/context/AccountContext";
-import { useInboxState } from "../Inbox";
+import { useInboxState } from "@/hooks/useInboxState";
 import { InboxSettingsTab } from "@/components/InboxSettingsTab";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";

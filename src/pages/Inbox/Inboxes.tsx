@@ -2,7 +2,7 @@ import React from "react";
 import { InboxTable } from "@/components/InboxTable";
 import { RightPanel } from "@/components/RightPanel";
 import { useNavigate } from "react-router-dom";
-import { useInboxState } from "../Inbox";
+import { useInboxState } from "@/hooks/useInboxState";
 
 const DEFAULT_VISIBLE = {
   name: true,
