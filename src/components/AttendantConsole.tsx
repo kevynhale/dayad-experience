@@ -10,6 +10,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { formatTime } from '@/lib/utils';
+import { PresenceIndicator } from './PresenceIndicator';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -60,6 +61,7 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
     const [activeFilter, setActiveFilter] = useState<string>('Contacts');
     const { data, updateAccountData } = useAccount();
     const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
 
     const ALL_FILTERS = ['Contacts', 'Favorites', 'Queues', 'Dial plans', 'Shared', 'Parking spots'];
     const [visibleFilters, setVisibleFilters] = useState(ALL_FILTERS);
@@ -73,6 +75,7 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
 
     const sortedContacts = [...(data.contacts || [])]
         .filter(contact => {
+            if (!contact.name.toLowerCase().includes(search.toLowerCase())) return false;
             if (activeFilter === 'Favorites') return contact.favorite;
             if (activeFilter === 'Contacts') return true;
             return false; // Other filters not implemented yet
@@ -130,7 +133,7 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="text" placeholder="Search contacts" className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" />
+                <input type="text" placeholder="Search contacts" className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" value={search} onChange={e => setSearch(e.target.value)} />
             </div>
             <div className={`flex-1 overflow-y-auto grid gap-2 ${isExpanded ? 'grid-cols-4' : 'grid-cols-1'}`}>
                 {sortedContacts.map(contact => (
@@ -141,9 +144,10 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
                         onMouseLeave={() => setHoveredContactId(null)}
                     >
                         <div className="flex items-center min-w-0">
-                            <Avatar className="w-8 h-8 mr-2">
+                            <Avatar className="w-8 h-8 mr-2 relative">
                                 <AvatarImage src={contact.avatar} />
                                 <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
+                                <PresenceIndicator presence={contact.presence} className="absolute bottom-0 right-0" />
                             </Avatar>
                             <div>
                                 <div className="font-medium truncate text-sm">{contact.name}</div>
@@ -245,7 +249,7 @@ export function AttendantConsole() {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
-        <div className="flex flex-col h-full bg-white">
+        <div className="flex flex-col h-full bg-white" style={{ maxHeight: 'calc(740px - 32px)' }}>
             <AttendantConsoleHeader />
             <div className="flex flex-1 overflow-hidden">
                 <DirectoryPanel isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
