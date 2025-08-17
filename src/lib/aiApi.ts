@@ -8,6 +8,7 @@ export interface TestResult {
   success: boolean;
   message: string;
   data?: any;
+  content?: string;
 }
 
 export async function testAiConnection(settings: AiApiSettings): Promise<TestResult> {
@@ -80,7 +81,8 @@ export async function getAiChatCompletion(
       return { success: false, message: "No content returned from AI." };
     }
 
-    return { success: true, message: "Success",  { content } };
+    // FIXED: Correct object property assignment
+    return { success: true, message: "Success", content };
   } catch (error: any) {
     return { success: false, message: `Network Error: ${error.message}` };
   }
@@ -149,13 +151,13 @@ export async function analyzeSession(settings: AiApiSettings, events: any[]): Pr
       const cleanedContent = content.replace(/^```json\n/, '').replace(/\n```$/, '');
       const parsedData = JSON.parse(cleanedContent);
       if (parsedData.scores && parsedData.analysis) {
-        return { success: true, message: "Analysis successful",  parsedData };
+        return { success: true, message: "Analysis successful", ...parsedData };
       } else {
         return { success: false, message: "AI response is missing 'scores' or 'analysis' key." };
       }
     } catch (e) {
       console.error("Failed to parse AI JSON response:", e);
-      return { success: true, message: "Analysis successful (fallback)",  { analysis: content } };
+      return { success: true, message: "Analysis successful (fallback)", analysis: content };
     }
   } catch (error: any) {
     return { success: false, message: `Network Error: ${error.message}` };
