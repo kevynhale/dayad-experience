@@ -58,17 +58,19 @@ export default function DataCustomization() {
   };
 
   return (
-    <div className="p-8 pb-24">
-      <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Data Customization</h1>
-        <Button onClick={handleSave}>Generate New Demo Data</Button>
-      </div>
-      <div className="space-y-12">
-        <LicenseCustomization config={draftConfig} onChange={handleConfigChange} />
-        <ResourceCustomization config={draftConfig} onChange={handleConfigChange} />
-        <RoleCustomization config={draftConfig} onChange={handleConfigChange} />
-        <DataEnginesStep engineStates={engineStates} onStateChange={handleEngineStateChange} />
+    <div className="relative h-full">
+      <div className="p-8 pb-24 overflow-y-auto h-full">
+        <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold">Data Customization</h1>
+          <Button onClick={handleSave}>Generate New Demo Data</Button>
+        </div>
+        <div className="space-y-12">
+          <LicenseCustomization config={draftConfig} onChange={handleConfigChange} />
+          <ResourceCustomization config={draftConfig} onChange={handleConfigChange} />
+          <RoleCustomization config={draftConfig} onChange={handleConfigChange} />
+          <DataEnginesStep engineStates={engineStates} onStateChange={handleEngineStateChange} />
+        </div>
       </div>
       {isDirty && <SaveChangesFooter onSave={handleSave} onDiscard={handleDiscard} />}
     </div>
