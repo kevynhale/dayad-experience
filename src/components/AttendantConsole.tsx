@@ -64,10 +64,10 @@ const DirectoryPanel = () => {
     const sortedContacts = [...(data.contacts || [])].sort((a, b) => a.name.localeCompare(b.name));
 
     return (
-        <div className="w-1/3 border-r p-4 flex flex-col h-full" style={{ minWidth: '320px' }}>
-            <div className="flex items-center justify-between mb-2">
+        <div className="border-r p-4 flex flex-col h-full" style={{ width: '420px', flexShrink: 0 }}>
+            <div className="flex items-center mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
-                <button className="p-1 hover:bg-gray-100 rounded"><Maximize className="w-4 h-4" /></button>
+                <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
             <div className="flex items-center border-b mb-2 flex-wrap pb-2">
                 <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold ${directoryTab === 'contacts' ? `bg-[${GOTO_GREEN}] text-white` : 'bg-gray-100 text-gray-800'}`} onClick={() => setDirectoryTab('contacts')}>Contacts</button>
