@@ -128,7 +128,7 @@ const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole, isConso
   </div>
 );
 
-const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string, avatar?: string }) => void }) => {
+const DialView = ({ onDial, onSwitchToCallView, callState, contact, timer }: { onDial: (contact: { name: string, number: string, avatar?: string }) => void; onSwitchToCallView: () => void; callState: 'idle' | 'incoming' | 'connecting' | 'active'; contact: { name: string, number: string, avatar?: string } | null; timer: number; }) => {
   const [input, setInput] = useState("");
   const [selectedContact, setSelectedContact] = useState<{ name: string, number: string, avatar?: string } | null>(null);
   const { data } = useAccount();
@@ -157,93 +157,119 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
     }
   };
 
+  const showBanner = callState === 'connecting' || callState === 'active';
+
   return (
-    <div className="flex flex-col h-full p-6">
-      <h2 className="text-xl font-bold mb-4">Dial</h2>
-      
-      {selectedContact ? (
-        <div className="flex items-center p-2 border rounded-lg mb-4">
-          <Avatar className="w-8 h-8 mr-2"><AvatarImage src={selectedContact.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(selectedContact.name)}</AvatarFallback></Avatar>
-          <div className="flex-1">
-            <div className="font-semibold">{selectedContact.name}</div>
-            <div className="text-sm text-gray-500">Other: {selectedContact.number}</div>
-          </div>
-          <button onClick={() => setSelectedContact(null)}><X className="w-4 h-4" /></button>
+    <div className="relative flex flex-col h-full">
+      {showBanner && (
+        <div className="absolute top-0 left-0 right-0 p-2 z-10">
+          <button
+            onClick={onSwitchToCallView}
+            className={`w-full flex items-center p-2 rounded-md text-sm font-semibold transition-colors ${
+              callState === 'active'
+                ? 'bg-green-600 text-white hover:bg-green-700'
+                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+            }`}
+          >
+            <Phone className="w-4 h-4 mr-2" />
+            {callState === 'active' ? (
+              <>
+                <span className="truncate">{contact?.name}</span>
+                <span className="ml-auto font-mono">{formatTime(timer)}</span>
+              </>
+            ) : (
+              <span>Calling...</span>
+            )}
+          </button>
         </div>
-      ) : (
-        <div className="relative">
-          <Input
-            className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
-            placeholder="Enter a name or number"
-            value={input}
-            onChange={handleInputChange}
-          />
-          {isSearchOpen && searchResults.length > 0 && (
-            <div className="absolute top-full -mt-3 w-full bg-white border rounded-b-lg shadow-lg z-10">
-              <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
-              {searchResults.map(user => (
-                <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
-                  setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar });
-                  setInput("");
-                  setIsSearchOpen(false);
-                }}>
-                  <Avatar className="w-8 h-8"><AvatarImage src={user.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
+      )}
+      <div className={`flex flex-col h-full p-6 overflow-y-auto ${showBanner ? 'pt-16' : ''}`}>
+        <h2 className="text-xl font-bold mb-4">Dial</h2>
+        
+        {selectedContact ? (
+          <div className="flex items-center p-2 border rounded-lg mb-4">
+            <Avatar className="w-8 h-8 mr-2"><AvatarImage src={selectedContact.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(selectedContact.name)}</AvatarFallback></Avatar>
+            <div className="flex-1">
+              <div className="font-semibold">{selectedContact.name}</div>
+              <div className="text-sm text-gray-500">Other: {selectedContact.number}</div>
+            </div>
+            <button onClick={() => setSelectedContact(null)}><X className="w-4 h-4" /></button>
+          </div>
+        ) : (
+          <div className="relative">
+            <Input
+              className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
+              placeholder="Enter a name or number"
+              value={input}
+              onChange={handleInputChange}
+            />
+            {isSearchOpen && searchResults.length > 0 && (
+              <div className="absolute top-full -mt-3 w-full bg-white border rounded-b-lg shadow-lg z-10">
+                <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
+                {searchResults.map(user => (
+                  <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
+                    setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar });
+                    setInput("");
+                    setIsSearchOpen(false);
+                  }}>
+                    <Avatar className="w-8 h-8"><AvatarImage src={user.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
+                    <div>
+                      <div className="font-medium">{user.name}</div>
+                      <div className="text-sm text-gray-500">{user.extension}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mb-4 text-sm text-gray-700 font-medium flex items-center justify-center gap-2">
+          <span>Calling from</span>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button className="font-semibold text-black px-2 py-1 rounded hover:bg-gray-100 flex items-center">
+                {callingFrom}
+                <ChevronDown className="w-4 h-4 ml-1" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 p-0 z-[110]">
+              <div className="p-2 text-sm text-gray-500">Phone number for outgoing calls</div>
+              {CALLING_FROM_NUMBERS.map(item => (
+                <button key={item.number} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => setCallingFrom(item.number)}>
+                  <div className="w-5">{callingFrom === item.number && <Check className="w-4 h-4 text-green-600" />}</div>
                   <div>
-                    <div className="font-medium">{user.name}</div>
-                    <div className="text-sm text-gray-500">{user.extension}</div>
+                    <div>{item.number}</div>
+                    {item.label && <div className="text-xs text-gray-500">{item.label}</div>}
                   </div>
                 </button>
               ))}
-            </div>
-          )}
+              <div className="border-t my-1" />
+              <button className="w-full text-left p-3 hover:bg-gray-100">Hide caller ID</button>
+              <button className="w-full text-left p-3 hover:bg-gray-100">Local dialing</button>
+            </PopoverContent>
+          </Popover>
         </div>
-      )}
 
-      <div className="mb-4 text-sm text-gray-700 font-medium flex items-center justify-center gap-2">
-        <span>Calling from</span>
-        <Popover>
-          <PopoverTrigger asChild>
-            <button className="font-semibold text-black px-2 py-1 rounded hover:bg-gray-100 flex items-center">
-              {callingFrom}
-              <ChevronDown className="w-4 h-4 ml-1" />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent className="w-64 p-0 z-[110]">
-            <div className="p-2 text-sm text-gray-500">Phone number for outgoing calls</div>
-            {CALLING_FROM_NUMBERS.map(item => (
-              <button key={item.number} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => setCallingFrom(item.number)}>
-                <div className="w-5">{callingFrom === item.number && <Check className="w-4 h-4 text-green-600" />}</div>
-                <div>
-                  <div>{item.number}</div>
-                  {item.label && <div className="text-xs text-gray-500">{item.label}</div>}
-                </div>
-              </button>
-            ))}
-            <div className="border-t my-1" />
-            <button className="w-full text-left p-3 hover:bg-gray-100">Hide caller ID</button>
-            <button className="w-full text-left p-3 hover:bg-gray-100">Local dialing</button>
-          </PopoverContent>
-        </Popover>
-      </div>
+        <div className="flex flex-col items-center mb-4">
+          {DIALPAD.map((row, i) => (
+            <div key={i} className="flex w-full justify-center mb-1">
+              {row.map((btn) => (
+                <button key={btn.main} className="flex flex-col items-center justify-center w-[68px] h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
+                  <span>{btn.main}</span>
+                  {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
 
-      <div className="flex flex-col items-center mb-4">
-        {DIALPAD.map((row, i) => (
-          <div key={i} className="flex w-full justify-center mb-1">
-            {row.map((btn) => (
-              <button key={btn.main} className="flex flex-col items-center justify-center w-[68px] h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
-                <span>{btn.main}</span>
-                {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-col items-center mt-4">
-        <button className="w-12 h-12 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: (!input && !selectedContact) ? '#e0e0e0' : GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
-          <Phone className="w-6 h-6" />
-        </button>
-        <span className="text-base text-gray-500 font-medium mt-1">Call</span>
+        <div className="flex flex-col items-center mt-4">
+          <button className="w-12 h-12 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: (!input && !selectedContact) ? '#e0e0e0' : GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
+            <Phone className="w-6 h-6" />
+          </button>
+          <span className="text-base text-gray-500 font-medium mt-1">Call</span>
+        </div>
       </div>
     </div>
   );
@@ -402,7 +428,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
   const renderContent = () => {
     switch (view) {
       case 'dial':
-        return <DialView onDial={handleDial} />;
+        return <DialView onDial={handleDial} onSwitchToCallView={() => setView('call')} callState={callState} contact={contact} timer={timer} />;
       case 'call':
         return <CallView onHangup={handleHangup} onBack={() => setView('dial')} onPark={() => setView('park')} />;
       case 'audioSettings':
