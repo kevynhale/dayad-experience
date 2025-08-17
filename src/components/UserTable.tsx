@@ -145,32 +145,38 @@ export function UserTable(props: UserTableProps) {
   }
 
   // Row actions
-  function handleDelete(user: User) {
-    setUsers((prev) => prev.filter((u) => u.id !== user.id));
-    showSuccess(`Deleted user: ${user.name}`);
+  function handleDelete(usersToDelete: User[]) {
+    setUsers((prev) => prev.filter((u) => !usersToDelete.some(sel => sel.id === u.id)));
+    showSuccess(`Deleted ${usersToDelete.length} user${usersToDelete.length > 1 ? "s" : ""}.`);
+    setSelected([]);
   }
-  function handleChangeStatus(user: User) {
-    const newStatus = prompt("Enter new status (Active, Inactive, Invite sent, No products):", user.status);
+  function handleChangeStatus(usersToChange: User[]) {
+    const newStatus = prompt("Enter new status (Active, Inactive, Invite sent, No products):", usersToChange[0]?.status || "Active");
     if (!newStatus) return;
     setUsers((prev) =>
-      prev.map((u) => (u.id === user.id ? { ...u, status: newStatus } : u))
+      prev.map((u) =>
+        usersToChange.some(sel => sel.id === u.id) ? { ...u, status: newStatus } : u
+      )
     );
-    showSuccess(`Status updated for ${user.name}.`);
+    showSuccess(`Status updated for ${usersToChange.length} user${usersToChange.length > 1 ? "s" : ""}.`);
+    setSelected([]);
   }
-  function handleChangeRole(user: User) {
-    const newRole = prompt("Enter new role:", user.role);
+  function handleChangeRole(usersToChange: User[]) {
+    const newRole = prompt("Enter new role:", usersToChange[0]?.role || "Member");
     if (!newRole) return;
     setUsers((prev) =>
-      prev.map((u) => (u.id === user.id ? { ...u, role: newRole } : u))
+      prev.map((u) =>
+        usersToChange.some(sel => sel.id === u.id) ? { ...u, role: newRole } : u
+      )
     );
-    showSuccess(`Role updated for ${user.name}.`);
+    showSuccess(`Role updated for ${usersToChange.length} user${usersToChange.length > 1 ? "s" : ""}.`);
+    setSelected([]);
   }
-
-  // Export selected users as CSV
-  function handleExport() {
+  function handleExport(usersToExport: User[]) {
+    if (usersToExport.length === 0) return;
     const csv = [
-      Object.keys(users[0]).join(","),
-      ...users.map(u => Object.values(u).map(v => `"${String(v ?? "")}"`).join(",")),
+      Object.keys(usersToExport[0]).join(","),
+      ...usersToExport.map(u => Object.values(u).map(v => `"${String(v ?? "")}"`).join(",")),
     ].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -182,6 +188,7 @@ export function UserTable(props: UserTableProps) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     showSuccess("Exported users as CSV.");
+    setSelected([]);
   }
 
   // Table panel props for ColumnSettingsPanel
@@ -301,6 +308,30 @@ export function UserTable(props: UserTableProps) {
     },
   ];
 
+  // Bulk actions for selection mode
+  const selectActions = [
+    {
+      label: "Change Role",
+      icon: <UserCog className="w-4 h-4" />,
+      onClick: (rows: User[]) => handleChangeRole(rows),
+    },
+    {
+      label: "Change Status",
+      icon: <User className="w-4 h-4" />,
+      onClick: (rows: User[]) => handleChangeStatus(rows),
+    },
+    {
+      label: "Delete",
+      icon: <Trash2 className="w-4 h-4" />,
+      onClick: (rows: User[]) => handleDelete(rows),
+    },
+    {
+      label: "Export",
+      icon: <Download className="w-4 h-4" />,
+      onClick: (rows: User[]) => handleExport(rows),
+    },
+  ];
+
   return (
     <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative px-6 pt-8 pb-6">
       <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
@@ -319,6 +350,7 @@ export function UserTable(props: UserTableProps) {
           { key: "role", label: "Role" },
           { key: "status", label: "Status" },
         ]}
+        selectActions={selectActions}
       />
     </div>
   );
