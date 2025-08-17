@@ -90,7 +90,7 @@ export function SharedTable<T extends { id: string }>({
       );
     }
     // Apply filterable column filters
-    if (filterableColumns.length > 0 && Object.keys(filters).length > 0) {
+    if (filterableColumns && filterableColumns.length > 0 && Object.keys(filters).length > 0) {
       filtered = filtered.filter(row => {
         return filterableColumns.every(col => {
           const selected = filters[String(col.key)];
@@ -190,7 +190,7 @@ export function SharedTable<T extends { id: string }>({
   );
 
   // --- Filter Slideout ---
-  const filterable = Array.isArray(filterableColumns) && filterableColumns.length > 0;
+  const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
   const filterPanelWidth = 320;
 
   function renderFilterPanel() {
