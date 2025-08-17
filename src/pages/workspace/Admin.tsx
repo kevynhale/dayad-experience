@@ -1,0 +1,24 @@
+import React from 'react';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { AdminTertiaryMenu } from '@/components/workspace/AdminTertiaryMenu';
+import Apis from './admin/Apis';
+
+const AdminLayout = () => (
+  <div className="flex h-full min-h-0">
+    <AdminTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white dark:bg-gray-900">
+      <Outlet />
+    </div>
+  </div>
+);
+
+export default function Admin() {
+  return (
+    <Routes>
+      <Route element={<AdminLayout />}>
+        <Route index element={<Navigate to="apis" replace />} />
+        <Route path="apis" element={<Apis />} />
+      </Route>
+    </Routes>
+  );
+}
