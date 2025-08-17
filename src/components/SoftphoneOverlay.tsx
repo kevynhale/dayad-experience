@@ -5,6 +5,7 @@ import { useAccount } from "@/context/AccountContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useUser } from "@/context/UserContext";
+import { AttendantConsole } from "./AttendantConsole";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -75,7 +76,7 @@ const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole }: { onA
       <PopoverContent className="w-56 p-1 z-[110]">
         {hasAttendantConsole && (
           <>
-            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Open attendant console</button>
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm" onClick={onWindowOptions}>Open attendant console</button>
             <div className="border-t my-1" />
           </>
         )}
@@ -193,7 +194,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         {DIALPAD.map((row, i) => (
           <div key={i} className="flex w-full justify-between mb-1">
             {row.map((btn) => (
-              <button key={btn.main} className="flex flex-col items-center justify-center w-20 h-14 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => setInput(prev => prev + btn.main)}>
+              <button key={btn.main} className="flex flex-col items-center justify-center w-20 h-14 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
                 <span>{btn.main}</span>
                 {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
               </button>
@@ -212,7 +213,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
   );
 };
 
-const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => void }) => {
+const CallView = ({ onHangup, onBack, onPark }: { onHangup: () => void; onBack: () => void; onPark: () => void; }) => {
   const { callState, contact, timer } = useCall();
 
   const callControls = [
@@ -221,7 +222,7 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
     { label: "Dialpad", icon: GripHorizontal },
     { label: "Add", icon: Plus },
     { label: "Hold", icon: Pause },
-    { label: "Park", icon: Phone },
+    { label: "Park", icon: Phone, action: onPark },
   ];
 
   return (
@@ -242,7 +243,7 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
         <div className="grid grid-cols-3 gap-x-8 gap-y-6 mt-8">
           {callControls.map(control => (
             <div key={control.label} className="flex flex-col items-center">
-              <button className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+              <button className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center" onClick={control.action}>
                 <control.icon className="w-6 h-6" />
               </button>
               <span className="mt-1 text-sm">{control.label}</span>
@@ -260,14 +261,56 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
   );
 };
 
+const ParkView = ({ onBack, onParkCall }: { onBack: () => void; onParkCall: (spot: string) => void; }) => {
+    const { contact, timer } = useCall();
+    const [selectedSpot, setSelectedSpot] = useState('Spot 1');
+
+    return (
+        <div className="flex flex-col h-full p-6">
+            <div className="w-full flex items-center mb-4">
+                <button onClick={onBack}><ArrowLeft className="w-5 h-5 mr-2" /></button>
+                <h2 className="text-xl font-bold">Call to Park</h2>
+            </div>
+            <div className="bg-green-50 p-3 rounded-lg flex items-center mb-4">
+                <Avatar className="w-10 h-10 mr-3"><AvatarFallback className="bg-green-700 text-white">{contact ? getInitials(contact.name) : '?'}</AvatarFallback></Avatar>
+                <div>
+                    <div className="font-semibold">Active call</div>
+                    <div className="text-sm">{contact?.name}</div>
+                </div>
+                <div className="ml-auto font-mono">{formatTime(timer)}</div>
+            </div>
+            <div className="flex-1">
+                <h3 className="font-semibold mb-2">Where do you want to park this call?</h3>
+                <div className="space-y-2 mb-4">
+                    <label className="flex items-center"><input type="radio" name="park-type" className="mr-2" defaultChecked /> Preset parking spots</label>
+                    <div className="grid grid-cols-3 gap-2 pl-6">
+                        {['Spot 1', 'Spot 2', 'Spot 3', 'Spot 4', 'Spot 5', 'Spot 6'].map(spot => (
+                            <button key={spot} className={`p-2 border rounded-md text-sm ${selectedSpot === spot ? 'bg-blue-100 border-blue-500' : ''}`} onClick={() => setSelectedSpot(spot)}>{spot}</button>
+                        ))}
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <label className="flex items-center"><input type="radio" name="park-type" className="mr-2" /> Custom parking spots</label>
+                    <input type="text" placeholder="Custom parking spots" className="w-full border rounded-md p-2 pl-6" />
+                </div>
+            </div>
+            <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={onBack}>Cancel</Button>
+                <Button onClick={() => onParkCall(selectedSpot)}>Park call</Button>
+            </div>
+        </div>
+    );
+};
+
 export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { callState, contact, timer, startCall, endCall } = useCall();
+  const { callState, contact, timer, startCall, endCall, parkCall } = useCall();
   const { currentUser } = useUser();
-  const [view, setView] = useState<'dial' | 'call' | 'audioSettings'>('dial');
+  const [view, setView] = useState<'dial' | 'call' | 'audioSettings' | 'park'>('dial');
   const [position, setPosition] = useState({ x: window.innerWidth - 400, y: 100 });
   const dragStartPos = useRef({ x: 0, y: 0 });
   const dragStartOffset = useRef({ x: 0, y: 0 });
   const isDragging = useRef(false);
+  const [isConsoleOpen, setIsConsoleOpen] = useState(false);
 
   const hasAttendantConsole = currentUser?.capabilities.includes('Attendant Console');
 
@@ -285,6 +328,13 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   const handleHangup = () => {
     endCall();
+  };
+
+  const handleParkCall = (spot: string) => {
+    if (contact) {
+      parkCall(contact, timer, currentUser?.name || 'Unknown');
+      setView('dial');
+    }
   };
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -318,9 +368,11 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
       case 'dial':
         return <DialView onDial={handleDial} />;
       case 'call':
-        return <CallView onHangup={handleHangup} onBack={() => setView('dial')} />;
+        return <CallView onHangup={handleHangup} onBack={() => setView('dial')} onPark={() => setView('park')} />;
       case 'audioSettings':
         return <AudioSettingsView onBack={() => setView('dial')} />;
+      case 'park':
+        return <ParkView onBack={() => setView('call')} onParkCall={handleParkCall} />;
       default:
         return null;
     }
@@ -328,33 +380,42 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
 
   return (
     <div
-      className="fixed z-[100] w-full max-w-xs bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden"
+      className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex overflow-hidden transition-all duration-300"
       style={{
         height: '640px',
         top: position.y,
         left: position.x,
+        width: isConsoleOpen ? 'calc(100vw - 300px)' : '24rem',
+        maxWidth: 'calc(100vw - 100px)',
       }}
     >
-      <div
-        className="flex items-center justify-between p-1 bg-gray-100 border-b border-gray-200 cursor-move h-8"
-        onMouseDown={handleMouseDown}
-      >
-        <div className="flex items-center gap-1.5 pl-2">
-          <button onClick={onClose} className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600"></button>
-          <button className="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-500"></button>
-          <button className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600"></button>
+      <div className="w-full max-w-xs flex flex-col">
+        <div
+          className="flex items-center justify-between p-1 bg-gray-100 border-b border-gray-200 cursor-move h-8"
+          onMouseDown={handleMouseDown}
+        >
+          <div className="flex items-center gap-1.5 pl-2">
+            <button onClick={onClose} className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600"></button>
+            <button className="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-500"></button>
+            <button className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600"></button>
+          </div>
+          <div className="text-xs text-gray-500"></div>
+          <div className="flex items-center">
+            {isConsoleOpen && <button onClick={() => setIsConsoleOpen(false)} className="text-sm font-medium px-2">Close attendant console</button>}
+          </div>
         </div>
-        <div className="text-xs text-gray-500"></div>
-        <div className="flex items-center">
-          {/* This space is intentionally left for balance, as close button is now on the left */}
+        <div className="bg-white flex-1">
+          <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => setIsConsoleOpen(true)} hasAttendantConsole={hasAttendantConsole} />
+          <div className="h-[calc(100%-2rem)]">
+            {renderContent()}
+          </div>
         </div>
       </div>
-      <div className="bg-white flex-1">
-        <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} hasAttendantConsole={hasAttendantConsole} />
-        <div className="h-[calc(100%-2rem)]">
-          {renderContent()}
+      {isConsoleOpen && (
+        <div className="flex-1 border-l">
+          <AttendantConsole />
         </div>
-      </div>
+      )}
     </div>
   );
 }

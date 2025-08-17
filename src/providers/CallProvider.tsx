@@ -2,6 +2,12 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { CallContext, Contact } from "@/context/CallContext";
 import { useCallHistory } from "@/context/CallHistoryContext";
 
+export type ParkedCall = {
+    contact: Contact;
+    duration: string;
+    parkedBy: string;
+};
+
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const [callState, setCallState] = useState<"idle" | "incoming" | "connecting" | "active">('idle');
   const [contact, setContact] = useState<Contact | null>(null);
@@ -9,6 +15,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { addCallToHistory } = useCallHistory();
   const [isSoftphoneOpen, setIsSoftphoneOpen] = useState(false);
+  const [parkedCall, setParkedCall] = useState<ParkedCall | null>(null);
 
   const stopTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -75,8 +82,19 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
   }, [callState, openSoftphone]);
 
+  const parkCall = useCallback((contactToPark: Contact, duration: number, parkedBy: string) => {
+    const mins = Math.floor(duration / 60).toString().padStart(2, '0');
+    const secs = (duration % 60).toString().padStart(2, '0');
+    setParkedCall({
+        contact: contactToPark,
+        duration: `${mins}:${secs}`,
+        parkedBy: parkedBy,
+    });
+    endCall();
+  }, [endCall]);
+
   return (
-    <CallContext.Provider value={{ callState, contact, timer, receiveCall, startCall, answerCall, endCall, isSoftphoneOpen, openSoftphone, closeSoftphone }}>
+    <CallContext.Provider value={{ callState, contact, timer, receiveCall, startCall, answerCall, endCall, isSoftphoneOpen, openSoftphone, closeSoftphone, parkCall, parkedCall }}>
       {children}
     </CallContext.Provider>
   );

@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import { ParkedCall } from "@/providers/CallProvider";
 
 export type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
 export type Contact = { name: string; number: string; avatar?: string };
@@ -14,6 +15,8 @@ type CallContextType = {
   isSoftphoneOpen: boolean;
   openSoftphone: () => void;
   closeSoftphone: () => void;
+  parkCall: (contact: Contact, duration: number, parkedBy: string) => void;
+  parkedCall: ParkedCall | null;
 };
 
 export const CallContext = createContext<CallContextType | undefined>(undefined);
