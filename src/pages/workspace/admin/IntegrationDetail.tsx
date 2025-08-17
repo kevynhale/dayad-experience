@@ -4,6 +4,24 @@ import { WORKSPACE_INTEGRATIONS, INTEGRATION_CONFIGS, IntegrationConfigField } f
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+
+function getMockState(id: string) {
+  try {
+    const config = JSON.parse(localStorage.getItem("workspaceApiMockConfig") || "{}");
+    return config[id] !== undefined ? !!config[id] : true;
+  } catch {
+    return true;
+  }
+}
+
+function setMockState(id: string, value: boolean) {
+  try {
+    const config = JSON.parse(localStorage.getItem("workspaceApiMockConfig") || "{}");
+    config[id] = value;
+    localStorage.setItem("workspaceApiMockConfig", JSON.stringify(config));
+  } catch {}
+}
 
 export default function IntegrationDetail() {
   const { integrationId } = useParams<{ integrationId: string }>();
@@ -19,7 +37,7 @@ export default function IntegrationDetail() {
   // State for config values and dirty check
   const [config, setConfig] = useState<Record<string, any>>({});
   const [savedConfig, setSavedConfig] = useState<Record<string, any>>({});
-  const [mock, setMock] = useState(true);
+  const [mock, setMock] = useState(() => getMockState(integrationId || ""));
   const [saving, setSaving] = useState(false);
   const isDirty = useMemo(() => JSON.stringify(config) !== JSON.stringify(savedConfig), [config, savedConfig]);
 
@@ -95,6 +113,12 @@ export default function IntegrationDetail() {
     );
   }
 
+  // --- Mock toggle container ---
+  const handleMockToggle = (checked: boolean) => {
+    setMock(checked);
+    setMockState(integrationId || "", checked);
+  };
+
   return (
     <div className="relative flex flex-col h-full bg-white">
       {/* Breadcrumbs */}
@@ -113,6 +137,22 @@ export default function IntegrationDetail() {
           <div className="text-base text-gray-500">{integration.status}</div>
         </div>
         <div className="flex-1" />
+      </div>
+      {/* Mock toggle container */}
+      <div className="px-8 mb-6">
+        <div className="flex items-center gap-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <Switch
+            id="mock-toggle"
+            checked={mock}
+            onCheckedChange={handleMockToggle}
+          />
+          <label htmlFor="mock-toggle" className="font-medium text-base text-black">
+            Mock mode
+          </label>
+          <span className="text-sm text-gray-700">
+            When enabled, this integration/API will use mock data and not call the real service.
+          </span>
+        </div>
       </div>
       {/* Config box */}
       <div className="flex-1 flex flex-col px-8 pb-32">
