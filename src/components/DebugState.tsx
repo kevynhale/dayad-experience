@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
-import { useConversations } from '@/hooks/useConversations';
-import { useCallHistory } from '@/hooks/useCallHistory';
-import { useEngageSettings } from '@/hooks/useEngageSettings';
+import { useConversations } from '@/context/ConversationContext';
+import { useCallHistory } from '@/context/CallHistoryContext';
+import { useEngageSettings } from '@/context/EngageSettingsContext';
 import { usePrototypes } from '@/context/PrototypeContext';
 import { useCall } from '@/hooks/useCall';
 
