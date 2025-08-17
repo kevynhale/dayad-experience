@@ -20,6 +20,15 @@ import { HelpIcon } from "./icons/HelpIcon";
 import { AppProfileDropdown } from "./AppProfileDropdown";
 import { AvatarWithPresence } from "./AvatarWithPresence";
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export function AppTopBar() {
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
   const { currentUser } = useUser();
