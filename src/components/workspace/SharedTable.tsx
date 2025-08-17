@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, Download, Trash2, User, UserCog } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -14,13 +14,28 @@ export type ColumnDef<T> = {
   enableHiding?: boolean;
 };
 
+type SharedTableAction<T> = {
+  label: string;
+  icon: React.ReactNode;
+  onClick: (rows: T[] | T) => void;
+  showIf?: (rows: T[] | T) => boolean;
+};
+
 type SharedTableProps<T> = {
   data: T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
+  selectActions?: SharedTableAction<T>[];
+  rowActions?: SharedTableAction<T>[];
 };
 
-export function SharedTable<T extends { id: string }>({ data, columns, onRowClick }: SharedTableProps<T>) {
+export function SharedTable<T extends { id: string }>({
+  data,
+  columns,
+  onRowClick,
+  selectActions = [],
+  rowActions = [],
+}: SharedTableProps<T>) {
   // State
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
     key: columns[0].accessorKey,
@@ -34,6 +49,8 @@ export function SharedTable<T extends { id: string }>({ data, columns, onRowClic
   );
   const [columnFilterOpen, setColumnFilterOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+  const [rowMenuOpen, setRowMenuOpen] = useState<string | null>(null);
 
   // Filtering
   const filteredData = useMemo(() => {
@@ -102,6 +119,9 @@ export function SharedTable<T extends { id: string }>({ data, columns, onRowClic
     });
   }
 
+  // Selected rows
+  const selectedRows = data.filter(row => selected.includes(row.id));
+
   // Render
   return (
     <div className="flex flex-col h-full">
@@ -149,8 +169,24 @@ export function SharedTable<T extends { id: string }>({ data, columns, onRowClic
           </Popover>
         </div>
         {selected.length > 0 && (
-          <div className="text-sm text-gray-700 font-medium">
-            {selected.length} selected
+          <div className="flex items-center gap-2">
+            {selectActions.map(action => (
+              (!action.showIf || action.showIf(selectedRows)) && (
+                <Button
+                  key={action.label}
+                  size="sm"
+                  variant="outline"
+                  className="flex items-center gap-1"
+                  onClick={() => action.onClick(selectedRows)}
+                >
+                  {action.icon}
+                  {action.label}
+                </Button>
+              )
+            ))}
+            <span className="text-sm text-gray-700 font-medium ml-2">
+              {selected.length} selected
+            </span>
           </div>
         )}
       </div>
@@ -184,11 +220,19 @@ export function SharedTable<T extends { id: string }>({ data, columns, onRowClic
                   </TableHead>
                 )
               )}
+              {/* 3-dot menu header cell for alignment */}
+              <TableHead className="w-[40px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {pagedData.map(row => (
-              <TableRow key={row.id} onClick={() => onRowClick?.(row)} className={onRowClick ? 'cursor-pointer' : ''}>
+              <TableRow
+                key={row.id}
+                onClick={() => onRowClick?.(row)}
+                className={onRowClick ? 'cursor-pointer group' : 'group'}
+                onMouseEnter={() => setHoveredRowId(row.id)}
+                onMouseLeave={() => setHoveredRowId(null)}
+              >
                 {/* Selection checkbox */}
                 <TableCell>
                   <Checkbox
@@ -205,6 +249,36 @@ export function SharedTable<T extends { id: string }>({ data, columns, onRowClic
                     </TableCell>
                   )
                 )}
+                {/* Row actions: 3-dot menu, only on hover */}
+                <TableCell className="w-[40px] text-right">
+                  <div className="relative">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`}
+                      onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }}
+                      tabIndex={-1}
+                    >
+                      <MoreVertical className="w-5 h-5" />
+                    </Button>
+                    {rowMenuOpen === row.id && (
+                      <div className="absolute right-0 top-8 z-50 bg-white border border-gray-200 rounded shadow-lg min-w-[160px]">
+                        {rowActions.map(action => (
+                          (!action.showIf || action.showIf(row)) && (
+                            <button
+                              key={action.label}
+                              className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+                              onClick={e => { e.stopPropagation(); action.onClick(row); setRowMenuOpen(null); }}
+                            >
+                              {action.icon}
+                              {action.label}
+                            </button>
+                          )
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
