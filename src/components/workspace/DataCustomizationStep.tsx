@@ -269,25 +269,32 @@ export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handle
         <p className="text-gray-600 mb-6">
           Save your current setup or load a previously saved configuration to quickly switch between different demo scenarios.
         </p>
-        <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
-          <div>
-            <h3 className="font-medium">Load & Save Configuration</h3>
-            <p className="text-sm text-gray-500">Select a saved configuration or manage your files.</p>
+        <div className="p-4 border border-gray-200 rounded-lg">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-medium">Load & Save Configuration</h3>
+              <p className="text-sm text-gray-500">Select a saved configuration or manage your files.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Select onValueChange={handleLoadConfig} value={loadedConfigName || ''}>
+                <SelectTrigger className="w-[220px]">
+                  <SelectValue placeholder="Select a configuration" />
+                </SelectTrigger>
+                <SelectContent className="z-[210]">
+                  {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}{loadedConfigName === c.name && isDirtyFromLoaded ? '*' : ''}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button variant="outline" onClick={() => fileInputRef.current?.click()}><Upload className="w-4 h-4 mr-2" /> Upload</Button>
+              <input type="file" ref={fileInputRef} onChange={handleUploadConfig} accept=".json" className="hidden" />
+              <Button variant="outline" onClick={handleDownloadConfig}><Download className="w-4 h-4 mr-2" /> Download</Button>
+              <Button onClick={() => { setSaveMode(loadedConfigName && isDirtyFromLoaded ? 'update' : 'new'); setIsSaveModalOpen(true); }}>Save Current</Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Select onValueChange={handleLoadConfig} value={loadedConfigName || ''}>
-              <SelectTrigger className="w-[220px]">
-                <SelectValue placeholder="Select a configuration" />
-              </SelectTrigger>
-              <SelectContent className="z-[210]">
-                {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}{loadedConfigName === c.name && isDirtyFromLoaded ? '*' : ''}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Button variant="outline" onClick={() => fileInputRef.current?.click()}><Upload className="w-4 h-4 mr-2" /> Upload</Button>
-            <input type="file" ref={fileInputRef} onChange={handleUploadConfig} accept=".json" className="hidden" />
-            <Button variant="outline" onClick={handleDownloadConfig}><Download className="w-4 h-4 mr-2" /> Download</Button>
-            <Button onClick={() => { setSaveMode(loadedConfigName && isDirtyFromLoaded ? 'update' : 'new'); setIsSaveModalOpen(true); }}>Save Current</Button>
-          </div>
+          {isDirtyFromLoaded && (
+            <div className="mt-3 text-sm text-yellow-600 bg-yellow-50 p-2 rounded-md border border-yellow-200">
+              Current settings have been modified from the loaded configuration. Use "Save Current" to update or create a new configuration.
+            </div>
+          )}
         </div>
       </section>
 
