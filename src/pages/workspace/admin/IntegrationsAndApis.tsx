@@ -5,6 +5,9 @@ import { WORKSPACE_INTEGRATIONS, WORKSPACE_APIS, Integration, WorkspaceApi } fro
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 
+// Import the OpenAPI spec for Users API from ApiDetail
+import ApiDetail from './ApiDetail';
+
 // Helper to check mock state for an API
 function isMockEnabled(apiKey: string) {
   try {
@@ -15,17 +18,25 @@ function isMockEnabled(apiKey: string) {
   }
 }
 
-// Helper to get number of supported APIs (endpoints)
-function getApiCount(api: WorkspaceApi): number | null {
-  // If the API has an OpenAPI spec, count the number of paths
-  if (api && (api as any).openApiSpec && (api as any).openApiSpec.paths) {
-    return Object.keys((api as any).openApiSpec.paths).length;
-  }
-  // If configurationSchema is present, just return 1 as a fallback
-  if (api && api.configurationSchema) {
-    return 1;
-  }
-  return null;
+// Get the OpenAPI spec for the Users API
+const usersOpenApiSpec = ApiDetail && (ApiDetail as any).usersOpenApiSpec
+  ? (ApiDetail as any).usersOpenApiSpec
+  : {
+      // fallback: define the spec here if not exported
+      openapi: "3.0.0",
+      info: { title: "Workspace Users API", version: "1.0.0" },
+      paths: {
+        "/": { get: {} },
+        "/{userId}": { patch: {}, delete: {} },
+        "/bulk": { patch: {} },
+      },
+    };
+
+// Helper to get number of supported APIs (endpoints) for Users API
+function getUsersApiCount() {
+  return usersOpenApiSpec && usersOpenApiSpec.paths
+    ? Object.keys(usersOpenApiSpec.paths).length
+    : 1;
 }
 
 const IntegrationCard = (item: Integration | WorkspaceApi) => {
@@ -54,14 +65,10 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
     );
   }
 
-  // Show number of supported APIs for API cards
+  // Show static number of supported APIs for Users API card
   let apiCountDisplay = null;
-  if (isApi) {
-    // Try to get a count from openApiSpec, else fallback to 1
-    let count = 1;
-    if ((item as any).openApiSpec && (item as any).openApiSpec.paths) {
-      count = Object.keys((item as any).openApiSpec.paths).length;
-    }
+  if (isApi && item.id === "api-users") {
+    const count = getUsersApiCount();
     apiCountDisplay = (
       <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
         {count} API{count > 1 ? "s" : ""}
