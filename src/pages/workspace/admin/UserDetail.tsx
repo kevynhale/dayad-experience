@@ -61,7 +61,7 @@ export default function UserDetail() {
 
   // Breadcrumbs: Only show "Users > John Doe"
   return (
-    <div className="p-8">
+    <div className="p-8 pb-32">
       <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
       <div className="flex items-center text-sm text-gray-500 mb-4">
         <Link to="/goto-workspace/admin/users" className="hover:underline">Users</Link>
