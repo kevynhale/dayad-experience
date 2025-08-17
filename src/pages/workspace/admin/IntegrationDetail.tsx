@@ -1,16 +1,20 @@
 import React, { useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { WORKSPACE_INTEGRATIONS } from "@/data/workspaceIntegrationsModel";
+import { WORKSPACE_INTEGRATIONS, INTEGRATION_CONFIGS, IntegrationConfigField } from "@/data/workspaceIntegrationsModel";
 import { Button } from "@/components/ui/button";
-import { IntegrationConfigForm } from "@/components/workspace/IntegrationConfigForm";
-import { SaveChangesFooter } from "@/components/workspace/SaveChangesFooter";
 import { ChevronRight } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 
 export default function IntegrationDetail() {
   const { integrationId } = useParams<{ integrationId: string }>();
   const navigate = useNavigate();
   const integration = WORKSPACE_INTEGRATIONS.find(i => i.id === integrationId);
+
+  // Find configKey and config fields
+  const configKey = integration?.configKey;
+  const configFields: IntegrationConfigField[] = configKey && INTEGRATION_CONFIGS[configKey]?.fields
+    ? INTEGRATION_CONFIGS[configKey].fields
+    : [];
 
   // State for config values and dirty check
   const [config, setConfig] = useState<Record<string, any>>({});
@@ -39,16 +43,40 @@ export default function IntegrationDetail() {
 
   // Responsive two-column form layout
   function renderConfigForm() {
-    if (!integration.configurationSchema) {
+    if (!configFields || configFields.length === 0) {
       return <div className="text-gray-500">No configuration required for this integration.</div>;
     }
     return (
-      <IntegrationConfigForm
-        schema={integration.configurationSchema}
-        initialValues={config}
-        onSave={values => setConfig(values)}
-        buttonLabel="Save Configuration"
-      />
+      <form
+        className="space-y-6"
+        onSubmit={e => {
+          e.preventDefault();
+          handleSave();
+        }}
+      >
+        {configFields.map(field => (
+          <div key={field.name}>
+            <label className="block text-sm font-medium mb-1" htmlFor={field.name}>
+              {field.label}
+              {field.required && <span className="text-red-500 ml-1">*</span>}
+            </label>
+            <Input
+              id={field.name}
+              type={field.type === "password" ? "password" : "text"}
+              value={config[field.name] || ""}
+              onChange={e => setConfig(prev => ({ ...prev, [field.name]: e.target.value }))}
+              placeholder={field.help}
+              required={field.required}
+            />
+            {field.help && (
+              <div className="text-xs text-gray-500 mt-1">{field.help}</div>
+            )}
+          </div>
+        ))}
+        <Button type="submit" className="bg-black text-white hover:bg-gray-900">
+          Connect
+        </Button>
+      </form>
     );
   }
 
@@ -70,10 +98,6 @@ export default function IntegrationDetail() {
           <div className="text-base text-gray-500">{integration.status}</div>
         </div>
         <div className="flex-1" />
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Mock Data</span>
-          <Switch checked={mock} onCheckedChange={setMock} />
-        </div>
       </div>
       {/* Config box */}
       <div className="flex-1 flex flex-col px-8 pb-32">
@@ -84,13 +108,6 @@ export default function IntegrationDetail() {
           </div>
         </div>
       </div>
-      {/* Sticky SaveChangesFooter */}
-      {isDirty && (
-        <SaveChangesFooter
-          onSave={handleSave}
-          onDiscard={handleDiscard}
-        />
-      )}
     </div>
   );
 }
