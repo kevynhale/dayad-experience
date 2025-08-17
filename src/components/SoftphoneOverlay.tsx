@@ -418,11 +418,12 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
     <div
       className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex overflow-hidden transition-all duration-300"
       style={{
-        height: '840px',
+        height: '740px',
         top: position.y,
         left: position.x,
         width: isConsoleOpen ? '1200px' : '360px',
         maxWidth: '1200px',
+        transform: isConsoleOpen ? `translateX(-${1200-360}px)` : 'translateX(0)',
       }}
     >
       <div className="w-full flex flex-col">

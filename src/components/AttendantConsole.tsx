@@ -94,7 +94,7 @@ const DirectoryPanel = () => {
                 <h2 className="text-lg font-bold">Directory</h2>
                 <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
-            <div className="flex items-center mb-2 flex-wrap pb-2">
+            <div className="flex items-center mb-4 flex-wrap pb-2">
                 {activeFilters.map(filter => (
                     <button key={filter} className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold bg-[${GOTO_GREEN}] text-white`} style={filterButtonBaseStyle}>{filter}</button>
                 ))}
@@ -167,11 +167,11 @@ const CurrentCallsPanel = () => {
     return (
         <div className="flex-1 p-4">
             <h2 className="text-lg font-bold mb-2">Current Calls</h2>
-            <div className="flex items-center mb-2">
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')} style={filterButtonBaseStyle}>All ({(parkedCall ? 1 : 0) + (activeCall ? 1 : 0)})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')} style={filterButtonBaseStyle}>Parked ({parkedCall ? 1 : 0})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')} style={filterButtonBaseStyle}>Ringing (0)</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')} style={filterButtonBaseStyle}>On hold (0)</button>
+            <div className="flex items-center mb-4 flex-wrap">
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')} style={filterButtonBaseStyle}>All ({(parkedCall ? 1 : 0) + (activeCall ? 1 : 0)})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')} style={filterButtonBaseStyle}>Parked ({parkedCall ? 1 : 0})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')} style={filterButtonBaseStyle}>Ringing (0)</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mb-2 ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')} style={filterButtonBaseStyle}>On hold (0)</button>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
