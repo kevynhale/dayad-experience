@@ -18,6 +18,7 @@ import { useDataCustomization, ALL_ROLES, ALL_RESOURCES, CustomizationConfig } f
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SaveChangesFooter } from '@/components/SaveChangesFooter';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // --- Data Engines Section ---
 const ENGINES = [
@@ -88,6 +89,15 @@ function DataEnginesSection({ engineStates, onStateChange }: { engineStates: Eng
       ))}
     </div>
   );
+}
+
+function getInitials(name: string) {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 }
 
 // --- Main Component ---
