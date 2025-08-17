@@ -4,7 +4,7 @@ import { ConversationContent } from "@/components/ConversationContent";
 import { User, MessageSquare } from "lucide-react";
 import { ConversationFilters } from "@/components/ConversationFilters";
 import { useInboxFilter } from "@/context/InboxFilterContext";
-import { useConversations } from "@/context/ConversationContext";
+import { useConversations } from "@/hooks/useConversations";
 import { ConversationListItem } from "@/components/ConversationListItem";
 import { useAccount } from "@/context/AccountContext";
 import { Contact } from "@/data/contactsModel";

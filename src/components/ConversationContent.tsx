@@ -26,7 +26,7 @@ import {
   X,
   UserPlus,
 } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useAccount } from "@/context/AccountContext";
 import { formatPhoneNumber } from "@/lib/utils";
 import { useContainerWidth } from "@/hooks/use-container-width";
@@ -38,7 +38,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CloseConversationModal } from "./CloseConversationModal";
 import { faker } from "@faker-js/faker";
-import { useConversations } from "@/context/ConversationContext";
+import { useConversations } from "@/hooks/useConversations";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Contact } from "@/data/contactsModel";

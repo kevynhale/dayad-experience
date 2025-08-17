@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useState, ReactNode, useEffect } from 'react';
 import { useAccount } from '@/context/AccountContext';
 
 export type EngageSettingsType = {
@@ -84,7 +84,7 @@ type EngageSettingsContextType = {
   setSettings: (settings: EngageSettingsType) => void;
 };
 
-const EngageSettingsContext = createContext<EngageSettingsContextType | undefined>(undefined);
+export const EngageSettingsContext = createContext<EngageSettingsContextType | undefined>(undefined);
 
 export function EngageSettingsProvider({ children }: { children: ReactNode }) {
   const { data, currentAccount } = useAccount();
@@ -108,12 +108,4 @@ export function EngageSettingsProvider({ children }: { children: ReactNode }) {
       {children}
     </EngageSettingsContext.Provider>
   );
-}
-
-export function useEngageSettings() {
-  const context = useContext(EngageSettingsContext);
-  if (!context) {
-    throw new Error('useEngageSettings must be used within an EngageSettingsProvider');
-  }
-  return context;
 }
