@@ -6,6 +6,7 @@ export function ResearchTertiaryMenu() {
   const menuItems = [
     { label: 'Usability Tests', icon: FlaskConical, to: '/goto-workspace/research/usability-tests' },
     { label: 'Testers', icon: Users, to: '/goto-workspace/research/testers' },
+    { label: 'Tester Cohorts', icon: Users, to: '/goto-workspace/research/tester-cohorts' },
   ];
 
   return (

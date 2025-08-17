@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ResearchTertiaryMenu } from '@/components/workspace/ResearchTertiaryMenu';
 import UsabilityTests from './research/UsabilityTests';
 import Testers from './research/Testers';
+import TesterCohorts from './research/TesterCohorts';
 
 const ResearchLayout = () => (
   <div className="flex h-full min-h-0">
@@ -20,6 +21,7 @@ export default function Research() {
         <Route index element={<Navigate to="usability-tests" replace />} />
         <Route path="usability-tests" element={<UsabilityTests />} />
         <Route path="testers" element={<Testers />} />
+        <Route path="tester-cohorts" element={<TesterCohorts />} />
       </Route>
     </Routes>
   );
