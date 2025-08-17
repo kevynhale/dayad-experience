@@ -1,22 +1,180 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { WORKSPACE_APIS } from "@/data/workspaceIntegrationsModel";
 import { Button } from "@/components/ui/button";
-import { IntegrationConfigForm } from "@/components/workspace/IntegrationConfigForm";
-import { SaveChangesFooter } from "@/components/workspace/SaveChangesFooter";
 import { ChevronRight } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import SwaggerUI from "swagger-ui-react";
+import "swagger-ui-react/swagger-ui.css";
+
+// Helper to check mock state for an API
+function isMockEnabled(apiKey: string) {
+  try {
+    const config = JSON.parse(localStorage.getItem("workspaceApiMockConfig") || "{}");
+    return config[apiKey] !== undefined ? !!config[apiKey] : true;
+  } catch {
+    return true;
+  }
+}
+
+// OpenAPI spec for Users API
+const usersOpenApiSpec = {
+  openapi: "3.0.0",
+  info: {
+    title: "Workspace Users API",
+    version: "1.0.0",
+    description: "API for managing workspace users, supporting mock and real data modes.",
+  },
+  servers: [
+    { url: "/api/workspace/users", description: "Workspace Users API" }
+  ],
+  tags: [
+    { name: "Users", description: "Workspace user management" }
+  ],
+  paths: {
+    "/": {
+      get: {
+        tags: ["Users"],
+        summary: "List users",
+        description: "Get a paginated list of users. Supports search, sort, and filter.",
+        parameters: [
+          { name: "search", in: "query", schema: { type: "string" }, description: "Search query" },
+          { name: "sortBy", in: "query", schema: { type: "string", enum: ["firstName", "lastName", "email", "role", "status"] }, description: "Sort field" },
+          { name: "sortDir", in: "query", schema: { type: "string", enum: ["asc", "desc"] }, description: "Sort direction" },
+          { name: "filter[role]", in: "query", schema: { type: "string" }, description: "Filter by role" },
+          { name: "filter[status]", in: "query", schema: { type: "string" }, description: "Filter by status" },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 }, description: "Page number" },
+          { name: "pageSize", in: "query", schema: { type: "integer", default: 25 }, description: "Page size" },
+        ],
+        responses: {
+          "200": {
+            description: "A paginated list of users",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    users: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/User" }
+                    },
+                    total: { type: "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{userId}": {
+      patch: {
+        tags: ["Users"],
+        summary: "Edit a user",
+        description: "Edit a single user by ID.",
+        parameters: [
+          { name: "userId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/UserUpdate" }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "User updated",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/User" }
+              }
+            }
+          }
+        }
+      },
+      delete: {
+        tags: ["Users"],
+        summary: "Delete a user",
+        description: "Delete a user by ID.",
+        parameters: [
+          { name: "userId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        responses: {
+          "204": { description: "User deleted" }
+        }
+      }
+    },
+    "/bulk": {
+      patch: {
+        tags: ["Users"],
+        summary: "Bulk edit users",
+        description: "Bulk edit users by IDs.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  userIds: { type: "array", items: { type: "string" } },
+                  updates: { $ref: "#/components/schemas/UserUpdate" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Users updated",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: { $ref: "#/components/schemas/User" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  components: {
+    schemas: {
+      User: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          firstName: { type: "string" },
+          lastName: { type: "string" },
+          email: { type: "string" },
+          role: { type: "string" },
+          status: { type: "string" },
+          avatar: { type: "string" }
+        }
+      },
+      UserUpdate: {
+        type: "object",
+        properties: {
+          firstName: { type: "string" },
+          lastName: { type: "string" },
+          email: { type: "string" },
+          role: { type: "string" },
+          status: { type: "string" }
+        }
+      }
+    }
+  }
+};
 
 export default function ApiDetail() {
   const { apiId } = useParams<{ apiId: string }>();
   const navigate = useNavigate();
   const api = WORKSPACE_APIS.find(a => a.id === apiId);
 
-  // State for config values and dirty check
-  const [config, setConfig] = useState<Record<string, any>>({});
-  const [savedConfig, setSavedConfig] = useState<Record<string, any>>({});
-  const [mock, setMock] = useState(true);
-  const isDirty = useMemo(() => JSON.stringify(config) !== JSON.stringify(savedConfig), [config, savedConfig]);
+  // Show mock/active badge
+  const mock = api ? isMockEnabled(api.id) : false;
 
   if (!api) {
     return (
@@ -29,28 +187,8 @@ export default function ApiDetail() {
     );
   }
 
-  // Save/discard handlers
-  const handleSave = () => {
-    setSavedConfig(config);
-  };
-  const handleDiscard = () => {
-    setConfig(savedConfig);
-  };
-
-  // Responsive two-column form layout
-  function renderConfigForm() {
-    if (!api.configurationSchema) {
-      return <div className="text-gray-500">No configuration required for this API.</div>;
-    }
-    return (
-      <IntegrationConfigForm
-        schema={api.configurationSchema}
-        initialValues={config}
-        onSave={values => setConfig(values)}
-        buttonLabel="Connect"
-      />
-    );
-  }
+  // Only show OpenAPI spec for users API
+  const showOpenApi = api.id === "api-users";
 
   return (
     <div className="relative flex flex-col h-full bg-white">
@@ -67,29 +205,22 @@ export default function ApiDetail() {
         </div>
         <div>
           <h1 className="text-3xl font-bold">{api.name}</h1>
-          <div className="text-base text-gray-500">{api.status}</div>
+          <div className="text-base text-gray-500">{mock ? (
+            <span className="inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-semibold">Mock</span>
+          ) : (
+            <span className="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">Active</span>
+          )}</div>
         </div>
         <div className="flex-1" />
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Mock Data</span>
-          <Switch checked={mock} onCheckedChange={setMock} />
-        </div>
       </div>
-      {/* Config box */}
-      <div className="flex-1 flex flex-col px-8 pb-32">
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full">
-          <h2 className="text-xl font-semibold mb-4">Configuration</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-            {renderConfigForm()}
+      {/* OpenAPI spec */}
+      {showOpenApi && (
+        <div className="flex-1 flex flex-col px-8 pb-8">
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full">
+            <h2 className="text-xl font-semibold mb-4">OpenAPI Specification</h2>
+            <SwaggerUI spec={usersOpenApiSpec} />
           </div>
         </div>
-      </div>
-      {/* Sticky SaveChangesFooter */}
-      {isDirty && (
-        <SaveChangesFooter
-          onSave={handleSave}
-          onDiscard={handleDiscard}
-        />
       )}
     </div>
   );

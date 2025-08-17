@@ -71,6 +71,7 @@
     "rrweb": "^2.0.0-alpha.18",
     "rrweb-player": "^1.0.0-alpha.4",
     "sonner": "^1.5.0",
+    "swagger-ui-react": "^5.27.1",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.3",

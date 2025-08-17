@@ -5,25 +5,52 @@ import { WORKSPACE_INTEGRATIONS, WORKSPACE_APIS, Integration, WorkspaceApi } fro
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 
-const IntegrationCard = (item: Integration | WorkspaceApi) => {
-  const status = item.status;
-  const badgeVariant = status === 'Active' ? 'default' : status === 'Inactive' ? 'secondary' : 'outline';
-  const badgeClass = status === 'Active' ? 'bg-green-100 text-green-800' : status === 'Inactive' ? 'bg-gray-100 text-gray-800' : 'border-yellow-500 text-yellow-600';
+// Helper to check mock state for an API
+function isMockEnabled(apiKey: string) {
+  try {
+    const config = JSON.parse(localStorage.getItem("workspaceApiMockConfig") || "{}");
+    return config[apiKey] !== undefined ? !!config[apiKey] : true;
+  } catch {
+    return true;
+  }
+}
 
-  // Removed the outermost container (no border/rounded-lg wrapper)
+const IntegrationCard = (item: Integration | WorkspaceApi) => {
+  // For APIs, show Mock/Active badge
+  const isApi = "configurationSchema" in item && item.id.startsWith("api-");
+  let badge = null;
+  if (isApi) {
+    const mock = isMockEnabled(item.id);
+    badge = (
+      <Badge
+        variant={mock ? "secondary" : "default"}
+        className={mock ? "bg-yellow-100 text-yellow-800" : "bg-green-100 text-green-800"}
+      >
+        {mock ? "Mock" : "Active"}
+      </Badge>
+    );
+  } else {
+    // Integrations: use status
+    badge = (
+      <Badge
+        variant={item.status === 'Active' ? 'default' : 'secondary'}
+        className={item.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
+      >
+        {item.status}
+      </Badge>
+    );
+  }
+
   return (
     <>
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">{item.logo}</div>
         <div className="flex-1">
           <h3 className="font-semibold">{item.name}</h3>
-          <Badge variant={badgeVariant} className={`mt-1 ${badgeClass}`}>{status}</Badge>
+          {badge}
         </div>
       </div>
       <p className="text-sm text-gray-600 mt-3 flex-1">{item.description}</p>
-      <div className="mt-4 flex justify-end">
-        <Button variant="outline" size="sm">Configure</Button>
-      </div>
     </>
   );
 };
