@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 
 // --- Demo/mock data ---
 const USERS = [
@@ -96,7 +97,8 @@ export default function UsabilityTests() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold mb-0">Usability Tests</h1>
         <Button>
-          + Create
+          <Plus className="w-4 h-4 mr-2" />
+          Create
         </Button>
       </div>
       <SharedTable

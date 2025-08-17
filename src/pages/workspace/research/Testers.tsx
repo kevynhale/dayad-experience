@@ -5,6 +5,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Plus } from 'lucide-react';
 
 // --- Demo/mock data ---
 const PROTOTYPES = [
@@ -116,7 +117,10 @@ export default function Testers() {
         <h1 className="text-3xl font-bold mb-0">Testers</h1>
         <Popover open={inviteOpen} onOpenChange={setInviteOpen}>
           <PopoverTrigger asChild>
-            <Button>Invite</Button>
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Invite
+            </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64 p-4">
             <div className="flex flex-col gap-3">
