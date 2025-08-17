@@ -44,12 +44,28 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
     configKey: "slack",
   },
   {
-    id: "salesforce",
-    name: "Salesforce",
-    logo: <GitBranch className="w-8 h-8 text-[#00A1E0]" />,
+    id: "asana",
+    name: "Asana",
+    logo: <Brain className="w-8 h-8 text-[#fc636b]" />,
     status: "Active",
-    description: "Sync contacts and leads with Salesforce CRM.",
-    configKey: "salesforce",
+    description: "Sync tasks and projects with Asana.",
+    configKey: "asana",
+  },
+  {
+    id: "jira",
+    name: "Jira",
+    logo: <GitBranch className="w-8 h-8 text-[#0052cc]" />,
+    status: "Active",
+    description: "Integrate with Jira for issue tracking.",
+    configKey: "jira",
+  },
+  {
+    id: "confluence",
+    name: "Confluence",
+    logo: <Code2 className="w-8 h-8 text-[#172b4d]" />,
+    status: "Active",
+    description: "Connect to Confluence for documentation.",
+    configKey: "confluence",
   },
   {
     id: "github",
@@ -58,6 +74,14 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
     status: "Active",
     description: "Integrate with GitHub for code and issue tracking.",
     configKey: "github",
+  },
+  {
+    id: "salesforce",
+    name: "Salesforce",
+    logo: <GitBranch className="w-8 h-8 text-[#00A1E0]" />,
+    status: "Active",
+    description: "Sync contacts and leads with Salesforce CRM.",
+    configKey: "salesforce",
   },
   {
     id: "zapier",
@@ -70,20 +94,126 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
 ];
 
 export const INTEGRATION_CONFIGS: IntegrationConfig = {
-  slack: {
+  asana: {
     fields: [
-      { name: "bot_token", label: "Bot Token", type: "password", required: true, help: "Your Slack bot token (starts with xoxb-...)" },
+      {
+        name: "access_token",
+        label: "Personal Access Token",
+        type: "password",
+        required: true,
+        help: "Create a Personal Access Token in Asana via Profile Settings > Apps > Manage Developer Apps.",
+      },
     ],
   },
-  salesforce: {
+  slack: {
     fields: [
-      { name: "client_id", label: "Client ID", type: "text", required: true },
-      { name: "client_secret", label: "Client Secret", type: "password", required: true },
+      {
+        name: "bot_token",
+        label: "Bot/User Token",
+        type: "password",
+        required: true,
+        help: "Create a Slack App, enable OAuth & Permissions, and retrieve your Bot/User Token (starts with 'xoxb-' or 'xoxp-').",
+      },
+    ],
+  },
+  jira: {
+    fields: [
+      {
+        name: "base_url",
+        label: "Jira Instance URL",
+        type: "text",
+        required: true,
+        help: "e.g. https://your-domain.atlassian.net",
+      },
+      {
+        name: "email",
+        label: "User Email (for basic auth)",
+        type: "text",
+        required: true,
+        help: "Email address associated with your Jira account.",
+      },
+      {
+        name: "api_token",
+        label: "API Token",
+        type: "password",
+        required: true,
+        help: "Get API Token from Atlassian at https://id.atlassian.com/manage-profile/security/api-tokens.",
+      },
+    ],
+  },
+  confluence: {
+    fields: [
+      {
+        name: "base_url",
+        label: "Confluence Instance URL",
+        type: "text",
+        required: true,
+        help: "e.g. https://your-domain.atlassian.net/wiki",
+      },
+      {
+        name: "email",
+        label: "User Email (for basic auth)",
+        type: "text",
+        required: true,
+        help: "Email address associated with your Confluence account.",
+      },
+      {
+        name: "api_token",
+        label: "API Token",
+        type: "password",
+        required: true,
+        help: "Get API Token from Atlassian at https://id.atlassian.com/manage-profile/security/api-tokens.",
+      },
     ],
   },
   github: {
     fields: [
-      { name: "access_token", label: "Access Token", type: "password", required: true },
+      {
+        name: "access_token",
+        label: "Personal Access Token",
+        type: "password",
+        required: true,
+        help: "Generate a Personal Access Token at https://github.com/settings/tokens",
+      },
+    ],
+  },
+  salesforce: {
+    fields: [
+      {
+        name: "instance_url",
+        label: "Salesforce Instance URL",
+        type: "text",
+        required: true,
+        help: "e.g. https://your-domain.my.salesforce.com",
+      },
+      {
+        name: "client_id",
+        label: "Client ID",
+        type: "text",
+        required: true,
+        help: "Salesforce connected app Client ID",
+      },
+      {
+        name: "client_secret",
+        label: "Client Secret",
+        type: "password",
+        required: true,
+        help: "Salesforce connected app Client Secret",
+      },
+      {
+        name: "username",
+        label: "Salesforce Username",
+        type: "text",
+        required: true,
+        help: "Salesforce user account username",
+      },
+      {
+        name: "password",
+        label: "Salesforce Password (+Security Token)",
+        type: "password",
+        required: true,
+        help: "Password plus the user's security token (concatenate together)",
+      },
     ],
   },
   zapier: {
