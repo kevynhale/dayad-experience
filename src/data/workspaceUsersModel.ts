@@ -10,7 +10,7 @@ export type WorkspaceUser = {
   email: string;
   role: WorkspaceUserRole;
   status: WorkspaceUserStatus;
-  avatar: string;
+  avatar: string; // Empty string if not set
 };
 
 const ROLES: WorkspaceUserRole[] = ['Product', 'UX & Research', 'Training', 'Support', 'Sales', 'Admin'];
@@ -28,7 +28,7 @@ export const generateWorkspaceUsers = (count: number): WorkspaceUser[] => {
       email: faker.internet.email({ firstName, lastName }),
       role: faker.helpers.arrayElement(ROLES),
       status: faker.helpers.arrayElement(STATUSES),
-      avatar: faker.image.avatar(),
+      avatar: "", // No mock avatar, always empty string by default
     });
   }
   return users;
