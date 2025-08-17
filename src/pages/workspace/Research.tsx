@@ -1,13 +1,10 @@
 import React from 'react';
-import { container, card, heading1, sectionSpacing } from '@/styles/astroBloomClasses';
 
 export default function Research() {
   return (
-    <div className={container}>
-      <div className={card}>
-        <h1 className={heading1}>UX Research</h1>
-        <p className="mt-4">Content for this section will be available soon.</p>
-      </div>
+    <div className="p-8">
+      <h1 className="text-3xl font-bold">UX Research</h1>
+      <p className="text-gray-600 mt-2">Content for this section will be available soon.</p>
     </div>
   );
 }

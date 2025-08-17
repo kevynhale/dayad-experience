@@ -390,6 +390,10 @@ html, :host {
 }
 
 @layer base {
+  * {
+    @apply border-border;
+  }
+
   body {
     color: black;
     margin: 0;

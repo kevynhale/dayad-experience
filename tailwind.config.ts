@@ -18,43 +18,77 @@ export default {
       },
     },
     extend: {
-      // AstroBloom Workspace Branding
       colors: {
-        // AstroBloom Brand Colors
-        'astro-primary': '#4328E9',
-        'astro-secondary': '#34D399',
-        'astro-accent': '#FFBA08',
-        'astro-neutral': '#F6F9FF',
-        'astro-dark': '#151A2B',
-        // Alerts
-        'astro-success': '#34D399',
-        'astro-warning': '#FFBA08',
-        'astro-error': '#E9446A',
-      },
-      fontFamily: {
-        // AstroBloom Fonts
-        montserrat: ['Montserrat', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
-        playfair: ['Playfair Display', 'serif'],
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          primary: "hsl(var(--sidebar-primary))",
+          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
+          accent: "hsl(var(--sidebar-accent))",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
+          border: "hsl(var(--sidebar-border))",
+          ring: "hsl(var(--sidebar-ring))",
+        },
       },
       borderRadius: {
-        xl: "1rem", // For cards & inputs
-        full: "9999px", // For buttons
-        lg: "0.5rem", // For images
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
-      boxShadow: {
-        'astro-card': '0 8px 32px 0 rgba(67,40,233,0.10), 0 1.5px 4px 0 rgba(60,60,60,0.08)', // Cards
-        'astro-btn': '0 1px 2px 0 rgba(67,40,233,0.10)', // Buttons
-        'astro-navbar': '0 2px 8px 0 rgba(67,40,233,0.08)', // Navbar
+      keyframes: {
+        "accordion-down": {
+          from: {
+            height: "0",
+          },
+          to: {
+            height: "var(--radix-accordion-content-height)",
+          },
+        },
+        "accordion-up": {
+          from: {
+            height: "var(--radix-accordion-content-height)",
+          },
+          to: {
+            height: "0",
+          },
+        },
       },
-      backgroundImage: {
-        'astro-hero': 'linear-gradient(135deg, #4328E9 0%, #FFBA08 100%)',
-        'astro-gradient-overlay': 'linear-gradient(to bottom right, #4328E9, #FFBA08)',
-      },
-      spacing: {
-        'astro-base': '1rem', // 4
-        'astro-container-x': '1.5rem', // px-6
-        'astro-container-y': '2rem', // py-8
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
       },
     },
   },
