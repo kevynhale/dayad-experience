@@ -92,7 +92,7 @@ export function SharedTable<T extends { id: string }>({
       filtered = filtered.filter(row => {
         return filterableColumns.every(col => {
           const selected = filters[String(col.key)];
-          if (!selected || selected.length === 0) return true;
+          if (!selected || selected.length === 0 || selected[0] === "all") return true;
           return selected.includes(String(row[col.key]));
         });
       });
@@ -158,7 +158,7 @@ export function SharedTable<T extends { id: string }>({
 
   // --- Top bar layout ---
   const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
-  const isFilterActive = Object.values(filters).some(arr => arr && arr.length > 0);
+  const isFilterActive = Object.values(filters).some(arr => arr && arr.length > 0 && arr[0] !== "all");
 
   // --- Selection mode layout ---
   const selectionBar = (
@@ -458,11 +458,11 @@ export function SharedTable<T extends { id: string }>({
               <div key={String(col.key)} className="flex flex-col">
                 <label className="text-xs font-semibold mb-1">{col.label}</label>
                 <Select
-                  value={filters[String(col.key)]?.[0] || ''}
+                  value={filters[String(col.key)]?.[0] || 'all'}
                   onValueChange={value => {
                     setFilters(prev => ({
                       ...prev,
-                      [String(col.key)]: value ? [value] : [],
+                      [String(col.key)]: value === 'all' ? [] : [value],
                     }));
                   }}
                 >
@@ -470,7 +470,7 @@ export function SharedTable<T extends { id: string }>({
                     <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All</SelectItem>
+                    <SelectItem value="all">All</SelectItem>
                     {options.map(opt => (
                       <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                     ))}
