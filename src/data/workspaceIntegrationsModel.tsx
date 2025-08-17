@@ -4,6 +4,15 @@ import React from 'react';
 
 export type IntegrationStatus = 'Active' | 'Inactive' | 'Not Configured';
 
+export type IntegrationConfigField = {
+  key: string;
+  label: string;
+  type: 'string' | 'number' | 'boolean' | 'select';
+  required?: boolean;
+  options?: string[]; // for select type
+  helpText?: string;
+};
+
 export type Integration = {
   id: string;
   name: string;
@@ -11,6 +20,7 @@ export type Integration = {
   logo: React.ReactNode;
   status: IntegrationStatus;
   category: string;
+  configurationSchema?: IntegrationConfigField[];
 };
 
 export type WorkspaceApi = {
@@ -107,6 +117,44 @@ const CUSTOM_AI_PROVIDER_INTEGRATION: Integration = {
   ),
   status: 'Not Configured',
   category: 'AI',
+  configurationSchema: [
+    {
+      key: "apiKey",
+      label: "API Key",
+      type: "string",
+      required: true,
+      helpText: "Your provider's secret API key.",
+    },
+    {
+      key: "endpoint",
+      label: "Endpoint URL",
+      type: "string",
+      required: true,
+      helpText: "The base URL for your AI provider's API.",
+    },
+    {
+      key: "model",
+      label: "Model Name",
+      type: "string",
+      required: false,
+      helpText: "The model to use (e.g., gpt-4-turbo).",
+    },
+    {
+      key: "useStreaming",
+      label: "Enable Streaming",
+      type: "boolean",
+      required: false,
+      helpText: "Enable streaming responses if supported.",
+    },
+    {
+      key: "region",
+      label: "Region",
+      type: "select",
+      required: false,
+      options: ["us-east-1", "eu-west-1", "ap-southeast-1"],
+      helpText: "Select the region for your provider.",
+    },
+  ],
 };
 
 export const WORKSPACE_INTEGRATIONS: Integration[] = [
