@@ -48,10 +48,11 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => {
 
     return (
         <div className="p-6 flex flex-col h-full">
-            <div className="flex-shrink-0">
-                <h2 className="text-xl font-bold mb-4">Audio</h2>
+            <div className="flex items-center flex-shrink-0">
+                <button onClick={onBack} className="mr-2 p-1"><ArrowLeft className="w-5 h-5" /></button>
+                <h2 className="text-xl font-bold">Audio</h2>
             </div>
-            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4 mt-4">
                 <div>
                     <label className="text-sm font-medium text-gray-700">Microphone</label>
                     <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
@@ -93,9 +94,6 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => {
                         </div>
                     </div>
                 )}
-            </div>
-            <div className="flex justify-start flex-shrink-0 pt-4">
-                <button onClick={onBack} className="text-sm font-medium hover:underline">Back</button>
             </div>
         </div>
     );
@@ -426,7 +424,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
     <div
       className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex overflow-hidden transition-all duration-300"
       style={{
-        height: '640px',
+        height: '740px',
         top: position.y,
         left: position.x,
         width: isConsoleOpen ? '1200px' : '360px',
