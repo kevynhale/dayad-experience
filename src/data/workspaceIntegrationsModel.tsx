@@ -1,8 +1,6 @@
 import React from 'react';
 import { Users, Slack, Code2, Brain, GitBranch, Link as LinkIcon } from 'lucide-react';
 
-// ... (SVGs and other code unchanged)
-
 export type Integration = {
   id: string;
   name: string;
@@ -35,13 +33,64 @@ export type WorkspaceApi = {
   configurationSchema?: any;
 };
 
+// --- Example Integrations List ---
 export const WORKSPACE_INTEGRATIONS: Integration[] = [
-  // ... (unchanged)
+  {
+    id: "slack",
+    name: "Slack",
+    logo: <Slack className="w-8 h-8 text-[#611f69]" />,
+    status: "Active",
+    description: "Connect your Slack workspace to receive notifications and automate workflows.",
+    configKey: "slack",
+  },
+  {
+    id: "salesforce",
+    name: "Salesforce",
+    logo: <GitBranch className="w-8 h-8 text-[#00A1E0]" />,
+    status: "Active",
+    description: "Sync contacts and leads with Salesforce CRM.",
+    configKey: "salesforce",
+  },
+  {
+    id: "github",
+    name: "GitHub",
+    logo: <Code2 className="w-8 h-8 text-[#333]" />,
+    status: "Active",
+    description: "Integrate with GitHub for code and issue tracking.",
+    configKey: "github",
+  },
+  {
+    id: "zapier",
+    name: "Zapier",
+    logo: <Brain className="w-8 h-8 text-[#FF4A00]" />,
+    status: "Active",
+    description: "Automate tasks by connecting with thousands of apps via Zapier.",
+    configKey: "zapier",
+  },
 ];
 
-// --- Integration Config Fields ---
 export const INTEGRATION_CONFIGS: IntegrationConfig = {
-  // ... (unchanged)
+  slack: {
+    fields: [
+      { name: "bot_token", label: "Bot Token", type: "password", required: true, help: "Your Slack bot token (starts with xoxb-...)" },
+    ],
+  },
+  salesforce: {
+    fields: [
+      { name: "client_id", label: "Client ID", type: "text", required: true },
+      { name: "client_secret", label: "Client Secret", type: "password", required: true },
+    ],
+  },
+  github: {
+    fields: [
+      { name: "access_token", label: "Access Token", type: "password", required: true },
+    ],
+  },
+  zapier: {
+    fields: [
+      { name: "api_key", label: "API Key", type: "password", required: true },
+    ],
+  },
 };
 
 // --- Static APIs List ---
