@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 
 // --- Demo/mock data ---
 const PROTOTYPES = [
@@ -106,9 +108,40 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
 ];
 
 export default function Testers() {
+  const [inviteOpen, setInviteOpen] = useState(false);
+
   return (
     <div className="p-8 flex flex-col h-full">
-      <h1 className="text-3xl font-bold mb-6">Testers</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold mb-0">Testers</h1>
+        <Popover open={inviteOpen} onOpenChange={setInviteOpen}>
+          <PopoverTrigger asChild>
+            <Button>Invite</Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-64 p-4">
+            <div className="flex flex-col gap-3">
+              <button
+                className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 font-medium"
+                onClick={() => {
+                  setInviteOpen(false);
+                  // Here you would open a manual create modal
+                }}
+              >
+                Manually create
+              </button>
+              <button
+                className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 font-medium"
+                onClick={() => {
+                  setInviteOpen(false);
+                  // Here you would open an import CSV modal
+                }}
+              >
+                Import CSV
+              </button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
       <SharedTable
         data={TESTERS}
         columns={columns}

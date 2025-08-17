@@ -3,6 +3,7 @@ import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 // --- Demo/mock data ---
 const USERS = [
@@ -92,7 +93,12 @@ const columns: ColumnDef<typeof USABILITY_TESTS[0]>[] = [
 export default function UsabilityTests() {
   return (
     <div className="p-8 flex flex-col h-full">
-      <h1 className="text-3xl font-bold mb-6">Usability Tests</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold mb-0">Usability Tests</h1>
+        <Button>
+          + Create
+        </Button>
+      </div>
       <SharedTable
         data={USABILITY_TESTS}
         columns={columns}
