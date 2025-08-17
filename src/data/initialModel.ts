@@ -87,7 +87,6 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
   const email = faker.internet.email({ firstName, lastName }).toLowerCase();
   const status = faker.helpers.arrayElement(statuses);
   const role = faker.helpers.arrayElement(roleNames);
-  const extension = faker.number.int({ min: 1000, max: 9999 }).toString();
   const avatar = faker.datatype.boolean() ? faker.image.avatar() : "";
   const userGroups = pickRandom(GROUP_NAMES, 0, 2);
 
@@ -106,7 +105,6 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
   if (products.includes("GoTo Connect Standard Plus")) {
     // Always phone, maybe others
     capabilities = ["phone"];
-    // Randomly assign other capabilities
     if (faker.datatype.boolean()) capabilities.push("video");
     if (faker.datatype.boolean()) capabilities.push("monitor");
     if (faker.datatype.boolean()) capabilities.push("call");
@@ -115,8 +113,12 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
     capabilities = ["video", "monitor"];
   }
 
+  let extension = "";
   let presence: Presence | undefined = undefined;
-  if (capabilities.includes("phone") && extension) {
+
+  // A user only gets an extension and presence if they have the "phone" capability.
+  if (capabilities.includes("phone")) {
+    extension = faker.number.int({ min: 1000, max: 9999 }).toString();
     presence = faker.helpers.arrayElement(presences);
   }
 

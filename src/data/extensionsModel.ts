@@ -11,24 +11,20 @@ function generateUniqueExtension(usedExts: Set<string>): string {
   return ext;
 }
 
-// Direct extensions: use actual users, but ensure 4-digit extension
+// Direct extensions: use actual users with phone capabilities
 const usedExtensions = new Set<string>();
-const directExtensions = INITIAL_USERS.map(user => {
-  // If user.extension is not 4 digits, generate a new one
-  let ext = user.extension;
-  if (!/^\d{4}$/.test(ext)) {
-    ext = generateUniqueExtension(usedExtensions);
-  } else {
-    usedExtensions.add(ext);
-  }
-  return {
-    extension: ext,
-    name: user.name,
-    type: "Direct extension",
-    omitFromDirectory: faker.datatype.boolean(),
-    userId: user.id,
-  };
-});
+const directExtensions = INITIAL_USERS
+  .filter(user => user.capabilities.includes("phone") && user.extension)
+  .map(user => {
+    usedExtensions.add(user.extension);
+    return {
+      extension: user.extension,
+      name: user.name,
+      type: "Direct extension",
+      omitFromDirectory: faker.datatype.boolean(),
+      userId: user.id,
+    };
+  });
 
 // Helper to generate random extension objects
 function generateExtensions(type: string, count: number): any[] {
