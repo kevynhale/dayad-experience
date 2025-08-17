@@ -69,28 +69,32 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
   </div>
 );
 
-const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole }: { onAudioSettings: () => void; onWindowOptions: () => void; hasAttendantConsole?: boolean }) => (
-  <div className="flex items-center justify-end p-1 bg-white h-8 border-b border-gray-200">
-    <Popover>
-      <PopoverTrigger asChild>
-        <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
-      </PopoverTrigger>
-      <PopoverContent className="w-56 p-1 z-[110]">
-        {hasAttendantConsole && (
-          <>
-            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm" onClick={onWindowOptions}>Open attendant console</button>
-            <div className="border-t my-1" />
-          </>
-        )}
-        <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Sidecar</button>
-        <div className="border-t my-1" />
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Dock window in app</button>
-      </PopoverContent>
-    </Popover>
-    <button className="p-1 hover:bg-gray-200 rounded" onClick={onAudioSettings}><SlidersHorizontal className="w-4 h-4" /></button>
+const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole, isConsoleOpen, onConsoleClose }: { onAudioSettings: () => void; onWindowOptions: () => void; hasAttendantConsole?: boolean; isConsoleOpen: boolean; onConsoleClose: () => void; }) => (
+  <div className="flex items-center justify-between p-1 bg-white h-8 border-b border-gray-200">
+    <div></div>
+    <div className="flex items-center">
+      {isConsoleOpen && <button onClick={onConsoleClose} className="text-sm font-medium px-2">Close attendant console</button>}
+      <Popover>
+        <PopoverTrigger asChild>
+          <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
+        </PopoverTrigger>
+        <PopoverContent className="w-56 p-1 z-[110]">
+          {hasAttendantConsole && (
+            <>
+              <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm" onClick={onWindowOptions}>Open attendant console</button>
+              <div className="border-t my-1" />
+            </>
+          )}
+          <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
+          <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
+          <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
+          <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Sidecar</button>
+          <div className="border-t my-1" />
+          <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Dock window in app</button>
+        </PopoverContent>
+      </Popover>
+      <button className="p-1 hover:bg-gray-200 rounded" onClick={onAudioSettings}><SlidersHorizontal className="w-4 h-4" /></button>
+    </div>
   </div>
 );
 
@@ -413,7 +417,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
         </div>
         <div className="bg-white flex-1">
-          <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => setIsConsoleOpen(true)} hasAttendantConsole={hasAttendantConsole} />
+          <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => setIsConsoleOpen(true)} hasAttendantConsole={hasAttendantConsole} isConsoleOpen={isConsoleOpen} onConsoleClose={() => setIsConsoleOpen(false)} />
           <div className="h-[calc(100%-2rem)]">
             {renderContent()}
           </div>
