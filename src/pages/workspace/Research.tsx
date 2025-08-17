@@ -1,10 +1,26 @@
 import React from 'react';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { ResearchTertiaryMenu } from '@/components/workspace/ResearchTertiaryMenu';
+import UsabilityTests from './research/UsabilityTests';
+import Testers from './research/Testers';
+
+const ResearchLayout = () => (
+  <div className="flex h-full min-h-0">
+    <ResearchTertiaryMenu />
+    <div className="flex-1 min-w-0 h-full bg-white dark:bg-gray-900">
+      <Outlet />
+    </div>
+  </div>
+);
 
 export default function Research() {
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold">UX Research</h1>
-      <p className="text-gray-600 mt-2">Content for this section will be available soon.</p>
-    </div>
+    <Routes>
+      <Route element={<ResearchLayout />}>
+        <Route index element={<Navigate to="usability-tests" replace />} />
+        <Route path="usability-tests" element={<UsabilityTests />} />
+        <Route path="testers" element={<Testers />} />
+      </Route>
+    </Routes>
   );
 }
