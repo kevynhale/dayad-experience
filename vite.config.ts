@@ -12,6 +12,8 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Add this line to resolve the pako issue
+      'pako': 'pako/dist/pako.min.js',
     },
   },
 }));
