@@ -13,8 +13,36 @@ const PROTOTYPES = [
   { id: 'p2', title: 'Billing Redesign' },
   { id: 'p3', title: 'Mobile Nav' },
 ];
+
+const LIFECYCLES = ['unqualified', 'lead', 'active', 'churned'] as const;
+const LANGUAGES = ['en', 'es', 'fr', 'pt'];
+const COUNTRIES = ['US', 'CA', 'BR', 'FR'];
+
+function randomFrom<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function makeTester(base: any, idx: number) {
+  const lifecycle = randomFrom(LIFECYCLES);
+  const language = randomFrom(LANGUAGES);
+  const country = randomFrom(COUNTRIES);
+  let accountName: string | undefined = undefined;
+  let accountId: string | undefined = undefined;
+  if (lifecycle === "active") {
+    accountName = `Account ${idx + 1}`;
+    accountId = `acc-${1000 + idx}`;
+  }
+  return {
+    ...base,
+    lifecycle,
+    language,
+    country,
+    ...(lifecycle === "active" ? { accountName, accountId } : {}),
+  };
+}
+
 const TESTERS = [
-  {
+  makeTester({
     id: 'tester1',
     name: 'Jane Doe',
     avatar: '',
@@ -22,8 +50,8 @@ const TESTERS = [
     prototypes: [PROTOTYPES[0]],
     status: 'invited',
     lastTestCompleted: new Date(Date.now() - 86400000 * 2),
-  },
-  {
+  }, 0),
+  makeTester({
     id: 'tester2',
     name: 'John Smith',
     avatar: '',
@@ -31,8 +59,8 @@ const TESTERS = [
     prototypes: [PROTOTYPES[1]],
     status: 'clicked',
     lastTestCompleted: new Date(Date.now() - 86400000 * 10),
-  },
-  {
+  }, 1),
+  makeTester({
     id: 'tester3',
     name: 'Emily Lee',
     avatar: '',
@@ -40,7 +68,19 @@ const TESTERS = [
     prototypes: [PROTOTYPES[2]],
     status: 'completed',
     lastTestCompleted: new Date(Date.now() - 86400000 * 1),
-  },
+  }, 2),
+  // Add a few more for variety
+  ...Array.from({ length: 7 }).map((_, i) =>
+    makeTester({
+      id: `tester${i + 4}`,
+      name: `Test User ${i + 4}`,
+      avatar: '',
+      email: `test${i + 4}@example.com`,
+      prototypes: [randomFrom(PROTOTYPES)],
+      status: randomFrom(['invited', 'clicked', 'completed']),
+      lastTestCompleted: new Date(Date.now() - 86400000 * (i + 3)),
+    }, i + 3)
+  ),
 ];
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -69,6 +109,31 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
     accessorKey: 'email',
     header: 'Email',
     cell: row => row.email,
+  },
+  {
+    accessorKey: 'lifecycle',
+    header: 'Lifecycle',
+    cell: row => <span className="capitalize">{row.lifecycle}</span>,
+  },
+  {
+    accessorKey: 'language',
+    header: 'Language',
+    cell: row => row.language,
+  },
+  {
+    accessorKey: 'country',
+    header: 'Country',
+    cell: row => row.country,
+  },
+  {
+    accessorKey: 'accountName',
+    header: 'Account Name',
+    cell: row => row.accountName || '-',
+  },
+  {
+    accessorKey: 'accountId',
+    header: 'Account ID',
+    cell: row => row.accountId || '-',
   },
   {
     accessorKey: 'prototypes',
@@ -169,6 +234,11 @@ export default function Testers() {
         data={TESTERS}
         columns={columns}
         filterableColumns={[
+          { key: "lifecycle", label: "Lifecycle", type: "enum", options: LIFECYCLES as unknown as string[] },
+          { key: "language", label: "Language", type: "enum", options: LANGUAGES },
+          { key: "country", label: "Country", type: "enum", options: COUNTRIES },
+          { key: "accountName", label: "Account Name", type: "string" },
+          { key: "accountId", label: "Account ID", type: "string" },
           { key: "prototypes", label: "Prototype", type: "enum", options: PROTOTYPES.map(p => p.title) },
           { key: "status", label: "Status", type: "status", options: ['invited', 'clicked', 'completed'] },
           { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
