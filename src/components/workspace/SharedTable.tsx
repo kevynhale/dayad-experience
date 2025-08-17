@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { TableFiltersBar } from './TableFiltersBar';
 
-function getUniqueValues<T>( T[], key: keyof T): string[] {
+function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
@@ -35,7 +35,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-   T[];
+  data: T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -401,9 +401,34 @@ export function SharedTable<T extends { id: string }>({
   function renderPagination() {
     return (
       <div className="flex items-center justify-between mt-4 text-sm">
-        <div>Rows per page: <select value={internalPageSize} onChange={e => setInternalPageSize(Number(e.target.value))} className="ml-2 border rounded-md px-2 py-1"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></div>
+        <div>
+          Rows per page:
+          <select
+            value={internalPageSize}
+            onChange={e => {
+              setInternalPageSize(Number(e.target.value));
+              setInternalPage(1);
+              if (onPageSizeChange) onPageSizeChange(Number(e.target.value));
+            }}
+            className="ml-2 border rounded-md px-2 py-1"
+          >
+            {[10, 25, 50, 100].map(n => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
         <div>{`${(internalPage - 1) * internalPageSize + 1}-${Math.min(internalPage * internalPageSize, totalRows)} of ${totalRows}`}</div>
-        <div className="flex items-center gap-2"><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p - 1)} disabled={internalPage === 1}>&lt;</Button><span>Page {internalPage} of {pageCount}</span><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p + 1)} disabled={internalPage === pageCount}>&gt;</Button></div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={() => {
+            setInternalPage(p => Math.max(1, p - 1));
+            if (onPageChange) onPageChange(Math.max(1, internalPage - 1));
+          }} disabled={internalPage === 1}>&lt;</Button>
+          <span>Page {internalPage} of {pageCount}</span>
+          <Button variant="ghost" size="sm" onClick={() => {
+            setInternalPage(p => Math.min(pageCount, p + 1));
+            if (onPageChange) onPageChange(Math.min(pageCount, internalPage + 1));
+          }} disabled={internalPage === pageCount}>&gt;</Button>
+        </div>
       </div>
     );
   }
