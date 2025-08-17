@@ -1,8 +1,9 @@
 import { createContext } from "react";
 import { ParkedCall } from "@/providers/CallProvider";
+import { Presence } from "@/data/initialModel";
 
 export type CallState = 'idle' | 'incoming' | 'connecting' | 'active';
-export type Contact = { name: string; number: string; avatar?: string };
+export type Contact = { name: string; number: string; avatar?: string; presence?: Presence };
 
 type CallContextType = {
   callState: CallState;

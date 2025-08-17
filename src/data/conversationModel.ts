@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { UserType } from "./initialModel";
+import { UserType, Presence } from "./initialModel";
 import { Contact } from "./contactsModel";
 
 export type Message = {
@@ -9,6 +9,7 @@ export type Message = {
   sender: 'contact' | 'user' | 'system';
   userName?: string;
   userAvatar?: string;
+  userPresence?: Presence;
   type: 'incoming' | 'outgoing' | 'internal_note' | 'automated' | 'system_close';
   attachment?: {
     type: 'image';
@@ -33,7 +34,7 @@ export type ConversationListItem = {
   meta?: string;
   isSelected?: boolean;
   channel?: "email" | "sms" | "whatsapp" | "facebook" | "webchat";
-  assignedUser?: { avatar: string; name: string; id: number };
+  assignedUser?: { avatar: string; name: string; id: number; presence?: Presence };
   inboxId: number;
   lastMessageFrom: 'contact' | 'user' | 'team';
   lastMessageUser?: string;
@@ -123,6 +124,7 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
         sender: 'system',
         userName: teamMember.name,
         userAvatar: teamMember.avatar,
+        userPresence: teamMember.presence,
         type: 'internal_note',
       });
       continue; // Don't change lastSender for notes
@@ -139,6 +141,7 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
         type: senderType === 'contact' ? 'incoming' : 'outgoing',
         userName: senderType === 'user' ? teamMember.name : undefined,
         userAvatar: senderType === 'user' ? teamMember.avatar : undefined,
+        userPresence: senderType === 'user' ? teamMember.presence : undefined,
         attachment: {
           type: 'image',
           url: imageUrl,
@@ -168,6 +171,7 @@ function generateMessageThread(inboxName: string, team: UserType[], currentUser:
         sender: 'user',
         userName: teamMember.name,
         userAvatar: teamMember.avatar,
+        userPresence: teamMember.presence,
         type: 'outgoing',
       });
       lastSender = 'user';
@@ -268,7 +272,7 @@ export function generateConversations(
       unread,
       group,
       channel,
-      assignedUser,
+      assignedUser: assignedUser ? { ...assignedUser, presence: assignedUser.presence } : undefined,
       inboxId: inbox.id,
       lastMessageFrom,
       lastMessageUser: lastMessageFrom === 'user' ? 'You' : (lastMessageFrom === 'team' ? lastMessage.userName : undefined),
@@ -308,6 +312,7 @@ export function generateConversations(
               sender: 'system',
               userName: closedByUser.name,
               userAvatar: closedByUser.avatar,
+              userPresence: closedByUser.presence,
               type: 'system_close',
           });
       } else {

@@ -58,7 +58,7 @@ export function ActiveCallChip() {
             </div>
             <div className="p-4 bg-gray-50 m-2 rounded-lg">
               <div className="flex items-center gap-3">
-                <Avatar className="w-10 h-10">
+                <Avatar className="w-10 h-10" presence={contact?.presence}>
                   <AvatarFallback className="bg-green-700 text-white">{contact ? getInitials(contact.name) : '?'}</AvatarFallback>
                 </Avatar>
                 <div>
@@ -89,7 +89,7 @@ export function ActiveCallChip() {
             </div>
             <div className="p-4 bg-gray-50 m-2 rounded-lg">
               <div className="flex items-center gap-3">
-                <Avatar className="w-10 h-10">
+                <Avatar className="w-10 h-10" presence={contact?.presence}>
                   <AvatarFallback className="bg-green-700 text-white">{contact ? getInitials(contact.name) : '?'}</AvatarFallback>
                 </Avatar>
                 <div>

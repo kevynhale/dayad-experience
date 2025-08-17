@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { useAccount } from "./AccountContext";
 import { faker } from "@faker-js/faker";
+import { Presence } from "@/data/initialModel";
 
 // Re-using the Call type definition
 export type Call = {
@@ -14,6 +15,7 @@ export type Call = {
   duration: string | null;
   date: Date;
   avatar?: string;
+  presence?: Presence;
 };
 
 type CallHistoryContextType = {
@@ -32,11 +34,11 @@ export function CallHistoryProvider({ children }: { children: ReactNode }) {
     if (data.contacts && data.users) {
       const { contacts, users } = data;
       const potentialCallers = [
-        ...contacts.map(c => ({ name: c.name, number: c.phone, avatar: c.avatar })),
-        ...users.slice(0, 10).map(u => ({ name: u.name, number: u.extension, avatar: u.avatar })),
+        ...contacts.map(c => ({ name: c.name, number: c.phone, avatar: c.avatar, presence: undefined as Presence | undefined })),
+        ...users.slice(0, 10).map(u => ({ name: u.name, number: u.extension, avatar: u.avatar, presence: u.presence })),
         ...Array.from({ length: 5 }).map(() => {
           const num = faker.phone.number();
-          return { name: num, number: num, avatar: '' };
+          return { name: num, number: num, avatar: '', presence: undefined };
         })
       ];
 
@@ -74,6 +76,7 @@ export function CallHistoryProvider({ children }: { children: ReactNode }) {
           duration,
           date,
           avatar: caller.avatar,
+          presence: caller.presence,
         });
       }
       generatedCalls.sort((a, b) => b.date.getTime() - a.date.getTime());

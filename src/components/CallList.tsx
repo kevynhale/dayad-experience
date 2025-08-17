@@ -106,7 +106,7 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                       style={{ minHeight: 72 }}
                     >
                       {/* Avatar */}
-                      <Avatar className="w-10 h-10 mr-4">
+                      <Avatar className="w-10 h-10 mr-4" presence={call.presence}>
                         <AvatarImage src={call.avatar} alt={call.name} />
                         <AvatarFallback 
                           className="font-bold text-white"
@@ -158,7 +158,7 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                                   className="p-2 rounded-full bg-gray-200 hover:bg-gray-300"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    startCall({ name: call.name, number: call.type === 'incoming' ? call.from : call.to, avatar: call.avatar });
+                                    startCall({ name: call.name, number: call.type === 'incoming' ? call.from : call.to, avatar: call.avatar, presence: call.presence });
                                   }}
                                 >
                                   <Phone className="w-4 h-4 text-black" />
