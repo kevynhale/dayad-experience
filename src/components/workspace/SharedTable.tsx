@@ -5,10 +5,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid, Filter, X, Check } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel } from '@/components/ui/select';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
-function getUniqueValues<T>(data: T[], key: keyof T): string[] {
+function getUniqueValues<T>( T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
@@ -35,7 +35,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-  data: T[];
+   T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -338,9 +338,7 @@ export function SharedTable<T extends { id: string }>({
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="" disabled>
-                        <span className="text-xs text-gray-500">{col.label}</span>
-                      </SelectItem>
+                      <SelectLabel>{col.label}</SelectLabel>
                       {values.map(val => (
                         <SelectItem key={val} value={val}>
                           <span className="flex items-center">
