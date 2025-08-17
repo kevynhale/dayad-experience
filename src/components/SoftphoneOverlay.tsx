@@ -6,6 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useUser } from "@/context/UserContext";
 import { AttendantConsole } from "./AttendantConsole";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -136,7 +138,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         </div>
       ) : (
         <div className="relative">
-          <input
+          <Input
             className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
             placeholder="Enter a name or number"
             value={input}
@@ -291,7 +293,7 @@ const ParkView = ({ onBack, onParkCall }: { onBack: () => void; onParkCall: (spo
                 </div>
                 <div className="space-y-2">
                     <label className="flex items-center"><input type="radio" name="park-type" className="mr-2" /> Custom parking spots</label>
-                    <input type="text" placeholder="Custom parking spots" className="w-full border rounded-md p-2 pl-6" />
+                    <Input type="text" placeholder="Custom parking spots" className="w-full border rounded-md p-2 pl-6" />
                 </div>
             </div>
             <div className="flex justify-end gap-2">
