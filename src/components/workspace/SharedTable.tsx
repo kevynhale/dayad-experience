@@ -269,16 +269,22 @@ export function SharedTable<T extends { id: string }>({
           style={{
             maxHeight: filterPanelOpen ? 120 : 0,
             opacity: filterPanelOpen ? 1 : 0,
-            marginBottom: filterPanelOpen ? 16 : 0,
+            marginBottom: filterPanelOpen ? 24 : 0,
+            paddingBottom: filterPanelOpen ? 16 : 0,
           }}
         >
           <div className="flex gap-6 px-1 py-3 bg-gray-50 border-b border-gray-200 rounded-b">
             {filterableColumns.map(col => {
               const values = getUniqueValues(data, col.key);
               const selectedValues = filters[String(col.key)] || [];
+              // Compose summary for trigger
+              const summary = selectedValues.length === 0
+                ? `All ${col.label.toLowerCase()}`
+                : selectedValues.length === 1
+                  ? selectedValues[0]
+                  : `${selectedValues.length} selected`;
               return (
                 <div key={String(col.key)} className="flex flex-col min-w-[180px]">
-                  <label className="text-xs font-semibold mb-1 text-gray-700">{col.label}</label>
                   <Select
                     multiple
                     value={selectedValues}
@@ -288,13 +294,24 @@ export function SharedTable<T extends { id: string }>({
                     }}
                   >
                     <SelectTrigger className="w-full min-w-[160px]">
-                      <SelectValue placeholder={`All ${col.label.toLowerCase()}`} />
+                      <SelectValue placeholder={`All ${col.label.toLowerCase()}`}>
+                        {summary}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="" disabled>
+                        <span className="text-xs text-gray-500">{col.label}</span>
+                      </SelectItem>
                       {values.map(val => (
                         <SelectItem key={val} value={val}>
                           <span className="flex items-center">
-                            {selectedValues.includes(val) && <Check className="w-4 h-4 mr-1 text-blue-700" />}
+                            <Checkbox
+                              checked={selectedValues.includes(val)}
+                              className="mr-2 w-4 h-4"
+                              tabIndex={-1}
+                              onClick={e => e.preventDefault()}
+                              readOnly
+                            />
                             {val}
                           </span>
                         </SelectItem>
