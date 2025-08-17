@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 
 // Type definitions
 type FilterableColumn = {
@@ -59,6 +60,7 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const [selectedOperator, setSelectedOperator] = useState<string | null>(null);
   const [value, setValue] = useState<any>('');
   const [value2, setValue2] = useState<any>(''); // For 'between' operator
+  const [stringSearch, setStringSearch] = useState('');
 
   const selectedColumn = filterableColumns.find(c => c.key === selectedColumnKey);
   const availableOperators = selectedColumn ? OPERATORS[selectedColumn.type] || OPERATORS.string : [];
@@ -66,7 +68,6 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const handleAddFilter = () => {
     if (!selectedColumn || !selectedOperator) return;
     
-    // Remove existing filter for the same key before adding a new one
     const otherFilters = filters.filter(f => f.key !== selectedColumn.key);
 
     if (selectedOperator === 'has_value') {
@@ -123,6 +124,37 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
       );
     }
 
+    if (selectedColumn.type === 'string' && selectedColumn.options) {
+      const filteredOptions = selectedColumn.options.filter(opt => opt.toLowerCase().includes(stringSearch.toLowerCase()));
+      return (
+        <div className="space-y-2">
+          <div className="relative">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input placeholder="Search..." className="pl-8" value={stringSearch} onChange={e => setStringSearch(e.target.value)} />
+          </div>
+          <div className="max-h-40 overflow-y-auto space-y-1">
+            {filteredOptions.map(opt => (
+              <div key={opt} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`opt-${opt}`}
+                  checked={Array.isArray(value) && value.includes(opt)}
+                  onCheckedChange={checked => {
+                    const currentValues = Array.isArray(value) ? value : [];
+                    if (checked) {
+                      setValue([...currentValues, opt]);
+                    } else {
+                      setValue(currentValues.filter(v => v !== opt));
+                    }
+                  }}
+                />
+                <label htmlFor={`opt-${opt}`}>{opt}</label>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     if (selectedColumn.type === 'enum' || selectedColumn.type === 'status') {
       return (
         <Select value={value} onValueChange={setValue}>
@@ -147,34 +179,38 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
         <div key={f.key} className="flex items-center bg-gray-100 rounded-full px-3 py-1 text-sm">
           <span className="font-medium mr-1">{f.label}</span>
           <span className="text-gray-600">{getOperatorLabel(f.type, f.operator)}</span>
-          {f.value && <span className="font-medium ml-1">{Array.isArray(f.value) ? f.value.join(' & ') : f.value}</span>}
+          {f.value && <span className="font-medium ml-1">{Array.isArray(f.value) ? f.value.join(', ') : f.value}</span>}
           <button onClick={() => handleRemoveFilter(f.key)} className="ml-2 text-gray-400 hover:text-black"><X className="w-3 h-3" /></button>
         </div>
       ))}
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="rounded-full">
-            <Plus className="w-4 h-4 mr-1" />
-            Add filter
+          <Button variant="outline" size="icon" className="w-8 h-8 rounded-lg">
+            <Plus className="w-4 h-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-80 p-4 space-y-3">
-          <Select value={selectedColumnKey || ''} onValueChange={key => { setSelectedColumnKey(key); setSelectedOperator(null); setValue(''); }}>
-            <SelectTrigger><SelectValue placeholder="Select a property" /></SelectTrigger>
-            <SelectContent>
-              {filterableColumns.map(col => <SelectItem key={col.key} value={col.key}>{col.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          {selectedColumn && (
-            <Select value={selectedOperator || ''} onValueChange={setSelectedOperator}>
-              <SelectTrigger><SelectValue placeholder="Select an operator" /></SelectTrigger>
-              <SelectContent>
-                {availableOperators.map(op => <SelectItem key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</SelectItem>)}
-              </SelectContent>
-            </Select>
+        <PopoverContent className="w-80 p-0">
+          {!selectedColumn ? (
+            <div className="p-1">
+              {filterableColumns.map(col => (
+                <button key={col.key} className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded" onClick={() => setSelectedColumnKey(col.key)}>
+                  {col.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="p-4 space-y-3">
+              <div className="font-medium">{selectedColumn.label}</div>
+              <Select value={selectedOperator || ''} onValueChange={setSelectedOperator}>
+                <SelectTrigger><SelectValue placeholder="Select an operator" /></SelectTrigger>
+                <SelectContent>
+                  {availableOperators.map(op => <SelectItem key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {renderValueInput()}
+              <Button onClick={handleAddFilter} className="w-full" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
+            </div>
           )}
-          {renderValueInput()}
-          <Button onClick={handleAddFilter} className="w-full" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
         </PopoverContent>
       </Popover>
     </div>

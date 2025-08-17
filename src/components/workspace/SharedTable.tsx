@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { TableFiltersBar } from './TableFiltersBar';
 
-function getUniqueValues<T>(data: T[], key: keyof T): string[] {
+function getUniqueValues<T>( T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
@@ -35,7 +35,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-  data: T[];
+   T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -146,14 +146,13 @@ export function SharedTable<T extends { id: string }>({
             if (f.operator === "after") return dateVal > new Date(f.value);
             if (f.operator === "between") return dateVal >= new Date(f.value[0]) && dateVal <= new Date(f.value[1]);
           }
-          if (f.type === "enum") {
-            if (f.operator === "is") return String(val) === f.value;
+          if (f.type === "enum" || f.type === "string") {
+            if (f.operator === "is") {
+              return Array.isArray(f.value) ? f.value.includes(String(val)) : String(val) === f.value;
+            }
             if (f.operator === "is_not") return String(val) !== f.value;
           }
-          // string
-          if (f.operator === "is") return String(val) === f.value;
-          if (f.operator === "is_not") return String(val) !== f.value;
-          if (f.operator === "contains") return String(val).toLowerCase().includes(String(f.value).toLowerCase());
+          if (f.type === "string" && f.operator === "contains") return String(val).toLowerCase().includes(String(f.value).toLowerCase());
           return true;
         });
       });
@@ -412,49 +411,18 @@ export function SharedTable<T extends { id: string }>({
   function renderPagination() {
     return (
       <div className="flex items-center justify-between mt-4 text-sm">
-        <div>
-          Rows per page:
-          <select
-            value={internalPageSize}
-            onChange={e => {
-              setInternalPageSize(Number(e.target.value));
-              setInternalPage(1);
-              if (onPageSizeChange) onPageSizeChange(Number(e.target.value));
-            }}
-            className="ml-2 border rounded-md px-2 py-1"
-          >
-            {[10, 25, 50, 100].map(n => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </div>
+        <div>Rows per page: <select value={internalPageSize} onChange={e => setInternalPageSize(Number(e.target.value))} className="ml-2 border rounded-md px-2 py-1"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></div>
         <div>{`${(internalPage - 1) * internalPageSize + 1}-${Math.min(internalPage * internalPageSize, totalRows)} of ${totalRows}`}</div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => {
-            setInternalPage(p => Math.max(1, p - 1));
-            if (onPageChange) onPageChange(Math.max(1, internalPage - 1));
-          }} disabled={internalPage === 1}>&lt;</Button>
-          <span>Page {internalPage} of {pageCount}</span>
-          <Button variant="ghost" size="sm" onClick={() => {
-            setInternalPage(p => Math.min(pageCount, p + 1));
-            if (onPageChange) onPageChange(Math.min(pageCount, internalPage + 1));
-          }} disabled={internalPage === pageCount}>&gt;</Button>
-        </div>
+        <div className="flex items-center gap-2"><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p - 1)} disabled={internalPage === 1}>&lt;</Button><span>Page {internalPage} of {pageCount}</span><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p + 1)} disabled={internalPage === pageCount}>&gt;</Button></div>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col h-full">
-      <div className="mb-2">{topBar}</div>
-      {filterableColumns.length > 0 && (
-        <div
-          className={`flex items-center flex-wrap gap-2 py-1 px-1 transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100 mt-2 mb-2' : 'max-h-0 opacity-0 m-0'}`}
-          style={{
-            marginTop: filterPanelOpen ? 8 : 0,
-            marginBottom: filterPanelOpen ? 8 : 0,
-          }}
-        >
+      <div className="mb-4">{topBar}</div>
+      <div className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className="py-1 px-1">
           <TableFiltersBar
             filters={filterChips}
             setFilters={setFilterChips}
@@ -465,7 +433,7 @@ export function SharedTable<T extends { id: string }>({
             }))}
           />
         </div>
-      )}
+      </div>
       <div className="flex-1 overflow-y-auto pt-4">
         {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
       </div>
