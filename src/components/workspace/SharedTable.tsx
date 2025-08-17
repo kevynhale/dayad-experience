@@ -252,9 +252,7 @@ export function SharedTable<T extends { id: string }>({
           </>
         )}
       </div>
-      <div...continued...
-
-      className="flex-1" />
+      <div className="flex-1" />
       <div className="flex items-center gap-2 flex-shrink-0">
         <TooltipProvider>
           {selected.length > 0 && selectActions.map(action => (
