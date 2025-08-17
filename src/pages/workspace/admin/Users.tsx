@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, Download, Trash2, User, UserCog } from 'lucide-react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { WORKSPACE_USERS, WorkspaceUser, generateWorkspaceUsers } from '@/data/workspaceUsersModel';
 import { CreateUserModal } from '@/components/workspace/CreateUserModal';
@@ -22,6 +22,45 @@ export default function Users() {
     };
     setUsers(prev => [user, ...prev]);
   };
+
+  // Bulk actions
+  function handleDelete(usersToDelete: WorkspaceUser[]) {
+    setUsers((prev) => prev.filter((u) => !usersToDelete.some(sel => sel.id === u.id)));
+  }
+  function handleChangeStatus(usersToChange: WorkspaceUser[]) {
+    const newStatus = prompt("Enter new status (active, deactivated):", usersToChange[0]?.status || "active");
+    if (!newStatus) return;
+    setUsers((prev) =>
+      prev.map((u) =>
+        usersToChange.some(sel => sel.id === u.id) ? { ...u, status: newStatus } : u
+      )
+    );
+  }
+  function handleChangeRole(usersToChange: WorkspaceUser[]) {
+    const newRole = prompt("Enter new role:", usersToChange[0]?.role || "Support");
+    if (!newRole) return;
+    setUsers((prev) =>
+      prev.map((u) =>
+        usersToChange.some(sel => sel.id === u.id) ? { ...u, role: newRole } : u
+      )
+    );
+  }
+  function handleExport(usersToExport: WorkspaceUser[]) {
+    if (usersToExport.length === 0) return;
+    const csv = [
+      Object.keys(usersToExport[0]).join(","),
+      ...usersToExport.map(u => Object.values(u).map(v => `"${String(v ?? "")}"`).join(",")),
+    ].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "workspace-users.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 
   const columns: ColumnDef<WorkspaceUser>[] = useMemo(() => [
     {
@@ -48,6 +87,30 @@ export default function Users() {
     },
   ], []);
 
+  // Bulk actions for selection mode
+  const selectActions = [
+    {
+      label: "Change Role",
+      icon: <UserCog className="w-4 h-4" />,
+      onClick: (rows: WorkspaceUser[]) => handleChangeRole(rows),
+    },
+    {
+      label: "Change Status",
+      icon: <User className="w-4 h-4" />,
+      onClick: (rows: WorkspaceUser[]) => handleChangeStatus(rows),
+    },
+    {
+      label: "Delete",
+      icon: <Trash2 className="w-4 h-4" />,
+      onClick: (rows: WorkspaceUser[]) => handleDelete(rows),
+    },
+    {
+      label: "Export",
+      icon: <Download className="w-4 h-4" />,
+      onClick: (rows: WorkspaceUser[]) => handleExport(rows),
+    },
+  ];
+
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
@@ -62,6 +125,11 @@ export default function Users() {
           data={users}
           columns={columns}
           onRowClick={(user) => navigate(`/goto-workspace/admin/users/${user.id}`)}
+          selectActions={selectActions}
+          filterableColumns={[
+            { key: "role", label: "Role" },
+            { key: "status", label: "Status" },
+          ]}
         />
       </div>
       <CreateUserModal
