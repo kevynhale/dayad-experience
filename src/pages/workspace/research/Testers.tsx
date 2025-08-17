@@ -117,7 +117,7 @@ export default function Testers() {
         <h1 className="text-3xl font-bold mb-0">Testers</h1>
         <Popover open={inviteOpen} onOpenChange={setInviteOpen}>
           <PopoverTrigger asChild>
-            <Button>
+            <Button className="rounded-lg">
               <Plus className="w-4 h-4 mr-2" />
               Invite
             </Button>

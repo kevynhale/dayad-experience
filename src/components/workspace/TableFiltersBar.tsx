@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
@@ -55,12 +55,12 @@ export function TableFiltersBar({
   filterableColumns: { key: string; label: string; type?: string; options?: string[] }[];
 }) {
   // State for popover
-  const [addOpen, setAddOpen] = useState(false);
-  const [step, setStep] = useState<"column" | "value">("column");
-  const [selectedCol, setSelectedCol] = useState<string | null>(null);
-  const [operator, setOperator] = useState<string>("");
-  const [value, setValue] = useState<any>("");
-  const [value2, setValue2] = useState<any>("");
+  const [addOpen, setAddOpen] = React.useState(false);
+  const [step, setStep] = React.useState<"column" | "value">("column");
+  const [selectedCol, setSelectedCol] = React.useState<string | null>(null);
+  const [operator, setOperator] = React.useState<string>("");
+  const [value, setValue] = React.useState<any>("");
+  const [value2, setValue2] = React.useState<any>("");
 
   // Only allow columns not already filtered
   const availableColumns = filterableColumns.filter(
@@ -122,10 +122,19 @@ export function TableFiltersBar({
       desc = `${getOperatorLabel(f.type, f.operator)} ${f.value}`;
     }
     return (
-      <span key={f.key} className="inline-flex items-center bg-gray-100 border border-gray-200 rounded-full px-3 py-1 text-sm font-medium mr-2 mb-2">
+      <span
+        key={f.key}
+        className="inline-flex items-center bg-gray-100 border border-gray-200 rounded-full px-3 py-1 text-sm font-medium mr-2 mb-2"
+        style={{
+          verticalAlign: "middle",
+          alignItems: "center",
+          height: 32,
+          lineHeight: "32px",
+        }}
+      >
         <span className="font-semibold">{f.label}</span>
         <span className="mx-1">{desc}</span>
-        <button className="ml-1 text-gray-400 hover:text-black" onClick={() => handleRemove(f.key)}>
+        <button className="ml-1 text-gray-400 hover:text-black" onClick={() => handleRemove(f.key)} style={{ display: "flex", alignItems: "center" }}>
           <X className="w-4 h-4" />
         </button>
       </span>
@@ -294,15 +303,16 @@ export function TableFiltersBar({
   }
 
   return (
-    <div className="flex items-center flex-wrap gap-2 py-2 px-1">
+    <div className="flex flex-wrap items-center gap-2" style={{ minHeight: 40 }}>
       {filters.map(renderChip)}
       {availableColumns.length > 0 && (
         <Popover open={addOpen} onOpenChange={v => { setAddOpen(v); if (!v) resetPopover(); }}>
           <PopoverTrigger asChild>
             <button
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white text-black font-bold text-xl hover:bg-gray-100 transition"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-300 bg-white text-black font-bold text-xl hover:bg-gray-100 transition"
               aria-label="Add filter"
               type="button"
+              style={{ borderRadius: 8 }}
             >
               <Plus className="w-5 h-5" />
             </button>
