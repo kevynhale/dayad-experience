@@ -204,7 +204,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
 
       <div className="flex flex-col items-center mb-4">
         {DIALPAD.map((row, i) => (
-          <div key={i} className="flex w-full justify-between mb-1">
+          <div key={i} className="flex w-full justify-center mb-1">
             {row.map((btn) => (
               <button key={btn.main} className="flex flex-col items-center justify-center w-16 h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
                 <span>{btn.main}</span>
