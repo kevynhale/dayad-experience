@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ContactsTable } from '@/components/ContactsTable';
@@ -11,6 +11,10 @@ export default function Contacts() {
   const navigate = useNavigate();
   const { data, updateAccountData } = useAccount();
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+
+  useEffect(() => {
+    console.log('All Users:', data.users);
+  }, [data.users]);
 
   const handleRowClick = (contact: Contact) => {
     setSelectedContact(contact);
