@@ -14,25 +14,6 @@ function getInitials(firstName: string, lastName: string) {
 
 const ROLES: WorkspaceUserRole[] = ['Product', 'UX & Research', 'Training', 'Support', 'Sales', 'Admin'];
 
-type WorkspaceUserDetailLayoutProps = {
-  children: React.ReactNode;
-  userName: string;
-};
-
-function WorkspaceUserDetailLayout({ children, userName }: WorkspaceUserDetailLayoutProps) {
-  return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Breadcrumb */}
-      <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
-        <span className="hover:underline cursor-pointer" onClick={() => window.history.back()}>Users</span>
-        <span>&gt;</span>
-        <span className="text-black">{userName}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 export default function UserDetail() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
@@ -88,64 +69,75 @@ export default function UserDetail() {
   };
 
   return (
-    <WorkspaceUserDetailLayout userName={`${user.firstName} ${user.lastName}`}>
-      {/* Header: Avatar, Name, Email */}
-      <div className="flex items-center gap-6 px-8 pt-2 pb-8">
-        {user.avatar ? (
-          <img src={user.avatar} alt={user.firstName} className="w-20 h-20 rounded-full object-cover" />
-        ) : (
-          <span className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold text-gray-600">
-            {getInitials(user.firstName, user.lastName)}
-          </span>
-        )}
-        <div>
-          <h1 className="text-3xl font-bold">{user.firstName} {user.lastName}</h1>
-          <div className="flex items-center gap-2 text-gray-500 mt-1">
-            <Mail className="w-4 h-4" />
-            <span>{user.email}</span>
-          </div>
+    <div className="relative flex flex-col h-full bg-white">
+      <div className="flex-1 overflow-y-auto">
+        {/* Breadcrumb */}
+        <div className="flex items-center text-sm text-gray-500 px-8 pt-8 pb-2 gap-2">
+          <span className="hover:underline cursor-pointer" onClick={() => window.history.back()}>Users</span>
+          <span>&gt;</span>
+          <span className="text-black">{user.firstName} {user.lastName}</span>
         </div>
-      </div>
-      {/* Main content: two cards side by side */}
-      <div className="flex flex-row gap-8 px-8 pb-24">
-        {/* Role card */}
-        <div className="bg-gray-50 rounded-lg p-6 w-full max-w-xs flex flex-col">
-          <div className="text-sm font-medium mb-2">Role</div>
-          <select
-            className="border border-gray-300 rounded px-3 py-2 text-base"
-            value={role}
-            onChange={handleRoleChange}
-          >
-            {ROLES.map(r => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-        </div>
-        {/* Status card */}
-        <div className="bg-gray-50 rounded-lg p-6 w-full max-w-xs flex flex-col">
-          <div className="text-sm font-medium mb-2">Status</div>
-          <div className="flex items-center gap-3 mb-3">
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'}`}>
-              {status}
+        
+        {/* Header: Avatar, Name, Email */}
+        <div className="flex items-center gap-6 px-8 pt-2 pb-8">
+          {user.avatar ? (
+            <img src={user.avatar} alt={user.firstName} className="w-20 h-20 rounded-full object-cover" />
+          ) : (
+            <span className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold text-gray-600">
+              {getInitials(user.firstName, user.lastName)}
             </span>
-            {status === 'deactivated' && (
-              <Button size="sm" className="h-7 px-4" onClick={handleActivate}>
-                Activate
-              </Button>
-            )}
-            {status === 'active' && (
-              <Button size="sm" variant="outline" className="h-7 px-4" onClick={handleDeactivate}>
-                Deactivate
-              </Button>
+          )}
+          <div>
+            <h1 className="text-3xl font-bold">{user.firstName} {user.lastName}</h1>
+            <div className="flex items-center gap-2 text-gray-500 mt-1">
+              <Mail className="w-4 h-4" />
+              <span>{user.email}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Main content: two cards side by side */}
+        <div className="flex flex-row gap-8 px-8 pb-24">
+          {/* Role card */}
+          <div className="bg-gray-50 rounded-lg p-6 w-full max-w-xs flex flex-col">
+            <div className="text-sm font-medium mb-2">Role</div>
+            <select
+              className="border border-gray-300 rounded px-3 py-2 text-base"
+              value={role}
+              onChange={handleRoleChange}
+            >
+              {ROLES.map(r => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </div>
+          {/* Status card */}
+          <div className="bg-gray-50 rounded-lg p-6 w-full max-w-xs flex flex-col">
+            <div className="text-sm font-medium mb-2">Status</div>
+            <div className="flex items-center gap-3 mb-3">
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'}`}>
+                {status}
+              </span>
+              {status === 'deactivated' && (
+                <Button size="sm" className="h-7 px-4" onClick={handleActivate}>
+                  Activate
+                </Button>
+              )}
+              {status === 'active' && (
+                <Button size="sm" variant="outline" className="h-7 px-4" onClick={handleDeactivate}>
+                  Deactivate
+                </Button>
+              )}
+            </div>
+            {status === 'deactivated' && deactivatedAt && (
+              <div className="text-xs text-gray-500">
+                Deactivated: {deactivatedAt.toLocaleString()}
+              </div>
             )}
           </div>
-          {status === 'deactivated' && deactivatedAt && (
-            <div className="text-xs text-gray-500">
-              Deactivated: {deactivatedAt.toLocaleString()}
-            </div>
-          )}
         </div>
       </div>
+
       {/* Save footer */}
       {dirty && (
         <SaveChangesFooter
@@ -159,6 +151,6 @@ export default function UserDetail() {
         onSave={handleSave}
         onDiscard={handleDiscard}
       />
-    </WorkspaceUserDetailLayout>
+    </div>
   );
 }
