@@ -206,7 +206,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         {DIALPAD.map((row, i) => (
           <div key={i} className="flex w-full justify-between mb-1">
             {row.map((btn) => (
-              <button key={btn.main} className="flex flex-col items-center justify-center w-20 h-14 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
+              <button key={btn.main} className="flex flex-col items-center justify-center w-16 h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
                 <span>{btn.main}</span>
                 {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
               </button>
@@ -215,7 +215,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         ))}
       </div>
 
-      <div className="flex flex-col items-center mt-auto">
+      <div className="flex flex-col items-center mt-4">
         <button className="w-12 h-12 rounded-full flex items-center justify-center text-white disabled:bg-gray-200 disabled:text-gray-400" style={{ backgroundColor: (!input && !selectedContact) ? '#e0e0e0' : GOTO_GREEN }} onClick={handleDial} disabled={!input && !selectedContact}>
           <Phone className="w-6 h-6" />
         </button>
