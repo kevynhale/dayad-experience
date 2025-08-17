@@ -1,9 +1,9 @@
+5 options.">
 import React, { useState } from 'react';
 import { Plus, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 
 // Type definitions
@@ -60,7 +60,7 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const [selectedOperator, setSelectedOperator] = useState<string | null>(null);
   const [value, setValue] = useState<any>('');
   const [value2, setValue2] = useState<any>(''); // For 'between' operator
-  const [stringSearch, setStringSearch] = useState('');
+  const [optionSearch, setOptionSearch] = useState('');
 
   // Only show columns that are not already filtered
   const availableColumns = filterableColumns.filter(
@@ -71,7 +71,6 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
 
   const handleAddFilter = () => {
     if (!selectedColumn || !selectedOperator) return;
-    
     const otherFilters = filters.filter(f => f.key !== selectedColumn.key);
 
     if (selectedOperator === 'has_value') {
@@ -84,8 +83,18 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
       };
       setFilters([...otherFilters, newFilter]);
     } else {
-      const filterValue = selectedOperator === 'between' ? [value, value2] : value;
-      if (!filterValue || (Array.isArray(filterValue) && (!filterValue[0] || !filterValue[1]))) return;
+      let filterValue = selectedOperator === 'between' ? [value, value2] : value;
+      if (
+        selectedColumn.options &&
+        (selectedColumn.type === 'enum' || selectedColumn.type === 'string' || selectedColumn.type === 'status') &&
+        (selectedOperator === 'is' || selectedOperator === 'is_not')
+      ) {
+        // Only keep checked options
+        filterValue = Array.isArray(filterValue) ? filterValue.filter(Boolean) : [];
+        if (!filterValue.length) return;
+      } else if (!filterValue || (Array.isArray(filterValue) && (!filterValue[0] || !filterValue[1]))) {
+        return;
+      }
       const newFilter: FilterChip = {
         key: selectedColumn.key,
         label: selectedColumn.label,
@@ -100,6 +109,7 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
     setSelectedOperator(null);
     setValue('');
     setValue2('');
+    setOptionSearch('');
     setPopoverOpen(false);
   };
 
@@ -107,8 +117,61 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
     setFilters(filters.filter(f => f.key !== keyToRemove));
   };
 
-  const renderValueInput = () => {
+  // --- Value input UI ---
+  function renderValueInput() {
     if (!selectedColumn || !selectedOperator || selectedOperator === 'has_value') return null;
+
+    // Checkbox list for enum/string/status with options
+    if (
+      selectedColumn.options &&
+      (selectedColumn.type === 'enum' || selectedColumn.type === 'string' || selectedColumn.type === 'status') &&
+      (selectedOperator === 'is' || selectedOperator === 'is_not')
+    ) {
+      const options = selectedColumn.options;
+      const filteredOptions = options.length > 5
+        ? options.filter(opt => opt.toLowerCase().includes(optionSearch.toLowerCase()))
+        : options;
+      const checkedValues = Array.isArray(value) ? value : [];
+
+      return (
+        <div>
+          {options.length > 5 && (
+            <div className="relative mb-2">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Search..."
+                className="pl-8"
+                value={optionSearch}
+                onChange={e => setOptionSearch(e.target.value)}
+              />
+            </div>
+          )}
+          <div className="max-h-40 overflow-y-auto space-y-1">
+            {filteredOptions.map(opt => (
+              <div key={opt} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`opt-${opt}`}
+                  checked={checkedValues.includes(opt)}
+                  onCheckedChange={checked => {
+                    let newValues = Array.isArray(value) ? [...value] : [];
+                    if (checked) {
+                      newValues.push(opt);
+                    } else {
+                      newValues = newValues.filter((v: string) => v !== opt);
+                    }
+                    setValue(newValues);
+                  }}
+                />
+                <label htmlFor={`opt-${opt}`}>{opt}</label>
+              </div>
+            ))}
+            {filteredOptions.length === 0 && (
+              <div className="text-gray-400 text-sm px-2 py-1">No results</div>
+            )}
+          </div>
+        </div>
+      );
+    }
 
     if (selectedOperator === 'between') {
       return (
@@ -128,63 +191,21 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
       );
     }
 
-    if (selectedColumn.type === 'string' && selectedColumn.options) {
-      const filteredOptions = selectedColumn.options.filter(opt => opt.toLowerCase().includes(stringSearch.toLowerCase()));
-      return (
-        <div className="space-y-2">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input placeholder="Search..." className="pl-8" value={stringSearch} onChange={e => setStringSearch(e.target.value)} />
-          </div>
-          <div className="max-h-40 overflow-y-auto space-y-1">
-            {filteredOptions.map(opt => (
-              <div key={opt} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`opt-${opt}`}
-                  checked={Array.isArray(value) && value.includes(opt)}
-                  onCheckedChange={checked => {
-                    const currentValues = Array.isArray(value) ? value : [];
-                    if (checked) {
-                      setValue([...currentValues, opt]);
-                    } else {
-                      setValue(currentValues.filter((v: string) => v !== opt));
-                    }
-                  }}
-                />
-                <label htmlFor={`opt-${opt}`}>{opt}</label>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    if (selectedColumn.type === 'enum' || selectedColumn.type === 'status') {
-      return (
-        <Select value={value} onValueChange={setValue}>
-          <SelectTrigger><SelectValue placeholder="Select a value" /></SelectTrigger>
-          <SelectContent>
-            {selectedColumn.options?.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      );
-    }
-
     if (selectedColumn.type === 'date') {
       return <Input type="date" value={value} onChange={e => setValue(e.target.value)} />;
     }
 
     return <Input value={value} onChange={e => setValue(e.target.value)} />;
-  };
+  }
 
-  // --- Styling for filter chips to match the "+" chip ---
+  // --- Styling for filter chips to match the "+" chip, with 8px border radius and left alignment ---
   const chipBaseClasses =
-    "flex items-center gap-1 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-medium shadow-sm transition-colors mr-1 mb-1";
+    "flex items-center gap-1 border border-gray-300 bg-white px-3 py-1 text-sm font-medium shadow-sm transition-colors";
   const chipRemoveBtnClasses =
     "ml-1 p-0.5 rounded-full hover:bg-gray-200 transition-colors";
 
   return (
-    <div className="flex items-center flex-wrap gap-2">
+    <div className="flex items-center flex-wrap gap-2" style={{ marginLeft: 0 }}>
       {filters.map(f => (
         <div
           key={f.key}
@@ -196,8 +217,9 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
             fontWeight: 500,
             fontSize: 14,
             minHeight: 32,
-            marginRight: 6,
-            marginBottom: 6,
+            borderRadius: 8,
+            marginRight: 4,
+            marginBottom: 4,
           }}
         >
           <span className="font-medium">{f.label}</span>
@@ -223,15 +245,17 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
           <Button
             variant="outline"
             size="icon"
-            className="w-8 h-8 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+            className="w-8 h-8 border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
             style={{
               fontWeight: 500,
               fontSize: 18,
               minWidth: 32,
               minHeight: 32,
-              marginRight: 6,
-              marginBottom: 6,
+              borderRadius: 8,
+              marginRight: 4,
+              marginBottom: 4,
               boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+              alignSelf: "flex-start",
             }}
             aria-label="Add filter"
             type="button"
@@ -239,7 +263,7 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
             <Plus className="w-4 h-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-80 p-0">
+        <PopoverContent className="w-80 p-0" align="start" style={{ marginLeft: 0 }}>
           {!selectedColumn ? (
             <div className="p-1">
               {availableColumns.length === 0 ? (
@@ -259,14 +283,20 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
           ) : (
             <div className="p-4 space-y-3">
               <div className="font-medium">{selectedColumn.label}</div>
-              <Select value={selectedOperator || ''} onValueChange={setSelectedOperator}>
-                <SelectTrigger><SelectValue placeholder="Select an operator" /></SelectTrigger>
-                <SelectContent>
-                  {availableOperators.map(op => <SelectItem key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <div>
+                <select
+                  className="w-full border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900 mb-2"
+                  value={selectedOperator || ''}
+                  onChange={e => setSelectedOperator(e.target.value)}
+                >
+                  <option value="" disabled>Select an operator</option>
+                  {availableOperators.map(op => (
+                    <option key={op} value={op}>{getOperatorLabel(selectedColumn.type, op)}</option>
+                  ))}
+                </select>
+              </div>
               {renderValueInput()}
-              <Button onClick={handleAddFilter} className="w-full" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
+              <Button onClick={handleAddFilter} className="w-full mt-2" disabled={!selectedColumn || !selectedOperator}>Apply</Button>
             </div>
           )}
         </PopoverContent>
