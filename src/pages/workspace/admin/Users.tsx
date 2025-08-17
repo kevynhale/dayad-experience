@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Trash2, User, UserCog, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Download, Trash2, User, UserCog, RefreshCw } from 'lucide-react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { CreateUserModal } from '@/components/workspace/CreateUserModal';
 import { Badge } from '@/components/ui/badge';
@@ -141,16 +141,6 @@ export default function Users() {
   // Table event handlers
   function handleTableChange(params: Partial<GetUsersParams>) {
     setTableParams(prev => ({ ...prev, ...params }));
-  }
-
-  // Only show loader when loading
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full w-full">
-        <Loader2 className="w-12 h-12 animate-spin text-blue-600 mb-4" />
-        <div className="text-lg font-semibold text-gray-600">Loading users...</div>
-      </div>
-    );
   }
 
   return (
