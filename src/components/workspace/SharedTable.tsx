@@ -158,24 +158,32 @@ export function SharedTable<T extends { id: string }>({
   // Selected rows
   const selectedRows = data.filter(row => selected.includes(row.id));
 
-  // --- Select Actions Bar ---
-  const selectActionsBar = (
+  // --- Bulk Actions Bar (when rows are selected) ---
+  const bulkActionsBar = (
     <div className="flex items-center w-full min-h-[40px] mb-2 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 gap-2">
-      {selectActions.map(action => (
-        (!action.showIf || action.showIf(selectedRows)) && (
-          <Button
-            key={action.label}
-            size="sm"
-            variant="outline"
-            className="flex items-center gap-1"
-            onClick={() => action.onClick(selectedRows)}
-          >
-            {action.icon}
-            {action.label}
-          </Button>
-        )
-      ))}
-      <span className="text-sm text-gray-700 font-medium ml-2">
+      {/* Bulk actions */}
+      {selectActions.length > 0 && (
+        <div className="flex items-center gap-2">
+          {selectActions.map(action => (
+            (!action.showIf || action.showIf(selectedRows)) && (
+              <Button
+                key={action.label}
+                size="sm"
+                variant="outline"
+                className="flex items-center gap-1"
+                onClick={() => action.onClick(selectedRows)}
+              >
+                {action.icon}
+                {action.label}
+              </Button>
+            )
+          ))}
+        </div>
+      )}
+      {/* Divider */}
+      <div className="h-6 w-px bg-gray-200 mx-3" />
+      {/* Selected count */}
+      <span className="text-sm text-gray-700 font-medium">
         {selected.length} selected
       </span>
       <Button
@@ -189,92 +197,8 @@ export function SharedTable<T extends { id: string }>({
     </div>
   );
 
-  // --- Filter Slideout ---
-  const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
-  const filterPanelWidth = 320;
-
-  function renderFilterPanel() {
-    return (
-      <div
-        className={`fixed top-0 right-0 h-full z-[120] bg-white border-l border-gray-200 shadow-2xl transition-transform duration-300`}
-        style={{
-          width: filterPanelWidth,
-          minWidth: filterPanelWidth,
-          maxWidth: filterPanelWidth,
-          transform: filterPanelOpen ? 'translateX(0)' : `translateX(${filterPanelWidth}px)`,
-          pointerEvents: filterPanelOpen ? 'auto' : 'none',
-        }}
-        aria-hidden={!filterPanelOpen}
-      >
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 border-b border-gray-200">
-          <h2 className="text-xl font-semibold">Filter</h2>
-          <button
-            className="p-1 rounded hover:bg-gray-100"
-            aria-label="Close"
-            onClick={() => setFilterPanelOpen(false)}
-            type="button"
-          >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
-        </div>
-        <div className="px-6 py-4 flex flex-col gap-6">
-          {filterableColumns.map(col => {
-            // Get all unique values for this column
-            const values = getUniqueValues(data, col.key);
-            const selectedValues = filters[String(col.key)] || [];
-            return (
-              <div key={String(col.key)}>
-                <div className="font-medium mb-2">{col.label}</div>
-                <div className="flex flex-col gap-1">
-                  {values.length === 0 ? (
-                    <div className="text-gray-400 text-sm">No values</div>
-                  ) : (
-                    values.map(val => (
-                      <label key={val} className="flex items-center gap-2 cursor-pointer">
-                        <Checkbox
-                          checked={selectedValues.includes(val)}
-                          onCheckedChange={checked => {
-                            setFilters(prev => {
-                              const prevVals = prev[String(col.key)] || [];
-                              if (checked) {
-                                return { ...prev, [String(col.key)]: [...prevVals, val] };
-                              } else {
-                                return { ...prev, [String(col.key)]: prevVals.filter(v => v !== val) };
-                              }
-                            });
-                          }}
-                        />
-                        <span className="text-base">{val}</span>
-                      </label>
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-200">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setFilters({});
-              setFilterPanelOpen(false);
-            }}
-          >
-            Clear
-          </Button>
-          <Button
-            onClick={() => setFilterPanelOpen(false)}
-            className="bg-black text-white hover:bg-gray-900"
-          >
-            Apply
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   // --- Top bar layout ---
+  const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
   return (
     <div className="flex flex-col h-full">
       {/* Top bar: search left, controls right */}
@@ -289,6 +213,10 @@ export function SharedTable<T extends { id: string }>({
               onChange={e => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
+          {/* Selected count to the right of search */}
+          {selected.length > 0 && (
+            <span className="ml-4 text-base text-gray-700 font-medium">{selected.length} selected</span>
+          )}
         </div>
         <div className="flex items-center gap-1 ml-auto">
           {/* Filters icon (show if filterableColumns is provided, regardless of data) */}
@@ -348,9 +276,88 @@ export function SharedTable<T extends { id: string }>({
         </div>
       </div>
       {/* Filter slideout */}
-      {filterable && renderFilterPanel()}
-      {/* Select actions bar */}
-      {selected.length > 0 && selectActions.length > 0 && selectActionsBar}
+      {filterable && (
+        <div>
+          <div
+            className={`fixed top-0 right-0 h-full z-[120] bg-white border-l border-gray-200 shadow-2xl transition-transform duration-300`}
+            style={{
+              width: 320,
+              minWidth: 320,
+              maxWidth: 320,
+              transform: filterPanelOpen ? 'translateX(0)' : `translateX(320px)`,
+              pointerEvents: filterPanelOpen ? 'auto' : 'none',
+            }}
+            aria-hidden={!filterPanelOpen}
+          >
+            <div className="flex items-center justify-between px-6 pt-6 pb-2 border-b border-gray-200">
+              <h2 className="text-xl font-semibold">Filter</h2>
+              <button
+                className="p-1 rounded hover:bg-gray-100"
+                aria-label="Close"
+                onClick={() => setFilterPanelOpen(false)}
+                type="button"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+            <div className="px-6 py-4 flex flex-col gap-6">
+              {filterableColumns.map(col => {
+                // Get all unique values for this column
+                const values = getUniqueValues(data, col.key);
+                const selectedValues = filters[String(col.key)] || [];
+                return (
+                  <div key={String(col.key)}>
+                    <div className="font-medium mb-2">{col.label}</div>
+                    <div className="flex flex-col gap-1">
+                      {values.length === 0 ? (
+                        <div className="text-gray-400 text-sm">No values</div>
+                      ) : (
+                        values.map(val => (
+                          <label key={val} className="flex items-center gap-2 cursor-pointer">
+                            <Checkbox
+                              checked={selectedValues.includes(val)}
+                              onCheckedChange={checked => {
+                                setFilters(prev => {
+                                  const prevVals = prev[String(col.key)] || [];
+                                  if (checked) {
+                                    return { ...prev, [String(col.key)]: [...prevVals, val] };
+                                  } else {
+                                    return { ...prev, [String(col.key)]: prevVals.filter(v => v !== val) };
+                                  }
+                                });
+                              }}
+                            />
+                            <span className="text-base">{val}</span>
+                          </label>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-200">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFilters({});
+                  setFilterPanelOpen(false);
+                }}
+              >
+                Clear
+              </Button>
+              <Button
+                onClick={() => setFilterPanelOpen(false)}
+                className="bg-black text-white hover:bg-gray-900"
+              >
+                Apply
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Bulk actions bar (when rows are selected) */}
+      {selected.length > 0 && selectActions.length > 0 && bulkActionsBar}
       {/* Table or Card View */}
       <div className="flex-1 overflow-y-auto">
         {view === 'list' ? (
