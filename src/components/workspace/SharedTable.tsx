@@ -7,6 +7,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { TableFiltersBar } from './TableFiltersBar';
+import { WorkspaceLabel } from './WorkspaceLabel';
 
 function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
@@ -75,6 +76,20 @@ function SkeletonRow({ columns }: { columns: number }) {
       ))}
     </TableRow>
   );
+}
+
+// Helper: guess label color by value
+function getLabelColor(value: string) {
+  const v = value.toLowerCase();
+  if (["closed", "active", "completed", "high"].includes(v)) return "green";
+  if (["pre-sale", "mid"].includes(v)) return "orange";
+  if (["lost", "low"].includes(v)) return "red";
+  if (["new"].includes(v)) return "purple";
+  if (["closing", "in progress", "open"].includes(v)) return "blue";
+  if (["high"].includes(v)) return "green";
+  if (["mid"].includes(v)) return "yellow";
+  if (["low"].includes(v)) return "red";
+  return "gray";
 }
 
 export function SharedTable<T extends { id: string }>({
@@ -335,11 +350,36 @@ export function SharedTable<T extends { id: string }>({
               pagedData.map(row => (
                 <TableRow key={row.id} onClick={() => onRowClick && onRowClick(row)}>
                   <TableCell><Checkbox checked={selected.includes(row.id)} onCheckedChange={() => toggleSelect(row.id)} onClick={e => e.stopPropagation()} /></TableCell>
-                  {columns.map(col => visibleColumns[String(col.accessorKey)] && (
-                    <TableCell key={String(col.accessorKey)}>
-                      {col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}
-                    </TableCell>
-                  ))}
+                  {columns.map(col => {
+                    if (!visibleColumns[String(col.accessorKey)]) return null;
+                    // If the column is a status/enum, render as WorkspaceLabel
+                    if (col.type === "status" || col.type === "enum") {
+                      const value = row[col.accessorKey as keyof T];
+                      if (typeof value === "string") {
+                        return (
+                          <TableCell key={String(col.accessorKey)}>
+                            <WorkspaceLabel color={getLabelColor(value)}>{value}</WorkspaceLabel>
+                          </TableCell>
+                        );
+                      }
+                      // If array of strings (e.g., multiple tags), render each
+                      if (Array.isArray(value)) {
+                        return (
+                          <TableCell key={String(col.accessorKey)}>
+                            {value.map((v: string) => (
+                              <WorkspaceLabel key={v} color={getLabelColor(v)} className="mr-1">{v}</WorkspaceLabel>
+                            ))}
+                          </TableCell>
+                        );
+                      }
+                    }
+                    // If the cell is a custom cell, use it
+                    if (col.cell) {
+                      return <TableCell key={String(col.accessorKey)}>{col.cell(row)}</TableCell>;
+                    }
+                    // Default: plain text
+                    return <TableCell key={String(col.accessorKey)}>{String(row[col.accessorKey as keyof T] ?? '')}</TableCell>;
+                  })}
                   {rowActions.length > 0 && <TableCell>...</TableCell>}
                 </TableRow>
               ))}
