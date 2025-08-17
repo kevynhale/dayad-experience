@@ -1,23 +1,19 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import { SIDENAV_WIDTH, TERTIARYNAV_WIDTH } from '@/components/ui/footerOffsets';
 
 type SaveChangesFooterProps = {
   onSave: () => void;
   onDiscard: () => void;
+  showTertiary?: boolean; // If tertiary nav is present
 };
 
 /**
  * This footer is fixed to the bottom of the browser window,
- * spans only the main content column (third column),
- * and is flush (no shadow, no border-radius).
- * 
- * Adjust the left offset as needed for your layout.
- * - SideNav: 64px
- * - TertiaryNav: 220px
- * - Main content: rest of the width
+ * sits flush to the tertiary nav if present, otherwise to the side nav.
  */
-export function SaveChangesFooter({ onSave, onDiscard }: SaveChangesFooterProps) {
-  const leftOffset = 64 + 220; // SideNav + TertiaryNav
+export function SaveChangesFooter({ onSave, onDiscard, showTertiary = true }: SaveChangesFooterProps) {
+  const leftOffset = SIDENAV_WIDTH + (showTertiary ? TERTIARYNAV_WIDTH : 0);
 
   return (
     <div
