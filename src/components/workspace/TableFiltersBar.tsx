@@ -62,6 +62,10 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const [value2, setValue2] = useState<any>(''); // For 'between' operator
   const [stringSearch, setStringSearch] = useState('');
 
+  // Only show columns that are not already filtered
+  const availableColumns = filterableColumns.filter(
+    c => !filters.some(f => f.key === c.key)
+  );
   const selectedColumn = filterableColumns.find(c => c.key === selectedColumnKey);
   const availableOperators = selectedColumn ? OPERATORS[selectedColumn.type] || OPERATORS.string : [];
 
@@ -143,7 +147,7 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
                     if (checked) {
                       setValue([...currentValues, opt]);
                     } else {
-                      setValue(currentValues.filter(v => v !== opt));
+                      setValue(currentValues.filter((v: string) => v !== opt));
                     }
                   }}
                 />
@@ -173,30 +177,84 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
     return <Input value={value} onChange={e => setValue(e.target.value)} />;
   };
 
+  // --- Styling for filter chips to match the "+" chip ---
+  const chipBaseClasses =
+    "flex items-center gap-1 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-medium shadow-sm transition-colors mr-1 mb-1";
+  const chipRemoveBtnClasses =
+    "ml-1 p-0.5 rounded-full hover:bg-gray-200 transition-colors";
+
   return (
     <div className="flex items-center flex-wrap gap-2">
       {filters.map(f => (
-        <div key={f.key} className="flex items-center bg-gray-100 rounded-full px-3 py-1 text-sm">
-          <span className="font-medium mr-1">{f.label}</span>
+        <div
+          key={f.key}
+          className={chipBaseClasses}
+          style={{
+            borderWidth: 1,
+            borderColor: "#d1d5db",
+            background: "#fff",
+            fontWeight: 500,
+            fontSize: 14,
+            minHeight: 32,
+            marginRight: 6,
+            marginBottom: 6,
+          }}
+        >
+          <span className="font-medium">{f.label}</span>
           <span className="text-gray-600">{getOperatorLabel(f.type, f.operator)}</span>
-          {f.value && <span className="font-medium ml-1">{Array.isArray(f.value) ? f.value.join(', ') : f.value}</span>}
-          <button onClick={() => handleRemoveFilter(f.key)} className="ml-2 text-gray-400 hover:text-black"><X className="w-3 h-3" /></button>
+          {f.value && (
+            <span className="font-medium ml-1">
+              {Array.isArray(f.value) ? f.value.join(', ') : f.value}
+            </span>
+          )}
+          <button
+            onClick={() => handleRemoveFilter(f.key)}
+            className={chipRemoveBtnClasses}
+            style={{ marginLeft: 6 }}
+            aria-label="Remove filter"
+            type="button"
+          >
+            <X className="w-3 h-3" />
+          </button>
         </div>
       ))}
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" size="icon" className="w-8 h-8 rounded-lg">
+          <Button
+            variant="outline"
+            size="icon"
+            className="w-8 h-8 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+            style={{
+              fontWeight: 500,
+              fontSize: 18,
+              minWidth: 32,
+              minHeight: 32,
+              marginRight: 6,
+              marginBottom: 6,
+              boxShadow: "0 1px 4px 0 rgba(60,60,60,0.04)",
+            }}
+            aria-label="Add filter"
+            type="button"
+          >
             <Plus className="w-4 h-4" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-80 p-0">
           {!selectedColumn ? (
             <div className="p-1">
-              {filterableColumns.map(col => (
-                <button key={col.key} className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded" onClick={() => setSelectedColumnKey(col.key)}>
-                  {col.label}
-                </button>
-              ))}
+              {availableColumns.length === 0 ? (
+                <div className="px-3 py-2 text-gray-400">No more filters available</div>
+              ) : (
+                availableColumns.map(col => (
+                  <button
+                    key={col.key}
+                    className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded"
+                    onClick={() => setSelectedColumnKey(col.key)}
+                  >
+                    {col.label}
+                  </button>
+                ))
+              )}
             </div>
           ) : (
             <div className="p-4 space-y-3">
