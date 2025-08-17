@@ -40,13 +40,57 @@ const COHORTS = [
   },
 ];
 
-const MOCK_CONTACTS = Array.from({ length: 30 }).map((_, i) => ({
+// Mock testers data (matches testers table)
+const MOCK_TESTERS = Array.from({ length: 30 }).map((_, i) => ({
   id: `ct${i + 1}`,
   name: `Contact ${i + 1}`,
   email: `contact${i + 1}@example.com`,
   phone: `+1 555-000-${String(i + 1).padStart(4, '0')}`,
+  status: i % 3 === 0 ? 'invited' : i % 3 === 1 ? 'clicked' : 'completed',
+  lastTestCompleted: new Date(Date.now() - 86400000 * (i + 1)),
 }));
 
+const testerColumns: ColumnDef<typeof MOCK_TESTERS[0]>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Name',
+    cell: row => <span className="font-medium">{row.name}</span>,
+  },
+  {
+    accessorKey: 'email',
+    header: 'Email',
+    cell: row => row.email,
+  },
+  {
+    accessorKey: 'phone',
+    header: 'Phone',
+    cell: row => row.phone,
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: row => (
+      <Badge
+        className={
+          row.status === 'completed'
+            ? 'bg-green-100 text-green-700 border border-green-200'
+            : row.status === 'clicked'
+            ? 'bg-yellow-100 text-yellow-700 border border-yellow-200'
+            : 'bg-blue-100 text-blue-700 border border-blue-200'
+        }
+      >
+        {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+      </Badge>
+    ),
+  },
+  {
+    accessorKey: 'lastTestCompleted',
+    header: 'Date Last Test Completed',
+    cell: row => row.lastTestCompleted ? new Date(row.lastTestCompleted).toLocaleDateString() : '',
+  },
+];
+
+// Cohorts table columns
 const columns: ColumnDef<typeof COHORTS[0]>[] = [
   {
     accessorKey: 'name',
@@ -85,7 +129,6 @@ const columns: ColumnDef<typeof COHORTS[0]>[] = [
 
 // --- Modal for creating a group ---
 function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [step, setStep] = useState<'select' | 'form'>('form');
   const [cohortType, setCohortType] = useState<'Static' | 'Dynamic'>('Static');
   const [name, setName] = useState('');
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
@@ -103,6 +146,7 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
     { key: "name", label: "Name", type: "string" },
     { key: "email", label: "Email", type: "string" },
     { key: "phone", label: "Phone", type: "string" },
+    { key: "status", label: "Status", type: "enum", options: ['invited', 'clicked', 'completed'] },
   ];
 
   // Modal content
@@ -119,8 +163,16 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
         }}
       >
         <div className="flex flex-col h-full" style={{ maxHeight: 'calc(100vh - 150px)' }}>
-          {/* Header with name field and type toggle */}
-          <div className="flex items-center justify-between px-8 pt-6 pb-4 border-b">
+          {/* Header with name field and type toggle (fixed position) */}
+          <div
+            className="flex items-center justify-between px-8 pt-6 pb-4 border-b"
+            style={{
+              position: 'sticky',
+              top: 0,
+              background: '#fff',
+              zIndex: 10,
+            }}
+          >
             <div className="flex items-center gap-4">
               <Button
                 variant={cohortType === 'Static' ? 'secondary' : 'outline'}
@@ -170,24 +222,26 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
                     <thead>
                       <tr className="bg-gray-50">
                         <th className="p-2 text-left"></th>
-                        <th className="p-2 text-left">Name</th>
-                        <th className="p-2 text-left">Email</th>
-                        <th className="p-2 text-left">Phone</th>
+                        {testerColumns.map(col => (
+                          <th key={String(col.accessorKey)} className="p-2 text-left">{col.header}</th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {MOCK_CONTACTS.map(contact => (
-                        <tr key={contact.id} className="border-b last:border-b-0">
+                      {MOCK_TESTERS.map(tester => (
+                        <tr key={tester.id} className="border-b last:border-b-0">
                           <td className="p-2">
                             <Checkbox
-                              checked={selectedContacts.includes(contact.id)}
-                              onCheckedChange={() => handleToggleContact(contact.id)}
-                              aria-label={`Select ${contact.name}`}
+                              checked={selectedContacts.includes(tester.id)}
+                              onCheckedChange={() => handleToggleContact(tester.id)}
+                              aria-label={`Select ${tester.name}`}
                             />
                           </td>
-                          <td className="p-2">{contact.name}</td>
-                          <td className="p-2">{contact.email}</td>
-                          <td className="p-2">{contact.phone}</td>
+                          {testerColumns.map(col => (
+                            <td key={String(col.accessorKey)} className="p-2">
+                              {col.cell ? col.cell(tester) : String(tester[col.accessorKey as keyof typeof tester] ?? '')}
+                            </td>
+                          ))}
                         </tr>
                       ))}
                     </tbody>
