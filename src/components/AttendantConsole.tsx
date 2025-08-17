@@ -91,6 +91,8 @@ const DirectoryPanel = () => {
         <div className="border-r p-4 flex flex-col h-full" style={{ width: '420px', flexShrink: 0 }}>
             <div className="flex items-center mb-2">
                 <h2 className="text-lg font-bold">Directory</h2>
+                <div className="flex-1" />
+                <button className="p-1 hover:bg-gray-100 rounded"><Pencil className="w-4 h-4" /></button>
                 <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
             <div className="flex items-center mb-4 flex-wrap pb-2">
@@ -113,7 +115,7 @@ const DirectoryPanel = () => {
                 {sortedContacts.map(contact => (
                     <div 
                         key={contact.id} 
-                        className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-100"
+                        className="flex items-center justify-between p-2 rounded-lg bg-gray-50 hover:bg-gray-100 mb-1"
                         onMouseEnter={() => setHoveredContactId(contact.id)}
                         onMouseLeave={() => setHoveredContactId(null)}
                     >
