@@ -9,9 +9,10 @@ type Props = {
   schema: IntegrationConfigField[];
   initialValues?: Record<string, any>;
   onSave?: (values: Record<string, any>) => void;
+  buttonLabel?: string;
 };
 
-export function IntegrationConfigForm({ schema, initialValues = {}, onSave }: Props) {
+export function IntegrationConfigForm({ schema, initialValues = {}, onSave, buttonLabel = "Save Configuration" }: Props) {
   const [values, setValues] = useState<Record<string, any>>(initialValues);
 
   function handleChange(key: string, value: any) {
@@ -81,7 +82,7 @@ export function IntegrationConfigForm({ schema, initialValues = {}, onSave }: Pr
         </div>
       ))}
       <Button type="submit" className="bg-black text-white hover:bg-gray-900">
-        Save Configuration
+        {buttonLabel}
       </Button>
     </form>
   );

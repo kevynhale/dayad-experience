@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { IntegrationConfigForm } from "@/components/workspace/IntegrationConfigForm";
 import { SaveChangesFooter } from "@/components/workspace/SaveChangesFooter";
 import { ChevronRight } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 export default function IntegrationDetail() {
   const { integrationId } = useParams<{ integrationId: string }>();
@@ -14,6 +15,7 @@ export default function IntegrationDetail() {
   // State for config values and dirty check
   const [config, setConfig] = useState<Record<string, any>>({});
   const [savedConfig, setSavedConfig] = useState<Record<string, any>>({});
+  const [mock, setMock] = useState(true);
   const isDirty = useMemo(() => JSON.stringify(config) !== JSON.stringify(savedConfig), [config, savedConfig]);
 
   if (!integration) {
@@ -45,6 +47,7 @@ export default function IntegrationDetail() {
         schema={integration.configurationSchema}
         initialValues={config}
         onSave={values => setConfig(values)}
+        buttonLabel="Save Configuration"
       />
     );
   }
@@ -66,25 +69,18 @@ export default function IntegrationDetail() {
           <h1 className="text-3xl font-bold">{integration.name}</h1>
           <div className="text-base text-gray-500">{integration.status}</div>
         </div>
+        <div className="flex-1" />
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">Mock Data</span>
+          <Switch checked={mock} onCheckedChange={setMock} />
+        </div>
       </div>
       {/* Config box */}
       <div className="flex-1 flex flex-col px-8 pb-32">
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full">
           <h2 className="text-xl font-semibold mb-4">Configuration</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-            {integration.configurationSchema ? (
-              integration.configurationSchema.map(field => (
-                <div key={field.key}>
-                  <IntegrationConfigForm
-                    schema={[field]}
-                    initialValues={config}
-                    onSave={values => setConfig(prev => ({ ...prev, ...values }))}
-                  />
-                </div>
-              ))
-            ) : (
-              <div className="col-span-2 text-gray-500">No configuration required for this integration.</div>
-            )}
+            {renderConfigForm()}
           </div>
         </div>
       </div>
