@@ -1,6 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { useNavigate, UNSAFE_NavigationContext } from 'react-router-dom';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import React, { useState, useEffect, useContext, useRef } from 'react';
+import { useNavigate, UNSAFE_NavigationContext as NavigationContext } from 'react-router-dom';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 type NavigationGuardProps = {
@@ -10,35 +17,33 @@ type NavigationGuardProps = {
 };
 
 export function NavigationGuard({ when, onSave, onDiscard }: NavigationGuardProps) {
-  const [open, setOpen] = React.useState(false);
-  const [nextLocation, setNextLocation] = React.useState<string | null>(null);
-  const unblockRef = useRef<any>(null);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [nextLocation, setNextLocation] = useState<any>(null);
   const navigate = useNavigate();
-  // For react-router v6 navigation blocking
   // @ts-ignore
-  const navigator = React.useContext(UNSAFE_NavigationContext)?.navigator;
+  const { navigator } = useContext(NavigationContext);
+  const shouldBlockRef = useRef(when);
 
   useEffect(() => {
-    if (!when) {
-      if (unblockRef.current) {
-        unblockRef.current();
-        unblockRef.current = null;
-      }
-      return;
-    }
+    shouldBlockRef.current = when;
+  }, [when]);
+
+  useEffect(() => {
     if (!navigator || !navigator.block) return;
-    unblockRef.current = navigator.block((tx: any) => {
-      setNextLocation(tx.location.pathname + tx.location.search);
-      setOpen(true);
-      return false;
-    });
-    return () => {
-      if (unblockRef.current) {
-        unblockRef.current();
-        unblockRef.current = null;
+
+    const unblock = navigator.block((tx: any) => {
+      if (shouldBlockRef.current) {
+        setNextLocation(tx);
+        setShowPrompt(true);
+        return false; // Block navigation
       }
+      return true; // Allow navigation
+    });
+
+    return () => {
+      unblock();
     };
-  }, [when, navigator]);
+  }, [navigator]);
 
   // Browser tab close/refresh
   useEffect(() => {
@@ -53,41 +58,39 @@ export function NavigationGuard({ when, onSave, onDiscard }: NavigationGuardProp
   }, [when]);
 
   const handleStay = () => {
-    setOpen(false);
+    setShowPrompt(false);
     setNextLocation(null);
   };
 
   const handleDiscard = () => {
-    setOpen(false);
-    setNextLocation(null);
     onDiscard();
     if (nextLocation) {
-      navigate(nextLocation, { replace: true });
+      nextLocation.retry();
     }
+    setShowPrompt(false);
   };
 
   const handleSave = () => {
-    setOpen(false);
-    setNextLocation(null);
     onSave();
     if (nextLocation) {
-      navigate(nextLocation, { replace: true });
+      nextLocation.retry();
     }
+    setShowPrompt(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={showPrompt} onOpenChange={setShowPrompt}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Unsaved changes</DialogTitle>
+          <DialogDescription className="pt-2">
+            You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost if you don't save them.
+          </DialogDescription>
         </DialogHeader>
-        <div className="py-2 text-base text-gray-700">
-          You have unsaved changes. Are you sure you want to leave this page?
-        </div>
         <DialogFooter>
           <Button variant="outline" onClick={handleStay}>Stay</Button>
-          <Button variant="outline" onClick={handleDiscard}>Discard</Button>
-          <Button onClick={handleSave}>Save &amp; Leave</Button>
+          <Button variant="outline" onClick={handleDiscard}>Discard & Leave</Button>
+          <Button onClick={handleSave}>Save & Leave</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

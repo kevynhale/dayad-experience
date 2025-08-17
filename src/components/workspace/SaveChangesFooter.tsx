@@ -9,7 +9,7 @@ type SaveChangesFooterProps = {
 export function SaveChangesFooter({ onSave, onDiscard }: SaveChangesFooterProps) {
   return (
     <div
-      className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700"
+      className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 animate-in slide-in-from-bottom-8 duration-300"
       style={{
         zIndex: 110,
       }}
