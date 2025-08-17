@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -14,14 +14,32 @@ import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Link } from 'react-router-dom';
 import { showSuccess, showError } from '@/utils/toast';
-import { useDataCustomization, ALL_ROLES, ALL_RESOURCES } from '@/context/DataCustomizationContext';
+import { useDataCustomization, ALL_ROLES, ALL_RESOURCES, CustomizationConfig } from '@/context/DataCustomizationContext';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { DataEnginesStep } from './DataEnginesStep';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+
+const SAVED_CONFIGS_KEY = 'gotoDemoSavedConfigs';
+const ENGINE_STATES_KEY = 'demoEngineStates';
+
+const ENGINES_CONFIG = [
+  { key: 'inbox', defaultInterval: 5000 },
+  { key: 'calls', defaultInterval: 15000 },
+  { key: 'user_status', defaultInterval: 2000 },
+];
+
+type SavedConfig = {
+  name: string;
+  config: CustomizationConfig;
+  engineStates: Record<string, { enabled: boolean; interval: number }>;
+};
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
 
-export function DataCustomizationStep() {
-  const { data, switchRegion, switchIndustry, currentRegion } = useAccount();
+export const DataCustomizationStep = forwardRef<{ handleSave: () => void; handleDiscard: () => void }, { onDirtyChange: (isDirty: boolean) => void }>(({ onDirtyChange }, ref) => {
+  const { data, switchRegion, switchIndustry, currentRegion, resetAccountDataWithConfig } = useAccount();
   const { currentUser, switchUser } = useUser();
   const { draftConfig, setDraftConfig } = useDataCustomization();
 
@@ -30,6 +48,53 @@ export function DataCustomizationStep() {
   const [regionOpen, setRegionOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [region, setRegion] = useState(currentRegion);
+
+  const [savedConfigs, setSavedConfigs] = useState<SavedConfig[]>([]);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [newConfigName, setNewConfigName] = useState('');
+
+  const [engineStates, setEngineStates] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ENGINE_STATES_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (error) { console.error(error); }
+    const initialState: Record<string, { enabled: boolean; interval: number }> = {};
+    ENGINES_CONFIG.forEach(engine => {
+      initialState[engine.key] = { enabled: true, interval: engine.defaultInterval };
+    });
+    return initialState;
+  });
+
+  const [initialState, setInitialState] = useState({
+    config: draftConfig,
+    engines: engineStates,
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SAVED_CONFIGS_KEY);
+      if (saved) setSavedConfigs(JSON.parse(saved));
+    } catch (error) { console.error(error); }
+  }, []);
+
+  useEffect(() => {
+    const isConfigDirty = JSON.stringify(draftConfig) !== JSON.stringify(initialState.config);
+    const areEnginesDirty = JSON.stringify(engineStates) !== JSON.stringify(initialState.engines);
+    onDirtyChange(isConfigDirty || areEnginesDirty);
+  }, [draftConfig, engineStates, initialState, onDirtyChange]);
+
+  useImperativeHandle(ref, () => ({
+    handleSave() {
+      resetAccountDataWithConfig(draftConfig);
+      localStorage.setItem(ENGINE_STATES_KEY, JSON.stringify(engineStates));
+      window.dispatchEvent(new StorageEvent('storage', { key: ENGINE_STATES_KEY, newValue: JSON.stringify(engineStates) }));
+      setInitialState({ config: draftConfig, engines: engineStates });
+    },
+    handleDiscard() {
+      setDraftConfig(initialState.config);
+      setEngineStates(initialState.engines);
+    }
+  }));
 
   const users = data.users || [];
 
@@ -81,74 +146,62 @@ export function DataCustomizationStep() {
     });
   };
 
-  const selectedResourcesCount = Object.values(draftConfig.resourceConfig).filter(r => r.enabled).length;
+  const handleEngineStateChange = (key: string, value: { enabled: boolean; interval: number }) => {
+    setEngineStates(prev => ({ ...prev, [key]: value }));
+  };
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const handleSaveConfig = () => {
+    if (!newConfigName.trim()) return;
+    const newConfig: SavedConfig = {
+      name: newConfigName.trim(),
+      config: draftConfig,
+      engineStates: engineStates,
+    };
+    const updatedConfigs = [...savedConfigs, newConfig];
+    setSavedConfigs(updatedConfigs);
+    localStorage.setItem(SAVED_CONFIGS_KEY, JSON.stringify(updatedConfigs));
+    setIsSaveModalOpen(false);
+    setNewConfigName('');
+    showSuccess(`Configuration "${newConfig.name}" saved!`);
+  };
 
-  const getCurrentConfig = () => ({
-    userId: currentUser?.id || null,
-    region: currentRegion,
-    industry: data.industry,
-    ...draftConfig,
-  });
-
-  const applyConfig = (config: any) => {
-    try {
-      if (config.userId) switchUser(config.userId);
-      const regionData = REGIONS.find(r => r.value === config.region);
-      if (regionData) switchRegion(regionData.value, regionData.lang, regionData.fakerLocale);
-      if (config.industry) switchIndustry(config.industry);
-      
-      setDraftConfig(prev => ({
-        ...prev,
-        licenseName: config.licenseName || prev.licenseName,
-        addons: config.addons || prev.addons,
-        resourceConfig: config.resourceConfig || prev.resourceConfig,
-        selectedRoles: config.selectedRoles || prev.selectedRoles,
-      }));
-
-      showSuccess("Configuration loaded successfully!");
-    } catch (error) {
-      showError("Failed to apply configuration. The file might be invalid.");
-      console.error("Error applying config:", error);
+  const handleLoadConfig = (configName: string) => {
+    const savedConfig = savedConfigs.find(c => c.name === configName);
+    if (savedConfig) {
+      setDraftConfig(savedConfig.config);
+      setEngineStates(savedConfig.engineStates);
+      showSuccess(`Configuration "${savedConfig.name}" loaded.`);
     }
   };
 
-  const handleDownload = () => {
-    const config = getCurrentConfig();
-    const json = JSON.stringify(config, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'goto_demo_config.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const content = e.target?.result;
-        if (typeof content === 'string') {
-          const newConfig = JSON.parse(content);
-          applyConfig(newConfig);
-        }
-      } catch (error) {
-        showError("Failed to read or parse the configuration file.");
-      }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
-  };
+  const selectedResourcesCount = Object.values(draftConfig.resourceConfig).filter(r => r.enabled).length;
 
   return (
     <div className="p-8 space-y-10">
+      <section>
+        <h2 className="text-xl font-semibold mb-2">Configuration Management</h2>
+        <p className="text-gray-600 mb-6">
+          Save your current setup or load a previously saved configuration to quickly switch between different demo scenarios.
+        </p>
+        <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
+          <div>
+            <h3 className="font-medium">Load Configuration</h3>
+            <p className="text-sm text-gray-500">Select a saved configuration to apply it.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Select onValueChange={handleLoadConfig}>
+              <SelectTrigger className="w-[220px]">
+                <SelectValue placeholder="Select a configuration" />
+              </SelectTrigger>
+              <SelectContent>
+                {savedConfigs.map(c => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Button onClick={() => setIsSaveModalOpen(true)}>Save Current</Button>
+          </div>
+        </div>
+      </section>
+
       <section>
         <h2 className="text-xl font-semibold mb-2">Data Customization</h2>
         <p className="text-gray-600 mb-6">
@@ -456,26 +509,34 @@ export function DataCustomizationStep() {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold mb-3">Global Actions</h2>
-        <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between">
-          <div>
-            <h3 className="font-medium">Configuration Management</h3>
-            <p className="text-sm text-gray-500">Save or load your demo data configuration.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={handleDownload}>Download Config</Button>
-            <Button variant="outline" onClick={() => fileInputRef.current?.click()}>Upload Config</Button>
-            <input type="file" ref={fileInputRef} onChange={handleUpload} accept=".json" className="hidden" />
-          </div>
-        </div>
-        <div className="p-4 border border-gray-200 rounded-lg flex items-center justify-between mt-4">
-          <div>
-            <h3 className="font-medium">Reset All Data</h3>
-            <p className="text-sm text-gray-500">Reloads the application and generates a fresh set of demo data for the current account.</p>
-          </div>
-          <Button variant="destructive" onClick={() => resetAccountDataWithConfig(draftConfig)}>Reset Data</Button>
-        </div>
+        <Accordion type="single" collapsible>
+          <AccordionItem value="data-engines">
+            <AccordionTrigger className="text-xl font-semibold">Data Simulation Engines</AccordionTrigger>
+            <AccordionContent>
+              <p className="text-gray-600 mb-6">
+                Enable or disable real-time data simulation engines. These engines create dynamic, realistic activity in the application.
+              </p>
+              <DataEnginesStep engineStates={engineStates} onStateChange={handleEngineStateChange} />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </section>
+
+      <Dialog open={isSaveModalOpen} onOpenChange={setIsSaveModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save Configuration</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <Label htmlFor="config-name">Configuration Name</Label>
+            <Input id="config-name" value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSaveModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveConfig}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
-}
+});

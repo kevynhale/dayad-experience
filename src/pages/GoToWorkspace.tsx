@@ -5,10 +5,8 @@ import { Button } from '@/components/ui/button';
 import { GoToGLogoIcon } from '@/components/icons/GoToGLogoIcon';
 import { AiSetupStep } from '@/components/workspace/AiSetupStep';
 import { DataCustomizationStep } from '@/components/workspace/DataCustomizationStep';
-import { DataEnginesStep } from '@/components/workspace/DataEnginesStep';
 import { PrototypeReplayStep } from '@/components/workspace/PrototypeReplayStep';
-import { useDataCustomization, initialCustomizationConfig } from '@/context/DataCustomizationContext';
-import { useAccount } from '@/context/AccountContext';
+import { useDataCustomization } from '@/context/DataCustomizationContext';
 import { showSuccess } from '@/utils/toast';
 import CreatePrototypeWizard from './CreatePrototypeWizard';
 import LicenseDetail from './LicenseDetail';
@@ -18,7 +16,6 @@ import Prototypes from './Prototypes';
 
 const STEPS = [
   { id: 'data', title: 'Data Customization' },
-  { id: 'engines', title: 'Data Engines' },
   { id: 'replay', title: 'Prototype & Replay' },
   { id: 'ai', title: 'AI Setup' },
 ];
@@ -33,29 +30,22 @@ export const REGIONS = [
 function WorkspaceMain() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
-  const [engineSettingsDirty, setEngineSettingsDirty] = useState(false);
-  const dataEnginesStepRef = useRef<{ handleSave: () => void }>(null);
-  const { draftConfig, setDraftConfig } = useDataCustomization();
-  const { resetAccountDataWithConfig } = useAccount();
-
-  const [initialConfig, setInitialConfig] = useState(draftConfig);
-
-  const isDirty = useMemo(() => {
-    return JSON.stringify(draftConfig) !== JSON.stringify(initialConfig) || engineSettingsDirty;
-  }, [draftConfig, initialConfig, engineSettingsDirty]);
-
+  const [isDirty, setIsDirty] = useState(false);
+  const dataCustomizationStepRef = useRef<{ handleSave: () => void; handleDiscard: () => void }>(null);
+  
   const handleSave = () => {
-    if (STEPS[currentStep].id === 'engines' && dataEnginesStepRef.current) {
-      dataEnginesStepRef.current.handleSave();
+    if (STEPS[currentStep].id === 'data' && dataCustomizationStepRef.current) {
+      dataCustomizationStepRef.current.handleSave();
     }
-    resetAccountDataWithConfig(draftConfig);
-    setInitialConfig(draftConfig);
+    setIsDirty(false);
     showSuccess("Settings saved and data regenerated!");
   };
 
   const handleDiscard = () => {
-    setDraftConfig(initialConfig);
-    setEngineSettingsDirty(false);
+    if (STEPS[currentStep].id === 'data' && dataCustomizationStepRef.current) {
+      dataCustomizationStepRef.current.handleDiscard();
+    }
+    setIsDirty(false);
   };
 
   const renderStepContent = () => {
@@ -63,9 +53,7 @@ function WorkspaceMain() {
       case 'ai':
         return <AiSetupStep />;
       case 'data':
-        return <DataCustomizationStep />;
-      case 'engines':
-        return <DataEnginesStep ref={dataEnginesStepRef} onDirtyChange={setEngineSettingsDirty} />;
+        return <DataCustomizationStep ref={dataCustomizationStepRef} onDirtyChange={setIsDirty} />;
       case 'replay':
         return <PrototypeReplayStep />;
       default:
