@@ -22,7 +22,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-   T[];
+  data: T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
