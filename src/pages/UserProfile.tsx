@@ -3,9 +3,9 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Info, Folder, Laptop2, ChevronLeft, ChevronRight, ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Pencil, MoreVertical, Users, Plus, ChevronDown, ChevronUp, Server, Folder as FolderIcon, Search } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarWithPresence } from "@/components/AvatarWithPresence";
 import { useAccount } from "@/context/AccountContext";
-import { INITIAL_USER_GROUPS } from "@/data/initialModel";
+import { INITIAL_USER_GROUPS, INITIAL_USERS, UserGroup } from "@/data/initialModel";
 
 const STATUS_STYLES: Record<string, { bg: string }> = {
   "Active": { bg: "#eaf4ef" },
@@ -604,20 +604,12 @@ function UserProfile() {
       </div>
       {/* Header */}
       <div className="flex items-center gap-6 px-8 pt-2 pb-4">
-        <Avatar className="w-16 h-16" presence={user.presence}>
-          {user.avatar ? (
-            <AvatarImage src={user.avatar} alt={user.name} />
-          ) : (
-            <AvatarFallback>
-              {user.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </AvatarFallback>
-          )}
-        </Avatar>
+        <AvatarWithPresence
+          src={user.avatar}
+          fallback={getInitials(user.name)}
+          presence={user.presence}
+          className="w-16 h-16"
+        />
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-black flex items-center">
