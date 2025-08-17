@@ -113,15 +113,12 @@ export default function IntegrationsAndApis() {
 
   // Load connection state for all integrations
   useEffect(() => {
-    if (activeTab === 'integrations' || activeTab === 'apis') {
+    if (activeTab === 'integrations') {
       getAllIntegrationConnections().then(setIntegrationConnections);
     }
   }, [activeTab, connectingId]);
 
-  // For APIs tab, combine APIs and integrations
-  const apisAndIntegrations = [...WORKSPACE_APIS, ...WORKSPACE_INTEGRATIONS];
-
-  const data = activeTab === 'integrations' ? WORKSPACE_INTEGRATIONS : apisAndIntegrations;
+  const data = activeTab === 'integrations' ? WORKSPACE_INTEGRATIONS : WORKSPACE_APIS;
   const columns = [
     { accessorKey: 'name', header: 'Name' },
     { accessorKey: 'status', header: 'Status' },
@@ -155,16 +152,11 @@ export default function IntegrationsAndApis() {
             if (activeTab === 'integrations') {
               navigate(`/goto-workspace/admin/integrations/${row.id}`);
             } else {
-              // For APIs tab, route to API or integration detail
-              if (WORKSPACE_APIS.find(a => a.id === row.id)) {
-                navigate(`/goto-workspace/admin/apis/${row.id}`);
-              } else {
-                navigate(`/goto-workspace/admin/integrations/${row.id}`);
-              }
+              navigate(`/goto-workspace/admin/apis/${row.id}`);
             }
           }}
           renderCard={(item: any) =>
-            (activeTab === 'integrations' || WORKSPACE_INTEGRATIONS.find(i => i.id === item.id))
+            activeTab === 'integrations'
               ? IntegrationCard(
                   item,
                   integrationConnections[item.id],
