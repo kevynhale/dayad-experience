@@ -250,7 +250,7 @@ export function SharedTable<T extends { id: string }>({
     });
   }, [filteredData, sortConfig]);
 
-  const totalRows = typeof total === "number" ? total : sortedData.length;
+  const totalRows = total ?? sortedData.length;
   const pageCount = Math.ceil(totalRows / internalPageSize);
   const pagedData = sortedData.slice((internalPage - 1) * internalPageSize, internalPage * internalPageSize);
 
@@ -258,21 +258,23 @@ export function SharedTable<T extends { id: string }>({
   const someSelected = pagedData.some(row => selected.includes(row.id)) && !allSelected;
 
   function handleSelectAll() {
-    if (allSelected || someSelected) {
-      setSelected(selected.filter(id => !pagedData.some(row => row.id === id)));
+    if (allSelected) {
+      setSelected(prev => prev.filter(id => !pagedData.some(row => row.id === id)));
     } else {
-      setSelected([...selected, ...pagedData.filter(row => !selected.includes(row.id)).map(row => row.id)]);
+      setSelected(prev => [...new Set([...prev, ...pagedData.map(row => row.id)])]);
     }
   }
 
   function toggleSelect(id: string) {
-    setSelected(selected.includes(id) ? selected.filter(i => i !== id) : [...selected, id]);
+    setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
   }
 
   const selectedRows = useMemo(() => data.filter(row => selected.includes(row.id)), [data, selected]);
 
   useEffect(() => {
-    if (onSelectionChange) onSelectionChange(selectedRows);
+    if (onSelectionChange) {
+      onSelectionChange(selectedRows);
+    }
   }, [selected, selectedRows, onSelectionChange]);
 
   const viewModes = kanbanConfig ? ['list', 'kanban'] : (renderCard ? ['list', 'card'] : ['list']);
