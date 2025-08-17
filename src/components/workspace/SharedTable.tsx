@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
-function getUniqueValues<T>( T[], key: keyof T): string[] {
+function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
@@ -35,7 +35,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-   T[];
+  data: T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -565,6 +565,7 @@ export function SharedTable<T extends { id: string }>({
         {selected.length > 0 ? selectionBar : defaultBar}
         {renderFilterPanel()}
       </div>
+      <div className="pb-4" /> {/* Add padding below search/filter row */}
       <div className="flex-1 overflow-y-auto">
         {view === 'card' && renderCard ? renderCards() : renderTable()}
       </div>
