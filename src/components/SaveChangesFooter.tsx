@@ -8,22 +8,33 @@ type SaveChangesFooterProps = {
 
 export function SaveChangesFooter({ onSave, onDiscard }: SaveChangesFooterProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 z-[100] shadow-lg">
-      <div className="p-4 max-w-7xl mx-auto flex justify-end items-center gap-2 px-8">
-        <Button 
-          variant="outline" 
-          onClick={onDiscard}
-          className="text-blue-700 border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/50 dark:hover:text-blue-300"
-        >
-          Discard
-        </Button>
-        <Button 
-          onClick={onSave}
-          className="bg-black text-white hover:bg-gray-800 dark:bg-blue-600 dark:hover:bg-blue-700"
-        >
-          Save
-        </Button>
-      </div>
+    <div
+      className="fixed z-[100] shadow-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl"
+      style={{
+        bottom: 32,
+        right: 32,
+        maxWidth: 420,
+        minWidth: 320,
+        padding: '1rem 2rem',
+        display: 'flex',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: '0.75rem',
+      }}
+    >
+      <Button
+        variant="outline"
+        onClick={onDiscard}
+        className="text-blue-700 border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/50 dark:hover:text-blue-300"
+      >
+        Discard
+      </Button>
+      <Button
+        onClick={onSave}
+        className="bg-black text-white hover:bg-gray-800 dark:bg-blue-600 dark:hover:bg-blue-700"
+      >
+        Save
+      </Button>
     </div>
   );
 }
