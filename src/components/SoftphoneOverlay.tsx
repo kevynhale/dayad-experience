@@ -8,6 +8,8 @@ import { useUser } from "@/context/UserContext";
 import { AttendantConsole } from "./AttendantConsole";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -40,34 +42,64 @@ const CALLING_FROM_NUMBERS = [
 
 const GOTO_GREEN = "#1b8756";
 
-const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
-  <div className="p-6 flex flex-col h-full">
-    <h2 className="text-xl font-bold mb-4">Audio</h2>
-    <div className="space-y-4 flex-1">
-      <div>
-        <label className="text-sm font-medium text-gray-700">Microphone</label>
-        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
-          <option>Default - MacBook Pro Microphone</option>
-        </select>
-      </div>
-      <div>
-        <label className="text-sm font-medium text-gray-700">Speaker</label>
-        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
-          <option>Default - MacBook Pro Speakers</option>
-        </select>
-      </div>
-      <div>
-        <label className="text-sm font-medium text-gray-700">Ringer</label>
-        <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
-          <option>Default - MacBook Pro Speakers</option>
-        </select>
-      </div>
-    </div>
-    <div className="flex justify-start">
-      <button onClick={onBack} className="mt-6 text-sm font-medium hover:underline">Back</button>
-    </div>
-  </div>
-);
+const AudioSettingsView = ({ onBack }: { onBack: () => void }) => {
+    const { currentUser } = useUser();
+    const hasAttendantConsole = currentUser?.capabilities.includes('Attendant Console');
+
+    return (
+        <div className="p-6 flex flex-col h-full">
+            <div className="flex-shrink-0">
+                <h2 className="text-xl font-bold mb-4">Audio</h2>
+            </div>
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+                <div>
+                    <label className="text-sm font-medium text-gray-700">Microphone</label>
+                    <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+                        <option>Default - MacBook Pro Microphone</option>
+                    </select>
+                </div>
+                <div>
+                    <label className="text-sm font-medium text-gray-700">Speaker</label>
+                    <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+                        <option>Default - MacBook Pro Speakers</option>
+                    </select>
+                </div>
+                <div>
+                    <label className="text-sm font-medium text-gray-700">Ringer</label>
+                    <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+                        <option>Default - MacBook Pro Speakers</option>
+                    </select>
+                </div>
+                {hasAttendantConsole && (
+                    <div className="mt-8 pt-6 border-t">
+                        <h3 className="text-lg font-bold mb-4">Attendant console</h3>
+                        <div className="space-y-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <label className="font-medium">Drag and drop</label>
+                                    <p className="text-sm text-gray-500">Transfer, park, or pick up calls using drag and drop.</p>
+                                </div>
+                                <Switch defaultChecked />
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium">Transfer type</label>
+                                <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">
+                                    <option>Direct transfer</option>
+                                    <option>Warm transfer</option>
+                                    <option>Send to voicemail</option>
+                                </select>
+                                <p className="text-xs text-gray-500 mt-1">Select a transfer type for drag and drop</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+            <div className="flex justify-start flex-shrink-0 pt-4">
+                <button onClick={onBack} className="text-sm font-medium hover:underline">Back</button>
+            </div>
+        </div>
+    );
+};
 
 const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole, isConsoleOpen, onConsoleClose }: { onAudioSettings: () => void; onWindowOptions: () => void; hasAttendantConsole?: boolean; isConsoleOpen: boolean; onConsoleClose: () => void; }) => (
   <div className="flex items-center justify-end p-1 bg-white h-8 border-b border-gray-200">
@@ -175,7 +207,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         </div>
       )}
 
-      <div className="mb-4 text-sm text-gray-700 font-medium flex items-center gap-2">
+      <div className="mb-4 text-sm text-gray-700 font-medium flex items-center justify-center gap-2">
         <span>Calling from</span>
         <Popover>
           <PopoverTrigger asChild>
@@ -206,7 +238,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
         {DIALPAD.map((row, i) => (
           <div key={i} className="flex w-full justify-center mb-1">
             {row.map((btn) => (
-              <button key={btn.main} className="flex flex-col items-center justify-center w-16 h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
+              <button key={btn.main} className="flex flex-col items-center justify-center w-[68px] h-12 rounded text-black font-bold text-2xl hover:bg-gray-100 transition" onClick={() => { setInput(prev => prev + btn.main); setIsSearchOpen(false); }}>
                 <span>{btn.main}</span>
                 {btn.sub && <span className="text-xs font-normal text-gray-500 -mt-1">{btn.sub}</span>}
               </button>
@@ -397,7 +429,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
         height: '640px',
         top: position.y,
         left: position.x,
-        width: isConsoleOpen ? '1200px' : '24rem',
+        width: isConsoleOpen ? '1200px' : '360px',
         maxWidth: '1200px',
       }}
     >
@@ -421,7 +453,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
               <AttendantConsole />
             </div>
           )}
-          <div className="w-96 flex flex-col bg-white flex-shrink-0">
+          <div className="w-[360px] flex flex-col bg-white flex-shrink-0">
             <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => setIsConsoleOpen(true)} hasAttendantConsole={hasAttendantConsole} isConsoleOpen={isConsoleOpen} onConsoleClose={() => setIsConsoleOpen(false)} />
             <div className="h-[calc(100%-2rem)]">
               {renderContent()}
