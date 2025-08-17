@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { IncomingCallIcon } from "./icons/calls/IncomingCallIcon";
 import { OutgoingCallIcon } from "./icons/calls/OutgoingCallIcon";
 import { MissedCallIcon } from "./icons/calls/MissedCallIcon";
-import { useCallHistory, Call } from "@/context/CallHistoryContext";
+import { useCallHistory, Call } from "@/hooks/useCallHistory";
 import { useCall } from "@/hooks/useCall";
 import { Phone } from "lucide-react";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
