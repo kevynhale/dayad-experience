@@ -37,6 +37,7 @@ export function RecordingControlModal() {
   const animationFrameId = useRef<number>();
   const audioContextRef = useRef<AudioContext | null>(null);
 
+  // Manual audio test: only run when user presses the button
   const runAudioTest = useCallback(() => {
     if (!streamRef.current || isTestingAudio) return;
     setIsTestingAudio(true);
@@ -108,11 +109,8 @@ export function RecordingControlModal() {
     }
   }, [recordingState, audioEnabled, selectedDevice]);
 
-  useEffect(() => {
-    if (permissionGranted) {
-      runAudioTest();
-    }
-  }, [permissionGranted, runAudioTest, selectedDevice]);
+  // Remove automatic test on permission granted
+  // Only run test when user presses the button
 
   useEffect(() => {
     if (recordingState === 'countdown') {
@@ -188,9 +186,17 @@ export function RecordingControlModal() {
                         </Select>
                       </div>
                       <div className="flex items-center justify-center p-2 bg-gray-50 rounded-md">
-                        {isTestingAudio ? <><Mic className="w-4 h-4 mr-2 animate-pulse text-blue-600" />Listening...</> : 
-                         testResult === 'success' ? <><CheckCircle className="w-4 h-4 mr-2 text-green-600" />Test Successful!</> : 
-                         <><Volume2 className="w-4 h-4 mr-2" />Waiting for audio...</>}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                          onClick={runAudioTest}
+                          disabled={isTestingAudio}
+                        >
+                          {isTestingAudio ? <><Mic className="w-4 h-4 mr-2 animate-pulse text-blue-600" />Listening...</> : 
+                           testResult === 'success' ? <><CheckCircle className="w-4 h-4 mr-2 text-green-600" />Test Successful!</> : 
+                           <><Volume2 className="w-4 h-4 mr-2" />Test Audio</>}
+                        </Button>
                       </div>
                       {testResult === 'no_signal' && <p className="text-xs text-red-600 text-center">No audio detected. Please check your microphone.</p>}
                     </>
