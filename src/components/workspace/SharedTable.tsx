@@ -2,10 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertical, List, LayoutGrid, Filter, X, Check } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 function getUniqueValues<T>(data: T[], key: keyof T): string[] {
@@ -210,6 +210,24 @@ export function SharedTable<T extends { id: string }>({
             )
           ))}
           <div className="h-6 w-px bg-gray-200 mx-2" />
+          {renderCard && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8"
+                  aria-label={view === 'card' ? "Switch to list view" : "Switch to card view"}
+                  onClick={() => setView(view === 'card' ? 'list' : 'card')}
+                >
+                  {view === 'card' ? <List className="w-5 h-5" /> : <LayoutGrid className="w-5 h-5" />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {view === 'card' ? "List view" : "Card view"}
+              </TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -264,6 +282,24 @@ export function SharedTable<T extends { id: string }>({
       <div className="flex-1" />
       <div className="flex items-center gap-2 flex-shrink-0">
         <TooltipProvider>
+          {renderCard && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8"
+                  aria-label={view === 'card' ? "Switch to list view" : "Switch to card view"}
+                  onClick={() => setView(view === 'card' ? 'list' : 'card')}
+                >
+                  {view === 'card' ? <List className="w-5 h-5" /> : <LayoutGrid className="w-5 h-5" />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {view === 'card' ? "List view" : "Card view"}
+              </TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -484,29 +520,6 @@ export function SharedTable<T extends { id: string }>({
     );
   }
 
-  // --- View switcher ---
-  function renderViewSwitcher() {
-    if (!renderCard) return null;
-    return (
-      <div className="flex items-center gap-2 mb-4">
-        <Button
-          variant={view === 'list' ? 'secondary' : 'ghost'}
-          size="icon"
-          onClick={() => setView('list')}
-        >
-          <List className="w-5 h-5" />
-        </Button>
-        <Button
-          variant={view === 'card' ? 'secondary' : 'ghost'}
-          size="icon"
-          onClick={() => setView('card')}
-        >
-          <LayoutGrid className="w-5 h-5" />
-        </Button>
-      </div>
-    );
-  }
-
   // --- Pagination ---
   function renderPagination() {
     return (
@@ -542,8 +555,6 @@ export function SharedTable<T extends { id: string }>({
       {selected.length > 0 ? selectionBar : defaultBar}
       {/* Slide-down filter panel */}
       {renderFilterPanel()}
-      {/* View switcher */}
-      {renderViewSwitcher()}
       {/* Table or cards */}
       <div className="flex-1 overflow-y-auto">
         {view === 'card' && renderCard ? renderCards() : renderTable()}
