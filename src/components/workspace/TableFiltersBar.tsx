@@ -1,4 +1,3 @@
-5 options.">
 import React, { useState } from 'react';
 import { Plus, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
