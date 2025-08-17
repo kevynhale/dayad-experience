@@ -48,11 +48,11 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => {
 
     return (
         <div className="p-6 flex flex-col h-full">
-            <div className="flex items-center flex-shrink-0">
+            <div className="flex items-center mb-4 flex-shrink-0">
                 <button onClick={onBack} className="mr-2 p-1"><ArrowLeft className="w-5 h-5" /></button>
                 <h2 className="text-xl font-bold">Audio</h2>
             </div>
-            <div className="flex-1 overflow-y-auto pr-2 space-y-4 mt-4">
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
                 <div>
                     <label className="text-sm font-medium text-gray-700">Microphone</label>
                     <select className="w-full border border-gray-300 rounded px-3 py-2 mt-1">

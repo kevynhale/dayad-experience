@@ -26,7 +26,7 @@ const PARKING_SPOTS = [
 const GOTO_GREEN = "#1b8756";
 
 const filterButtonBaseStyle: React.CSSProperties = {
-    fontFamily: 'Arial',
+    fontFamily: 'Arial, sans-serif',
     fontSize: '13.3333px',
     fontWeight: 400,
 };
@@ -45,7 +45,7 @@ const ContactActions = ({ contact }: { contact: any }) => {
                         <MoreVertical className="w-4 h-4" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-60 p-2">
+                <PopoverContent className="w-60 p-2 z-[110]">
                     <div className="font-semibold px-2 py-1">{contact.name}</div>
                     <div className="border-t my-1" />
                     <button className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-gray-100 text-sm">
@@ -65,12 +65,12 @@ const ContactActions = ({ contact }: { contact: any }) => {
 };
 
 const DirectoryPanel = () => {
-    const [activeFilters, setActiveFilters] = useState<string[]>(['Contacts', 'Parking spots']);
+    const [activeFilters, setActiveFilters] = useState<string[]>(['Contacts', 'Parking spots', 'Favorites']);
     const { data } = useAccount();
     const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
     const [tempFilters, setTempFilters] = useState({
         contactType: ['Shared'],
-        groups: ['Dial plans']
+        groups: ['Dial plans', 'Favorites']
     });
 
     const handleApplyFilters = (newFilters: { contactType: string[], groups: string[] }) => {
@@ -101,7 +101,7 @@ const DirectoryPanel = () => {
                     <PopoverTrigger asChild>
                         <button className="p-1 hover:bg-gray-100 rounded ml-auto"><Pencil className="w-4 h-4" /></button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-80 p-4">
+                    <PopoverContent className="w-80 p-4 z-[110]">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <h4 className="font-semibold mb-2">Contact type</h4>
@@ -160,13 +160,14 @@ const DirectoryPanel = () => {
 
 const CurrentCallsPanel = () => {
     const [callsTab, setCallsTab] = useState('all');
-    const { parkedCall } = useCall();
+    const { parkedCall, callState, contact, timer } = useCall();
+    const activeCall = callState === 'active' || callState === 'connecting' ? { contact, timer } : null;
 
     return (
         <div className="flex-1 p-4">
             <h2 className="text-lg font-bold mb-2">Current Calls</h2>
             <div className="flex items-center border-b mb-2">
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')}>All ({parkedCall ? 1 : 0})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')}>All ({(parkedCall ? 1 : 0) + (activeCall ? 1 : 0)})</button>
                 <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')}>Parked ({parkedCall ? 1 : 0})</button>
                 <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')}>Ringing (0)</button>
                 <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')}>On hold (0)</button>
@@ -175,8 +176,22 @@ const CurrentCallsPanel = () => {
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input type="text" placeholder="Search phone numbers, contacts, queues, and more" className="w-full pl-8 pr-2 py-1 border rounded-md bg-gray-100" />
             </div>
-            <div className="text-sm font-medium text-gray-500 p-2">My calls (0)</div>
-            <div className="text-center text-gray-400 py-8">You have no ongoing calls</div>
+            <div className="text-sm font-medium text-gray-500 p-2">My calls ({activeCall ? 1 : 0})</div>
+            {activeCall && (
+                <div className="flex items-center justify-between p-2 rounded bg-green-50">
+                    <div className="flex items-center">
+                        <Avatar className="w-8 h-8 mr-2"><AvatarFallback className="bg-gray-300">{getInitials(activeCall.contact?.name || '')}</AvatarFallback></Avatar>
+                        <div>
+                            <div className="font-medium">{activeCall.contact?.name}</div>
+                            <div className="text-xs text-gray-500">{activeCall.contact?.number}</div>
+                        </div>
+                    </div>
+                    <div className="text-sm font-medium text-green-700">Active</div>
+                    <div className="text-sm font-mono">{formatTime(activeCall.timer)}</div>
+                    <button><MoreVertical className="w-4 h-4" /></button>
+                </div>
+            )}
+            {!activeCall && <div className="text-center text-gray-400 py-8">You have no ongoing calls</div>}
             <div className="text-sm font-medium text-gray-500 p-2">Other calls ({parkedCall ? 1 : 0})</div>
             {parkedCall && (
                 <div className="flex items-center justify-between p-2 rounded bg-gray-50">
