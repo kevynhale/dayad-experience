@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { formatTime } from '@/lib/utils';
 import { PresenceIndicator } from './PresenceIndicator';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
