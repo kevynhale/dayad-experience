@@ -406,7 +406,6 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
           <div className="text-xs text-gray-500"></div>
           <div className="flex items-center">
-            {isConsoleOpen && <button onClick={() => setIsConsoleOpen(false)} className="text-sm font-medium px-2">Close attendant console</button>}
           </div>
         </div>
         <div className="flex-1 flex">
