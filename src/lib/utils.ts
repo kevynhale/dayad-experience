@@ -39,3 +39,9 @@ export function formatPhoneNumber(phoneNumber: string): string {
   // For other formats, just return the main number part without extension
   return mainNumber;
 }
+
+export function formatTime(seconds: number) {
+  const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const secs = (seconds % 60).toString().padStart(2, '0');
+  return `${mins}:${secs}`;
+}

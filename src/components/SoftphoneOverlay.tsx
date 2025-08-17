@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { formatTime } from "@/lib/utils";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -19,13 +20,6 @@ function getInitials(name: string) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-}
-
-// Helper to format timer
-function formatTime(seconds: number) {
-  const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
-  const secs = (seconds % 60).toString().padStart(2, '0');
-  return `${mins}:${secs}`;
 }
 
 const DIALPAD = [
@@ -424,7 +418,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
     <div
       className="fixed z-[100] bg-gray-100 rounded-lg shadow-lg border border-gray-200 flex overflow-hidden transition-all duration-300"
       style={{
-        height: '740px',
+        height: '840px',
         top: position.y,
         left: position.x,
         width: isConsoleOpen ? '1200px' : '360px',
