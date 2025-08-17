@@ -158,50 +158,12 @@ export function SharedTable<T extends { id: string }>({
   // Selected rows
   const selectedRows = data.filter(row => selected.includes(row.id));
 
-  // --- Bulk Actions Bar (when rows are selected) ---
-  const bulkActionsBar = (
-    <div className="flex items-center w-full min-h-[40px] mb-2 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 gap-2">
-      {/* Bulk actions */}
-      {selectActions.length > 0 && (
-        <div className="flex items-center gap-2">
-          {selectActions.map(action => (
-            (!action.showIf || action.showIf(selectedRows)) && (
-              <Button
-                key={action.label}
-                size="sm"
-                variant="outline"
-                className="flex items-center gap-1"
-                onClick={() => action.onClick(selectedRows)}
-              >
-                {action.icon}
-                {action.label}
-              </Button>
-            )
-          ))}
-        </div>
-      )}
-      {/* Divider */}
-      <div className="h-6 w-px bg-gray-200 mx-3" />
-      {/* Selected count */}
-      <span className="text-sm text-gray-700 font-medium">
-        {selected.length} selected
-      </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="ml-2"
-        onClick={() => setSelected([])}
-      >
-        Clear
-      </Button>
-    </div>
-  );
-
   // --- Top bar layout ---
   const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
+
   return (
     <div className="flex flex-col h-full">
-      {/* Top bar: search left, controls right */}
+      {/* Top bar: search, bulk actions, divider, selected count, clear, table icons */}
       <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <div className="relative">
@@ -213,8 +175,41 @@ export function SharedTable<T extends { id: string }>({
               onChange={e => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
-          {/* Selected count to the right of search */}
-          {selected.length > 0 && (
+          {selected.length > 0 && selectActions.length > 0 && (
+            <>
+              {/* Bulk actions */}
+              <div className="flex items-center gap-2 ml-4">
+                {selectActions.map(action => (
+                  (!action.showIf || action.showIf(selectedRows)) && (
+                    <Button
+                      key={action.label}
+                      size="sm"
+                      variant="outline"
+                      className="flex items-center gap-1"
+                      onClick={() => action.onClick(selectedRows)}
+                    >
+                      {action.icon}
+                      {action.label}
+                    </Button>
+                  )
+                ))}
+              </div>
+              {/* Divider */}
+              <div className="h-6 w-px bg-gray-200 mx-3" />
+              {/* Selected count */}
+              <span className="text-base text-gray-700 font-medium">{selected.length} selected</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-2"
+                onClick={() => setSelected([])}
+              >
+                Clear
+              </Button>
+            </>
+          )}
+          {/* If not in selection mode, show selected count to right of search */}
+          {selected.length > 0 && selectActions.length === 0 && (
             <span className="ml-4 text-base text-gray-700 font-medium">{selected.length} selected</span>
           )}
         </div>
@@ -356,8 +351,6 @@ export function SharedTable<T extends { id: string }>({
           </div>
         </div>
       )}
-      {/* Bulk actions bar (when rows are selected) */}
-      {selected.length > 0 && selectActions.length > 0 && bulkActionsBar}
       {/* Table or Card View */}
       <div className="flex-1 overflow-y-auto">
         {view === 'list' ? (
