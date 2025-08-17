@@ -93,7 +93,7 @@ const DirectoryPanel = () => {
                 <h2 className="text-lg font-bold">Directory</h2>
                 <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
-            <div className="flex items-center border-b mb-2 flex-wrap pb-2">
+            <div className="flex items-center mb-2 flex-wrap pb-2">
                 {activeFilters.map(filter => (
                     <button key={filter} className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 font-semibold bg-[${GOTO_GREEN}] text-white`} style={filterButtonBaseStyle}>{filter}</button>
                 ))}
@@ -136,7 +136,7 @@ const DirectoryPanel = () => {
                 {sortedContacts.map(contact => (
                     <div 
                         key={contact.id} 
-                        className="flex items-center justify-between p-2 rounded hover:bg-gray-100"
+                        className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-100"
                         onMouseEnter={() => setHoveredContactId(contact.id)}
                         onMouseLeave={() => setHoveredContactId(null)}
                     >
@@ -166,11 +166,11 @@ const CurrentCallsPanel = () => {
     return (
         <div className="flex-1 p-4">
             <h2 className="text-lg font-bold mb-2">Current Calls</h2>
-            <div className="flex items-center border-b mb-2">
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')}>All ({(parkedCall ? 1 : 0) + (activeCall ? 1 : 0)})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')}>Parked ({parkedCall ? 1 : 0})</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 mb-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')}>Ringing (0)</button>
-                <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')}>On hold (0)</button>
+            <div className="flex items-center mb-2">
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'all' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('all')} style={filterButtonBaseStyle}>All ({(parkedCall ? 1 : 0) + (activeCall ? 1 : 0)})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'parked' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('parked')} style={filterButtonBaseStyle}>Parked ({parkedCall ? 1 : 0})</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full mr-2 ${callsTab === 'ringing' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('ringing')} style={filterButtonBaseStyle}>Ringing (0)</button>
+                <button className={`px-3 py-1.5 text-sm rounded-full ${callsTab === 'onhold' ? `bg-[${GOTO_GREEN}] text-white font-semibold` : 'bg-gray-100 text-gray-800'}`} onClick={() => setCallsTab('onhold')} style={filterButtonBaseStyle}>On hold (0)</button>
             </div>
             <div className="relative mb-2">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -178,7 +178,7 @@ const CurrentCallsPanel = () => {
             </div>
             <div className="text-sm font-medium text-gray-500 p-2">My calls ({activeCall ? 1 : 0})</div>
             {activeCall && (
-                <div className="flex items-center justify-between p-2 rounded bg-green-50">
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gray-100">
                     <div className="flex items-center">
                         <Avatar className="w-8 h-8 mr-2"><AvatarFallback className="bg-gray-300">{getInitials(activeCall.contact?.name || '')}</AvatarFallback></Avatar>
                         <div>
@@ -194,7 +194,7 @@ const CurrentCallsPanel = () => {
             {!activeCall && <div className="text-center text-gray-400 py-8">You have no ongoing calls</div>}
             <div className="text-sm font-medium text-gray-500 p-2">Other calls ({parkedCall ? 1 : 0})</div>
             {parkedCall && (
-                <div className="flex items-center justify-between p-2 rounded bg-gray-50">
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gray-100">
                     <div className="flex items-center">
                         <Avatar className="w-8 h-8 mr-2"><AvatarFallback className="bg-gray-300">{getInitials(parkedCall.contact.name)}</AvatarFallback></Avatar>
                         <div>
