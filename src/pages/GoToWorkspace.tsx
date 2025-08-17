@@ -45,7 +45,7 @@ export default function GoToWorkspace() {
         <Route path="home" element={<Home />} />
         <Route path="demos/*" element={<Demos />} />
         <Route path="projects/*" element={<Projects />} />
-        <Route path="research" element={<Research />} />
+        <Route path="research/*" element={<Research />} />
         <Route path="training" element={<Training />} />
         <Route path="admin/*" element={<Admin />} />
       </Route>
