@@ -4,6 +4,7 @@ import { useCall } from "@/hooks/useCall";
 import { useAccount } from "@/context/AccountContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { useUser } from "@/context/UserContext";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -59,17 +60,25 @@ const AudioSettingsView = ({ onBack }: { onBack: () => void }) => (
         </select>
       </div>
     </div>
-    <button onClick={onBack} className="mt-6 text-sm font-medium">Back</button>
+    <div className="flex justify-start">
+      <button onClick={onBack} className="mt-6 text-sm font-medium hover:underline">Back</button>
+    </div>
   </div>
 );
 
-const Header = ({ onAudioSettings, onWindowOptions }: { onAudioSettings: () => void; onWindowOptions: () => void }) => (
+const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole }: { onAudioSettings: () => void; onWindowOptions: () => void; hasAttendantConsole?: boolean }) => (
   <div className="flex items-center justify-end p-1 bg-white h-8 border-b border-gray-200">
     <Popover>
       <PopoverTrigger asChild>
         <button className="p-1 hover:bg-gray-200 rounded"><PanelLeft className="w-4 h-4" /></button>
       </PopoverTrigger>
-      <PopoverContent className="w-48 p-1 z-[101]">
+      <PopoverContent className="w-56 p-1 z-[110]">
+        {hasAttendantConsole && (
+          <>
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Open attendant console</button>
+            <div className="border-t my-1" />
+          </>
+        )}
         <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
         <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
         <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
@@ -87,6 +96,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
   const [selectedContact, setSelectedContact] = useState<{ name: string, number: string, avatar?: string } | null>(null);
   const { data } = useAccount();
   const [callingFrom, setCallingFrom] = useState(CALLING_FROM_NUMBERS[0].number);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const searchResults = (data.users || []).filter(u => 
     u.name.toLowerCase().includes(input.toLowerCase()) || 
@@ -98,6 +108,15 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
       onDial(selectedContact);
     } else if (input) {
       onDial({ name: input, number: input });
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+    if (e.target.value) {
+      setIsSearchOpen(true);
+    } else {
+      setIsSearchOpen(false);
     }
   };
 
@@ -120,15 +139,16 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
             className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-base focus:outline-none focus:ring-2 focus:ring-blue-200"
             placeholder="Enter a name or number"
             value={input}
-            onChange={e => setInput(e.target.value)}
+            onChange={handleInputChange}
           />
-          {input && searchResults.length > 0 && (
+          {isSearchOpen && searchResults.length > 0 && (
             <div className="absolute top-full -mt-3 w-full bg-white border rounded-b-lg shadow-lg z-10">
               <div className="text-xs text-gray-500 px-3 pt-2">Search results</div>
               {searchResults.map(user => (
                 <button key={user.id} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => {
                   setSelectedContact({ name: user.name, number: user.extension, avatar: user.avatar });
                   setInput("");
+                  setIsSearchOpen(false);
                 }}>
                   <Avatar className="w-8 h-8"><AvatarImage src={user.avatar} /><AvatarFallback className="bg-green-700 text-white">{getInitials(user.name)}</AvatarFallback></Avatar>
                   <div>
@@ -151,7 +171,7 @@ const DialView = ({ onDial }: { onDial: (contact: { name: string, number: string
               <ChevronDown className="w-4 h-4 ml-1" />
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-0 z-[101]">
+          <PopoverContent className="w-64 p-0 z-[110]">
             <div className="p-2 text-sm text-gray-500">Phone number for outgoing calls</div>
             {CALLING_FROM_NUMBERS.map(item => (
               <button key={item.number} className="w-full text-left flex items-center gap-3 p-3 hover:bg-gray-100" onClick={() => setCallingFrom(item.number)}>
@@ -242,11 +262,14 @@ const CallView = ({ onHangup, onBack }: { onHangup: () => void; onBack: () => vo
 
 export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { callState, contact, timer, startCall, endCall } = useCall();
+  const { currentUser } = useUser();
   const [view, setView] = useState<'dial' | 'call' | 'audioSettings'>('dial');
   const [position, setPosition] = useState({ x: window.innerWidth - 400, y: 100 });
   const dragStartPos = useRef({ x: 0, y: 0 });
   const dragStartOffset = useRef({ x: 0, y: 0 });
   const isDragging = useRef(false);
+
+  const hasAttendantConsole = currentUser?.capabilities.includes('Attendant Console');
 
   useEffect(() => {
     if (callState === 'connecting' || callState === 'active') {
@@ -313,17 +336,21 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
       }}
     >
       <div
-        className="flex items-center justify-between p-1 bg-gray-100 border-b cursor-move h-8"
+        className="flex items-center justify-between p-1 bg-gray-100 border-b border-gray-200 cursor-move h-8"
         onMouseDown={handleMouseDown}
       >
-        <div className="w-12"></div>
+        <div className="flex items-center gap-1.5 pl-2">
+          <button onClick={onClose} className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600"></button>
+          <button className="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-500"></button>
+          <button className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600"></button>
+        </div>
         <div className="text-xs text-gray-500"></div>
         <div className="flex items-center">
-          <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded"><X className="w-4 h-4" /></button>
+          {/* This space is intentionally left for balance, as close button is now on the left */}
         </div>
       </div>
       <div className="bg-white flex-1">
-        <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} />
+        <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => {}} hasAttendantConsole={hasAttendantConsole} />
         <div className="h-[calc(100%-2rem)]">
           {renderContent()}
         </div>
