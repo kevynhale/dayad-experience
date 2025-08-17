@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { List, LayoutDashboard, MessageSquare, Paperclip, Radio } from 'lucide-r
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 
 // --- Provided mock data ---
 const BASE_INITIATIVES = [
@@ -179,6 +180,26 @@ const initialKanbanData = () => {
   return [...baseWithStatus, ...aiGenerated];
 };
 
+const columns: ColumnDef<any>[] = [
+  { accessorKey: 'key', header: 'Key', cell: row => <span className="font-bold">{row.key}</span> },
+  { accessorKey: 'summary', header: 'Summary', cell: row => <span>{row.summary}</span> },
+  { accessorKey: 'assigneeName', header: 'Assignee', cell: row => (
+    <span className="flex items-center gap-2">
+      <Avatar className="w-7 h-7">
+        {row.hasCustomUserAvatar && row.avatarUrl ? (
+          <AvatarImage src={row.avatarUrl} />
+        ) : (
+          <AvatarFallback style={{ background: row.autoUserAvatar?.color || "#eee", color: "#fff" }}>
+            {row.autoUserAvatar?.letter || (row.assigneeName?.[0] || "?")}
+          </AvatarFallback>
+        )}
+      </Avatar>
+      {row.assigneeName}
+    </span>
+  )},
+  { accessorKey: 'status', header: 'Status', cell: row => <Badge>{row.status}</Badge> },
+];
+
 const KanbanCard = ({ item, listeners, attributes, isDragging }: { item: any, listeners?: any, attributes?: any, isDragging?: boolean }) => {
   const epicField = item.extraFields.find((f: any) => f.id === "customfield_17230");
   const fixVersionField = item.extraFields.find((f: any) => f.id === "fixVersions");
@@ -269,8 +290,7 @@ const KanbanCard = ({ item, listeners, attributes, isDragging }: { item: any, li
   );
 };
 
-const KanbanColumn = ({ status, items, onCardDrop }: { status: string, items: any[], onCardDrop: (cardId: string, toStatus: string) => void }) => {
-  // Dnd-kit SortableContext for this column
+const KanbanColumn = ({ status, items }: { status: string, items: any[] }) => {
   return (
     <div className="w-80 flex-shrink-0 bg-gray-100 rounded-lg flex flex-col min-h-[120px]">
       <h3 className="font-semibold p-3 border-b text-sm text-gray-500">{status} {items.length > 0 ? `${items.length} OF ${items.length}` : ""}</h3>
@@ -285,7 +305,6 @@ const KanbanColumn = ({ status, items, onCardDrop }: { status: string, items: an
   );
 };
 
-// Sortable wrapper for KanbanCard
 function SortableKanbanCard({ item }: { item: any }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
@@ -303,7 +322,7 @@ function SortableKanbanCard({ item }: { item: any }) {
 }
 
 export default function Initiatives() {
-  const [view, setView] = useState<'kanban' | 'list'>('kanban');
+  const [view, setView] = useState<'list' | 'kanban'>('list');
   const [cards, setCards] = useState(() => initialKanbanData());
 
   // Group cards by status
@@ -361,30 +380,68 @@ export default function Initiatives() {
     }
   }
 
+  // View toggle icon logic
+  const viewIcons = {
+    list: <List className="w-5 h-5" />,
+    kanban: <LayoutDashboard className="w-5 h-5" />,
+  };
+  function handleToggleView() {
+    setView(v => v === 'list' ? 'kanban' : 'list');
+  }
+
+  // Table columns for list view
+  const tableColumns = columns;
+
+  // Table data for list view
+  const tableData = useMemo(() => cards.map(card => ({
+    ...card,
+    status: card.status || 'IN PROGRESS',
+  })), [cards]);
+
+  // Top bar and filter logic from SharedTable
+  // We'll use SharedTable's top bar for both views, but render kanban below for kanban mode
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold">Initiatives</h1>
-        <div>
-          <Button variant={view === 'kanban' ? 'secondary' : 'ghost'} onClick={() => setView('kanban')}><LayoutDashboard className="w-4 h-4 mr-2" />Kanban</Button>
-          <Button variant={view === 'list' ? 'secondary' : 'ghost'} onClick={() => setView('list')}><List className="w-4 h-4 mr-2" />List</Button>
-        </div>
+        <Button variant="ghost" onClick={handleToggleView} aria-label="Toggle view">
+          {viewIcons[view]}
+        </Button>
       </div>
-      {view === 'kanban' ? (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <div className="flex gap-4 overflow-x-auto pb-4 flex-1">
-            {STATUS_ORDER.map(status => (
-              <KanbanColumn
-                key={status}
-                status={status}
-                items={grouped[status]}
-                onCardDrop={() => {}}
-              />
-            ))}
-          </div>
-        </DndContext>
+      {view === 'list' ? (
+        <SharedTable
+          data={tableData}
+          columns={tableColumns}
+          filterableColumns={[
+            { key: "status", label: "Status", type: "enum", options: STATUS_ORDER },
+            { key: "assigneeName", label: "Assignee", type: "enum", options: ["Kevyn Hale", "Guillaume Alarie", "Cloelie Roy", "Sandeep Singh", "Ava Smith"] },
+          ]}
+        />
       ) : (
-        <div className="text-gray-500 p-8">List view coming soon.</div>
+        <>
+          {/* Use SharedTable's top bar for search/filter, but render kanban below */}
+          <SharedTable
+            data={tableData}
+            columns={tableColumns}
+            filterableColumns={[
+              { key: "status", label: "Status", type: "enum", options: STATUS_ORDER },
+              { key: "assigneeName", label: "Assignee", type: "enum", options: ["Kevyn Hale", "Guillaume Alarie", "Cloelie Roy", "Sandeep Singh", "Ava Smith"] },
+            ]}
+            // Only render the top bar and filter panel, not the table body
+            renderCard={() => null}
+          />
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <div className="flex gap-4 overflow-x-auto pb-4 flex-1">
+              {STATUS_ORDER.map(status => (
+                <KanbanColumn
+                  key={status}
+                  status={status}
+                  items={grouped[status]}
+                />
+              ))}
+            </div>
+          </DndContext>
+        </>
       )}
     </div>
   );
