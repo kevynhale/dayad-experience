@@ -93,7 +93,7 @@ const DirectoryPanel = () => {
                 <h2 className="text-lg font-bold">Directory</h2>
                 <button className="p-1 hover:bg-gray-100 rounded ml-2"><Maximize className="w-4 h-4" /></button>
             </div>
-            <div className="flex items-center mb-4 flex-wrap">
+            <div className="flex items-center mb-4 flex-wrap pb-2">
                 {FILTERS.map(filter => (
                     <button 
                         key={filter} 
