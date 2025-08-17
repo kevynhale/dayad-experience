@@ -31,10 +31,7 @@ export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
     // eslint-disable-next-line
   }, []);
 
-  // Persist expanded state to localStorage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, expanded ? "true" : "false");
-  }, [expanded]);
+
 
   return (
     <nav className={`bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-all duration-200 ${expanded ? 'w-56' : 'w-16'}`}>
