@@ -637,7 +637,7 @@ export function SharedTable<T extends { id: string }>({
         {groupOrder.map(groupKey => (
           <div key={groupKey} className="w-72 flex-shrink-0 bg-gray-100 rounded-lg">
             <h3 className="font-semibold p-3 border-b">{groupKey} ({groupedData[groupKey]?.length || 0})</h3>
-            <div className="p-2 space-y-2 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 250px)' }}>
+            <div className="p-2 space-y-2 overflow-y-auto flex-1 min-h-[60px]">
               {(groupedData[groupKey] || []).map(row => (
                 <div key={row.id} onClick={() => onRowClick && onRowClick(row)}>
                   {renderKanbanCard(row)}
@@ -805,9 +805,7 @@ export function SharedTable<T extends { id: string }>({
       <div className="flex-1 overflow-y-auto">
         {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
       </div>
-      <div className="mt-2 flex items-center justify-end">
-        {renderColumnSettings()}
-      </div>
+      {/* Removed the extra modify table icon from the bottom */}
       {view !== 'kanban' && renderPagination()}
     </div>
   );
