@@ -13,6 +13,7 @@ import ResourceDetail from './ResourceDetail';
 import RoleDetail from './RoleDetail';
 import CreatePrototypeWizard from './CreatePrototypeWizard';
 import Prototypes from './Prototypes';
+import { UserSettingsModal } from '@/components/workspace/UserSettingsModal';
 
 export const REGIONS = [
   { value: 'en-US', label: 'United States (English)', lang: 'en', fakerLocale: 'en' },
@@ -23,16 +24,18 @@ export const REGIONS = [
 
 function WorkspaceLayout() {
   const [expanded, setExpanded] = useState(true);
+  const [userSettingsOpen, setUserSettingsOpen] = useState(false);
 
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-gray-900 overflow-hidden">
-      <WorkspaceTopBar />
+      <WorkspaceTopBar onOpenUserSettings={() => setUserSettingsOpen(true)} />
       <div className="flex flex-1 min-h-0">
         <WorkspaceSideNav expanded={expanded} setExpanded={setExpanded} />
         <main className="flex-1 min-h-0 overflow-y-auto">
           <Outlet />
         </main>
       </div>
+      <UserSettingsModal open={userSettingsOpen} onClose={() => setUserSettingsOpen(false)} />
     </div>
   );
 }

@@ -15,7 +15,6 @@ import {
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { Sun, Moon, Laptop, Settings, MessageCircle, LogOut } from "lucide-react";
-import { UserSettingsModal } from "./UserSettingsModal";
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -52,12 +51,15 @@ function getInitialTheme(): "light" | "dark" | "auto" {
   return "light";
 }
 
-export function WorkspaceTopBar() {
+type WorkspaceTopBarProps = {
+  onOpenUserSettings?: () => void;
+};
+
+export function WorkspaceTopBar({ onOpenUserSettings }: WorkspaceTopBarProps) {
   const { currentUser } = useUser();
   const user = currentUser || { name: 'User', avatar: '' };
 
   const [theme, setTheme] = useState<"light" | "dark" | "auto">(getInitialTheme());
-  const [userSettingsOpen, setUserSettingsOpen] = useState(false);
 
   // Apply theme on change
   React.useEffect(() => {
@@ -135,7 +137,7 @@ export function WorkspaceTopBar() {
                 ))}
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="px-5 py-2 flex items-center" onSelect={() => setUserSettingsOpen(true)}>
+              <DropdownMenuItem className="px-5 py-2 flex items-center" onSelect={() => onOpenUserSettings && onOpenUserSettings()}>
                 <Settings className="w-4 h-4 mr-2" />
                 User settings
               </DropdownMenuItem>
@@ -153,7 +155,6 @@ export function WorkspaceTopBar() {
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
-      <UserSettingsModal open={userSettingsOpen} onClose={() => setUserSettingsOpen(false)} />
     </>
   );
 }
