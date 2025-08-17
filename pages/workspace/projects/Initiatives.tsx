@@ -8,28 +8,29 @@ import { WORKSPACE_USERS } from '@/data/workspaceUsersModel';
 import { Button } from '@/components/ui/button';
 import { List, LayoutDashboard, MessageSquare, Paperclip } from 'lucide-react';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 function getInitials(name: string) {
-  return name.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+  const parts = name.split(' ');
+  if (parts.length > 1) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return (parts[0]?.substring(0, 2) || '').toUpperCase();
 }
 
 const columns: ColumnDef<Initiative>[] = [
   { accessorKey: 'name', header: 'Name', cell: row => <span className="font-medium">{row.name}</span> },
   { accessorKey: 'tier', header: 'Tier', cell: row => <Badge variant="secondary">{`Tier ${row.tier}`}</Badge> },
   { accessorKey: 'targetDate', header: 'Target Date', cell: row => row.targetDate.toLocaleDateString() },
-  { accessorKey: 'jiraId', header: 'Jira ID', cell: row => <Link to={row.jiraLink} target="_blank" className="text-blue-600 hover:underline">{row.jiraId}</Link> },
+  { accessorKey: 'jiraId', header: 'Jira ID', cell: row => <Link to={row.jiraLink} target="_blank" className="text-blue-600 hover:underline">{row.key}</Link> },
   { accessorKey: 'assignee', header: 'Assignee', cell: row => (
     <span className="flex items-center gap-2">
-      <Avatar className="w-7 h-7"><AvatarImage src={row.assignee.avatar} /><AvatarFallback>{getInitials(row.assignee.firstName)}</AvatarFallback></Avatar>
-      {row.assignee.firstName} {row.assignee.lastName}
+      <Avatar className="w-7 h-7"><AvatarImage src={row.avatarUrl} /><AvatarFallback>{getInitials(row.assigneeName)}</AvatarFallback></Avatar>
+      {row.assigneeName}
     </span>
   )},
-  { accessorKey: 'components', header: 'Components', cell: row => <div className="flex flex-wrap gap-1">{row.components.map(c => <Badge key={c} variant="outline">{c}</Badge>)}</div> },
-  { accessorKey: 'affectedProducts', header: 'Affected Products', cell: row => <div className="flex flex-wrap gap-1">{row.affectedProducts.map(p => <Badge key={p} variant="outline">{p}</Badge>)}</div> },
   { accessorKey: 'status', header: 'Status', cell: row => <Badge>{row.status}</Badge> },
-  { accessorKey: 'orderNumber', header: 'Order', cell: row => row.orderNumber },
 ];
 
 const KanbanCard = ({ item }: { item: Initiative }) => {
@@ -41,19 +42,16 @@ const KanbanCard = ({ item }: { item: Initiative }) => {
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="bg-white p-3 rounded-md border shadow-sm mb-2 touch-none">
-      <div className="font-semibold text-sm mb-2 text-gray-500">{item.jiraId}</div>
+      <div className="font-semibold text-sm mb-2 text-gray-500">{item.key}</div>
       <div className="font-medium text-base mb-2">{item.name}</div>
-      {item.epic && (
-        <div className="flex items-center gap-2 text-sm text-blue-600 mb-2">
-          <div className="w-4 h-4 bg-gray-300 rounded-sm" />
-          <span>{item.epic.id} {item.epic.title}</span>
-        </div>
+      {item.epicHtml && (
+        <div className="flex items-center gap-2 text-sm text-blue-600 mb-2" dangerouslySetInnerHTML={{ __html: item.epicHtml }} />
       )}
       <div className="flex items-center justify-between text-xs text-gray-500">
         <div className="flex items-center gap-2">
           <Avatar className="w-6 h-6">
-            <AvatarImage src={item.assignee.avatar} />
-            <AvatarFallback>{getInitials(item.assignee.firstName)}</AvatarFallback>
+            <AvatarImage src={item.avatarUrl} />
+            <AvatarFallback>{getInitials(item.assigneeName)}</AvatarFallback>
           </Avatar>
           <div className="flex items-center gap-1">
             <MessageSquare className="w-4 h-4" /> 0
@@ -76,7 +74,7 @@ const KanbanColumn = ({ status, initiatives }: { status: InitiativeStatus, initi
     <div className="w-72 flex-shrink-0 bg-gray-100 rounded-lg flex flex-col">
       <h3 className="font-semibold p-3 border-b text-sm text-gray-500">{status} {initiatives.length} OF {initiatives.length}</h3>
       <div className="p-2 space-y-2 overflow-y-auto flex-1">
-        <SortableContext items={initiatives.map(i => i.id)}>
+        <SortableContext items={initiatives.map(i => i.id)} strategy={verticalListSortingStrategy}>
           {initiatives.map(item => <KanbanCard key={item.id} item={item} />)}
         </SortableContext>
       </div>
@@ -91,16 +89,22 @@ export default function Initiatives() {
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
-    if (active.id !== over.id) {
-      const oldIndex = initiatives.findIndex(i => i.id === active.id);
-      const newIndex = initiatives.findIndex(i => i.id === over.id);
-      if (oldIndex !== -1 && newIndex !== -1) {
-        const newInitiatives = arrayMove(initiatives, oldIndex, newIndex);
-        const draggedItem = newInitiatives[newIndex];
-        const overItem = initiatives[newIndex]; // original item at this position
-        draggedItem.status = overItem.status;
-        setInitiatives(newInitiatives);
-      }
+    if (over && active.id !== over.id) {
+      setInitiatives((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        const newItems = arrayMove(items, oldIndex, newIndex);
+        
+        // Update status based on the column it was dropped into
+        const overItem = items.find(item => item.id === over.id);
+        if (overItem) {
+          const draggedItem = newItems.find(item => item.id === active.id);
+          if (draggedItem) {
+            draggedItem.status = overItem.status;
+          }
+        }
+        return newItems;
+      });
     }
   };
 
