@@ -389,8 +389,14 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
         left: position.x,
         width: isConsoleOpen ? 'calc(100vw - 300px)' : '24rem',
         maxWidth: 'calc(100vw - 100px)',
+        transform: isConsoleOpen ? `translateX(calc(-100% + 24rem))` : 'translateX(0)',
       }}
     >
+      {isConsoleOpen && (
+        <div className="flex-1 border-r">
+          <AttendantConsole />
+        </div>
+      )}
       <div className="w-full max-w-xs flex flex-col">
         <div
           className="flex items-center justify-between p-1 bg-gray-100 border-b border-gray-200 cursor-move h-8"
@@ -413,11 +419,6 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
         </div>
       </div>
-      {isConsoleOpen && (
-        <div className="flex-1 border-l">
-          <AttendantConsole />
-        </div>
-      )}
     </div>
   );
 }

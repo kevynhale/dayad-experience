@@ -11,12 +11,14 @@ import {
   UserCircle2,
   PlusSquare,
   Search,
+  Phone,
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useAccount } from "@/context/AccountContext";
 import { useUser } from "@/context/UserContext";
 import { useNavigate } from "react-router-dom";
 import { ProfileDropdown } from "./ProfileDropdown";
+import { useCall } from "@/hooks/useCall";
 
 const pbxOptions = [
   "Search PBXs",
@@ -56,6 +58,7 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
   const [accountSearch, setAccountSearch] = useState("");
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
   const [appsMenuHoveredIdx, setAppsMenuHoveredIdx] = useState<number | null>(null);
+  const { parkedCall } = useCall();
 
   // Account context
   const { accounts, currentAccount, setCurrentAccount } = useAccount();
@@ -196,6 +199,12 @@ export function TopBar({ setupOpen, setSetupOpen, onOpenPanel, onOpenGoPilotPane
             </PopoverContent>
           </Popover>
           <div className="flex-1" />
+          {parkedCall && (
+            <Button variant="outline" className="flex items-center gap-2 text-sm font-medium">
+              <Phone className="w-4 h-4" />
+              1 parked call
+            </Button>
+          )}
           <Button
             variant="ghost"
             className={`flex items-center gap-2 px-3 py-1.5 font-medium text-sm ${isGoPilotSelected ? "bg-blue-50" : ""}`}
