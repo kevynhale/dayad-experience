@@ -6,7 +6,7 @@ import { useCallHistory, Call } from "@/hooks/useCallHistory";
 import { useCall } from "@/hooks/useCall";
 import { Phone } from "lucide-react";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarWithPresence } from "./AvatarWithPresence";
 
 // Helper to get initials
 function getInitials(name: string) {
@@ -106,19 +106,23 @@ export function CallList({ selectedId, onSelect }: CallListProps) {
                       style={{ minHeight: 72 }}
                     >
                       {/* Avatar */}
-                      <Avatar className="w-10 h-10 mr-4" presence={call.presence}>
-                        <AvatarImage src={call.avatar} alt={call.name} />
-                        <AvatarFallback 
-                          className="font-bold text-white"
-                          style={{
-                            background: "#357a4b",
-                            fontSize: 18,
-                            fontFamily: "sans-serif",
-                          }}
-                        >
-                          {getInitials(call.name)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <AvatarWithPresence
+                        src={call.avatar}
+                        fallback={
+                          <div
+                            className="w-10 h-10 flex items-center justify-center font-bold text-white"
+                            style={{
+                              background: "#357a4b",
+                              fontSize: 18,
+                              fontFamily: "sans-serif",
+                            }}
+                          >
+                            {getInitials(call.name)}
+                          </div>
+                        }
+                        presence={call.presence}
+                        className="w-10 h-10 mr-4"
+                      />
                       {/* Main info */}
                       <div className="flex-1 min-w-0">
                         <div className="font-semibold text-base text-black">{call.name}</div>

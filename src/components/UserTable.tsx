@@ -18,7 +18,7 @@ import {
   ArrowDown,
   Minus,
 } from "lucide-react";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarWithPresence } from "./AvatarWithPresence";
 import { SquareCheckbox } from "@/components/SquareCheckbox";
 import { userIdToExtension } from "@/data/extensionUserLinkModel";
 import { productDetails, Product } from "@/components/ProductLabel";
@@ -484,15 +484,12 @@ export function UserTable(props: UserTableProps) {
                                     iconClassName="w-3 h-3"
                                     onClick={e => e.stopPropagation()}
                                   />
-                                  <Avatar className="w-8 h-8" presence={user.presence}>
-                                    {user.avatar ? (
-                                      <AvatarImage src={user.avatar} alt={user.name} />
-                                    ) : (
-                                      <AvatarFallback>
-                                        {getInitials(user.name)}
-                                      </AvatarFallback>
-                                    )}
-                                  </Avatar>
+                                  <AvatarWithPresence
+                                    src={user.avatar}
+                                    fallback={getInitials(user.name)}
+                                    presence={user.presence}
+                                    className="w-8 h-8"
+                                  />
                                   <span className="font-medium text-black dark:text-white">{user.name}</span>
                                 </div>
                               </td>

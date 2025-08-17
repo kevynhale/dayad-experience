@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Users, MoreVertical, Maximize, Pencil, ChevronDown, Phone, MessageSquare, User as UserIcon, Star, Minimize2 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarWithPresence } from './AvatarWithPresence';
 import { useCall } from '@/hooks/useCall';
 import { useAccount } from '@/context/AccountContext';
 import { useUser } from '@/context/UserContext';
@@ -144,11 +144,12 @@ const DirectoryPanel = ({ isExpanded, setIsExpanded }: { isExpanded: boolean, se
                         onMouseLeave={() => setHoveredContactId(null)}
                     >
                         <div className="flex items-center min-w-0">
-                            <Avatar className="w-8 h-8 mr-2 relative">
-                                <AvatarImage src={contact.avatar} />
-                                <AvatarFallback className="bg-gray-300">{getInitials(contact.name)}</AvatarFallback>
-                                <PresenceIndicator presence={contact.presence} className="absolute bottom-0 right-0" />
-                            </Avatar>
+                            <AvatarWithPresence
+                                src={contact.avatar}
+                                fallback={<div className="bg-gray-300 w-8 h-8 flex items-center justify-center">{getInitials(contact.name)}</div>}
+                                presence={contact.presence}
+                                className="w-8 h-8 mr-2"
+                            />
                             <div>
                                 <div className="font-medium truncate text-sm">{contact.name}</div>
                                 <div className="text-xs text-gray-500 truncate">{contact.phone || contact.extension}</div>
