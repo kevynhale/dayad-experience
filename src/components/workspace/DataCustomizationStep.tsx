@@ -18,6 +18,7 @@ import { useDataCustomization, ALL_ROLES, ALL_RESOURCES, CustomizationConfig } f
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DataEnginesStep } from './DataEnginesStep';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const SAVED_CONFIGS_KEY = 'gotoDemoSavedConfigs';
 const ENGINE_STATES_KEY = 'demoEngineStates';
