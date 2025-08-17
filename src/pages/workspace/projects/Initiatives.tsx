@@ -3,11 +3,14 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { List, LayoutDashboard, MessageSquare, Paperclip, Radio } from 'lucide-react';
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 // --- Provided mock data ---
-const MOCK_INITIATIVES = [
+const BASE_INITIATIVES = [
   {
-    id: 3563834,
+    id: "3563834",
     key: "GTC-635",
     summary: "WhatsApp Broadcast Campaigns",
     assigneeName: "Kevyn Hale",
@@ -20,12 +23,13 @@ const MOCK_INITIATIVES = [
     ]
   },
   {
-    id: 3519320,
+    id: "3519320",
     key: "GTC-581",
     summary: "[AIR, phase 3] Contacts Capabilities",
     assigneeName: "Guillaume Alarie",
     avatarUrl: "https://jira.ops.expertcity.com/secure/useravatar?ownerId=JIRAUSER63841&avatarId=33605",
     hasCustomUserAvatar: true,
+    autoUserAvatar: undefined,
     extraFields: [
       { id: "fixVersions", label: "Fix Version/s", editable: false, renderer: "text", text: "DWF - Phase 3 - AI Agent beta + Digital - Nov 2025" },
       { id: "customfield_17230", label: "Parent Link", editable: false, renderer: "html", html: '<img class="jpo-parent-field-issue-type-icon" src="/secure/viewavatar?size=xsmall&amp;avatarId=16500&amp;avatarType=issuetype"/><a class="jpo-parent-field-issue-key" href="/browse/GTC-332">GTC-332</a><span>AI Employee - AI Receptionist</span>' },
@@ -33,7 +37,7 @@ const MOCK_INITIATIVES = [
     ]
   },
   {
-    id: 3408435,
+    id: "3408435",
     key: "GTC-587",
     summary: "Chat Assistant: Schedule node",
     assigneeName: "Cloelie Roy",
@@ -46,7 +50,7 @@ const MOCK_INITIATIVES = [
     ]
   },
   {
-    id: 3593411,
+    id: "3593411",
     key: "GTC-689",
     summary: "Custom Roles & permissions for GTC",
     assigneeName: "Cloelie Roy",
@@ -60,9 +64,20 @@ const MOCK_INITIATIVES = [
   }
 ];
 
+// All status columns
+const STATUS_ORDER = [
+  'PROBLEM DISCOVERY',
+  'PROBLEM DEFINITION',
+  'FOR APPROVAL',
+  'SOLUTION DESIGN',
+  'BLOCKED',
+  'IN PROGRESS',
+  'ROLLOUT',
+  'DONE'
+];
+
 // Helper to parse epic info from html
 function parseEpicHtml(html: string) {
-  // Extract key and title from the html string
   const keyMatch = html.match(/<a[^>]*>([^<]+)<\/a>/);
   const titleMatch = html.match(/<span>([^<]+)<\/span>/);
   return {
@@ -70,36 +85,125 @@ function parseEpicHtml(html: string) {
     title: titleMatch ? titleMatch[1] : null,
   };
 }
-
-// Helper to parse target end date from html
 function parseTargetEndHtml(html: string) {
   const dateMatch = html.match(/<time[^>]*>([^<]+)<\/time>/);
   return dateMatch ? dateMatch[1] : null;
 }
 
-const KanbanCard = ({ item }: { item: typeof MOCK_INITIATIVES[0] }) => {
-  // Find epic, fix version, target end
-  const epicField = item.extraFields.find(f => f.id === "customfield_17230");
-  const fixVersionField = item.extraFields.find(f => f.id === "fixVersions");
-  const targetEndField = item.extraFields.find(f => f.id === "customfield_18032");
+// --- AI-like generation of 10 more initiatives ---
+function randomStatus() {
+  return STATUS_ORDER[Math.floor(Math.random() * STATUS_ORDER.length)];
+}
+function randomId() {
+  return Math.floor(Math.random() * 10000000).toString();
+}
+function randomKey() {
+  return `GTC-${Math.floor(500 + Math.random() * 500)}`;
+}
+function randomAssignee() {
+  const assignees = [
+    { name: "Kevyn Hale", avatar: null, auto: { letter: "K", color: "#7bc1a1" } },
+    { name: "Guillaume Alarie", avatar: "https://jira.ops.expertcity.com/secure/useravatar?ownerId=JIRAUSER63841&avatarId=33605", auto: null },
+    { name: "Cloelie Roy", avatar: null, auto: { letter: "C", color: "#4a6785" } },
+    { name: "Sandeep Singh", avatar: null, auto: { letter: "S", color: "#e07b3c" } },
+    { name: "Ava Smith", avatar: null, auto: { letter: "A", color: "#fbbf24" } },
+  ];
+  return assignees[Math.floor(Math.random() * assignees.length)];
+}
+function randomSummary() {
+  const samples = [
+    "AI-powered Call Routing",
+    "SMS Campaign Analytics",
+    "User Onboarding Redesign",
+    "Integrations Marketplace",
+    "Multi-language Support",
+    "Advanced Reporting Dashboard",
+    "Mobile App Push Notifications",
+    "Automated Billing System",
+    "Role-based Access Controls",
+    "Customer Feedback Widget",
+    "Enhanced Security Features",
+    "Webchat Widget Improvements",
+    "API Rate Limiting",
+    "Dark Mode for Admin",
+    "Self-service Portal",
+    "Automated Testing Suite",
+    "Performance Monitoring",
+    "Data Export Tool",
+    "Single Sign-On Integration",
+    "Call Recording Transcription"
+  ];
+  return samples[Math.floor(Math.random() * samples.length)];
+}
+function randomExtraFields() {
+  // Randomly pick from the base ones, sometimes with text, sometimes not
+  const base = [
+    { id: "fixVersions", label: "Fix Version/s", editable: false, renderer: "text", text: Math.random() > 0.5 ? "Platform Permissions" : undefined },
+    { id: "customfield_17230", label: "Parent Link", editable: false, renderer: "html", html: Math.random() > 0.5
+      ? '<img class="jpo-parent-field-issue-type-icon" src="/secure/viewavatar?size=xsmall&amp;avatarId=16500&amp;avatarType=issuetype"/><a class="jpo-parent-field-issue-key" href="/browse/GTC-303">GTC-303</a><span>Drive adoption of Digital capabilities</span>'
+      : undefined },
+    { id: "customfield_18032", label: "Target end", editable: false, renderer: "html", html: Math.random() > 0.5
+      ? `<span title="30/Jun/26"><time datetime="2026-06-30">${Math.random() > 0.5 ? "30/Jun/26" : "15/Oct/25"}</time></span>`
+      : undefined },
+  ];
+  return base;
+}
+function generateMoreInitiatives(count: number) {
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const assignee = randomAssignee();
+    arr.push({
+      id: randomId(),
+      key: randomKey(),
+      summary: randomSummary(),
+      assigneeName: assignee.name,
+      hasCustomUserAvatar: !!assignee.avatar,
+      avatarUrl: assignee.avatar || undefined,
+      autoUserAvatar: assignee.auto,
+      extraFields: randomExtraFields(),
+      status: randomStatus(),
+    });
+  }
+  return arr;
+}
+
+const initialKanbanData = () => {
+  // Assign a status to the base ones for demo
+  const baseWithStatus = [
+    { ...BASE_INITIATIVES[0], status: 'IN PROGRESS' },
+    { ...BASE_INITIATIVES[1], status: 'SOLUTION DESIGN' },
+    { ...BASE_INITIATIVES[2], status: 'BLOCKED' },
+    { ...BASE_INITIATIVES[3], status: 'ROLLOUT' },
+  ];
+  const aiGenerated = generateMoreInitiatives(10);
+  return [...baseWithStatus, ...aiGenerated];
+};
+
+const KanbanCard = ({ item, listeners, attributes, isDragging }: { item: any, listeners?: any, attributes?: any, isDragging?: boolean }) => {
+  const epicField = item.extraFields.find((f: any) => f.id === "customfield_17230");
+  const fixVersionField = item.extraFields.find((f: any) => f.id === "fixVersions");
+  const targetEndField = item.extraFields.find((f: any) => f.id === "customfield_18032");
 
   const epic = epicField && epicField.html ? parseEpicHtml(epicField.html) : null;
   const fixVersion = fixVersionField && fixVersionField.text ? fixVersionField.text : null;
   const targetEnd = targetEndField && targetEndField.html ? parseTargetEndHtml(targetEndField.html) : null;
 
-  // Dots row (16 dots, active = 3rd for demo)
   const dots = Array.from({ length: 16 });
 
   return (
     <div
-      className="bg-white rounded-lg border shadow-sm mb-2 relative"
+      className={`bg-white rounded-lg border shadow-sm mb-2 relative ${isDragging ? "z-20 shadow-2xl" : ""}`}
       style={{
         borderLeft: '4px solid #2563eb',
         minWidth: 260,
         maxWidth: 320,
-        boxShadow: '0 2px 8px 0 rgba(60,60,60,0.10)',
+        boxShadow: isDragging ? '0 8px 32px 0 rgba(60,60,60,0.18)' : '0 2px 8px 0 rgba(60,60,60,0.10)',
         padding: 0,
+        opacity: isDragging ? 0.7 : 1,
+        cursor: "grab",
       }}
+      {...attributes}
+      {...listeners}
     >
       <div className="p-3 pb-2">
         <div className="font-bold text-[#2c3e60] text-base leading-tight mb-1">{item.key}</div>
@@ -165,22 +269,97 @@ const KanbanCard = ({ item }: { item: typeof MOCK_INITIATIVES[0] }) => {
   );
 };
 
-const KanbanColumn = ({ status, initiatives }: { status: string, initiatives: typeof MOCK_INITIATIVES }) => {
+const KanbanColumn = ({ status, items, onCardDrop }: { status: string, items: any[], onCardDrop: (cardId: string, toStatus: string) => void }) => {
+  // Dnd-kit SortableContext for this column
   return (
-    <div className="w-80 flex-shrink-0 bg-gray-100 rounded-lg flex flex-col">
-      <h3 className="font-semibold p-3 border-b text-sm text-gray-500">{status} {initiatives.length} OF {initiatives.length}</h3>
-      <div className="p-2 space-y-2 overflow-y-auto flex-1">
-        {initiatives.map(item => <KanbanCard key={item.id} item={item} />)}
-      </div>
+    <div className="w-80 flex-shrink-0 bg-gray-100 rounded-lg flex flex-col min-h-[120px]">
+      <h3 className="font-semibold p-3 border-b text-sm text-gray-500">{status} {items.length > 0 ? `${items.length} OF ${items.length}` : ""}</h3>
+      <SortableContext items={items.map(i => i.id)} strategy={verticalListSortingStrategy}>
+        <div className="p-2 space-y-2 overflow-y-auto flex-1 min-h-[60px]">
+          {items.map(item => (
+            <SortableKanbanCard key={item.id} item={item} />
+          ))}
+        </div>
+      </SortableContext>
     </div>
   );
 };
 
+// Sortable wrapper for KanbanCard
+function SortableKanbanCard({ item }: { item: any }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+  });
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 20 : 1,
+  };
+  return (
+    <div ref={setNodeRef} style={style}>
+      <KanbanCard item={item} listeners={listeners} attributes={attributes} isDragging={isDragging} />
+    </div>
+  );
+}
+
 export default function Initiatives() {
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
-  // For demo, all initiatives in one column
-  const statusOrder = ['In Progress'];
-  const groupedByStatus = { 'In Progress': MOCK_INITIATIVES };
+  const [cards, setCards] = useState(() => initialKanbanData());
+
+  // Group cards by status
+  const grouped: Record<string, any[]> = {};
+  STATUS_ORDER.forEach(status => {
+    grouped[status] = [];
+  });
+  for (const card of cards) {
+    const status = card.status || 'IN PROGRESS';
+    if (!grouped[status]) grouped[status] = [];
+    grouped[status].push(card);
+  }
+
+  // DnD sensors
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  // Handle drag end
+  function handleDragEnd(event: any) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    // Find which column the card was dragged from and to
+    let fromStatus = null, toStatus = null;
+    for (const status of STATUS_ORDER) {
+      if (grouped[status].find(c => c.id === active.id)) fromStatus = status;
+      if (grouped[status].find(c => c.id === over.id)) toStatus = status;
+    }
+    if (!fromStatus || !toStatus) return;
+
+    // If dropped in a new column, update status
+    if (fromStatus !== toStatus) {
+      setCards(prev =>
+        prev.map(c =>
+          c.id === active.id ? { ...c, status: toStatus } : c
+        )
+      );
+    } else {
+      // Reorder within the same column
+      const oldIndex = grouped[fromStatus].findIndex(c => c.id === active.id);
+      const newIndex = grouped[toStatus].findIndex(c => c.id === over.id);
+      const idsInOrder = arrayMove(grouped[fromStatus].map(c => c.id), oldIndex, newIndex);
+      // Flatten all cards, but reorder this column
+      setCards(prev => {
+        const newCards: any[] = [];
+        for (const status of STATUS_ORDER) {
+          if (status === fromStatus) {
+            const reordered = idsInOrder.map(id => prev.find(c => c.id === id));
+            newCards.push(...reordered);
+          } else {
+            newCards.push(...prev.filter(c => c.status === status));
+          }
+        }
+        return newCards;
+      });
+    }
+  }
 
   return (
     <div className="p-8 flex flex-col h-full">
@@ -192,11 +371,18 @@ export default function Initiatives() {
         </div>
       </div>
       {view === 'kanban' ? (
-        <div className="flex gap-4 overflow-x-auto pb-4 flex-1">
-          {statusOrder.map(status => (
-            <KanbanColumn key={status} status={status} initiatives={groupedByStatus[status]} />
-          ))}
-        </div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <div className="flex gap-4 overflow-x-auto pb-4 flex-1">
+            {STATUS_ORDER.map(status => (
+              <KanbanColumn
+                key={status}
+                status={status}
+                items={grouped[status]}
+                onCardDrop={() => {}}
+              />
+            ))}
+          </div>
+        </DndContext>
       ) : (
         <div className="text-gray-500 p-8">List view coming soon.</div>
       )}
