@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, LayoutDashboard } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, LayoutDashboard, Filter } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
@@ -109,6 +109,7 @@ export function SharedTable<T extends { id: string }>({
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
   const [rowMenuOpen, setRowMenuOpen] = useState<string | null>(null);
   const [filterChips, setFilterChips] = useState<any[]>([]);
+  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
 
   const filteredData = useMemo(() => {
     let filtered = data;
@@ -276,6 +277,16 @@ export function SharedTable<T extends { id: string }>({
               <TooltipContent>Kanban view</TooltipContent>
             </Tooltip>
           )}
+          {filterableColumns.length > 0 && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant={filterPanelOpen ? "secondary" : "ghost"} size="icon" className="w-8 h-8" onClick={() => setFilterPanelOpen(v => !v)}>
+                  <Filter className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Filter</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setColumnFilterOpen(true)}>
@@ -437,15 +448,22 @@ export function SharedTable<T extends { id: string }>({
     <div className="flex flex-col h-full">
       <div className="mb-2">{topBar}</div>
       {filterableColumns.length > 0 && (
-        <TableFiltersBar
-          filters={filterChips}
-          setFilters={setFilterChips}
-          filterableColumns={filterableColumns.map(col => ({
-            ...col,
-            type: col.type || "string",
-            options: col.options || (col.type === "enum" ? getUniqueValues(data, col.key) : undefined),
-          }))}
-        />
+        <div
+          className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}
+          style={{
+            marginBottom: filterPanelOpen ? 16 : 0,
+          }}
+        >
+          <TableFiltersBar
+            filters={filterChips}
+            setFilters={setFilterChips}
+            filterableColumns={filterableColumns.map(col => ({
+              ...col,
+              type: col.type || "string",
+              options: col.options || (col.type === "enum" ? getUniqueValues(data, col.key) : undefined),
+            }))}
+          />
+        </div>
       )}
       <div className="flex-1 overflow-y-auto pt-4">
         {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
