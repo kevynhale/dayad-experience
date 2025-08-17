@@ -7,8 +7,6 @@ type SideNavProps = {
   setExpanded: (expanded: boolean) => void;
 };
 
-const BRAND_COLOR = "#6EE7B7";
-
 export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
   const navItems = [
     { label: 'Home', icon: Home, to: '/goto-workspace/home' },
@@ -20,43 +18,21 @@ export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
   ];
 
   return (
-    <nav className={`transition-all duration-200 ${expanded ? 'w-56' : 'w-16'}`} style={{
-      background: "#000",
-      minWidth: expanded ? 224 : 64,
-      maxWidth: expanded ? 224 : 64,
-      width: expanded ? 224 : 64,
-      borderRight: "1px solid #222",
-      height: "100%",
-      display: "flex",
-      flexDirection: "column"
-    }}>
+    <nav className={`bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-all duration-200 ${expanded ? 'w-56' : 'w-16'}`}>
       <div className="flex-1 pt-4">
         {navItems.map(item => (
           <NavLink
             key={item.label}
             to={item.to}
-            className={({ isActive }) =>
-              `flex items-center h-10 mx-2 px-2 rounded-md text-sm font-medium transition-colors
-              ${isActive ? 'bg-white' : 'hover:bg-white/10'}
-              `
-            }
-            style={({ isActive }) => ({
-              color: isActive ? BRAND_COLOR : "#fff",
-              background: isActive ? "#fff" : "transparent",
-              fontWeight: isActive ? 600 : 400,
-              minHeight: 40,
-              height: 40,
-              borderRadius: 8,
-              textDecoration: "none",
-            })}
+            className={({ isActive }) => `flex items-center h-10 mx-2 px-2 rounded-md text-sm font-medium transition-colors ${isActive ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/50'}`}
           >
-            <item.icon className="w-5 h-5" style={{ color: "inherit" }} />
-            {expanded && <span className="ml-3" style={{ color: "inherit" }}>{item.label}</span>}
+            <item.icon className="w-5 h-5" />
+            {expanded && <span className="ml-3">{item.label}</span>}
           </NavLink>
         ))}
       </div>
       <div className="p-2 border-t border-gray-200 dark:border-gray-800">
-        <button onClick={() => setExpanded(!expanded)} className="w-full flex items-center justify-center h-10 rounded-md text-white hover:bg-white/10">
+        <button onClick={() => setExpanded(!expanded)} className="w-full flex items-center justify-center h-10 rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/50">
           {expanded ? <ChevronsLeft className="w-5 h-5" /> : <ChevronsRight className="w-5 h-5" />}
         </button>
       </div>
