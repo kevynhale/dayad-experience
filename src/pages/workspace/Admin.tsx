@@ -2,6 +2,8 @@ import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AdminTertiaryMenu } from '@/components/workspace/AdminTertiaryMenu';
 import Apis from './admin/Apis';
+import Users from './admin/Users';
+import UserDetail from './admin/UserDetail';
 
 const AdminLayout = () => (
   <div className="flex h-full min-h-0">
@@ -18,6 +20,8 @@ export default function Admin() {
       <Route element={<AdminLayout />}>
         <Route index element={<Navigate to="apis" replace />} />
         <Route path="apis" element={<Apis />} />
+        <Route path="users" element={<Users />} />
+        <Route path="users/:userId" element={<UserDetail />} />
       </Route>
     </Routes>
   );

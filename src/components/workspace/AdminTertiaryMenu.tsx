@@ -1,10 +1,11 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Code } from 'lucide-react';
+import { Code, Users } from 'lucide-react';
 
 export function AdminTertiaryMenu() {
   const menuItems = [
     { label: 'APIs', icon: Code, to: '/goto-workspace/admin/apis' },
+    { label: 'Users', icon: Users, to: '/goto-workspace/admin/users' },
   ];
 
   return (
