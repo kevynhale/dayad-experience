@@ -24,7 +24,7 @@ type CallHistoryContextType = {
   updateCall: (id: number, updates: Partial<Call>) => void;
 };
 
-export const CallHistoryContext = createContext<CallHistoryContextType | undefined>(undefined);
+const CallHistoryContext = createContext<CallHistoryContextType | undefined>(undefined);
 
 export function CallHistoryProvider({ children }: { children: ReactNode }) {
   const { data } = useAccount();
@@ -104,4 +104,12 @@ export function CallHistoryProvider({ children }: { children: ReactNode }) {
       {children}
     </CallHistoryContext.Provider>
   );
+}
+
+export function useCallHistory() {
+  const context = useContext(CallHistoryContext);
+  if (context === undefined) {
+    throw new Error("useCallHistory must be used within a CallHistoryProvider");
+  }
+  return context;
 }

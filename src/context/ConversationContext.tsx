@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useState, useEffect, useRef, useCallback, useContext } from "react";
 import { useUser } from "./UserContext";
 import { useAccount } from "./AccountContext";
 import { generateConversations } from "@/data/conversationModel";
@@ -10,7 +10,7 @@ type ConversationContextType = {
   setConversations: React.Dispatch<React.SetStateAction<ConversationListItem[]>>;
 };
 
-export const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
+const ConversationContext = createContext<ConversationContextType | undefined>(undefined);
 
 const ENGINES_CONFIG = [
   { key: 'inbox', defaultInterval: 10000 },
@@ -144,4 +144,12 @@ export function ConversationProvider({ children }: { children: React.ReactNode }
       {children}
     </ConversationContext.Provider>
   );
+}
+
+export function useConversations() {
+  const context = useContext(ConversationContext);
+  if (context === undefined) {
+    throw new Error("useConversations must be used within a ConversationProvider");
+  }
+  return context;
 }
