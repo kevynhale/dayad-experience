@@ -84,12 +84,16 @@ const Header = ({ onAudioSettings, onWindowOptions, hasAttendantConsole, isConso
             <div className="border-t my-1" />
           </>
         )}
-        <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Sidecar</button>
-        <div className="border-t my-1" />
-        <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Dock window in app</button>
+        {!isConsoleOpen && (
+          <>
+            <div className="text-xs text-gray-500 px-2 py-1">Window options</div>
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Mini</button>
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm flex items-center justify-between">Default <Check className="w-4 h-4" /></button>
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Sidecar</button>
+            <div className="border-t my-1" />
+            <button className="w-full text-left p-2 hover:bg-gray-100 rounded text-sm">Dock window in app</button>
+          </>
+        )}
       </PopoverContent>
     </Popover>
     <button className="p-1 hover:bg-gray-200 rounded" onClick={onAudioSettings}><SlidersHorizontal className="w-4 h-4" /></button>
@@ -391,7 +395,6 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
         left: position.x,
         width: isConsoleOpen ? 'calc(100vw - 300px)' : '24rem',
         maxWidth: 'calc(100vw - 100px)',
-        transform: isConsoleOpen ? `translateX(calc(-100% + 24rem))` : 'translateX(0)',
       }}
     >
       <div className="w-full flex flex-col">
@@ -414,7 +417,7 @@ export function SoftphoneOverlay({ isOpen, onClose }: { isOpen: boolean; onClose
               <AttendantConsole />
             </div>
           )}
-          <div className="w-full max-w-xs flex flex-col bg-white">
+          <div className="w-96 flex flex-col bg-white">
             <Header onAudioSettings={() => setView('audioSettings')} onWindowOptions={() => setIsConsoleOpen(true)} hasAttendantConsole={hasAttendantConsole} isConsoleOpen={isConsoleOpen} onConsoleClose={() => setIsConsoleOpen(false)} />
             <div className="h-[calc(100%-2rem)]">
               {renderContent()}
