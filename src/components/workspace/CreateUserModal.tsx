@@ -5,16 +5,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { WorkspaceUser, WorkspaceUserRole } from '@/data/workspaceUsersModel';
+import { Loader2 } from 'lucide-react';
 
 type CreateUserModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSave: (newUser: Omit<WorkspaceUser, 'id' | 'status' | 'avatar'>) => void;
+  loading?: boolean;
 };
 
 const ROLES: WorkspaceUserRole[] = ['Product', 'UX & Research', 'Training', 'Support', 'Sales', 'Admin'];
 
-export function CreateUserModal({ isOpen, onClose, onSave }: CreateUserModalProps) {
+export function CreateUserModal({ isOpen, onClose, onSave, loading = false }: CreateUserModalProps) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,14 +25,11 @@ export function CreateUserModal({ isOpen, onClose, onSave }: CreateUserModalProp
   const handleSave = () => {
     if (firstName && lastName && email) {
       onSave({ firstName, lastName, email, role });
-      onClose();
-      // Reset form
-      setFirstName('');
-      setLastName('');
-      setEmail('');
-      setRole('Support');
+      // Don't reset form here; let parent handle modal close and reset
     }
   };
+
+  const isDisabled = loading;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -42,20 +41,20 @@ export function CreateUserModal({ isOpen, onClose, onSave }: CreateUserModalProp
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="first-name">First Name</Label>
-              <Input id="first-name" value={firstName} onChange={e => setFirstName(e.target.value)} />
+              <Input id="first-name" value={firstName} onChange={e => setFirstName(e.target.value)} disabled={isDisabled} />
             </div>
             <div>
               <Label htmlFor="last-name">Last Name</Label>
-              <Input id="last-name" value={lastName} onChange={e => setLastName(e.target.value)} />
+              <Input id="last-name" value={lastName} onChange={e => setLastName(e.target.value)} disabled={isDisabled} />
             </div>
           </div>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
+            <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} disabled={isDisabled} />
           </div>
           <div>
             <Label htmlFor="role">Role</Label>
-            <Select value={role} onValueChange={(value) => setRole(value as WorkspaceUserRole)}>
+            <Select value={role} onValueChange={(value) => setRole(value as WorkspaceUserRole)} disabled={isDisabled}>
               <SelectTrigger id="role">
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
@@ -66,8 +65,10 @@ export function CreateUserModal({ isOpen, onClose, onSave }: CreateUserModalProp
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave}>Send Invite</Button>
+          <Button variant="outline" onClick={onClose} disabled={isDisabled}>Cancel</Button>
+          <Button onClick={handleSave} disabled={isDisabled || !firstName || !lastName || !email}>
+            {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Inviting...</> : 'Invite User'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

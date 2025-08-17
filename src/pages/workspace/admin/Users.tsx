@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Trash2, User, UserCog, RefreshCw } from 'lucide-react';
+import { Plus, Download, Trash2, User, UserCog, RefreshCw, Loader2 } from 'lucide-react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { CreateUserModal } from '@/components/workspace/CreateUserModal';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ export default function Users() {
   const [users, setUsers] = useState<WorkspaceUser[]>([]);
   const [total, setTotal] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [inviteLoading, setInviteLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tableParams, setTableParams] = useState<GetUsersParams>({
     page: 1,
@@ -40,11 +41,15 @@ export default function Users() {
   }, [fetchUsers, tableParams]);
 
   // Create user (mock only, for demo)
-  const handleCreateUser = (newUser: Omit<WorkspaceUser, 'id' | 'status' | 'avatar'>) => {
+  const handleCreateUser = async (newUser: Omit<WorkspaceUser, 'id' | 'status' | 'avatar'>) => {
+    setInviteLoading(true);
     // For demo, just reset mock data and refetch
+    await new Promise(res => setTimeout(res, 1200));
     resetMockWorkspaceUsers();
-    fetchUsers(tableParams);
+    setInviteLoading(false);
     setIsModalOpen(false);
+    // Optionally, you could call fetchUsers(tableParams) here if you want to refresh the table after invite
+    // fetchUsers(tableParams);
   };
 
   // Bulk actions
@@ -178,6 +183,7 @@ export default function Users() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleCreateUser}
+        loading={inviteLoading}
       />
     </div>
   );
