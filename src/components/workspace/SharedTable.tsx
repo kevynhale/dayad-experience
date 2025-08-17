@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter, X } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter, X, Calendar } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,7 +23,7 @@ export type ColumnDef<T> = {
   cell?: (row: T) => React.ReactNode;
   enableSorting?: boolean;
   enableHiding?: boolean;
-  type?: 'string' | 'number' | 'enum';
+  type?: 'string' | 'number' | 'enum' | 'date';
   options?: string[];
 };
 
@@ -41,7 +41,7 @@ type SharedTableProps<T> = {
   selectActions?: SharedTableAction<T>[];
   rowActions?: SharedTableAction<T>[];
   renderCard?: (row: T) => React.ReactNode;
-  filterableColumns?: { key: keyof T; label: string }[];
+  filterableColumns?: { key: keyof T; label: string; type?: string; options?: string[] }[];
   loading?: boolean;
   total?: number;
   page?: number;
@@ -63,6 +63,61 @@ function SkeletonRow({ columns }: { columns: number }) {
         </TableCell>
       ))}
     </TableRow>
+  );
+}
+
+// --- Dropdown search for enum/lookup columns ---
+function DropdownSearch({ options, value, onChange, placeholder }: { options: string[], value: string, onChange: (v: string) => void, placeholder?: string }) {
+  const [search, setSearch] = useState('');
+  const filtered = options.filter(opt => opt.toLowerCase().includes(search.toLowerCase()));
+  return (
+    <div className="relative">
+      <Input
+        placeholder={placeholder || "Search..."}
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+        className="pl-3 pr-8 mb-1"
+      />
+      <div className="absolute z-10 bg-white border rounded shadow w-full max-h-40 overflow-y-auto">
+        {filtered.map(opt => (
+          <button
+            key={opt}
+            className={`block w-full text-left px-3 py-1 hover:bg-gray-100 ${value === opt ? 'bg-blue-100' : ''}`}
+            onClick={() => { onChange(opt); setSearch(''); }}
+            type="button"
+          >
+            {opt}
+          </button>
+        ))}
+        {filtered.length === 0 && <div className="px-3 py-2 text-gray-400">No results</div>}
+      </div>
+    </div>
+  );
+}
+
+// --- Date filter for date columns ---
+function DateFilter({ value, onChange, type, onTypeChange }: { value: string, onChange: (v: string) => void, type: string, onTypeChange: (t: string) => void }) {
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        className="border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900"
+        value={type}
+        onChange={e => onTypeChange(e.target.value)}
+      >
+        <option value="on">On</option>
+        <option value="before">Before</option>
+        <option value="after">After</option>
+      </select>
+      <div className="relative">
+        <Input
+          type="date"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className="pl-8"
+        />
+        <Calendar className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+      </div>
+    </div>
   );
 }
 
@@ -104,7 +159,7 @@ export function SharedTable<T extends { id: string }>({
   // Slide-down filter panel state
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   // For each filterable column, store selected values (array of strings)
-  const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const [filters, setFilters] = useState<Record<string, any>>({});
 
   // Filtering
   const filteredData = useMemo(() => {
@@ -125,6 +180,32 @@ export function SharedTable<T extends { id: string }>({
         return filterableColumns.every(col => {
           const selected = filters[String(col.key)];
           if (!selected || selected.length === 0 || selected[0] === "all") return true;
+          // --- Custom filter logic for type ---
+          if (col.type === "date") {
+            const filterVal = selected[0];
+            const filterType = selected[1] || "on";
+            if (!filterVal) return true;
+            const rowDate = row[col.key];
+            if (!(rowDate instanceof Date)) return true;
+            const filterDate = new Date(filterVal);
+            if (filterType === "on") {
+              return rowDate.toDateString() === filterDate.toDateString();
+            } else if (filterType === "before") {
+              return rowDate < filterDate;
+            } else if (filterType === "after") {
+              return rowDate > filterDate;
+            }
+            return true;
+          }
+          // --- For enum/searchable dropdown ---
+          if (col.type === "enum" && col.options) {
+            return selected.includes(String(row[col.key]?.title || row[col.key]));
+          }
+          // --- For status dropdown ---
+          if (col.type === "status") {
+            return selected.includes(String(row[col.key]));
+          }
+          // --- Default: string/number ---
           return selected.includes(String(row[col.key]));
         });
       });
@@ -153,7 +234,7 @@ export function SharedTable<T extends { id: string }>({
   // Pagination
   const totalRows = typeof total === "number" ? total : sortedData.length;
   const pageCount = Math.ceil(totalRows / internalPageSize);
-  const pagedData = sortedData.slice((internalPage - 1) * internalPageSize, internalPage * internalPageSize);
+  const pagedData = sortedData.slice((internalPage - 1) * internalPageSize, page * internalPageSize);
 
   // Selection
   const allSelected = pagedData.length > 0 && pagedData.every(row => selected.includes(row.id));
@@ -547,29 +628,68 @@ export function SharedTable<T extends { id: string }>({
       <div className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="flex items-center gap-4 p-4 border-b">
           {filterableColumns.map(col => {
-            const options = getUniqueValues(data, col.key);
+            // Dropdown search for enum/lookup
+            if (col.type === "enum" && col.options) {
+              return (
+                <div key={String(col.key)} className="flex flex-col">
+                  <label className="text-xs font-semibold mb-1">{col.label}</label>
+                  <DropdownSearch
+                    options={col.options}
+                    value={filters[String(col.key)]?.[0] || ''}
+                    onChange={v => setFilters(prev => ({ ...prev, [String(col.key)]: [v] }))}
+                    placeholder="All"
+                  />
+                </div>
+              );
+            }
+            // Dropdown for status
+            if (col.type === "status" && col.options) {
+              return (
+                <div key={String(col.key)} className="flex flex-col">
+                  <label className="text-xs font-semibold mb-1">{col.label}</label>
+                  <select
+                    className="border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900"
+                    value={filters[String(col.key)]?.[0] || ''}
+                    onChange={e => setFilters(prev => ({ ...prev, [String(col.key)]: [e.target.value] }))}
+                  >
+                    <option value="">All</option>
+                    {col.options.map(opt => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </div>
+              );
+            }
+            // Date filter
+            if (col.type === "date") {
+              const filterVal = filters[String(col.key)]?.[0] || '';
+              const filterType = filters[String(col.key)]?.[1] || 'on';
+              return (
+                <div key={String(col.key)} className="flex flex-col">
+                  <label className="text-xs font-semibold mb-1">{col.label}</label>
+                  <DateFilter
+                    value={filterVal}
+                    onChange={v => setFilters(prev => ({ ...prev, [String(col.key)]: [v, filterType] }))}
+                    type={filterType}
+                    onTypeChange={t => setFilters(prev => ({ ...prev, [String(col.key)]: [filterVal, t] }))}
+                  />
+                </div>
+              );
+            }
+            // Default: dropdown
             return (
               <div key={String(col.key)} className="flex flex-col">
                 <label className="text-xs font-semibold mb-1">{col.label}</label>
-                <Select
-                  value={filters[String(col.key)]?.[0] || 'all'}
-                  onValueChange={value => {
-                    setFilters(prev => ({
-                      ...prev,
-                      [String(col.key)]: value === 'all' ? [] : [value],
-                    }));
-                  }}
+                <select
+                  className="border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900"
+                  value={filters[String(col.key)]?.[0] || ''}
+                  onChange={e => setFilters(prev => ({ ...prev, [String(col.key)]: [e.target.value] }))}
                 >
-                  <SelectTrigger className="w-32">
-                    <SelectValue placeholder="All" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
-                    {options.map(opt => (
-                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <option value="">All</option>
+                  {getUniqueValues(data, col.key as keyof T).map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
               </div>
             );
           })}
