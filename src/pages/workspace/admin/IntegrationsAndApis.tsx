@@ -15,8 +15,21 @@ function isMockEnabled(apiKey: string) {
   }
 }
 
+// Helper to get number of supported APIs (endpoints)
+function getApiCount(api: WorkspaceApi): number | null {
+  // If the API has an OpenAPI spec, count the number of paths
+  if (api && (api as any).openApiSpec && (api as any).openApiSpec.paths) {
+    return Object.keys((api as any).openApiSpec.paths).length;
+  }
+  // If configurationSchema is present, just return 1 as a fallback
+  if (api && api.configurationSchema) {
+    return 1;
+  }
+  return null;
+}
+
 const IntegrationCard = (item: Integration | WorkspaceApi) => {
-  // For APIs, show Mock/Active badge
+  // For APIs, show Mock/Active badge and API count
   const isApi = "configurationSchema" in item && item.id.startsWith("api-");
   let badge = null;
   if (isApi) {
@@ -41,12 +54,30 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
     );
   }
 
+  // Show number of supported APIs for API cards
+  let apiCountDisplay = null;
+  if (isApi) {
+    // Try to get a count from openApiSpec, else fallback to 1
+    let count = 1;
+    if ((item as any).openApiSpec && (item as any).openApiSpec.paths) {
+      count = Object.keys((item as any).openApiSpec.paths).length;
+    }
+    apiCountDisplay = (
+      <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
+        {count} API{count > 1 ? "s" : ""}
+      </span>
+    );
+  }
+
   return (
     <>
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">{item.logo}</div>
         <div className="flex-1">
-          <h3 className="font-semibold">{item.name}</h3>
+          <h3 className="font-semibold flex items-center">
+            {item.name}
+            {apiCountDisplay}
+          </h3>
           {badge}
         </div>
       </div>
