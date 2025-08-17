@@ -109,9 +109,6 @@ export function RecordingControlModal() {
     }
   }, [recordingState, audioEnabled, selectedDevice]);
 
-  // Remove automatic test on permission granted
-  // Only run test when user presses the button
-
   useEffect(() => {
     if (recordingState === 'countdown') {
       setCountdown(3);
@@ -214,20 +211,9 @@ export function RecordingControlModal() {
         );
       case 'countdown':
         return <div className="flex items-center justify-center h-48 text-8xl font-bold">{countdown}</div>;
-      case 'recording':
-        return (
-          <div className="flex flex-col items-center justify-center h-48 space-y-4">
-            <div className="flex items-center text-lg font-semibold">
-              <span className="w-3 h-3 bg-red-500 rounded-full mr-2 animate-pulse"></span>
-              Recording...
-            </div>
-            <div className="text-5xl font-mono font-bold">{formatTime(timer)}</div>
-            <Button variant="destructive" onClick={stopRecording}>
-              <Square className="w-4 h-4 mr-2 fill-white" />
-              Stop Recording
-            </Button>
-          </div>
-        );
+      // Do NOT render the modal during 'recording'
+      // case 'recording':
+      //   return ...;
       case 'complete':
         return (
           <>
@@ -257,7 +243,13 @@ export function RecordingControlModal() {
     }
   };
 
-  if (recordingState === 'idle') return null;
+  // Only show the modal for setup, countdown, and complete states
+  if (
+    recordingState === 'idle' ||
+    recordingState === 'recording'
+  ) {
+    return null;
+  }
 
   return (
     <Dialog open={true} onOpenChange={(open) => !open && cancelRecording()}>
