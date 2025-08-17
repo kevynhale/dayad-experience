@@ -5,7 +5,7 @@ import { Code, Users } from 'lucide-react';
 export function AdminTertiaryMenu() {
   const menuItems = [
     { label: 'Users', icon: Users, to: '/goto-workspace/admin/users' },
-    { label: 'APIs', icon: Code, to: '/goto-workspace/admin/apis' },
+    { label: 'Integrations & APIs', icon: Code, to: '/goto-workspace/admin/integrations' },
   ];
 
   return (

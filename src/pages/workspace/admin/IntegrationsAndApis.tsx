@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { SharedTable } from '@/components/workspace/SharedTable';
 import { WORKSPACE_INTEGRATIONS, WORKSPACE_APIS, Integration, WorkspaceApi } from '@/data/workspaceIntegrationsModel';
 import { Badge } from '@/components/ui/badge';
+import { useNavigate } from 'react-router-dom';
 
 const IntegrationCard = (item: Integration | WorkspaceApi) => {
   const status = item.status;
@@ -28,6 +29,7 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
 
 export default function IntegrationsAndApis() {
   const [activeTab, setActiveTab] = useState<'integrations' | 'apis'>('integrations');
+  const navigate = useNavigate();
 
   const data = activeTab === 'integrations' ? WORKSPACE_INTEGRATIONS : WORKSPACE_APIS;
   const columns = [
@@ -59,7 +61,14 @@ export default function IntegrationsAndApis() {
         <SharedTable
           data={data}
           columns={columns}
-          renderCard={(item) => <IntegrationCard {...item} />}
+          onRowClick={row => {
+            if (activeTab === 'integrations') {
+              navigate(`/goto-workspace/admin/integrations/${row.id}`);
+            } else {
+              navigate(`/goto-workspace/admin/apis/${row.id}`);
+            }
+          }}
+          renderCard={IntegrationCard}
         />
       </div>
     </div>

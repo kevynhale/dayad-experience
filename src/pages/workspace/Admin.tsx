@@ -4,6 +4,8 @@ import { AdminTertiaryMenu } from '@/components/workspace/AdminTertiaryMenu';
 import IntegrationsAndApis from './admin/IntegrationsAndApis';
 import Users from './admin/Users';
 import UserDetail from './admin/UserDetail';
+import IntegrationDetail from './admin/IntegrationDetail';
+import ApiDetail from './admin/ApiDetail';
 
 const AdminLayout = () => (
   <div className="flex h-full min-h-0">
@@ -19,7 +21,9 @@ export default function Admin() {
     <Routes>
       <Route element={<AdminLayout />}>
         <Route index element={<Navigate to="users" replace />} />
-        <Route path="apis" element={<IntegrationsAndApis />} />
+        <Route path="integrations" element={<IntegrationsAndApis />} />
+        <Route path="integrations/:integrationId" element={<IntegrationDetail />} />
+        <Route path="apis/:apiId" element={<ApiDetail />} />
         <Route path="users" element={<Users />} />
         <Route path="users/:userId" element={<UserDetail />} />
       </Route>

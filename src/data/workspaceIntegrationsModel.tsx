@@ -29,15 +29,7 @@ export type WorkspaceApi = {
   description: string;
   logo: React.ReactNode;
   status: 'Active' | 'Inactive';
-};
-
-const USERS_API_INTEGRATION: Integration = {
-  id: 'users-api',
-  name: 'Users API',
-  description: 'Programmatically manage users, roles, and groups within your workspace.',
-  logo: <Users className="w-6 h-6 text-blue-600" />,
-  status: 'Active',
-  category: 'API',
+  configurationSchema?: IntegrationConfigField[];
 };
 
 const SLACK_INTEGRATION: Integration = {
@@ -47,6 +39,11 @@ const SLACK_INTEGRATION: Integration = {
   logo: <img src="https://a.slack-edge.com/80588/marketing/img/meta/slack_hash_256.png" alt="Slack Logo" className="w-8 h-8" />,
   status: 'Not Configured',
   category: 'Collaboration',
+  configurationSchema: [
+    { key: "webhookUrl", label: "Webhook URL", type: "string", required: true, helpText: "Your Slack incoming webhook URL." },
+    { key: "channel", label: "Channel", type: "string", required: false, helpText: "Default channel to post messages to." },
+    { key: "botName", label: "Bot Name", type: "string", required: false, helpText: "Name to display for the bot." },
+  ],
 };
 
 const SALESFORCE_INTEGRATION: Integration = {
@@ -56,6 +53,11 @@ const SALESFORCE_INTEGRATION: Integration = {
   logo: <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Salesforce.com_logo.svg/2560px-Salesforce.com_logo.svg.png" alt="Salesforce Logo" className="w-8 h-8" />,
   status: 'Inactive',
   category: 'CRM',
+  configurationSchema: [
+    { key: "clientId", label: "Client ID", type: "string", required: true, helpText: "Your Salesforce OAuth client ID." },
+    { key: "clientSecret", label: "Client Secret", type: "string", required: true, helpText: "Your Salesforce OAuth client secret." },
+    { key: "instanceUrl", label: "Instance URL", type: "string", required: true, helpText: "Your Salesforce instance URL." },
+  ],
 };
 
 const JIRA_INTEGRATION: Integration = {
@@ -65,6 +67,11 @@ const JIRA_INTEGRATION: Integration = {
   logo: <img src="https://cdn.worldvectorlogo.com/logos/jira-1.svg" alt="Jira Logo" className="w-8 h-8" />,
   status: 'Not Configured',
   category: 'Project Management',
+  configurationSchema: [
+    { key: "baseUrl", label: "Jira Base URL", type: "string", required: true, helpText: "Your Jira cloud instance URL." },
+    { key: "apiToken", label: "API Token", type: "string", required: true, helpText: "Jira API token for authentication." },
+    { key: "email", label: "User Email", type: "string", required: true, helpText: "Email address associated with your Jira account." },
+  ],
 };
 
 const ASANA_INTEGRATION: Integration = {
@@ -74,6 +81,10 @@ const ASANA_INTEGRATION: Integration = {
   logo: <img src="https://cdn.worldvectorlogo.com/logos/asana-1.svg" alt="Asana Logo" className="w-8 h-8" />,
   status: 'Not Configured',
   category: 'Project Management',
+  configurationSchema: [
+    { key: "personalAccessToken", label: "Personal Access Token", type: "string", required: true, helpText: "Your Asana personal access token." },
+    { key: "workspaceId", label: "Workspace ID", type: "string", required: false, helpText: "ID of the Asana workspace to use." },
+  ],
 };
 
 const GITHUB_INTEGRATION: Integration = {
@@ -83,6 +94,10 @@ const GITHUB_INTEGRATION: Integration = {
   logo: <img src="https://cdn.worldvectorlogo.com/logos/github-icon-1.svg" alt="GitHub Logo" className="w-8 h-8" />,
   status: 'Inactive',
   category: 'Development',
+  configurationSchema: [
+    { key: "accessToken", label: "Access Token", type: "string", required: true, helpText: "GitHub personal access token." },
+    { key: "organization", label: "Organization", type: "string", required: false, helpText: "GitHub organization name (optional)." },
+  ],
 };
 
 const CONFLUENCE_INTEGRATION: Integration = {
@@ -92,6 +107,11 @@ const CONFLUENCE_INTEGRATION: Integration = {
   logo: <img src="https://cdn.worldvectorlogo.com/logos/confluence-1.svg" alt="Confluence Logo" className="w-8 h-8" />,
   status: 'Not Configured',
   category: 'Documentation',
+  configurationSchema: [
+    { key: "baseUrl", label: "Confluence Base URL", type: "string", required: true, helpText: "Your Confluence cloud instance URL." },
+    { key: "apiToken", label: "API Token", type: "string", required: true, helpText: "Confluence API token for authentication." },
+    { key: "email", label: "User Email", type: "string", required: true, helpText: "Email address associated with your Confluence account." },
+  ],
 };
 
 const GOTOMEETING_INTEGRATION: Integration = {
@@ -101,6 +121,11 @@ const GOTOMEETING_INTEGRATION: Integration = {
   logo: <img src="https://upload.wikimedia.org/wikipedia/commons/2/2d/GoToMeeting_Logo.png" alt="GoToMeeting Logo" className="w-8 h-8" />,
   status: 'Active',
   category: 'Meetings',
+  configurationSchema: [
+    { key: "clientId", label: "Client ID", type: "string", required: true, helpText: "GoToMeeting API client ID." },
+    { key: "clientSecret", label: "Client Secret", type: "string", required: true, helpText: "GoToMeeting API client secret." },
+    { key: "redirectUri", label: "Redirect URI", type: "string", required: true, helpText: "OAuth redirect URI." },
+  ],
 };
 
 const CUSTOM_AI_PROVIDER_INTEGRATION: Integration = {
@@ -158,7 +183,6 @@ const CUSTOM_AI_PROVIDER_INTEGRATION: Integration = {
 };
 
 export const WORKSPACE_INTEGRATIONS: Integration[] = [
-  USERS_API_INTEGRATION,
   SLACK_INTEGRATION,
   SALESFORCE_INTEGRATION,
   JIRA_INTEGRATION,
@@ -171,11 +195,26 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
 
 export const WORKSPACE_APIS: WorkspaceApi[] = [
   {
+    id: 'users-api',
+    name: 'Users API',
+    description: 'Programmatically manage users, roles, and groups within your workspace.',
+    logo: <Users className="w-6 h-6 text-blue-600" />,
+    status: 'Active',
+    configurationSchema: [
+      { key: "apiKey", label: "API Key", type: "string", required: true, helpText: "API key for authenticating requests." },
+      { key: "baseUrl", label: "Base URL", type: "string", required: true, helpText: "Base URL for the Users API." },
+    ],
+  },
+  {
     id: 'auth-api',
     name: 'Authentication API',
     description: 'Manage API keys and authentication for your custom integrations.',
     logo: <Users className="w-6 h-6 text-green-600" />,
     status: 'Active',
+    configurationSchema: [
+      { key: "clientId", label: "Client ID", type: "string", required: true, helpText: "OAuth client ID." },
+      { key: "clientSecret", label: "Client Secret", type: "string", required: true, helpText: "OAuth client secret." },
+    ],
   },
   {
     id: 'billing-api',
@@ -183,5 +222,8 @@ export const WORKSPACE_APIS: WorkspaceApi[] = [
     description: 'Access invoices and manage subscription details programmatically.',
     logo: <Users className="w-6 h-6 text-yellow-600" />,
     status: 'Inactive',
+    configurationSchema: [
+      { key: "apiKey", label: "API Key", type: "string", required: true, helpText: "API key for billing API." },
+    ],
   },
 ];
