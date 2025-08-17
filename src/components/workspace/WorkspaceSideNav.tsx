@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Home, FlaskConical, FolderKanban, Beaker, GraduationCap, UserCog, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
@@ -6,6 +6,8 @@ type SideNavProps = {
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
 };
+
+const STORAGE_KEY = "workspaceSideNavExpanded";
 
 export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
   const navItems = [
@@ -16,6 +18,23 @@ export function WorkspaceSideNav({ expanded, setExpanded }: SideNavProps) {
     { label: 'Training', icon: GraduationCap, to: '/goto-workspace/training' },
     { label: 'Admin', icon: UserCog, to: '/goto-workspace/admin' },
   ];
+
+  // On mount, set default to collapsed and read from localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === null) {
+      setExpanded(false);
+      localStorage.setItem(STORAGE_KEY, "false");
+    } else {
+      setExpanded(stored === "true");
+    }
+    // eslint-disable-next-line
+  }, []);
+
+  // Persist expanded state to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, expanded ? "true" : "false");
+  }, [expanded]);
 
   return (
     <nav className={`bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-all duration-200 ${expanded ? 'w-56' : 'w-16'}`}>
