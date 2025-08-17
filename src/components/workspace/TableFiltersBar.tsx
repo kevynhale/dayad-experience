@@ -1,3 +1,4 @@
+5 options.">
 import React, { useState } from 'react';
 import { Plus, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -203,29 +204,36 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
   const chipRemoveBtnClasses =
     "ml-1 p-0.5 rounded-full hover:bg-gray-200 transition-colors";
 
-  // --- String filter operator toggle ---
+  // --- is/is not toggle for string and enum (and status) filters ---
   function renderOperatorToggle() {
-    if (!selectedColumn || selectedColumn.type !== 'string') return null;
-    return (
-      <div className="flex gap-2 mb-2">
-        <Button
-          variant={selectedOperator === 'is' ? 'secondary' : 'outline'}
-          size="sm"
-          className="rounded px-3 py-1"
-          onClick={() => setSelectedOperator('is')}
-        >
-          is
-        </Button>
-        <Button
-          variant={selectedOperator === 'is_not' ? 'secondary' : 'outline'}
-          size="sm"
-          className="rounded px-3 py-1"
-          onClick={() => setSelectedOperator('is_not')}
-        >
-          is not
-        </Button>
-      </div>
-    );
+    if (!selectedColumn) return null;
+    if (
+      selectedColumn.type === 'string' ||
+      selectedColumn.type === 'enum' ||
+      selectedColumn.type === 'status'
+    ) {
+      return (
+        <div className="flex gap-2 mb-2">
+          <Button
+            variant={selectedOperator === 'is' ? 'secondary' : 'outline'}
+            size="sm"
+            className="rounded px-3 py-1"
+            onClick={() => setSelectedOperator('is')}
+          >
+            is
+          </Button>
+          <Button
+            variant={selectedOperator === 'is_not' ? 'secondary' : 'outline'}
+            size="sm"
+            className="rounded px-3 py-1"
+            onClick={() => setSelectedOperator('is_not')}
+          >
+            is not
+          </Button>
+        </div>
+      );
+    }
+    return null;
   }
 
   return (
@@ -298,7 +306,19 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
                     <button
                       key={col.key}
                       className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded"
-                      onClick={() => setSelectedColumnKey(col.key)}
+                      onClick={() => {
+                        setSelectedColumnKey(col.key);
+                        // Default operator for string/enum/status is "is"
+                        if (
+                          col.type === 'string' ||
+                          col.type === 'enum' ||
+                          col.type === 'status'
+                        ) {
+                          setSelectedOperator('is');
+                        } else {
+                          setSelectedOperator('');
+                        }
+                      }}
                     >
                       {col.label}
                     </button>
@@ -308,11 +328,9 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
             ) : (
               <div className="p-4 space-y-3">
                 <div className="font-medium">{selectedColumn.label}</div>
-                {selectedColumn.type === 'string' ? (
-                  <>
-                    {renderOperatorToggle()}
-                  </>
-                ) : (
+                {renderOperatorToggle()}
+                {/* For other types, show dropdown */}
+                {!(selectedColumn.type === 'string' || selectedColumn.type === 'enum' || selectedColumn.type === 'status') && (
                   <div>
                     <select
                       className="w-full border border-gray-300 rounded px-2 py-2 text-sm bg-white text-gray-900 mb-2"
