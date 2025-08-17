@@ -19,6 +19,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { SaveChangesFooter } from '@/components/SaveChangesFooter';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NavigationGuard } from '@/components/NavigationGuard';
 
 // --- Data Engines Section ---
 const ENGINES = [
@@ -184,6 +185,7 @@ export default function DataCustomization() {
 
   return (
     <div className="flex flex-col h-full">
+      <NavigationGuard when={isDirty} onSave={handleSave} onDiscard={handleDiscard} />
       <div className="flex-1 overflow-y-auto">
         <div className="p-8 max-w-5xl mx-auto">
           <h1 className="text-3xl font-bold mb-2">Data Customization</h1>
