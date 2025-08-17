@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { Info } from 'lucide-react';
 import { useAccount } from '@/context/AccountContext';
+import { SaveChangesFooter } from '@/components/SaveChangesFooter';
 
 type Inbox = any; // (Type omitted for brevity)
 
@@ -60,10 +61,169 @@ export function InboxSettingsTab({ inbox, setInboxes }: { inbox: Inbox; setInbox
     <div className="relative flex-1 flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-4xl mx-auto py-6">
-          {/* ...settings sections unchanged... */}
+          {/* General */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">General</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Move conversations to another inbox"
+                description="Allow conversations to be moved to another inbox. Once it's closed, any further messages will go back to this inbox."
+                checked={draftSettings.general.allowMoveConversation}
+                onCheckedChange={v => handleChange('general', 'allowMoveConversation', v)}
+              />
+            </div>
+          </section>
+
+          {/* Assignments */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Assignments</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Assign conversations to reply"
+                description="Require team members to assign themselves before they can reply to a conversation."
+                checked={draftSettings.assignments.requireAssignment}
+                onCheckedChange={v => handleChange('assignments', 'requireAssignment', v)}
+              />
+              <SettingsRow
+                title="Auto-assign conversations fairly"
+                description="Assign new conversations to whoever has the fewest open. If everyone has the same amount, the next new conversation will be assigned randomly."
+                checked={draftSettings.assignments.autoAssignFairly}
+                onCheckedChange={v => handleChange('assignments', 'autoAssignFairly', v)}
+              />
+              <SettingsRow
+                title="View other's assigned conversations"
+                description="Let team members see conversations that have been assigned to someone else."
+                checked={draftSettings.assignments.viewOthersConversations}
+                onCheckedChange={v => handleChange('assignments', 'viewOthersConversations', v)}
+                info="Changing these permissions affects team members and agents only. Managers and supervisors always have these permissions enabled."
+              />
+              <SettingsRow
+                title="Assign conversations to others"
+                description="Let team members assign conversations directly to someone else."
+                checked={draftSettings.assignments.assignToOthers}
+                onCheckedChange={v => handleChange('assignments', 'assignToOthers', v)}
+              />
+            </div>
+          </section>
+
+          {/* After-hours */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">After-hours</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Enable after-hours message & schedule"
+                description="Select the time range for your after-hours message to appear and input a message for customers to see."
+                checked={draftSettings.afterHours.enabled}
+                onCheckedChange={v => handleChange('afterHours', 'enabled', v)}
+              />
+            </div>
+          </section>
+
+          {/* Chat Assistant */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Chat assistant</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Enable chat assistant"
+                description="Have a chat assistant provide smart responses to FAQs such as store hours or location."
+                checked={draftSettings.chatAssistant.enabled}
+                onCheckedChange={v => handleChange('chatAssistant', 'enabled', v)}
+              />
+              <div className="py-4">
+                <h3 className="font-medium text-black">Select a chat assistant</h3>
+                <div className="flex items-center gap-4 mt-2">
+                  <Select
+                    value={draftSettings.chatAssistant.assistantId || "none"}
+                    onValueChange={(value) => handleChange('chatAssistant', 'assistantId', value === "none" ? null : value)}
+                    disabled={!draftSettings.chatAssistant.enabled}
+                  >
+                    <SelectTrigger className="w-[280px]">
+                      <SelectValue placeholder="Select an assistant" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No assistant</SelectItem>
+                      {chatAssistants.map((assistant: any) => (
+                        <SelectItem key={assistant.id} value={assistant.id}>
+                          {assistant.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button variant="outline" disabled={!draftSettings.chatAssistant.enabled || !draftSettings.chatAssistant.assistantId}>Edit chat flow</Button>
+                </div>
+                <a href="#" className="text-sm text-blue-600 mt-2 inline-block">Create a new chat assistant</a>
+              </div>
+            </div>
+          </section>
+
+          {/* Satisfaction Survey */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Satisfaction survey</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Enable satisfaction survey"
+                description="Ask customers for a 1-5 satisfaction rating by sending a survey at the end of resolved conversations."
+                checked={draftSettings.satisfactionSurvey.enabled}
+                onCheckedChange={v => handleChange('satisfactionSurvey', 'enabled', v)}
+              />
+            </div>
+          </section>
+
+          {/* Language */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Language</h2>
+            <div className="border-t border-b divide-y">
+              <div className="py-4">
+                <h3 className="font-medium text-black">Inbox queue language</h3>
+                <Select defaultValue="en-us">
+                  <SelectTrigger className="w-[280px] mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en-us">English (United States)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-sm text-gray-600 mt-2">Don't forget to change your webchat and after-hour messages.</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Reading and typing */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Reading and typing</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow title="Show when end user reads messages" description="" checked={draftSettings.readingTyping.showUserReads} onCheckedChange={v => handleChange('readingTyping', 'showUserReads', v)} />
+              <SettingsRow title="Show when team members read messages" description="" checked={draftSettings.readingTyping.showTeamReads} onCheckedChange={v => handleChange('readingTyping', 'showTeamReads', v)} />
+              <SettingsRow title="Show when team members are typing" description="" checked={draftSettings.readingTyping.showTeamTyping} onCheckedChange={v => handleChange('readingTyping', 'showTeamTyping', v)} />
+              <SettingsRow title="Show when end user is typing" description="" checked={draftSettings.readingTyping.showUserTyping} onCheckedChange={v => handleChange('readingTyping', 'showUserTyping', v)} />
+              <SettingsRow title="Auto-resolve conversations if contacts opt out" description="Immediately resolve the conversation if a contact replies with an opt-out keyword." checked={draftSettings.readingTyping.autoResolveOnOptOut} onCheckedChange={v => handleChange('readingTyping', 'autoResolveOnOptOut', v)} />
+            </div>
+          </section>
+
+          {/* Co-browsing */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-2">Co-browsing</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow title="Enable co-browsing on desktop" description="Allow agents and customers to navigate together in real-time in a shared browser window." checked={draftSettings.coBrowsing.enabled} onCheckedChange={v => handleChange('coBrowsing', 'enabled', v)} />
+            </div>
+          </section>
+
+          {/* AI analysis */}
+          <section>
+            <h2 className="text-2xl font-bold mb-2">AI analysis</h2>
+            <div className="border-t border-b divide-y">
+              <SettingsRow
+                title="Summarize and measure your resolved conversations"
+                description={<span>Auto-generate transcript summaries and sentiment analysis with OpenAI integration. <a href="#" className="text-blue-600 underline">Subject to GoTo AI terms.</a></span> as any}
+                checked={draftSettings.aiAnalysis.enabled}
+                onCheckedChange={v => handleChange('aiAnalysis', 'enabled', v)}
+                beta
+              />
+            </div>
+          </section>
         </div>
       </div>
-      {/* SaveChangesFooter removed: this is not a workspace component */}
+      {isDirty && <SaveChangesFooter onSave={handleSave} onDiscard={handleDiscard} />}
     </div>
   );
 }
