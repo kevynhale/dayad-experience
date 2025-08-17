@@ -48,7 +48,6 @@ const SALESFORCE_INTEGRATION: Integration = {
   category: 'CRM',
 };
 
-// New integrations
 const JIRA_INTEGRATION: Integration = {
   id: 'jira',
   name: 'Jira',
@@ -94,6 +93,22 @@ const GOTOMEETING_INTEGRATION: Integration = {
   category: 'Meetings',
 };
 
+const CUSTOM_AI_PROVIDER_INTEGRATION: Integration = {
+  id: 'custom-ai-provider',
+  name: 'Custom AI Provider',
+  description: 'Integrate your own AI provider for advanced automation and analysis.',
+  logo: (
+    <img
+      src="https://cdn-icons-png.flaticon.com/512/4712/4712100.png"
+      alt="Custom AI Provider Logo"
+      className="w-8 h-8"
+      style={{ background: "#fff", borderRadius: "50%" }}
+    />
+  ),
+  status: 'Not Configured',
+  category: 'AI',
+};
+
 export const WORKSPACE_INTEGRATIONS: Integration[] = [
   USERS_API_INTEGRATION,
   SLACK_INTEGRATION,
@@ -103,6 +118,7 @@ export const WORKSPACE_INTEGRATIONS: Integration[] = [
   GITHUB_INTEGRATION,
   CONFLUENCE_INTEGRATION,
   GOTOMEETING_INTEGRATION,
+  CUSTOM_AI_PROVIDER_INTEGRATION,
 ];
 
 export const WORKSPACE_APIS: WorkspaceApi[] = [
