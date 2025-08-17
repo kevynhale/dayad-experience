@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { WORKSPACE_APIS } from "@/data/workspaceIntegrationsModel";
 import { Button } from "@/components/ui/button";
@@ -213,15 +213,19 @@ export default function ApiDetail() {
         </div>
         <div className="flex-1" />
       </div>
-      {/* OpenAPI spec */}
-      {showOpenApi && (
-        <div className="flex-1 flex flex-col px-8 pb-8">
+      {/* OpenAPI spec or message */}
+      <div className="flex-1 flex flex-col px-8 pb-8">
+        {showOpenApi ? (
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full">
             <h2 className="text-xl font-semibold mb-4">OpenAPI Specification</h2>
             <SwaggerUI spec={usersOpenApiSpec} />
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 w-full flex items-center justify-center text-gray-500 text-lg">
+            No API documentation available.
+          </div>
+        )}
+      </div>
     </div>
   );
 }
