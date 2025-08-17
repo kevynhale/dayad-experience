@@ -220,18 +220,6 @@ export function SharedTable<T extends { id: string }>({
     }
   }
 
-  function renderTableFiltersBar() {
-    if (!filterableColumns || filterableColumns.length === 0) return null;
-    return (
-      <TableFiltersBar
-        filters={filterChips}
-        setFilters={setFilterChips}
-        filterableColumns={filterableColumns}
-        showSaveFilters={true}
-      />
-    );
-  }
-
   const topBar = (
     <div className="flex items-center w-full min-h-[40px]">
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -311,66 +299,145 @@ export function SharedTable<T extends { id: string }>({
     </div>
   );
 
+  function renderTable() {
+    return (
+      <div className="w-full overflow-x-auto border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead><Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={handleSelectAll} aria-label="Select all" /></TableHead>
+              {columns.map(col => visibleColumns[String(col.accessorKey)] && (
+                <TableHead key={String(col.accessorKey)} onClick={() => col.accessorKey !== 'actions' && handleSort(col.accessorKey)} className="cursor-pointer">
+                  {col.header}
+                  {sortConfig.key === col.accessorKey && (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')}
+                </TableHead>
+              ))}
+              {rowActions.length > 0 && <TableHead>Actions</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} columns={columns.length + 2} />) :
+              pagedData.map(row => (
+                <TableRow key={row.id} onClick={() => onRowClick && onRowClick(row)}>
+                  <TableCell><Checkbox checked={selected.includes(row.id)} onCheckedChange={() => toggleSelect(row.id)} onClick={e => e.stopPropagation()} /></TableCell>
+                  {columns.map(col => visibleColumns[String(col.accessorKey)] && (
+                    <TableCell key={String(col.accessorKey)}>
+                      {col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}
+                    </TableCell>
+                  ))}
+                  {rowActions.length > 0 && <TableCell>...</TableCell>}
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
+
+  function renderCards() {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {loading ? (
+          <>
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+          </>
+        ) : pagedData.length === 0 ? (
+          <div className="col-span-full text-center text-gray-400 py-8">No data found.</div>
+        ) : (
+          pagedData.map(row => (
+            <div key={row.id} className="border rounded-lg p-4 bg-white hover:shadow cursor-pointer" onClick={() => onRowClick && onRowClick(row)}>
+              {renderCard ? renderCard(row) : <pre>{JSON.stringify(row, null, 2)}</pre>}
+            </div>
+          ))
+        )}
+      </div>
+    );
+  }
+
+  function renderKanban() {
+    if (!kanbanConfig || !renderKanbanCard) return null;
+    const groupedData = sortedData.reduce((acc, row) => {
+      const groupKey = String(row[kanbanConfig.groupBy]);
+      if (!acc[groupKey]) acc[groupKey] = [];
+      acc[groupKey].push(row);
+      return acc;
+    }, {} as Record<string, T[]>);
+    const groupOrder = kanbanConfig.groupOrder || Object.keys(groupedData);
+    return (
+      <div className="flex gap-4 overflow-x-auto pb-4">
+        {groupOrder.map(groupKey => (
+          <div key={groupKey} className="w-72 flex-shrink-0 bg-gray-100 rounded-lg">
+            <h3 className="font-semibold p-3 border-b">{groupKey} ({groupedData[groupKey]?.length || 0})</h3>
+            <div className="p-2 space-y-2 overflow-y-auto flex-1 min-h-[60px]">
+              {(groupedData[groupKey] || []).map(row => (
+                <div key={row.id} onClick={() => onRowClick && onRowClick(row)}>
+                  {renderKanbanCard(row)}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  function renderColumnSettings() {
+    return (
+      <Popover open={columnFilterOpen} onOpenChange={setColumnFilterOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="w-8 h-8">
+            <SlidersHorizontal className="w-5 h-5" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-64 p-2">
+          <div className="font-semibold mb-2">Column visibility</div>
+          {columns.map(col => (
+            <div key={String(col.accessorKey)} className="flex items-center gap-2 mb-1">
+              <Checkbox
+                checked={visibleColumns[String(col.accessorKey)]}
+                onCheckedChange={() => handleToggleColumn(String(col.accessorKey))}
+                id={`col-${String(col.accessorKey)}`}
+              />
+              <label htmlFor={`col-${String(col.accessorKey)}`}>{col.header}</label>
+            </div>
+          ))}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  function renderPagination() {
+    return (
+      <div className="flex items-center justify-between mt-4 text-sm">
+        <div>Rows per page: <select value={internalPageSize} onChange={e => setInternalPageSize(Number(e.target.value))} className="ml-2 border rounded-md px-2 py-1"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></div>
+        <div>{`${(internalPage - 1) * internalPageSize + 1}-${Math.min(internalPage * internalPageSize, totalRows)} of ${totalRows}`}</div>
+        <div className="flex items-center gap-2"><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p - 1)} disabled={internalPage === 1}>&lt;</Button><span>Page {internalPage} of {pageCount}</span><Button variant="ghost" size="sm" onClick={() => setInternalPage(p => p + 1)} disabled={internalPage === pageCount}>&gt;</Button></div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-full">
       <div className="mb-4">{topBar}</div>
-      {renderTableFiltersBar()}
       <div className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
-        {/* Filter Panel Content Here */}
+        <div className="py-1 px-1">
+          <TableFiltersBar
+            filters={filterChips}
+            setFilters={setFilterChips}
+            filterableColumns={filterableColumns.map(col => ({
+              ...col,
+              type: col.type || "string",
+              options: col.options || (col.type === "enum" ? getUniqueValues(data, col.key) : undefined),
+            }))}
+          />
+        </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
-        {view === 'list' ? (
-          <div className="w-full overflow-x-auto border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead><Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={handleSelectAll} aria-label="Select all" /></TableHead>
-                  {columns.map(col => visibleColumns[String(col.accessorKey)] && (
-                    <TableHead key={String(col.accessorKey)} onClick={() => col.accessorKey !== 'actions' && handleSort(col.accessorKey)} className="cursor-pointer">
-                      {col.header}
-                      {sortConfig.key === col.accessorKey && (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')}
-                    </TableHead>
-                  ))}
-                  {rowActions.length > 0 && <TableHead>Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} columns={columns.length + 2} />) :
-                  pagedData.map(row => (
-                    <TableRow key={row.id} onClick={() => onRowClick && onRowClick(row)}>
-                      <TableCell><Checkbox checked={selected.includes(row.id)} onCheckedChange={() => toggleSelect(row.id)} onClick={e => e.stopPropagation()} /></TableCell>
-                      {columns.map(col => visibleColumns[String(col.accessorKey)] && (
-                        <TableCell key={String(col.accessorKey)}>
-                          {col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}
-                        </TableCell>
-                      ))}
-                      {rowActions.length > 0 && <TableCell>...</TableCell>}
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {loading ? (
-              <>
-                <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
-                <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
-                <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
-              </>
-            ) : pagedData.length === 0 ? (
-              <div className="col-span-full text-center text-gray-400 py-8">No data found.</div>
-            ) : (
-              pagedData.map(row => (
-                <div key={row.id} className="border rounded-lg p-4 bg-white hover:shadow cursor-pointer" onClick={() => onRowClick && onRowClick(row)}>
-                  {renderCard ? renderCard(row) : <pre>{JSON.stringify(row, null, 2)}</pre>}
-                </div>
-              ))
-            )}
-          </div>
-        )}
+      <div className="flex-1 overflow-y-auto pt-4">
+        {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
       </div>
-      {/* ...pagination, etc... */}
+      {view !== 'kanban' && renderPagination()}
     </div>
   );
 }

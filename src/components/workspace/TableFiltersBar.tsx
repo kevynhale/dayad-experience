@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Plus, X, Search, Users, Save } from 'lucide-react';
+import { Plus, X, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 // Type definitions
 type FilterableColumn = {
@@ -26,10 +25,9 @@ type TableFiltersBarProps = {
   filters: FilterChip[];
   setFilters: (filters: FilterChip[]) => void;
   filterableColumns: FilterableColumn[];
-  showSaveCohort?: boolean;
-  showSaveFilters?: boolean;
 };
 
+// Operator definitions
 const OPERATORS: Record<string, string[]> = {
   string: ['is', 'is_not', 'contains', 'has_value'],
   number: ['is', 'gt', 'lt', 'between', 'has_value'],
@@ -54,13 +52,8 @@ function getOperatorLabel(type: string, operator: string) {
   return labels[operator] || operator;
 }
 
-export function TableFiltersBar({
-  filters,
-  setFilters,
-  filterableColumns,
-  showSaveCohort = false,
-  showSaveFilters = false,
-}: TableFiltersBarProps) {
+// Main Component
+export function TableFiltersBar({ filters, setFilters, filterableColumns }: TableFiltersBarProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [selectedColumnKey, setSelectedColumnKey] = useState<string | null>(null);
   const [selectedOperator, setSelectedOperator] = useState<string | null>(null);
@@ -95,6 +88,7 @@ export function TableFiltersBar({
         (selectedColumn.type === 'enum' || selectedColumn.type === 'string' || selectedColumn.type === 'status') &&
         (selectedOperator === 'is' || selectedOperator === 'is_not')
       ) {
+        // Only keep checked options
         filterValue = Array.isArray(filterValue) ? filterValue.filter(Boolean) : [];
         if (!filterValue.length) return;
       } else if (!filterValue || (Array.isArray(filterValue) && (!filterValue[0] || !filterValue[1]))) {
@@ -109,6 +103,7 @@ export function TableFiltersBar({
       };
       setFilters([...otherFilters, newFilter]);
     }
+    // Reset form
     setSelectedColumnKey(null);
     setSelectedOperator(null);
     setValue('');
@@ -121,9 +116,11 @@ export function TableFiltersBar({
     setFilters(filters.filter(f => f.key !== keyToRemove));
   };
 
+  // --- Value input UI ---
   function renderValueInput() {
     if (!selectedColumn || !selectedOperator || selectedOperator === 'has_value') return null;
 
+    // Checkbox list for enum/string/status with options
     if (
       selectedColumn.options &&
       (selectedColumn.type === 'enum' || selectedColumn.type === 'string' || selectedColumn.type === 'status') &&
@@ -200,11 +197,13 @@ export function TableFiltersBar({
     return <Input value={value} onChange={e => setValue(e.target.value)} />;
   }
 
+  // --- Styling for filter chips to match the "+" chip, with 8px border radius and left alignment ---
   const chipBaseClasses =
     "flex items-center gap-1 border border-gray-300 bg-white px-3 py-1 text-sm font-medium shadow-sm transition-colors";
   const chipRemoveBtnClasses =
     "ml-1 p-0.5 rounded-full hover:bg-gray-200 transition-colors";
 
+  // --- is/is not toggle for string and enum (and status) filters ---
   function renderOperatorToggle() {
     if (!selectedColumn) return null;
     if (
@@ -236,11 +235,10 @@ export function TableFiltersBar({
     return null;
   }
 
+  // Save as cohort action
   function handleSaveCohort() {
+    // Placeholder: In a real app, this would open a modal or save the current filters as a cohort
     alert("Filters saved as a cohort!");
-  }
-  function handleSaveFilters() {
-    alert("Filters saved!");
   }
 
   return (
@@ -315,6 +313,7 @@ export function TableFiltersBar({
                       className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded"
                       onClick={() => {
                         setSelectedColumnKey(col.key);
+                        // Default operator for string/enum/status is "is"
                         if (
                           col.type === 'string' ||
                           col.type === 'enum' ||
@@ -335,6 +334,7 @@ export function TableFiltersBar({
               <div className="p-4 space-y-3">
                 <div className="font-medium">{selectedColumn.label}</div>
                 {renderOperatorToggle()}
+                {/* For other types, show dropdown */}
                 {!(selectedColumn.type === 'string' || selectedColumn.type === 'enum' || selectedColumn.type === 'status') && (
                   <div>
                     <select
@@ -357,42 +357,16 @@ export function TableFiltersBar({
         </Popover>
       )}
       <div className="flex-1" />
-      {filters.length > 0 && (
-        <TooltipProvider>
-          {showSaveFilters && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-1"
-                  aria-label="Save filters"
-                  onClick={handleSaveFilters}
-                >
-                  <Save className="w-5 h-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Save filters</TooltipContent>
-            </Tooltip>
-          )}
-          {showSaveCohort && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-1"
-                  aria-label="Save as cohort"
-                  onClick={handleSaveCohort}
-                >
-                  <Users className="w-5 h-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Save as cohort</TooltipContent>
-            </Tooltip>
-          )}
-        </TooltipProvider>
-      )}
+      <Button
+        variant="secondary"
+        className="ml-auto flex items-center gap-2"
+        onClick={handleSaveCohort}
+        size="sm"
+        style={{ minHeight: 32, borderRadius: 8 }}
+      >
+        <Users className="w-4 h-4 mr-1" />
+        Save as cohort
+      </Button>
     </div>
   );
 }

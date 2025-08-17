@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Plus, Mail, Bot } from 'lucide-react';
-import { TableFiltersBar } from '@/components/workspace/TableFiltersBar';
 
 // --- Demo/mock data ---
 const PROTOTYPES = [
@@ -176,7 +175,6 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
 
 export default function Testers() {
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [filters, setFilters] = useState<any[]>([]);
 
   // Bulk actions for testers
   const selectActions = [
@@ -232,9 +230,9 @@ export default function Testers() {
           </PopoverContent>
         </Popover>
       </div>
-      <TableFiltersBar
-        filters={filters}
-        setFilters={setFilters}
+      <SharedTable
+        data={TESTERS}
+        columns={columns}
         filterableColumns={[
           { key: "lifecycle", label: "Lifecycle", type: "enum", options: LIFECYCLES as unknown as string[] },
           { key: "language", label: "Language", type: "enum", options: LANGUAGES },
@@ -245,12 +243,6 @@ export default function Testers() {
           { key: "status", label: "Status", type: "status", options: ['invited', 'clicked', 'completed'] },
           { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
         ]}
-        showSaveCohort={true}
-        showSaveFilters={true}
-      />
-      <SharedTable
-        data={TESTERS}
-        columns={columns}
         selectActions={selectActions}
       />
     </div>
