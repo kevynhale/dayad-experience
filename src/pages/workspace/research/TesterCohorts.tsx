@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Dialog, DialogContent, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { TableFiltersBar } from '@/components/workspace/TableFiltersBar';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -127,12 +127,69 @@ const columns: ColumnDef<typeof COHORTS[0]>[] = [
   },
 ];
 
+// Testers table filters (no "save as cohort" button)
+const testersFilterableColumns = [
+  { key: "name", label: "Name", type: "string" },
+  { key: "email", label: "Email", type: "string" },
+  { key: "phone", label: "Phone", type: "string" },
+  { key: "status", label: "Status", type: "enum", options: ['invited', 'clicked', 'completed'] },
+  { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
+];
+
 // --- Modal for creating a group ---
 function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [cohortType, setCohortType] = useState<'Static' | 'Dynamic'>('Static');
   const [name, setName] = useState('');
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
   const [filters, setFilters] = useState<any[]>([]);
+  const [search, setSearch] = useState('');
+
+  // For static: table with selection and search/filter
+  const filteredTesters = useMemo(() => {
+    let filtered = MOCK_TESTERS;
+    if (search.trim()) {
+      filtered = filtered.filter(t =>
+        t.name.toLowerCase().includes(search.toLowerCase()) ||
+        t.email.toLowerCase().includes(search.toLowerCase()) ||
+        t.phone.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+    if (filters.length > 0) {
+      // Only apply filters if present
+      filtered = filtered.filter(row => {
+        return filters.every(f => {
+          const val = row[f.key];
+          if (f.operator === "has_value") {
+            return val !== undefined && val !== null && val !== "";
+          }
+          if (f.type === "number") {
+            const num = Number(val);
+            if (f.operator === "is") return num === Number(f.value);
+            if (f.operator === "gt") return num > Number(f.value);
+            if (f.operator === "lt") return num < Number(f.value);
+            if (f.operator === "between") return num >= Number(f.value[0]) && num <= Number(f.value[1]);
+          }
+          if (f.type === "date") {
+            const dateVal = val ? new Date(val as string) : null;
+            if (!dateVal) return false;
+            if (f.operator === "is") return dateVal.toISOString().slice(0, 10) === f.value;
+            if (f.operator === "before") return dateVal < new Date(f.value);
+            if (f.operator === "after") return dateVal > new Date(f.value);
+            if (f.operator === "between") return dateVal >= new Date(f.value[0]) && dateVal <= new Date(f.value[1]);
+          }
+          if (f.type === "enum" || f.type === "string" || f.type === "status") {
+            if (f.operator === "is") {
+              return Array.isArray(f.value) ? f.value.includes(String(val)) : String(val) === f.value;
+            }
+            if (f.operator === "is_not") return String(val) !== f.value;
+          }
+          if (f.type === "string" && f.operator === "contains") return String(val).toLowerCase().includes(String(f.value).toLowerCase());
+          return true;
+        });
+      });
+    }
+    return filtered;
+  }, [search, filters]);
 
   // For static: table with selection
   const handleToggleContact = (id: string) => {
@@ -141,29 +198,21 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
     );
   };
 
-  // For dynamic: filters bar
-  const filterableColumns = [
-    { key: "name", label: "Name", type: "string" },
-    { key: "email", label: "Email", type: "string" },
-    { key: "phone", label: "Phone", type: "string" },
-    { key: "status", label: "Status", type: "enum", options: ['invited', 'clicked', 'completed'] },
-  ];
-
   // Modal content
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
-        className="max-w-3xl w-full p-0 overflow-hidden"
+        className="max-w-5xl w-full p-0 overflow-hidden"
         style={{
           maxHeight: 'calc(100vh - 150px)',
-          maxWidth: 'calc(100vw - 150px)',
+          maxWidth: 'calc(100vw - 150px + 200px)',
           height: 'auto',
           width: 'auto',
           minWidth: 0,
         }}
       >
         <div className="flex flex-col h-full" style={{ maxHeight: 'calc(100vh - 150px)' }}>
-          {/* Header with name field and type toggle (fixed position) */}
+          {/* Header with name field and type toggle (sticky) */}
           <div
             className="flex items-center justify-between px-8 pt-6 pb-4 border-b"
             style={{
@@ -208,7 +257,7 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
                 <TableFiltersBar
                   filters={filters}
                   setFilters={setFilters}
-                  filterableColumns={filterableColumns}
+                  filterableColumns={testersFilterableColumns}
                 />
                 <div className="mt-8 text-gray-500 text-sm">
                   <span>Contacts matching these filters will be included in this cohort.</span>
@@ -217,6 +266,17 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
             ) : (
               <div>
                 <div className="mb-4 text-gray-700 font-medium">Select contacts to include in this cohort:</div>
+                <div className="flex items-center mb-4">
+                  <div className="relative w-72">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      placeholder="Search"
+                      className="pl-10 bg-gray-100 rounded-md border-none"
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
                 <div className="border rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
                     <thead>
@@ -228,7 +288,7 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
                       </tr>
                     </thead>
                     <tbody>
-                      {MOCK_TESTERS.map(tester => (
+                      {filteredTesters.map(tester => (
                         <tr key={tester.id} className="border-b last:border-b-0">
                           <td className="p-2">
                             <Checkbox
@@ -252,9 +312,16 @@ function CreateGroupModal({ open, onClose }: { open: boolean; onClose: () => voi
             )}
           </div>
           {/* Footer */}
-          <DialogFooter className="px-8 py-4 border-t flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button disabled={!name.trim()} onClick={onClose}>Save</Button>
+          <DialogFooter className="px-8 py-4 border-t flex justify-between items-center gap-2">
+            <div className="text-sm text-gray-500">
+              {cohortType === 'Dynamic'
+                ? `Matched testers: ${filteredTesters.length}`
+                : `Matched testers: ${filteredTesters.length}`}
+            </div>
+            <div>
+              <Button variant="outline" onClick={onClose}>Cancel</Button>
+              <Button disabled={!name.trim()} onClick={onClose}>Save</Button>
+            </div>
           </DialogFooter>
         </div>
       </DialogContent>
