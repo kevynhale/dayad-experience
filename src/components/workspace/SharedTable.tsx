@@ -42,7 +42,29 @@ type SharedTableProps<T> = {
   rowActions?: SharedTableAction<T>[];
   renderCard?: (row: T) => React.ReactNode;
   filterableColumns?: { key: keyof T; label: string }[];
+  loading?: boolean;
+  total?: number;
+  page?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  onSortChange?: (sortBy: string, sortDir: string) => void;
+  onSearch?: (search: string) => void;
+  onFilterChange?: (filter: any) => void;
+  onSelectionChange?: (selected: T[]) => void;
 };
+
+function SkeletonRow({ columns }: { columns: number }) {
+  return (
+    <TableRow>
+      {Array.from({ length: columns }).map((_, i) => (
+        <TableCell key={i}>
+          <div className="h-5 w-full rounded bg-gray-200 animate-pulse" />
+        </TableCell>
+      ))}
+    </TableRow>
+  );
+}
 
 export function SharedTable<T extends { id: string }>({
   data,
@@ -52,6 +74,16 @@ export function SharedTable<T extends { id: string }>({
   rowActions = [],
   renderCard,
   filterableColumns = [],
+  loading = false,
+  total,
+  page = 1,
+  pageSize = 10,
+  onPageChange,
+  onPageSizeChange,
+  onSortChange,
+  onSearch,
+  onFilterChange,
+  onSelectionChange,
 }: SharedTableProps<T>) {
   const [view, setView] = useState<'list' | 'card'>(renderCard ? 'card' : 'list');
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
@@ -59,8 +91,8 @@ export function SharedTable<T extends { id: string }>({
     direction: 'asc',
   });
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [internalPage, setInternalPage] = useState(page);
+  const [internalPageSize, setInternalPageSize] = useState(pageSize);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(
     Object.fromEntries(columns.map(col => [String(col.accessorKey), true]))
   );
@@ -119,9 +151,9 @@ export function SharedTable<T extends { id: string }>({
   }, [filteredData, sortConfig]);
 
   // Pagination
-  const total = sortedData.length;
-  const pageCount = Math.ceil(total / rowsPerPage);
-  const pagedData = sortedData.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+  const totalRows = typeof total === "number" ? total : sortedData.length;
+  const pageCount = Math.ceil(totalRows / internalPageSize);
+  const pagedData = sortedData.slice((internalPage - 1) * internalPageSize, internalPage * internalPageSize);
 
   // Selection
   const allSelected = pagedData.length > 0 && pagedData.every(row => selected.includes(row.id));
@@ -151,6 +183,9 @@ export function SharedTable<T extends { id: string }>({
       }
       return { key, direction: 'asc' };
     });
+    if (onSortChange) {
+      onSortChange(String(key), sortConfig.direction === 'asc' ? 'desc' : 'asc');
+    }
   }
 
   // Selected rows
@@ -372,10 +407,23 @@ export function SharedTable<T extends { id: string }>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pagedData.length === 0 ? (
+            {loading ? (
+              <>
+                <SkeletonRow columns={columns.length + 1 + (rowActions.length > 0 ? 1 : 0)} />
+                <SkeletonRow columns={columns.length + 1 + (rowActions.length > 0 ? 1 : 0)} />
+                <SkeletonRow columns={columns.length + 1 + (rowActions.length > 0 ? 1 : 0)} />
+              </>
+            ) : pagedData.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length + 2} className="text-center py-8 text-gray-400">
-                  No data found.
+                <TableCell colSpan={columns.length + 2} className="text-center py-12 text-gray-400 text-lg">
+                  <div className="flex flex-col items-center justify-center">
+                    <svg width="48" height="48" fill="none" viewBox="0 0 48 48" className="mb-3">
+                      <circle cx="24" cy="24" r="22" stroke="#e5e7eb" strokeWidth="4" fill="#f7f7f7"/>
+                      <rect x="14" y="20" width="20" height="2" rx="1" fill="#e5e7eb"/>
+                      <rect x="14" y="26" width="20" height="2" rx="1" fill="#e5e7eb"/>
+                    </svg>
+                    <div>No data found.</div>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
@@ -443,7 +491,13 @@ export function SharedTable<T extends { id: string }>({
   function renderCards() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {pagedData.length === 0 ? (
+        {loading ? (
+          <>
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+            <div className="col-span-1 bg-gray-100 rounded-lg h-32 animate-pulse" />
+          </>
+        ) : pagedData.length === 0 ? (
           <div className="col-span-full text-center text-gray-400 py-8">No data found.</div>
         ) : (
           pagedData.map(row => (
@@ -537,10 +591,11 @@ export function SharedTable<T extends { id: string }>({
         <div>
           Rows per page:
           <select
-            value={rowsPerPage}
+            value={internalPageSize}
             onChange={e => {
-              setRowsPerPage(Number(e.target.value));
-              setPage(1);
+              setInternalPageSize(Number(e.target.value));
+              setInternalPage(1);
+              if (onPageSizeChange) onPageSizeChange(Number(e.target.value));
             }}
             className="ml-2 border rounded-md px-2 py-1"
           >
@@ -549,11 +604,17 @@ export function SharedTable<T extends { id: string }>({
             ))}
           </select>
         </div>
-        <div>{`${(page - 1) * rowsPerPage + 1}-${Math.min(page * rowsPerPage, total)} of ${total}`}</div>
+        <div>{`${(internalPage - 1) * internalPageSize + 1}-${Math.min(internalPage * internalPageSize, totalRows)} of ${totalRows}`}</div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>&lt;</Button>
-          <span>Page {page} of {pageCount}</span>
-          <Button variant="ghost" size="sm" onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={page === pageCount}>&gt;</Button>
+          <Button variant="ghost" size="sm" onClick={() => {
+            setInternalPage(p => Math.max(1, p - 1));
+            if (onPageChange) onPageChange(Math.max(1, internalPage - 1));
+          }} disabled={internalPage === 1}>&lt;</Button>
+          <span>Page {internalPage} of {pageCount}</span>
+          <Button variant="ghost" size="sm" onClick={() => {
+            setInternalPage(p => Math.min(pageCount, p + 1));
+            if (onPageChange) onPageChange(Math.min(pageCount, internalPage + 1));
+          }} disabled={internalPage === pageCount}>&gt;</Button>
         </div>
       </div>
     );
