@@ -16,19 +16,21 @@ function isMockEnabled(apiKey: string) {
   }
 }
 
-// OpenAPI spec for Users API
-const usersOpenApiSpec = {
+// --- OpenAPI spec for Users API and Integrations API ---
+export const usersOpenApiSpec = {
   openapi: "3.0.0",
   info: {
-    title: "Workspace Users API",
-    version: "1.0.0",
-    description: "API for managing workspace users, supporting mock and real data modes.",
+    title: "Workspace Users & Integrations API",
+    version: "1.1.0",
+    description: "API for managing workspace users and integration connections, supporting mock and real data modes.",
   },
   servers: [
-    { url: "/api/workspace/users", description: "Workspace Users API" }
+    { url: "/api/workspace/users", description: "Workspace Users API" },
+    { url: "/api/workspace/integrations", description: "Workspace Integrations API" }
   ],
   tags: [
-    { name: "Users", description: "Workspace user management" }
+    { name: "Users", description: "Workspace user management" },
+    { name: "Integrations", description: "Integration connection management" }
   ],
   paths: {
     "/": {
@@ -132,6 +134,57 @@ const usersOpenApiSpec = {
                 schema: {
                   type: "array",
                   items: { $ref: "#/components/schemas/User" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    // --- Integrations API ---
+    "/integrations/connections": {
+      get: {
+        tags: ["Integrations"],
+        summary: "Get all integration connection states",
+        description: "Returns the connection state (connected/disconnected) for all integrations.",
+        responses: {
+          "200": {
+            description: "Connection states for all integrations",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: {
+                    type: "object",
+                    properties: {
+                      connected: { type: "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/connections/{integrationId}": {
+      post: {
+        tags: ["Integrations"],
+        summary: "Create or update an integration connection",
+        description: "Creates or updates a connection for the specified integration. If mock mode is enabled, always succeeds.",
+        parameters: [
+          { name: "integrationId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        responses: {
+          "200": {
+            description: "Connection created/updated",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean" }
+                  }
                 }
               }
             }

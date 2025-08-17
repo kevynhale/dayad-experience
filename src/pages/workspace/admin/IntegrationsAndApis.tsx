@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { SharedTable } from '@/components/workspace/SharedTable';
 import { WORKSPACE_INTEGRATIONS, WORKSPACE_APIS, Integration, WorkspaceApi } from '@/data/workspaceIntegrationsModel';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
+import { createIntegrationConnection, getAllIntegrationConnections } from '@/lib/integrationApi';
 
 // Import the OpenAPI spec for Users API from ApiDetail
 import ApiDetail from './ApiDetail';
@@ -32,14 +33,14 @@ const usersOpenApiSpec = ApiDetail && (ApiDetail as any).usersOpenApiSpec
       },
     };
 
-// Helper to get number of supported APIs (endpoints) for Users API
+// Helper to get number of supported APIs (endpoints) for Users API card
 function getUsersApiCount() {
   return usersOpenApiSpec && usersOpenApiSpec.paths
     ? Object.keys(usersOpenApiSpec.paths).length
     : 1;
 }
 
-const IntegrationCard = (item: Integration | WorkspaceApi) => {
+const IntegrationCard = (item: Integration | WorkspaceApi, connectionState?: { connected: boolean }, onConnect?: () => void) => {
   // For APIs, show Mock/Active badge and API count
   const isApi = "configurationSchema" in item && item.id.startsWith("api-");
   let badge = null;
@@ -76,6 +77,16 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
     );
   }
 
+  // For integrations, show connection state and connect button
+  let connectionDisplay = null;
+  if (!isApi && connectionState) {
+    connectionDisplay = connectionState.connected ? (
+      <Badge className="ml-2 bg-green-100 text-green-800">Connected</Badge>
+    ) : (
+      <Button size="sm" className="ml-2" onClick={onConnect}>Connect</Button>
+    );
+  }
+
   return (
     <>
       <div className="flex items-start gap-4">
@@ -84,6 +95,7 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
           <h3 className="font-semibold flex items-center">
             {item.name}
             {apiCountDisplay}
+            {connectionDisplay}
           </h3>
           {badge}
         </div>
@@ -95,7 +107,16 @@ const IntegrationCard = (item: Integration | WorkspaceApi) => {
 
 export default function IntegrationsAndApis() {
   const [activeTab, setActiveTab] = useState<'integrations' | 'apis'>('integrations');
+  const [integrationConnections, setIntegrationConnections] = useState<{ [integrationId: string]: { connected: boolean } }>({});
+  const [connectingId, setConnectingId] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  // Load connection state for all integrations
+  useEffect(() => {
+    if (activeTab === 'integrations') {
+      getAllIntegrationConnections().then(setIntegrationConnections);
+    }
+  }, [activeTab, connectingId]);
 
   const data = activeTab === 'integrations' ? WORKSPACE_INTEGRATIONS : WORKSPACE_APIS;
   const columns = [
@@ -134,7 +155,18 @@ export default function IntegrationsAndApis() {
               navigate(`/goto-workspace/admin/apis/${row.id}`);
             }
           }}
-          renderCard={IntegrationCard}
+          renderCard={(item: any) =>
+            activeTab === 'integrations'
+              ? IntegrationCard(
+                  item,
+                  integrationConnections[item.id],
+                  () => {
+                    setConnectingId(item.id);
+                    createIntegrationConnection(item.id).then(() => setConnectingId(null));
+                  }
+                )
+              : IntegrationCard(item)
+          }
         />
       </div>
     </div>
