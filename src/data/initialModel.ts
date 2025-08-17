@@ -51,6 +51,8 @@ export const INITIAL_USER_GROUPS: UserGroup[] = GROUP_NAMES.map((name, i) => ({
 }));
 
 // --- Users ---
+export type Presence = "Available" | "Busy" | "Do not disturb" | "Appear offline";
+
 export type UserType = {
   id: number;
   name: string;
@@ -62,9 +64,11 @@ export type UserType = {
   capabilities: string[];
   extension: string;
   avatar: string;
+  presence?: Presence;
 };
 
 const statuses = ["Active", "Inactive", "Invite sent", "No products"];
+const presences: Presence[] = ["Available", "Busy", "Do not disturb", "Appear offline"];
 
 // Helper to pick random elements
 function pickRandom<T>(arr: T[], min: number, max: number) {
@@ -111,6 +115,11 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
     capabilities = ["video", "monitor"];
   }
 
+  let presence: Presence | undefined = undefined;
+  if (capabilities.includes("phone") && extension) {
+    presence = faker.helpers.arrayElement(presences);
+  }
+
   return {
     id: i + 1,
     name,
@@ -122,6 +131,7 @@ export const INITIAL_USERS: UserType[] = Array.from({ length: 56 }).map((_, i) =
     capabilities,
     extension,
     avatar,
+    presence,
   };
 });
 

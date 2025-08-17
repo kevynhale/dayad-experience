@@ -28,6 +28,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
+import { Presence } from "@/data/initialModel";
 
 type User = {
   id: number;
@@ -40,6 +41,7 @@ type User = {
   capabilities: string[];
   extension: string;
   avatar: string;
+  presence?: Presence;
 };
 
 type Group = {
@@ -482,7 +484,7 @@ export function UserTable(props: UserTableProps) {
                                     iconClassName="w-3 h-3"
                                     onClick={e => e.stopPropagation()}
                                   />
-                                  <Avatar className="w-8 h-8">
+                                  <Avatar className="w-8 h-8" presence={user.presence}>
                                     {user.avatar ? (
                                       <AvatarImage src={user.avatar} alt={user.name} />
                                     ) : (
