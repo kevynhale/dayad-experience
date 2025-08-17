@@ -165,19 +165,11 @@ export function UserTable(props: UserTableProps) {
   // Table columns
   const orderedColumns = columnOrder;
 
-  return (
-    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative px-6 pt-8 pb-6">
-      <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
-        {!props.hideTitle && <h1 className="text-3xl font-bold text-black">Users</h1>}
-        <div className="flex items-center gap-2">
-          {!props.hideAddButton && (
-            <Button onClick={props.onAddUser}>Add user</Button>
-          )}
-        </div>
-      </div>
-      {/* Top bar: search and modify table */}
-      <div className="flex items-center mb-4 relative">
-        <div className="relative w-80">
+  // --- Selection mode layout ---
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
@@ -192,20 +184,82 @@ export function UserTable(props: UserTableProps) {
             aria-label="Search"
           />
         </div>
-        <div className="flex-1" />
-        {props.sideNavExpanded && (
-          <button
-            type="button"
-            className="p-2 rounded hover:bg-gray-100 transition"
-            aria-label="Modify table"
-            onClick={() => setPanelOpen(true)}
-          >
-            <SlidersHorizontal className="w-5 h-5 text-blue-700" />
-          </button>
-        )}
+        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <Button
+          className="text-base font-normal text-black hover:underline"
+          variant="ghost"
+          onClick={() => setSelected([])}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </Button>
       </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="p-0.5 w-8 h-8"
+          aria-label="Modify table"
+          onClick={() => setPanelOpen(true)}
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  // --- Default bar (when no selection) ---
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px] mb-2">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+          </span>
+          <input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="p-0.5 w-8 h-8"
+          aria-label="Modify table"
+          onClick={() => setPanelOpen(true)}
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col min-h-0 min-w-0 h-full bg-white relative px-6 pt-8 pb-6">
+      <div className="flex items-center justify-between mb-4 gap-4 flex-wrap max-w-full">
+        {!props.hideTitle && <h1 className="text-3xl font-bold text-black">Users</h1>}
+        <div className="flex items-center gap-2">
+          {!props.hideAddButton && (
+            <Button onClick={props.onAddUser}>Add user</Button>
+          )}
+        </div>
+      </div>
+      {/* Top bar: selection or default */}
+      {selected.length > 0 ? selectionBar : defaultBar}
       {/* Table */}
-      <div className="w-full overflow-hidden bg-white max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400 }}>
+      <div className="w-full overflow-hidden bg-white max-w-full min-h-0 flex-1 flex flex-col" style={{ minWidth: 400, overflowY: "auto" }}>
         <table className="w-full text-sm" style={{ minWidth: 900 }}>
           <thead>
             <tr className="border-b border-gray-200">
@@ -229,19 +283,13 @@ export function UserTable(props: UserTableProps) {
                   );
                 }
                 if (colKey === "email") {
-                  return (
-                    <th key={colKey} className="py-3 px-4 text-left min-w-[180px] font-bold bg-white">Email</th>
-                  );
+                  return <th key={colKey} className="py-3 px-4 text-left min-w-[180px] font-bold bg-white">Email</th>;
                 }
                 if (colKey === "status") {
-                  return (
-                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Status</th>
-                  );
+                  return <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Status</th>;
                 }
                 if (colKey === "role") {
-                  return (
-                    <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Role</th>
-                  );
+                  return <th key={colKey} className="py-3 px-4 text-left min-w-[120px] font-bold bg-white">Role</th>;
                 }
                 if (colKey === "userGroups") {
                   return (
