@@ -6,9 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { createIntegrationConnection, getAllIntegrationConnections } from '@/lib/integrationApi';
 
-// Import the OpenAPI spec for Users API from ApiDetail
-import ApiDetail from './ApiDetail';
-
 // Helper to check mock state for an API
 function isMockEnabled(apiKey: string) {
   try {
@@ -17,27 +14,6 @@ function isMockEnabled(apiKey: string) {
   } catch {
     return true;
   }
-}
-
-// Get the OpenAPI spec for the Users API
-const usersOpenApiSpec = ApiDetail && (ApiDetail as any).usersOpenApiSpec
-  ? (ApiDetail as any).usersOpenApiSpec
-  : {
-      // fallback: define the spec here if not exported
-      openapi: "3.0.0",
-      info: { title: "Workspace Users API", version: "1.0.0" },
-      paths: {
-        "/": { get: {} },
-        "/{userId}": { patch: {}, delete: {} },
-        "/bulk": { patch: {} },
-      },
-    };
-
-// Helper to get number of supported APIs (endpoints) for Users API card
-function getUsersApiCount() {
-  return usersOpenApiSpec && usersOpenApiSpec.paths
-    ? Object.keys(usersOpenApiSpec.paths).length
-    : 1;
 }
 
 const IntegrationCard = (item: Integration | WorkspaceApi, connectionState?: { connected: boolean }, onConnect?: () => void) => {
@@ -66,38 +42,15 @@ const IntegrationCard = (item: Integration | WorkspaceApi, connectionState?: { c
     );
   }
 
-  // Show static number of supported APIs for Users API card
-  let apiCountDisplay = null;
-  if (isApi && item.id === "api-users") {
-    const count = getUsersApiCount();
-    apiCountDisplay = (
-      <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
-        {count} API{count > 1 ? "s" : ""}
-      </span>
-    );
-  }
-
-  // For integrations, show connection state and connect button
-  let connectionDisplay = null;
-  if (!isApi && connectionState) {
-    connectionDisplay = connectionState.connected ? (
-      <Badge className="ml-2 bg-green-100 text-green-800">Connected</Badge>
-    ) : (
-      <Button size="sm" className="ml-2" onClick={onConnect}>Connect</Button>
-    );
-  }
-
   return (
     <>
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">{item.logo}</div>
         <div className="flex-1">
-          <h3 className="font-semibold flex items-center">
+          <h3 className="font-semibold flex items-center gap-2">
             {item.name}
-            {apiCountDisplay}
-            {connectionDisplay}
+            {badge}
           </h3>
-          {badge}
         </div>
       </div>
       <p className="text-sm text-gray-600 mt-3 flex-1">{item.description}</p>
@@ -125,10 +78,18 @@ export default function IntegrationsAndApis() {
     { accessorKey: 'description', header: 'Description' },
   ];
 
+  // Show mock badge if mock is enabled for integrations API
+  const isIntegrationsMock = isMockEnabled("api-integrations");
+
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Integrations & APIs</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold">Integrations & APIs</h1>
+          {isIntegrationsMock && (
+            <span className="ml-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">Mock</span>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-2 mb-4">
         <Button

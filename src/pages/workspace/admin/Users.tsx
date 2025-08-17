@@ -7,6 +7,16 @@ import { CreateUserModal } from '@/components/workspace/CreateUserModal';
 import { Badge } from '@/components/ui/badge';
 import { getWorkspaceUsers, editWorkspaceUser, bulkEditWorkspaceUsers, deleteWorkspaceUsers, resetMockWorkspaceUsers, GetUsersParams, WorkspaceUser } from '@/lib/workspaceApi';
 
+// Helper to check mock state for an API
+function isMockEnabled(apiKey: string) {
+  try {
+    const config = JSON.parse(localStorage.getItem("workspaceApiMockConfig") || "{}");
+    return config[apiKey] !== undefined ? !!config[apiKey] : true;
+  } catch {
+    return true;
+  }
+}
+
 export default function Users() {
   const [users, setUsers] = useState<WorkspaceUser[]>([]);
   const [total, setTotal] = useState(0);
@@ -148,10 +158,18 @@ export default function Users() {
     setTableParams(prev => ({ ...prev, ...params }));
   }
 
+  // Show mock badge if mock is enabled for users
+  const isUsersMock = isMockEnabled("api-users");
+
   return (
     <div className="p-8 flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Users</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold">Users</h1>
+          {isUsersMock && (
+            <span className="ml-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">Mock</span>
+          )}
+        </div>
         <Button onClick={() => setIsModalOpen(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Invite User
