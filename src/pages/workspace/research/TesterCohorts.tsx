@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { SharedTable, ColumnDef } from '@/components/workspace/SharedTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -43,15 +42,6 @@ const columns: ColumnDef<typeof COHORTS[0]>[] = [
     header: 'Cohort Name',
     cell: row => (
       <Link to="#" className="text-blue-600 hover:underline font-medium">{row.name}</Link>
-    ),
-  },
-  {
-    accessorKey: 'type',
-    header: 'Cohort Type',
-    cell: row => (
-      <Badge variant={row.type === 'Static' ? 'default' : 'secondary'} className={row.type === 'Static' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-700'}>
-        {row.type}
-      </Badge>
     ),
   },
   {
@@ -97,24 +87,21 @@ export default function TesterCohorts() {
           Create group
         </Button>
       </div>
-      <div className="flex items-center gap-4 mb-4">
-        <span className="font-medium text-base">Cohort Type:</span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={cohortType === 'Static' ? 'secondary' : 'outline'}
-            onClick={() => setCohortType('Static')}
-            size="sm"
-          >
-            Static
-          </Button>
-          <Button
-            variant={cohortType === 'Dynamic' ? 'secondary' : 'outline'}
-            onClick={() => setCohortType('Dynamic')}
-            size="sm"
-          >
-            Dynamic
-          </Button>
-        </div>
+      <div className="flex items-center gap-2 mb-4">
+        <Button
+          variant={cohortType === 'Static' ? 'secondary' : 'outline'}
+          onClick={() => setCohortType('Static')}
+          size="sm"
+        >
+          Static
+        </Button>
+        <Button
+          variant={cohortType === 'Dynamic' ? 'secondary' : 'outline'}
+          onClick={() => setCohortType('Dynamic')}
+          size="sm"
+        >
+          Dynamic
+        </Button>
       </div>
       <div className="flex-1 overflow-hidden">
         <SharedTable
