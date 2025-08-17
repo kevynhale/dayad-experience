@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, X, Search } from 'lucide-react';
+import { Plus, X, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
@@ -235,8 +235,14 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
     return null;
   }
 
+  // Save as cohort action
+  function handleSaveCohort() {
+    // Placeholder: In a real app, this would open a modal or save the current filters as a cohort
+    alert("Filters saved as a cohort!");
+  }
+
   return (
-    <div className="flex items-center flex-wrap gap-2" style={{ marginLeft: 0 }}>
+    <div className="flex items-center flex-wrap gap-2 px-3 py-2 rounded-md bg-gray-100" style={{ marginLeft: 0 }}>
       {filters.map(f => (
         <div
           key={f.key}
@@ -350,6 +356,17 @@ export function TableFiltersBar({ filters, setFilters, filterableColumns }: Tabl
           </PopoverContent>
         </Popover>
       )}
+      <div className="flex-1" />
+      <Button
+        variant="secondary"
+        className="ml-auto flex items-center gap-2"
+        onClick={handleSaveCohort}
+        size="sm"
+        style={{ minHeight: 32, borderRadius: 8 }}
+      >
+        <Users className="w-4 h-4 mr-1" />
+        Save as cohort
+      </Button>
     </div>
   );
 }
