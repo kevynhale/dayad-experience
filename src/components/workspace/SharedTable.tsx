@@ -44,7 +44,7 @@ type KanbanConfig<T> = {
 };
 
 type SharedTableProps<T> = {
-   T[];
+  data: T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -63,7 +63,7 @@ type SharedTableProps<T> = {
   onSearch?: (search: string) => void;
   onFilterChange?: (filter: any) => void;
   onSelectionChange?: (selected: T[]) => void;
-  onDataChange?: ( T[]) => void;
+  onDataChange?: (data: T[]) => void;
 };
 
 // ... rest of the file remains unchanged ...
