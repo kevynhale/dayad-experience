@@ -6,6 +6,7 @@ import { ArrowUp, ArrowDown, SlidersHorizontal, Search, Eye, EyeOff, MoreVertica
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 function getUniqueValues<T>(data: T[], key: keyof T): string[] {
   const set = new Set<string>();
@@ -159,109 +160,147 @@ export function SharedTable<T extends { id: string }>({
   const filterable = !!filterableColumns && Array.isArray(filterableColumns) && filterableColumns.length > 0;
   const isFilterActive = Object.values(filters).some(arr => arr && arr.length > 0);
 
-  return (
-    <div className="flex flex-col h-full">
-      {/* Top bar: search, bulk actions, divider, selected count, clear, table icons */}
-      <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <Input
-              placeholder="Search..."
-              className="pl-10 bg-gray-100 rounded-md border-none w-64"
-              value={search}
-              onChange={e => { setSearch(e.target.value); setPage(1); }}
-            />
-          </div>
-          {selected.length > 0 && selectActions.length > 0 && (
-            <>
-              <div className="flex items-center gap-2 ml-4">
-                {selectActions.map(action => (
-                  (!action.showIf || action.showIf(selectedRows)) && (
-                    <Button
-                      key={action.label}
-                      size="sm"
-                      variant="outline"
-                      className="flex items-center gap-1"
-                      onClick={() => action.onClick(selectedRows)}
-                    >
-                      {action.icon}
-                      {action.label}
-                    </Button>
-                  )
-                ))}
-              </div>
-              <div className="h-6 w-px bg-gray-200 mx-3" />
-              <span className="text-base text-gray-700 font-medium">{selected.length} selected</span>
+  // --- Selection mode layout ---
+  const selectionBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <Search className="w-5 h-5" />
+          </span>
+          <Input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
+        </div>
+        <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+        <div className="h-6 w-px bg-gray-200 mx-2" />
+        <Button
+          className="text-base font-normal text-black hover:underline"
+          variant="ghost"
+          onClick={() => setSelected([])}
+          tabIndex={0}
+          type="button"
+        >
+          Clear
+        </Button>
+      </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <TooltipProvider>
+          {selectActions.map(action => (
+            (!action.showIf || action.showIf(selectedRows)) && (
+              <Tooltip key={action.label}>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="w-8 h-8"
+                    onClick={() => action.onClick(selectedRows)}
+                  >
+                    {action.icon}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{action.label}</TooltipContent>
+              </Tooltip>
+            )
+          ))}
+          <div className="h-6 w-px bg-gray-200 mx-2" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
+                size="icon"
+                className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
+                aria-label="Filters"
+                onClick={() => setFilterPanelOpen(v => !v)}
+              >
+                <Filter className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Filter</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
-                className="ml-2"
-                onClick={() => setSelected([])}
+                size="icon"
+                className="w-8 h-8"
+                aria-label="Table settings"
+                onClick={() => setColumnFilterOpen(true)}
               >
-                Clear
-              </Button>
-            </>
-          )}
-          {selected.length > 0 && selectActions.length === 0 && (
-            <span className="ml-4 text-base text-gray-700 font-medium">{selected.length} selected</span>
-          )}
-        </div>
-        <div className="flex items-center gap-1 ml-auto">
-          {/* Filters icon (show if filterableColumns is provided, regardless of data) */}
-          {filterable && (
-            <Button
-              variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
-              size="icon"
-              className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
-              aria-label="Filters"
-              onClick={() => setFilterPanelOpen(v => !v)}
-            >
-              <Filter className="w-5 h-5" />
-            </Button>
-          )}
-          {renderCard && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8"
-              aria-label={view === 'list' ? 'Show cards' : 'Show rows'}
-              onClick={() => setView(view === 'list' ? 'card' : 'list')}
-            >
-              {view === 'list' ? <LayoutGrid className="w-5 h-5" /> : <List className="w-5 h-5" />}
-            </Button>
-          )}
-          <Popover open={columnFilterOpen} onOpenChange={setColumnFilterOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="w-8 h-8" aria-label="Columns">
                 <SlidersHorizontal className="w-5 h-5" />
               </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-56 p-2" sideOffset={16}>
-              <div className="font-semibold mb-2">Show/hide columns</div>
-              {columns.map(col => (
-                <button
-                  key={String(col.accessorKey)}
-                  className="flex items-center gap-2 w-full py-1 px-2 rounded hover:bg-gray-100"
-                  onClick={() => handleToggleColumn(String(col.accessorKey))}
-                  disabled={col.accessorKey === columns[0].accessorKey}
-                  type="button"
-                >
-                  <Checkbox
-                    checked={visibleColumns[String(col.accessorKey)]}
-                    onCheckedChange={() => handleToggleColumn(String(col.accessorKey))}
-                    className="mr-2"
-                    disabled={col.accessorKey === columns[0].accessorKey}
-                  />
-                  {visibleColumns[String(col.accessorKey)] ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                  <span>{col.header}</span>
-                </button>
-              ))}
-              <div className="text-xs text-gray-400 mt-2">First column cannot be hidden.</div>
-            </PopoverContent>
-          </Popover>
+            </TooltipTrigger>
+            <TooltipContent>Table settings</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    </div>
+  );
+
+  // --- Default bar (when no selection) ---
+  const defaultBar = (
+    <div className="flex items-center w-full min-h-[40px]">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative w-56 ml-0">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <Search className="w-5 h-5" />
+          </span>
+          <Input
+            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+            placeholder="Search..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            type="text"
+            aria-label="Search"
+          />
         </div>
       </div>
+      <div className="flex-1" />
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
+                size="icon"
+                className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
+                aria-label="Filters"
+                onClick={() => setFilterPanelOpen(v => !v)}
+              >
+                <Filter className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Filter</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8"
+                aria-label="Table settings"
+                onClick={() => setColumnFilterOpen(true)}
+              >
+                <SlidersHorizontal className="w-5 h-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Table settings</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Top bar: selection or default */}
+      {selected.length > 0 ? selectionBar : defaultBar}
       {/* Slide-down filter panel */}
       {filterable && (
         <div
@@ -273,7 +312,7 @@ export function SharedTable<T extends { id: string }>({
             paddingBottom: filterPanelOpen ? 16 : 0,
           }}
         >
-          <div className="flex gap-6 px-1 py-3 bg-gray-50 border-b border-gray-200 rounded-b">
+          <div className="flex gap-6 px-1 py-3 bg-gray-50 border-b border-gray-200 rounded-b items-end">
             {filterableColumns.map(col => {
               const values = getUniqueValues(data, col.key);
               const selectedValues = filters[String(col.key)] || [];
@@ -321,13 +360,24 @@ export function SharedTable<T extends { id: string }>({
                 </div>
               );
             })}
+            {/* Clear filters X */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-8 h-8 ml-2"
+              aria-label="Clear filters"
+              onClick={() => setFilters({})}
+              style={{ alignSelf: "center" }}
+            >
+              <X className="w-5 h-5" />
+            </Button>
           </div>
         </div>
       )}
       {/* Table or Card View */}
       <div className="flex-1 overflow-y-auto">
         {view === 'list' ? (
-          <div className="border border-gray-200 rounded-lg">
+          <div className="border border-gray-200 rounded-lg" style={{ overflowX: "auto" }}>
             <Table>
               <TableHeader className="sticky top-0 bg-white z-10">
                 <TableRow>
@@ -343,7 +393,14 @@ export function SharedTable<T extends { id: string }>({
                     {columns.map(col => visibleColumns[String(col.accessorKey)] && (<TableCell key={String(col.accessorKey)}>{col.cell ? col.cell(row) : String(row[col.accessorKey as keyof T] ?? '')}</TableCell>))}
                     <TableCell className="w-[40px] text-right">
                       <div className="relative">
-                        <Button variant="ghost" size="icon" className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`} style={{ opacity: hoveredRowId === row.id ? 1 : undefined }} onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }} tabIndex={-1}><MoreVertical className="w-5 h-5" /></Button>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className={`w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity`} style={{ opacity: hoveredRowId === row.id ? 1 : undefined }} onClick={e => { e.stopPropagation(); setRowMenuOpen(row.id === rowMenuOpen ? null : row.id); }} tabIndex={-1}><MoreVertical className="w-5 h-5" /></Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Row actions</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                         {rowMenuOpen === row.id && (<div className="absolute right-0 top-8 z-50 bg-white border border-gray-200 rounded shadow-lg min-w-[160px]">{rowActions.map(action => ((!action.showIf || action.showIf(row)) && (<button key={action.label} className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-gray-100" onClick={e => { e.stopPropagation(); action.onClick(row); setRowMenuOpen(null); }}>{action.icon}{action.label}</button>)))}</div>)}
                       </div>
                     </TableCell>
