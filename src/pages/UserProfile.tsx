@@ -604,7 +604,7 @@ function UserProfile() {
       </div>
       {/* Header */}
       <div className="flex items-center gap-6 px-8 pt-2 pb-4">
-        <Avatar className="w-16 h-16">
+        <Avatar className="w-16 h-16" presence={user.presence}>
           {user.avatar ? (
             <AvatarImage src={user.avatar} alt={user.name} />
           ) : (

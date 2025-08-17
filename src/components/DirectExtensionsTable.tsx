@@ -170,7 +170,7 @@ export function DirectExtensionsTable() {
                       <td className={`${cellPad} ${rowPad}`}>
                         {row.primary ? (
                           <div className="flex items-center gap-2">
-                            <Avatar className="w-7 h-7">
+                            <Avatar className="w-7 h-7" presence={row.primary.presence}>
                               {row.primary.avatar ? (
                                 <AvatarImage src={row.primary.avatar} alt={row.primary.name} />
                               ) : (
@@ -199,7 +199,7 @@ export function DirectExtensionsTable() {
                         {row.secondary && row.secondary.length > 0 ? (
                           <div className="flex items-center gap-2">
                             {row.secondary.slice(0, 3).map((user: any) => (
-                              <Avatar key={user.id} className="w-7 h-7 -ml-2 first:ml-0 border-2 border-white">
+                              <Avatar key={user.id} className="w-7 h-7 -ml-2 first:ml-0 border-2 border-white" presence={user.presence}>
                                 {user.avatar ? (
                                   <AvatarImage src={user.avatar} alt={user.name} />
                                 ) : (
