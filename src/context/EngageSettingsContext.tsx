@@ -88,11 +88,20 @@ const EngageSettingsContext = createContext<EngageSettingsContextType | undefine
 
 export function EngageSettingsProvider({ children }: { children: ReactNode }) {
   const { data, currentAccount } = useAccount();
-  const [settings, setSettings] = useState<EngageSettingsType>(() => getInitialSettings(data.industry, currentAccount));
+  
+  // Initialize state safely, providing default values if data is not yet available.
+  const [settings, setSettings] = useState<EngageSettingsType>(() => {
+    const industry = data?.industry || 'Default';
+    const accountName = currentAccount || 'Default Account';
+    return getInitialSettings(industry, accountName);
+  });
 
+  // Effect to update settings when the account context changes.
   useEffect(() => {
-    setSettings(getInitialSettings(data.industry, currentAccount));
-  }, [data.industry, currentAccount]);
+    if (data?.industry && currentAccount) {
+      setSettings(getInitialSettings(data.industry, currentAccount));
+    }
+  }, [data?.industry, currentAccount]);
 
   return (
     <EngageSettingsContext.Provider value={{ settings, setSettings }}>
