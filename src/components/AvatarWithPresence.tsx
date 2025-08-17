@@ -18,8 +18,8 @@ export const AvatarWithPresence = React.forwardRef<
   AvatarWithPresenceProps
 >(({ src, fallback, presence, alt, className, ...props }, ref) => {
   return (
-    <div className={cn("relative inline-block", className)} ref={ref} {...props}>
-      <Avatar>
+    <div className="relative inline-flex" ref={ref} {...props}>
+      <Avatar className={className}>
         <AvatarImage src={src} alt={alt} />
         <AvatarFallback>{fallback}</AvatarFallback>
       </Avatar>
