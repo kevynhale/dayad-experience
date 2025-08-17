@@ -2,13 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter } from 'lucide-react';
+import { ArrowUp, ArrowDown, SlidersHorizontal, Search, MoreVertical, List, LayoutGrid, Filter, X } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
-function getUniqueValues<T>(data: T[], key: keyof T): string[] {
+function getUniqueValues<T>( T[], key: keyof T): string[] {
   const set = new Set<string>();
   data.forEach(row => {
     const val = row[key];
@@ -35,7 +35,7 @@ type SharedTableAction<T> = {
 };
 
 type SharedTableProps<T> = {
-  data: T[];
+   T[];
   columns: ColumnDef<T>[];
   onRowClick?: (row: T) => void;
   selectActions?: SharedTableAction<T>[];
@@ -228,20 +228,22 @@ export function SharedTable<T extends { id: string }>({
               </TooltipContent>
             </Tooltip>
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
-                size="icon"
-                className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
-                aria-label="Filters"
-                onClick={() => setFilterPanelOpen(v => !v)}
-              >
-                <Filter className="w-5 h-5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Filter</TooltipContent>
-          </Tooltip>
+          {filterable && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
+                  size="icon"
+                  className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
+                  aria-label="Filters"
+                  onClick={() => setFilterPanelOpen(v => !v)}
+                >
+                  <Filter className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Filter</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -300,20 +302,22 @@ export function SharedTable<T extends { id: string }>({
               </TooltipContent>
             </Tooltip>
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
-                size="icon"
-                className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
-                aria-label="Filters"
-                onClick={() => setFilterPanelOpen(v => !v)}
-              >
-                <Filter className="w-5 h-5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Filter</TooltipContent>
-          </Tooltip>
+          {filterable && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant={filterPanelOpen ? "secondary" : isFilterActive ? "secondary" : "ghost"}
+                  size="icon"
+                  className={`w-8 h-8 ${isFilterActive ? "bg-blue-100 text-blue-700" : ""}`}
+                  aria-label="Filters"
+                  onClick={() => setFilterPanelOpen(v => !v)}
+                >
+                  <Filter className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Filter</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -515,6 +519,12 @@ export function SharedTable<T extends { id: string }>({
               </div>
             );
           })}
+          {isFilterActive && (
+            <Button variant="ghost" size="sm" onClick={() => setFilters({})} className="ml-auto self-end mb-1">
+              <X className="w-4 h-4 mr-1" />
+              Clear filters
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -551,19 +561,16 @@ export function SharedTable<T extends { id: string }>({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Top bar: selection or default */}
-      {selected.length > 0 ? selectionBar : defaultBar}
-      {/* Slide-down filter panel */}
-      {renderFilterPanel()}
-      {/* Table or cards */}
+      <div className="mb-4">
+        {selected.length > 0 ? selectionBar : defaultBar}
+        {renderFilterPanel()}
+      </div>
       <div className="flex-1 overflow-y-auto">
         {view === 'card' && renderCard ? renderCards() : renderTable()}
       </div>
-      {/* Column settings popover */}
       <div className="mt-2 flex items-center justify-end">
         {renderColumnSettings()}
       </div>
-      {/* Pagination */}
       {renderPagination()}
     </div>
   );
