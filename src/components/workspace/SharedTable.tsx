@@ -58,6 +58,11 @@ type SharedTableProps<T> = {
   onSearch?: (search: string) => void;
   onFilterChange?: (filter: any) => void;
   onSelectionChange?: (selected: T[]) => void;
+  // New props for hiding UI elements
+  hideHeader?: boolean;
+  hidePagination?: boolean;
+  hideSearch?: boolean;
+  hideActions?: boolean;
 };
 
 function SkeletonRow({ columns }: { columns: number }) {
@@ -92,6 +97,10 @@ export function SharedTable<T extends { id: string }>({
   onSearch,
   onFilterChange,
   onSelectionChange,
+  hideHeader = false,
+  hidePagination = false,
+  hideSearch = false,
+  hideActions = false,
 }: SharedTableProps<T>) {
   const [view, setView] = useState<'list' | 'card' | 'kanban'>(renderCard ? 'card' : 'list');
   const [sortConfig, setSortConfig] = useState<{ key: keyof T | 'actions'; direction: 'asc' | 'desc' }>({
@@ -113,7 +122,7 @@ export function SharedTable<T extends { id: string }>({
 
   const filteredData = useMemo(() => {
     let filtered = data;
-    if (search.trim()) {
+    if (!hideSearch && search.trim()) {
       filtered = filtered.filter(row =>
         columns.some(col => {
           const value = row[col.accessorKey as keyof T];
@@ -146,7 +155,7 @@ export function SharedTable<T extends { id: string }>({
             if (f.operator === "after") return dateVal > new Date(f.value);
             if (f.operator === "between") return dateVal >= new Date(f.value[0]) && dateVal <= new Date(f.value[1]);
           }
-          if (f.type === "enum" || f.type === "string") {
+          if (f.type === "enum" || f.type === "string" || f.type === "status") {
             if (f.operator === "is") {
               return Array.isArray(f.value) ? f.value.includes(String(val)) : String(val) === f.value;
             }
@@ -158,7 +167,7 @@ export function SharedTable<T extends { id: string }>({
       });
     }
     return filtered;
-  }, [data, search, columns, filterChips]);
+  }, [data, search, columns, filterChips, hideSearch]);
 
   const sortedData = useMemo(() => {
     if (!sortConfig) return filteredData;
@@ -222,80 +231,84 @@ export function SharedTable<T extends { id: string }>({
 
   const topBar = (
     <div className="flex items-center w-full min-h-[40px]">
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <div className="relative w-56 ml-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <Input
-            className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
-            placeholder="Search..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
+      {!hideSearch && (
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="relative w-56 ml-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Input
+              className="w-full pl-10 pr-3 py-2 rounded bg-gray-100 text-gray-700 placeholder-gray-500 focus:outline-none focus:bg-gray-100 border-0 shadow-none"
+              placeholder="Search..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          {selected.length > 0 && (
+            <>
+              <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
+              <div className="h-6 w-px bg-gray-200 mx-2" />
+              <Button variant="ghost" onClick={() => setSelected([])}>Clear</Button>
+            </>
+          )}
         </div>
-        {selected.length > 0 && (
-          <>
-            <span className="text-base text-black font-medium ml-2">{selected.length} selected</span>
-            <div className="h-6 w-px bg-gray-200 mx-2" />
-            <Button variant="ghost" onClick={() => setSelected([])}>Clear</Button>
-          </>
-        )}
-      </div>
+      )}
       <div className="flex-1" />
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <TooltipProvider>
-          {selected.length > 0 && selectActions.map(action => (
-            (!action.showIf || action.showIf(selectedRows)) && (
-              <Tooltip key={action.label}>
+      {!hideActions && (
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <TooltipProvider>
+            {selected.length > 0 && selectActions.map(action => (
+              (!action.showIf || action.showIf(selectedRows)) && (
+                <Tooltip key={action.label}>
+                  <TooltipTrigger asChild>
+                    <Button size="icon" variant="ghost" className="w-8 h-8" onClick={() => action.onClick(selectedRows)}>
+                      {action.icon}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{action.label}</TooltipContent>
+                </Tooltip>
+              )
+            ))}
+            {selected.length > 0 && <div className="h-6 w-px bg-gray-200 mx-2" />}
+            {renderCard && (
+              <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button size="icon" variant="ghost" className="w-8 h-8" onClick={() => action.onClick(selectedRows)}>
-                    {action.icon}
+                  <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setView(v => v === 'list' ? 'card' : 'list')}>
+                    {view === 'list' ? <LayoutGrid className="w-5 h-5" /> : <List className="w-5 h-5" />}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>{action.label}</TooltipContent>
+                <TooltipContent>{view === 'list' ? 'Card view' : 'List view'}</TooltipContent>
               </Tooltip>
-            )
-          ))}
-          {selected.length > 0 && <div className="h-6 w-px bg-gray-200 mx-2" />}
-          {renderCard && (
+            )}
+            {renderKanbanCard && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setView('kanban')}>
+                    <LayoutDashboard className="w-5 h-5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Kanban view</TooltipContent>
+              </Tooltip>
+            )}
+            {filterableColumns.length > 0 && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant={filterPanelOpen ? "secondary" : "ghost"} size="icon" className="w-8 h-8" onClick={() => setFilterPanelOpen(v => !v)}>
+                    <Filter className="w-5 h-5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Filter</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setView(v => v === 'list' ? 'card' : 'list')}>
-                  {view === 'list' ? <LayoutGrid className="w-5 h-5" /> : <List className="w-5 h-5" />}
+                <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setColumnFilterOpen(true)}>
+                  <SlidersHorizontal className="w-5 h-5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{view === 'list' ? 'Card view' : 'List view'}</TooltipContent>
+              <TooltipContent>Table settings</TooltipContent>
             </Tooltip>
-          )}
-          {renderKanbanCard && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setView('kanban')}>
-                  <LayoutDashboard className="w-5 h-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Kanban view</TooltipContent>
-            </Tooltip>
-          )}
-          {filterableColumns.length > 0 && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant={filterPanelOpen ? "secondary" : "ghost"} size="icon" className="w-8 h-8" onClick={() => setFilterPanelOpen(v => !v)}>
-                  <Filter className="w-5 h-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Filter</TooltipContent>
-            </Tooltip>
-          )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setColumnFilterOpen(true)}>
-                <SlidersHorizontal className="w-5 h-5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Table settings</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+          </TooltipProvider>
+        </div>
+      )}
     </div>
   );
 
@@ -303,18 +316,20 @@ export function SharedTable<T extends { id: string }>({
     return (
       <div className="w-full overflow-x-auto border rounded-lg">
         <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead><Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={handleSelectAll} aria-label="Select all" /></TableHead>
-              {columns.map(col => visibleColumns[String(col.accessorKey)] && (
-                <TableHead key={String(col.accessorKey)} onClick={() => col.accessorKey !== 'actions' && handleSort(col.accessorKey)} className="cursor-pointer">
-                  {col.header}
-                  {sortConfig.key === col.accessorKey && (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')}
-                </TableHead>
-              ))}
-              {rowActions.length > 0 && <TableHead>Actions</TableHead>}
-            </TableRow>
-          </TableHeader>
+          {!hideHeader && (
+            <TableHeader>
+              <TableRow>
+                <TableHead><Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={handleSelectAll} aria-label="Select all" /></TableHead>
+                {columns.map(col => visibleColumns[String(col.accessorKey)] && (
+                  <TableHead key={String(col.accessorKey)} onClick={() => col.accessorKey !== 'actions' && handleSort(col.accessorKey)} className="cursor-pointer">
+                    {col.header}
+                    {sortConfig.key === col.accessorKey && (sortConfig.direction === 'asc' ? ' ▲' : ' ▼')}
+                  </TableHead>
+                ))}
+                {rowActions.length > 0 && <TableHead>Actions</TableHead>}
+              </TableRow>
+            </TableHeader>
+          )}
           <TableBody>
             {loading ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} columns={columns.length + 2} />) :
               pagedData.map(row => (
@@ -347,7 +362,7 @@ export function SharedTable<T extends { id: string }>({
           <div className="col-span-full text-center text-gray-400 py-8">No data found.</div>
         ) : (
           pagedData.map(row => (
-            <div key={row.id} className="border rounded-lg p-4 bg-white hover:shadow cursor-pointer" onClick={() => onRowClick && onRowClick(row)}>
+            <div key={row.id} className="border rounded-lg p-0 bg-white hover:shadow cursor-pointer" onClick={() => onRowClick && onRowClick(row)}>
               {renderCard ? renderCard(row) : <pre>{JSON.stringify(row, null, 2)}</pre>}
             </div>
           ))
@@ -420,7 +435,7 @@ export function SharedTable<T extends { id: string }>({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="mb-4">{topBar}</div>
+      {!hideSearch && !hideActions && <div className="mb-4">{topBar}</div>}
       <div className={`overflow-hidden transition-all duration-300 ${filterPanelOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="py-1 px-1">
           <TableFiltersBar
@@ -437,7 +452,7 @@ export function SharedTable<T extends { id: string }>({
       <div className="flex-1 overflow-y-auto pt-4">
         {view === 'card' && renderCard ? renderCards() : view === 'kanban' && renderKanbanCard ? renderKanban() : renderTable()}
       </div>
-      {view !== 'kanban' && renderPagination()}
+      {!hidePagination && renderPagination()}
     </div>
   );
 }

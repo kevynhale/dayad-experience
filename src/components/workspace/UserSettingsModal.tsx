@@ -181,7 +181,8 @@ export function UserSettingsModal({ open, onClose }: UserSettingsModalProps) {
                     data={INTEGRATIONS}
                     columns={integrationsColumns}
                     renderCard={row => (
-                      <div className="flex items-center gap-4 p-4 border rounded-lg bg-white">
+                      // Remove extra card container, just render the content
+                      <div className="flex items-center gap-4 p-4">
                         {row.logo}
                         <div>
                           <div className="font-semibold">{row.name}</div>
@@ -194,20 +195,10 @@ export function UserSettingsModal({ open, onClose }: UserSettingsModalProps) {
                         </div>
                       </div>
                     )}
-                    // Hide header, search, actions, pagination
-                    loading={false}
-                    total={INTEGRATIONS.length}
-                    page={1}
-                    pageSize={INTEGRATIONS.length}
-                    onPageChange={() => {}}
-                    onPageSizeChange={() => {}}
-                    onSortChange={() => {}}
-                    onSearch={() => {}}
-                    onFilterChange={() => {}}
-                    onSelectionChange={() => {}}
-                    filterableColumns={[]}
-                    selectActions={[]}
-                    rowActions={[]}
+                    hideHeader
+                    hidePagination
+                    hideSearch
+                    hideActions
                   />
                 </div>
               )}
