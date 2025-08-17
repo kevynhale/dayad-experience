@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { WORKSPACE_INTEGRATIONS, INTEGRATION_CONFIGS, IntegrationConfigField } from "@/data/workspaceIntegrationsModel";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight, Loader2, Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
@@ -64,8 +64,111 @@ export default function IntegrationDetail() {
     setConfig(savedConfig);
   };
 
+  // --- Slack multi-bot config logic ---
+  const isSlack = configKey === "slack";
+  const slackTokens: string[] = Array.isArray(config.bot_tokens)
+    ? config.bot_tokens
+    : (config.bot_token ? [config.bot_token] : []);
+
+  function handleSlackTokenChange(idx: number, value: string) {
+    const newTokens = [...slackTokens];
+    newTokens[idx] = value;
+    setConfig(prev => ({
+      ...prev,
+      bot_tokens: newTokens,
+      bot_token: undefined, // Remove legacy single token
+    }));
+  }
+  function handleAddSlackToken() {
+    setConfig(prev => ({
+      ...prev,
+      bot_tokens: [...slackTokens, ""],
+      bot_token: undefined,
+    }));
+  }
+  function handleRemoveSlackToken(idx: number) {
+    const newTokens = slackTokens.filter((_, i) => i !== idx);
+    setConfig(prev => ({
+      ...prev,
+      bot_tokens: newTokens,
+      bot_token: undefined,
+    }));
+  }
+
   // Responsive two-column flex form layout
   function renderConfigForm() {
+    if (isSlack) {
+      return (
+        <form
+          className="flex flex-col gap-6"
+          onSubmit={async e => {
+            e.preventDefault();
+            await handleSave();
+          }}
+        >
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              Slack Bot/User Tokens
+              <span className="text-red-500 ml-1">*</span>
+            </label>
+            <div className="text-xs text-gray-500 mb-2">
+              You can add multiple Slack bot/user tokens. Each token connects a different Slack bot to your workspace.
+            </div>
+            <div className="space-y-3">
+              {slackTokens.length === 0 && (
+                <div className="text-gray-400 text-sm mb-2">No Slack bot tokens added yet.</div>
+              )}
+              {slackTokens.map((token, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Input
+                    type="password"
+                    value={token}
+                    onChange={e => handleSlackTokenChange(idx, e.target.value)}
+                    placeholder="Enter Slack Bot/User Token"
+                    required
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="w-8 h-8"
+                    onClick={() => handleRemoveSlackToken(idx)}
+                    title="Remove this connection"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-2"
+                onClick={handleAddSlackToken}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add another Slack connection
+              </Button>
+            </div>
+            <div className="text-xs text-gray-500 mt-2">
+              Create a Slack App, enable OAuth & Permissions, and retrieve your Bot/User Token (starts with 'xoxb-' or 'xoxp-').
+            </div>
+          </div>
+          <div>
+            <Button type="submit" className="bg-black text-white hover:bg-gray-900" disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Connecting...
+                </>
+              ) : (
+                "Connect"
+              )}
+            </Button>
+          </div>
+        </form>
+      );
+    }
+
     if (!configFields || configFields.length === 0) {
       return <div className="text-gray-500">No configuration required for this integration.</div>;
     }
