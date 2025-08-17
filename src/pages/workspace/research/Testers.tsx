@@ -16,7 +16,7 @@ const TESTERS = [
     name: 'Jane Doe',
     avatar: '',
     email: 'jane@example.com',
-    prototype: PROTOTYPES[0],
+    prototypes: [PROTOTYPES[0]],
     status: 'invited',
     lastTestCompleted: new Date(Date.now() - 86400000 * 2),
   },
@@ -25,7 +25,7 @@ const TESTERS = [
     name: 'John Smith',
     avatar: '',
     email: 'john@example.com',
-    prototype: PROTOTYPES[1],
+    prototypes: [PROTOTYPES[1]],
     status: 'clicked',
     lastTestCompleted: new Date(Date.now() - 86400000 * 10),
   },
@@ -34,7 +34,7 @@ const TESTERS = [
     name: 'Emily Lee',
     avatar: '',
     email: 'emily@example.com',
-    prototype: PROTOTYPES[2],
+    prototypes: [PROTOTYPES[2]],
     status: 'completed',
     lastTestCompleted: new Date(Date.now() - 86400000 * 1),
   },
@@ -68,7 +68,7 @@ const columns: ColumnDef<typeof TESTERS[0]>[] = [
     cell: row => row.email,
   },
   {
-    accessorKey: 'prototype',
+    accessorKey: 'prototypes',
     header: 'Prototypes',
     cell: row => (
       <div className="flex flex-wrap gap-1">
@@ -113,7 +113,7 @@ export default function Testers() {
         data={TESTERS}
         columns={columns}
         filterableColumns={[
-          { key: "prototype", label: "Prototype", type: "enum", options: PROTOTYPES.map(p => p.title) },
+          { key: "prototypes", label: "Prototype", type: "enum", options: PROTOTYPES.map(p => p.title) },
           { key: "status", label: "Status", type: "status", options: ['invited', 'clicked', 'completed'] },
           { key: "lastTestCompleted", label: "Date Last Test Completed", type: "date" },
         ]}
